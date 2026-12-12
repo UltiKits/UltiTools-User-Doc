@@ -493,14 +493,19 @@ features:
 | `ultiessentials.sethome` | 设置家 | OP（需显式授权普通玩家） |
 | `ultiessentials.delhome` | 删除家 | OP（需显式授权普通玩家） |
 | `ultiessentials.homes` | 列出所有家 | OP（需显式授权普通玩家） |
+| `ultiessentials.home.max.<number>` | 将家的数量上限设为 1 到 100 之间的数值。多个数值匹配时，取最大值。 | OP |
+| `ultiessentials.home.unlimited` | 没有匹配的数字上限时，允许设置不限数量的家。 | OP |
+| `ultiessentials.home.nowarmup` | 跳过传送到家时的预热。 | OP |
 | `ultiessentials.tpa` | 发送 TPA 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpahere` | 发送 TPA-here 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpaccept` | 接受传送请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpdeny` | 拒绝传送请求 | OP（需显式授权普通玩家） |
+| `ultiessentials.recall.other` | 使用 `/recall` 将另一名在线玩家传送到你的位置。 | OP |
 | `ultiessentials.warp.use` | 使用地标传送 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.list` | 查看地标列表 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.set` | 创建地标 | OP |
 | `ultiessentials.warp.delete` | 删除地标 | OP |
+| `ultiessentials.warp.nowarmup` | 跳过地标传送的预热。 | OP |
 | `ultiessentials.fly` | 切换自己的飞行模式 | OP |
 | `ultiessentials.fly.other` | 切换其他玩家飞行 | OP |
 | `ultiessentials.heal.self` | 恢复自己的生命值/饱食度 | OP |
@@ -513,6 +518,8 @@ features:
 | `ultiessentials.ban` | 永久封禁玩家 | OP |
 | `ultiessentials.ban.temp` | 临时封禁玩家 | OP |
 | `ultiessentials.unban` | 解除封禁 | OP |
+| `ultiessentials.banip` | 使用 `/banip` 在 UltiEssentials 中永久封禁 IP 地址。 | OP |
+| `ultiessentials.unbanip` | 使用 `/unbanip` 解除 UltiEssentials 中的 IP 封禁。 | OP |
 | `ultiessentials.banlist` | 查看封禁列表 | OP |
 | `ultiessentials.invsee` | 查看玩家背包 | OP |
 | `ultiessentials.endersee` | 查看玩家末影箱 | OP |

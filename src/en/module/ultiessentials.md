@@ -493,14 +493,19 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.sethome` | Set a home | OP (grant explicitly to players) |
 | `ultiessentials.delhome` | Delete a home | OP (grant explicitly to players) |
 | `ultiessentials.homes` | List all homes | OP (grant explicitly to players) |
+| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. | OP |
+| `ultiessentials.home.unlimited` | Allow unlimited homes if no numbered home limit matches. | OP |
+| `ultiessentials.home.nowarmup` | Skip the home teleport warmup. | OP |
 | `ultiessentials.tpa` | Send TPA request | OP (grant explicitly to players) |
 | `ultiessentials.tpahere` | Send TPA-here request | OP (grant explicitly to players) |
 | `ultiessentials.tpaccept` | Accept teleport request | OP (grant explicitly to players) |
 | `ultiessentials.tpdeny` | Deny teleport request | OP (grant explicitly to players) |
+| `ultiessentials.recall.other` | Use `/recall` to summon another online player to your location. | OP |
 | `ultiessentials.warp.use` | Use warp teleport | OP (grant explicitly to players) |
 | `ultiessentials.warp.list` | View warp list | OP (grant explicitly to players) |
 | `ultiessentials.warp.set` | Create warps | OP |
 | `ultiessentials.warp.delete` | Delete warps | OP |
+| `ultiessentials.warp.nowarmup` | Skip the warp teleport warmup. | OP |
 | `ultiessentials.fly` | Toggle own flight mode | OP |
 | `ultiessentials.fly.other` | Toggle another player's flight | OP |
 | `ultiessentials.heal.self` | Restore own health/hunger | OP |
@@ -513,6 +518,8 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.ban` | Permanently ban players | OP |
 | `ultiessentials.ban.temp` | Temporarily ban players | OP |
 | `ultiessentials.unban` | Unban players | OP |
+| `ultiessentials.banip` | Use `/banip` to permanently ban an IP address in UltiEssentials. | OP |
+| `ultiessentials.unbanip` | Use `/unbanip` to remove an UltiEssentials IP ban. | OP |
 | `ultiessentials.banlist` | View ban list | OP |
 | `ultiessentials.invsee` | View player inventory | OP |
 | `ultiessentials.endersee` | View player ender chest | OP |
