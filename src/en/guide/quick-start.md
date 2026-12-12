@@ -64,6 +64,8 @@ language: "en"
 
 Run `/ul reload` after changing the configuration.
 
+If you choose MySQL, also set `mysql.enable: true` and follow the [database guide](/en/guide/essentials/database) to configure a working connection.
+
 ## Common Commands
 
 | Command | Description |

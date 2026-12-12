@@ -64,6 +64,8 @@ language: "zh"
 
 修改配置后执行 `/ul reload` 使配置生效。
 
+如果选择 MySQL，还需设置 `mysql.enable: true`，并按照[数据库指南](/guide/essentials/database)配置可用的数据库连接。
+
 ## 常用命令
 
 | 命令 | 说明 |
