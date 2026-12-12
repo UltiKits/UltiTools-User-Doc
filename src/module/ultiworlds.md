@@ -30,10 +30,10 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 1. 打开世界列表 GUI
    /world
 
-2. 创建一个新世界
+2. 创建或重新打开一个世界
    /world create myworld
 
-3. 传送到新世界
+3. 传送到该世界
    /world tp myworld
 
 4. 设置世界出生点
@@ -63,8 +63,8 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
 | `/world wizard` | 启动交互式世界创建向导 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称>` | 创建主世界环境的新世界 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称> <类型>` | 创建指定环境类型的新世界（NORMAL / NETHER / THE_END） | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称>` | 创建主世界（NORMAL），或在 3.0.0 中重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或在 3.0.0 中重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
 | `/world load <名称>` | 加载一个已存在但未加载的世界 | `ultiworlds.admin.load` | 仅玩家 |
 | `/world unload <名称>` | 卸载世界（玩家会被传送到主世界） | `ultiworlds.admin.unload` | 仅玩家 |
 | `/world delete <名称>` | 确认后删除世界（不可撤销） | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
