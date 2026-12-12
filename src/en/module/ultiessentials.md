@@ -254,7 +254,7 @@ features:
   # ===== Chest Lock =====
   chestlock:
     enabled: true                    # Enable chest lock feature
-    admin-bypass: true               # Admins can bypass locks
+    admin-bypass: true               # Opening other players' locked containers also requires ultiessentials.lock.admin
 
   # ===== Death Penalty =====
   deathpunish:
@@ -456,7 +456,7 @@ Players with `ultiessentials.deathpunish.bypass` permission are exempt from deat
 3. To unlock, look at the chest and type `/unlock`
 4. To view lock info, type `/unlock info`
 
-If `chestlock.admin-bypass` is set to `true`, admins can open containers locked by other players.
+To let an administrator open a container locked by another player, set `features.chestlock.admin-bypass` to `true` and grant the administrator the `ultiessentials.lock.admin` permission.
 
 ## Permissions
 
