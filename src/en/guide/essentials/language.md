@@ -24,10 +24,12 @@ Use `language: auto` to follow each player's client language. The fallback is us
 2. Create a UTF-8 `.yml` file for the locale you want to change, such as `en.yml`. Include only the keys you want to override. Copy any placeholders from the original value and use MiniMessage tags for formatting. For example, in the framework's `messages/en.yml`:
 
    ```yaml
-   command.error.op_required: "<red>Only server operators can use this command.</red>"
+   ul.reload.not_found: "<red>No loaded module or connected plugin named <module>.</red>"
    ```
 
 3. After editing framework messages or changing the language settings, run `/ul reload`. For a specific module's override, run `/ul reload <module>`. Unchanged entries still use the bundled translations.
+
+To check the example, run `/ul reload` and then `/ul reload MissingModule` as an operator whose message language is English. Choose a different name if `MissingModule` is already in use. The reply should show the new wording with the name you entered.
 
 ## Migrating from 6.x
 

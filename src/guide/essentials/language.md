@@ -24,10 +24,12 @@ fallback-language: zh
 2. 为要修改的语言创建 UTF-8 编码的 `.yml` 文件，例如 `zh.yml`。只填写要覆盖的键，保留原文中的占位符，并使用 MiniMessage 标签设置格式。例如，在框架的 `messages/zh.yml` 中填写：
 
    ```yaml
-   command.error.op_required: "<red>只有服务器管理员可以使用此命令。</red>"
+   ul.reload.not_found: "<red>没有名为 <module> 的已加载模块或已连接插件。</red>"
    ```
 
 3. 修改框架消息或语言设置后，执行 `/ul reload`。修改指定模块的覆盖文件后，执行 `/ul reload <模块名>`。未修改的条目仍使用内置翻译。
+
+要验证示例，请使用消息语言为中文的 OP 账户先执行 `/ul reload`，再执行 `/ul reload MissingModule`。如果 `MissingModule` 已被占用，请换一个未使用的名称。回复应显示新的措辞及你输入的名称。
 
 ## 从 6.x 迁移
 
