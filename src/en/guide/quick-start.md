@@ -11,6 +11,8 @@ This guide will help you install and configure UltiTools in 5 minutes.
 - [Paper 26.3 build 258](https://papermc.io/downloads/paper) and Java 25. UltiTools 7.7.1 targets this exact combination.
 - Plain Spigot is unsupported. For older Paper and Java versions, see [Compatibility](/en/guide/compatibility).
 
+Need a server? Follow the [Paper setup guide](/en/guide/paper-server).
+
 ::: tip Optional Dependencies
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) — Economy and permissions API (required by UltiEconomy, UltiKits, etc.)
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — Placeholder variables (required by UltiSideBar, etc.)

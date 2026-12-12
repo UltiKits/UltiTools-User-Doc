@@ -11,6 +11,8 @@ footer: false
 - [Paper 26.3 build 258](https://papermc.io/downloads/paper) 和 Java 25。这是 UltiTools 7.7.1 的指定组合。
 - 纯 Spigot 不受支持。较旧的 Paper 和 Java 版本请参阅[兼容性](/guide/compatibility)。
 
+还没有服务器？请参阅 [Paper 搭建指南](/guide/paper-server)。
+
 ::: tip 可选前置插件
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) — 经济系统和权限前置（UltiEconomy、UltiKits 等模块需要）
 - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — 变量占位符（UltiSideBar 等模块需要）
