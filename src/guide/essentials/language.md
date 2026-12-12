@@ -20,7 +20,7 @@ fallback-language: zh
 | 框架 | `plugins/UltiTools/messages/<locale>.yml` |
 | 模块 | `plugins/UltiTools/pluginConfig/<module>/messages/<locale>.yml` |
 
-1. 在内置消息表中查找对应的固定键名。框架消息可查阅 `plugins/UltiTools/messages/reference/`，模块消息可查阅模块 JAR 内的 `messages/` 目录。框架会在启动时重新生成参考文件，请把修改写入上表所列的覆盖文件。
+1. 在内置消息表中查找对应的固定键名。在 UltiTools 7.7.1 中，要查找框架消息的键名，请用压缩文件工具打开 UltiTools JAR，查阅其中的 `messages/en.yml` 或 `messages/zh.yml`。模块消息可查阅模块 JAR 内的 `messages/` 目录。请把修改写入上表所列的覆盖文件。
 2. 为要修改的语言创建 UTF-8 编码的 `.yml` 文件，例如 `zh.yml`。只填写要覆盖的键，保留原文中的占位符，并使用 MiniMessage 标签设置格式。例如，在框架的 `messages/zh.yml` 中填写：
 
    ```yaml

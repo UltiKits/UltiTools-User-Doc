@@ -20,7 +20,7 @@ Use `language: auto` to follow each player's client language. The fallback is us
 | Framework | `plugins/UltiTools/messages/<locale>.yml` |
 | Module | `plugins/UltiTools/pluginConfig/<module>/messages/<locale>.yml` |
 
-1. Find the message's stable key in the bundled catalogue. For framework messages, consult `plugins/UltiTools/messages/reference/`. For modules, consult the catalogue under `messages/` inside the module JAR. The framework regenerates its reference files at startup, so put your edits in the override file above.
+1. Find the message's stable key in the bundled catalogue. For framework messages in UltiTools 7.7.1, open the UltiTools JAR as an archive and look up the key in `messages/en.yml` or `messages/zh.yml`. For modules, consult the catalogue under `messages/` inside the module JAR. Put your edits in the override file above.
 2. Create a UTF-8 `.yml` file for the locale you want to change, such as `en.yml`. Include only the keys you want to override. Copy any placeholders from the original value and use MiniMessage tags for formatting. For example, in the framework's `messages/en.yml`:
 
    ```yaml

@@ -9,8 +9,7 @@ plugins/UltiTools/
 │   ├── UltiEssentials/
 │   ├── UltiChat/
 │   └── ...
-├── messages/          框架消息覆盖文件与自动生成的参考文件
-│   └── reference/
+├── messages/          框架消息覆盖文件
 ├── sqliteDB/          SQLite 数据库文件（使用 sqlite 存储时）
 ├── backups/           UltiBackup 模块的备份文件
 ├── config.yml         核心配置文件

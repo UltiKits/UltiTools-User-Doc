@@ -9,8 +9,7 @@ plugins/UltiTools/
 │   ├── UltiEssentials/
 │   ├── UltiChat/
 │   └── ...
-├── messages/          Framework message overrides and generated reference files
-│   └── reference/
+├── messages/          Framework message overrides
 ├── sqliteDB/          SQLite database files (when using sqlite storage)
 ├── backups/           UltiBackup module backup files
 ├── config.yml         Core configuration file
