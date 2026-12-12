@@ -452,13 +452,15 @@ Players with `ultiessentials.deathpunish.bypass` permission are exempt from deat
 ### Tutorial 7: Using Chest Locks
 
 1. Look at the chest (or other container) you want to lock
-2. Type `/lock` -- the chest is now locked, only you can open it
-3. To unlock, look at the chest and type `/unlock`
+2. Type `/lock`. Placing a container leaves it unlocked. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
+3. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
 4. To view lock info, type `/unlock info`
 
 If `chestlock.admin-bypass` is set to `true`, admins can open containers locked by other players.
 
 ## Permissions
+
+Decide how to protect shared storage and public farms before granting `ultiessentials.lock` to the default group. Players in that group can claim unlocked containers, including ones placed by someone else.
 
 These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultiessentials.back`, `ultiessentials.spawn.teleport`, `ultiessentials.lobby.teleport`, `ultiessentials.wild`, `ultiessentials.home`, `ultiessentials.sethome`, `ultiessentials.delhome`, `ultiessentials.homes`, `ultiessentials.tpa`, `ultiessentials.tpahere`, `ultiessentials.tpaccept`, `ultiessentials.tpdeny`, `ultiessentials.warp.use`, `ultiessentials.warp.list`, `ultiessentials.lock`, `ultiessentials.scoreboard` as needed. For example, with LuckPerms:
 
