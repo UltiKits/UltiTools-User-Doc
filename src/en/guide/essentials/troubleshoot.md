@@ -59,6 +59,7 @@
 If the above doesn't solve your problem:
 
 1. **GitHub Issues**: [github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
+2. [Community support](/en/community)
 
 Please include:
 - Server software and version (e.g., Paper 1.21.1)

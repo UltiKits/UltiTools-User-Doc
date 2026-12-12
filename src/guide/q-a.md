@@ -58,7 +58,7 @@ Vault 是 Minecraft 服务器通用的经济和权限 API。涉及经济功能�
 ### 如何反馈问题或建议？
 
 - GitHub Issues：[github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
-- QQ 群：[点击加入](https://jq.qq.com/?_wv=1027&k=Q6f7vT3k)
+- [社区支持](/community)
 
 ### 如何支持 UltiKits？
 

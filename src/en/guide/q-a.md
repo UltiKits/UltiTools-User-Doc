@@ -58,6 +58,7 @@ Yes, UltiTools and all official modules are free and open-source.
 ### How do I report bugs or suggest features?
 
 - GitHub Issues: [github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
+- [Community support](/en/community)
 
 ### How can I support UltiKits?
 

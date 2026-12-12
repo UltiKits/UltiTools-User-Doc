@@ -59,7 +59,7 @@
 如果以上方法无法解决你的问题，请通过以下方式反馈：
 
 1. **GitHub Issues**：[github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
-2. **QQ 群**：[点击加入](https://jq.qq.com/?_wv=1027&k=Q6f7vT3k)
+2. [社区支持](/community)
 
 反馈时请附上：
 - 服务端类型和版本（如 Paper 1.21.1）
