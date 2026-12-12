@@ -1,18 +1,39 @@
 # 自定义语言与国际化
 
-UltiTools 内置中英文支持，你也可以自定义语言文件。
+UltiTools 7.x 内置中英文消息。你可以用 YAML 覆盖文件修改需要调整的消息。
 
 ## 设置语言
 
-编辑 `plugins/UltiTools/config.yml`：
+在 `plugins/UltiTools/config.yml` 中设置语言。例如，将玩家语言和服务器回退语言都设为中文：
 
 ```yaml
-language: "zh"  # zh 中文, en 英文
+language: zh
+fallback-language: zh
 ```
 
-修改后执行 `/ul reload` 生效。
+使用 `language: auto` 可跟随每位玩家的客户端语言。服务器日志和缺少所请求翻译的消息使用回退语言。如果 `fallback-language` 设为自动，它会采用明确指定的 `language`；两者均为自动时，则根据服务器时区选择。修改这些设置后执行 `/ul reload`。
 
-## 自定义消息文本（6.3.0 起）
+## 自定义消息文本（7.x）
+
+| 消息来源 | 覆盖文件 |
+|---|---|
+| 框架 | `plugins/UltiTools/messages/<locale>.yml` |
+| 模块 | `plugins/UltiTools/pluginConfig/<module>/messages/<locale>.yml` |
+
+1. 在内置消息表中查找对应的固定键名。框架消息可查阅 `plugins/UltiTools/messages/reference/`，模块消息可查阅模块 JAR 内的 `messages/` 目录。框架会在启动时重新生成参考文件，请把修改写入上表所列的覆盖文件。
+2. 为要修改的语言创建 UTF-8 编码的 `.yml` 文件，例如 `zh.yml`。只填写要覆盖的键，保留原文中的占位符，并使用 MiniMessage 标签设置格式。例如，在框架的 `messages/zh.yml` 中填写：
+
+   ```yaml
+   command.error.op_required: "<red>只有服务器管理员可以使用此命令。</red>"
+   ```
+
+3. 修改框架消息或语言设置后，执行 `/ul reload`。修改指定模块的覆盖文件后，执行 `/ul reload <模块名>`。未修改的条目仍使用内置翻译。
+
+## 从 6.x 迁移
+
+请保留旧 `lang/` 文件的副本。UltiTools 7.x 不再读取这些文件。`zh-myserver` 等旧名称仍可选中基础语言（此例为 `zh`）。请将 `language` 明确设为基础语言，并在新的覆盖文件中重新编写每条修改。查找当前的点分键名，将消息值改写为 MiniMessage 格式，并保留所需的命名占位符。仅重命名旧文件会保留原来的键名和语法。
+
+## 旧版操作（仅适用于 6.x，自 6.3.0 起）
 
 ::: warning 不要直接修改官方语言文件
 官方语言文件归 UltiTools 所有，直接修改的官方文件每次启动都会被恢复为自带版本。
