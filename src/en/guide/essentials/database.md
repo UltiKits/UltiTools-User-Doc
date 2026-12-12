@@ -63,4 +63,8 @@ For BungeeCord/Velocity proxy networks, configure all sub-servers to use the sam
 2. Configure the same MySQL connection in every sub-server's `config.yml`
 3. Restart all sub-servers
 
-Player data (homes, backups, economy, etc.) will automatically sync across all sub-servers.
+Sub-servers share the data that modules store in the same MySQL database.
+
+::: warning
+UltiBackup shares only backup metadata through MySQL. The inventory contents stay in local YAML files. With separate plugin data directories, one server cannot restore another server’s backup, and retention cleanup can remove another server’s metadata while leaving its YAML file behind. Keep both the metadata and the corresponding YAML files in your recovery copy. [UltiBackup storage details](/en/module/ultibackup#backup-storage-details)
+:::
