@@ -254,7 +254,7 @@ features:
   # ===== 箱子锁 =====
   chestlock:
     enabled: true                    # 启用箱子锁功能
-    admin-bypass: true               # Opening other players' locked containers also requires ultiessentials.lock.admin
+    admin-bypass: true               # 打开其他玩家锁定的容器还需要 ultiessentials.lock.admin 权限
 
   # ===== 死亡惩罚 =====
   deathpunish:
