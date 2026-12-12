@@ -67,7 +67,7 @@ After installation, follow these steps to get started quickly:
 | `/world create <name> <type>` | Create a new world with specified environment (NORMAL / NETHER / THE_END) | `ultiworlds.admin.create` | Player only |
 | `/world load <name>` | Load an existing but unloaded world | `ultiworlds.admin.load` | Player only |
 | `/world unload <name>` | Unload a world (players are teleported to the default world) | `ultiworlds.admin.unload` | Player only |
-| `/world delete <name>` | Delete after confirmation (irreversible) | `ultiworlds.admin.delete` | Player / server console; not RCON |
+| `/world delete <name>` | Remove from management after confirmation and keep the save on disk | `ultiworlds.admin.delete` | Player / server console; not RCON |
 | `/world setspawn` | Set the current world's spawn to your location | `ultiworlds.admin.setspawn` | Player only |
 
 ### Settings Commands
@@ -333,9 +333,9 @@ A: After editing `config/worlds.yml`, run `/ul reload` to hot-reload most settin
 
 A: Use the standard Bukkit permission system; we recommend LuckPerms. The basic permission `ultiworlds.use` should be given to all players. Admin commands require OP by default. To control per-world access, set `tp_to_world.permission_per_world: true` in the config, then assign `ultiworlds.world.<worldname>` to the appropriate groups.
 
-**Q: Can a deleted world be recovered?**
+**Q: What happens to the save after removing a world?**
 
-A: No. `/world delete` unloads the world and then recursively deletes all files in the world folder. This is irreversible. Please confirm or make a backup before deleting. Worlds listed in `protected_worlds` cannot be deleted.
+A: `/world delete` saves and unloads the world, then removes it from the startup world list and removes its saved UltiWorlds settings. The save stays in its existing directory, whose path appears in the success message in the server log. Back up before confirming. To permanently remove the save, stop the server, verify the directory and your backup, then delete the directory manually. The default world and worlds listed in `protected_worlds` are protected from this command.
 
 **Q: What happens to existing items when inventory isolation is enabled?**
 
@@ -361,13 +361,13 @@ The eight unused keys are `gui_title`, `messages.world_teleport`, `messages.worl
 
 ### Deletion Confirmation, Console and Panel
 
-Back up first, then run `/world delete myworld` only for an unprotected world you intend to remove. Players receive a 30-second confirmation window. Only its own green `OK` deletes; red `Cancel` or closing does not. Confirmation rechecks permission, the default world and `protected_worlds`. Closing, expiry or this module starting another deletion of that name invalidates the old confirmation. Deletion is irreversible; confirmation is not a backup.
+Back up first, then run `/world delete myworld` only for an unprotected world you intend to remove. Players receive a 30-second confirmation window. Use its green `OK` button to confirm. The red `Cancel` button or closing the window cancels the request. Confirmation rechecks permission, the default world and `protected_worlds`. Closing, expiry or this module starting another deletion of that name invalidates the old confirmation. A successful confirmation removes the world from management and leaves its save on disk.
 
 The server console can now delete too: the first `world delete myworld` only prompts, and the same spelling and case repeated within 30 seconds confirms. An expired repeat becomes a new request. RCON and command blocks are refused; other `/world` subcommands stay player-only. All commands actually executed as the server console share the `CONSOLE` identity. The console, UltiPanel, scheduled commands, menus, kits, mail and post-teleport commands can therefore complete one another's two-step confirmation.
 
 After UltiPanel accepts dispatch, `data.output` says `Command dispatched to the server console. Its output appears in the server log stream.` This proves dispatch only. Read confirmation prompts, outcomes and refusals in the server log, or the panel log view with streaming enabled. **Never configure `world delete` as a post-teleport command**: two players teleporting within 30 seconds, or one teleport plus another console dispatch, may delete the world without prompting those players. Thus `ultiworlds.admin.settings` is effectively enough to delete an unprotected world through these commands; grant it only to trusted admins.
 
-The default world and `protected_worlds` match ignoring case. Deletion uses the world's real folder name; a symbolic link is removed without following its target. Incomplete deletion keeps settings and warns. Confirmation does not recognize external delete-and-recreate: another plugin or hand replacement under the same name within 30 seconds can make the old confirmation delete the new world. Do not replace worlds externally while a confirmation is pending.
+The default world and `protected_worlds` match ignoring case. Check the success message in the server log for the retained save directory before reusing a world name. Confirmation does not recognize external delete-and-recreate: another plugin or hand replacement under the same name within 30 seconds can make the old confirmation delete the new world. Do not replace worlds externally while a confirmation is pending.
 
 ### Loading Existing Maps and Known Limitations
 
