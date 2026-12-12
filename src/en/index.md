@@ -28,7 +28,7 @@ features:
     details: Essentials, multi-world, chat, menus, kits, trading, economy, fake player bots, and more.
   - icon: 🛡️
     title: Stable & Reliable
-    details: Optimized for Paper 1.21+, battle-tested on real servers. Completely free and open-source.
+    details: UltiTools 7.7.1 targets Paper 26.3 build 258 with Java 25. Plain Spigot is unsupported.
   - icon: 📦
     title: Data Sync
     details: JSON/SQLite/MySQL storage backends with panel integration for multi-server synchronization.

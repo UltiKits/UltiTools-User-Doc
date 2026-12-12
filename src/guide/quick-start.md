@@ -8,8 +8,8 @@ footer: false
 
 ## 前置条件
 
-- Paper 1.21+ 服务端（[下载 Paper](https://papermc.io/downloads)）
-- Java 21
+- [Paper 26.3 build 258](https://papermc.io/downloads/paper) 和 Java 25。这是 UltiTools 7.7.1 的指定组合。
+- 纯 Spigot 不受支持。较旧的 Paper 和 Java 版本请参阅[兼容性](/guide/compatibility)。
 
 ::: tip 可选前置插件
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) — 经济系统和权限前置（UltiEconomy、UltiKits 等模块需要）
@@ -21,7 +21,7 @@ footer: false
 
 ### 1. 下载 UltiTools
 
-从 [GitHub Releases](https://github.com/UltiKits/UltiTools-Reborn/releases) 下载最新版本的 UltiTools JAR 文件。
+从 [7.7.1 发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1)下载 UltiTools JAR 文件。
 
 ### 2. 安装插件
 

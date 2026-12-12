@@ -8,8 +8,8 @@ This guide will help you install and configure UltiTools in 5 minutes.
 
 ## Prerequisites
 
-- Paper 1.21+ server ([Download Paper](https://papermc.io/downloads))
-- Java 21
+- [Paper 26.3 build 258](https://papermc.io/downloads/paper) and Java 25. UltiTools 7.7.1 targets this exact combination.
+- Plain Spigot is unsupported. For older Paper and Java versions, see [Compatibility](/en/guide/compatibility).
 
 ::: tip Optional Dependencies
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) — Economy and permissions API (required by UltiEconomy, UltiKits, etc.)
@@ -21,7 +21,7 @@ This guide will help you install and configure UltiTools in 5 minutes.
 
 ### 1. Download UltiTools
 
-Download the latest UltiTools JAR from [GitHub Releases](https://github.com/UltiKits/UltiTools-Reborn/releases).
+Download the UltiTools JAR from the [7.7.1 release](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1).
 
 ### 2. Install the Plugin
 

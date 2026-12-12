@@ -8,7 +8,7 @@ UltiTools is a modular plugin framework for Minecraft Paper servers.
 
 ## What is UltiTools?
 
-First released in 2020 and now at v6.2.x, UltiTools uses a **core + modules** architecture: the core framework handles module loading, data storage, and configuration, while all features (essentials, chat, menus, economy, etc.) are provided as independent modules that you install on demand.
+First released in 2020 and now at 7.7.1, UltiTools uses a **core + modules** architecture: the core framework handles module loading, data storage, and configuration, while all features (essentials, chat, menus, economy, etc.) are provided as independent modules that you install on demand.
 
 ## Features
 
@@ -23,10 +23,12 @@ First released in 2020 and now at v6.2.x, UltiTools uses a **core + modules** ar
 
 | Requirement | Details |
 |-------------|---------|
-| Minecraft Version | 1.21 or higher |
-| Server Software | Paper (recommended) or Paper forks |
-| Java Version | Java 21 |
+| Minecraft Version | 26.3 |
+| Server Software | Paper 26.3 build 258 (exact target for 7.7.1) |
+| Java Version | Java 25 |
 | Optional Dependencies | Vault, PlaceholderAPI, LuckPerms |
+
+Plain Spigot is unsupported. For older releases, see [Compatibility](/en/guide/compatibility).
 
 ## Quick Links
 
