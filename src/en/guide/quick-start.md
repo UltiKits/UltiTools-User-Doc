@@ -62,7 +62,7 @@ datasource:
 language: "en"
 ```
 
-Run `/ul reload` after changing the configuration.
+Restart the server after changing `datasource.type`. For language changes, run `/ul reload`.
 
 ## Common Commands
 

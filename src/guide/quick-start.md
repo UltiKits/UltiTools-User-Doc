@@ -62,7 +62,7 @@ datasource:
 language: "zh"
 ```
 
-修改配置后执行 `/ul reload` 使配置生效。
+修改 `datasource.type` 后，重启服务器。修改语言后，执行 `/ul reload`。
 
 ## 常用命令
 
