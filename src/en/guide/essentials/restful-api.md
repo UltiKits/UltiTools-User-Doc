@@ -23,6 +23,10 @@ To connect your Minecraft server to the panel, run this in the **server console*
 ulticloud login
 ```
 
+::: warning
+Once the linked server connects, it sends console logs to the panel by default, even when nobody is viewing the console. Set `ultipanel.capabilities.logs` to `false` in `config.yml` to disable forwarding before approving the link. See the [configuration reference](./config#configuration-reference) for what logs can contain and how to control player events and error reports separately.
+:::
+
 Open the printed magic link in your browser, sign in with your UltiKits account and approve the server link. Use `ulticloud status` to check the link state and `ulticloud logout` to remove it. Credentials are stored in `.ultikits/credentials.json` under the server root. Do not edit or share that file; do not put your account password in `config.yml`.
 
 See [Account Binding](/en/guide/essentials/account-bind).
