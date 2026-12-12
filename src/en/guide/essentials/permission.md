@@ -11,15 +11,10 @@ UltiTools admin commands require OP permission:
 
 ## Module Permissions
 
-Each module defines its own permission nodes. See individual module documentation for details. Common permission format:
+Use the permission nodes listed in each module's documentation. For example, [UltiEssentials](/en/module/ultiessentials) checks these nodes:
 
-```
-ultikits.modulename.feature
-```
-
-Examples:
-- `ultikits.essentials.home` — Use /home command
-- `ultikits.essentials.tpa` — Use /tpa command
+- `ultiessentials.home` — Use `/home`
+- `ultiessentials.tpa` — Use `/tpa <player>`
 
 ## Using LuckPerms
 
@@ -28,13 +23,15 @@ UltiTools has official [LuckPerms](https://luckperms.net/) support.
 ### Set Permissions
 
 ```
-/lp user <player> permission set ultikits.essentials.home true
+/lp user <player> permission set ultiessentials.home true
+/lp user <player> permission set ultiessentials.tpa true
 ```
 
 ### Set Group Permissions
 
 ```
-/lp group default permission set ultikits.essentials.home true
+/lp group default permission set ultiessentials.home true
+/lp group default permission set ultiessentials.tpa true
 ```
 
 ### View Permissions
@@ -49,4 +46,4 @@ The LuckPerms web editor is recommended for managing permissions visually. Visit
 
 ## Default Permissions
 
-Most module features are accessible to all players by default. Admin commands require OP permission. Check each module's documentation for specifics.
+Default access depends on the module and command. In UltiEssentials 3.0.0, both nodes above are OP-only by default. Grant the relevant node explicitly to ordinary players.
