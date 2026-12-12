@@ -349,7 +349,7 @@ tabbar:
 
 `features.wild.cooldown` defaults to 60 seconds and accepts 0-2147483647; 0 disables cooldown. A negative value refuses startup; reload keeps the running value, warns and completes the other work. Existing cooldowns keep their end time. `/wild` loads candidate chunks asynchronously, then checks safety and teleports on the main thread; its height message is the player's feet position. A player who disconnects or a search pending at unload is not teleported later. `/back` records only this module's `/home`, `/warp`, `/spawn`, `/lobby`, `/wild`, accepted teleport requests and `/back`, not vanilla `/tp` or another plugin's teleports; quitting clears it.
 
-`features.ban.broadcast-ban: false` sends the reason only to the issuer; `broadcast-unban: false` keeps the issuer's confirmation without broadcasting. `features.recall.enabled` was removed: there never was a `/recall` command. Remove that old key to silence startup and reload warnings. `/unbanip` does not exist. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
+`features.ban.broadcast-ban: false` sends the reason only to the issuer; `broadcast-unban: false` keeps the issuer's confirmation without broadcasting. In UltiEssentials 2.0.0, `/recall` and `/unbanip` are unavailable, and removing the obsolete `features.recall.enabled` key silences startup and reload warnings. In 3.0.0, both commands are available and `features.recall.enabled` defaults to `true`. To leave recall disabled in 3.0.0, keep it set to `false`. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
 
 `/setspawn` and `/setlobby` write only the six coordinates under their location setting, preserving every other line including hand edits. A refused write says not saved, logs the reason and restores the running location from before the command. Failed home moves, warp deletions, unbans and lock removals report failure: do not mistake that for deletion. Either half of a double chest checks the shared lock; unlock removes all its records together or leaves it locked.
 
@@ -500,7 +500,7 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.tpahere` | Send TPA-here request | OP (grant explicitly to players) |
 | `ultiessentials.tpaccept` | Accept teleport request | OP (grant explicitly to players) |
 | `ultiessentials.tpdeny` | Deny teleport request | OP (grant explicitly to players) |
-| `ultiessentials.recall.other` | Use `/recall` to summon another online player to your location. | OP |
+| `ultiessentials.recall.other` | Use `/recall` to summon another online player to your location (3.0.0). | OP |
 | `ultiessentials.warp.use` | Use warp teleport | OP (grant explicitly to players) |
 | `ultiessentials.warp.list` | View warp list | OP (grant explicitly to players) |
 | `ultiessentials.warp.set` | Create warps | OP |
@@ -518,8 +518,8 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.ban` | Permanently ban players | OP |
 | `ultiessentials.ban.temp` | Temporarily ban players | OP |
 | `ultiessentials.unban` | Unban players | OP |
-| `ultiessentials.banip` | Use `/banip` to permanently ban an IP address in UltiEssentials. | OP |
-| `ultiessentials.unbanip` | Use `/unbanip` to remove an UltiEssentials IP ban. | OP |
+| `ultiessentials.banip` | Use `/banip` to permanently ban an IP address in UltiEssentials (3.0.0). | OP |
+| `ultiessentials.unbanip` | Use `/unbanip` to remove an UltiEssentials IP ban (3.0.0). | OP |
 | `ultiessentials.banlist` | View ban list | OP |
 | `ultiessentials.invsee` | View player inventory | OP |
 | `ultiessentials.endersee` | View player ender chest | OP |
