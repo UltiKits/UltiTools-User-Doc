@@ -518,7 +518,7 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.endersee` | View player ender chest | OP |
 | `ultiessentials.armorsee` | View player equipment | OP |
 | `ultiessentials.lock` | Use chest lock | OP (grant explicitly to players) |
-| `ultiessentials.lock.admin` | Open containers locked by other players when `features.chestlock.admin-bypass` is enabled. Break their locked containers, or remove their locks with `/unlock` (also requires `ultiessentials.lock`). | OP |
+| `ultiessentials.lock.admin` | Open or break containers locked by other players when `features.chestlock.admin-bypass` is enabled. With or without the bypass setting, use `/unlock` to remove their locks if you also have `ultiessentials.lock`. | OP |
 | `ultiessentials.scoreboard` | Toggle scoreboard | OP (grant explicitly to players) |
 | `ultiessentials.whitelist.manage` | Manage whitelist | OP |
 | `ultiessentials.deathpunish.bypass` | Bypass death penalty | OP |
