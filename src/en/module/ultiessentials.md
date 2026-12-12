@@ -452,7 +452,7 @@ Players with `ultiessentials.deathpunish.bypass` permission are exempt from deat
 ### Tutorial 7: Using Chest Locks
 
 1. Look at the chest (or other container) you want to lock
-2. Type `/lock`. Placing a container leaves it unlocked. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
+2. Type `/lock`. Placing a container does not automatically create a lock or make you its owner. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
 3. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
 4. To view lock info, type `/unlock info`
 

@@ -452,7 +452,7 @@ features:
 ### 教程七：使用箱子锁
 
 1. 看向你想要锁定的箱子（或其他容器）
-2. 输入 `/lock`。放置容器时，容器不会自动上锁。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
+2. 输入 `/lock`。放置容器本身不会创建锁，也不会让你成为锁的所有者。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
 3. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
 4. 要查看锁定信息，输入 `/unlock info`
 
