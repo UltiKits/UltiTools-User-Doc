@@ -212,24 +212,24 @@ Save the file and run `/recipe reload`, then arrange in the crafting table:
 
 This crafts the "Holy Sword".
 
-### Tutorial 2: Creating a Compressed Iron Block Recipe
+### Tutorial 2: Unpacking Two Iron Blocks
 
-Craft 9 iron blocks from 9 iron ingots (a compression recipe):
+Place two iron blocks vertically to craft 18 iron ingots, the same total as unpacking each block separately.
 
 ```yaml
-  compressed_iron:
+  unpack_iron_blocks:
     output:
-      material: IRON_BLOCK
-      amount: 9
+      material: IRON_INGOT
+      amount: 18
     shape:
-      - "III"
-      - "III"
-      - "III"
+      - " I "
+      - " I "
+      - "   "
     ingredients:
-      I: IRON_INGOT
+      I: IRON_BLOCK
 ```
 
-Note that this example omits `name` and `lore` in `output`, so the result is a regular iron block -- just 9 of them at once.
+On Paper, a custom recipe added at runtime takes precedence when the same crafting grid also matches a vanilla recipe. This two-block pattern keeps the vanilla one-block unpacking recipe available. If you copied the old example, remove the `compressed_iron` entry and run `/recipe reload`. Add this example only if you want the two-block recipe.
 
 ### Tutorial 3: Creating an Asymmetric Recipe
 
