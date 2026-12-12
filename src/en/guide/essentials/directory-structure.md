@@ -1,6 +1,6 @@
 # Directory Structure
 
-After installation, UltiTools creates the following directory structure under `plugins/UltiTools/`:
+On UltiTools 7.x, these paths are under `plugins/UltiTools/`:
 
 ```
 plugins/UltiTools/
@@ -9,7 +9,8 @@ plugins/UltiTools/
 │   ├── UltiEssentials/
 │   ├── UltiChat/
 │   └── ...
-├── lang/              Official language files (zh.json, en.json) and custom copies
+├── messages/          Framework message overrides and generated reference files
+│   └── reference/
 ├── sqliteDB/          SQLite database files (when using sqlite storage)
 ├── backups/           UltiBackup module backup files
 ├── config.yml         Core configuration file
@@ -31,7 +32,7 @@ Each module's configuration and data files are stored in `pluginConfig/ModuleNam
 The core configuration file. Contains settings for:
 
 - **Storage backend** (`datasource.type`): json, sqlite, or mysql
-- **Language** (`language`): `zh`, `en` or a custom name such as `en-myserver`
+- **Language** (`language`): `auto` follows each player's client language. Set `zh` or `en` to choose a fixed language. See the [language guide](/en/guide/essentials/language) for 7.x overrides and the legacy 6.x `lang/` layout.
 - **Email** (`email`): Optional SMTP service
 - **Panel** (`ultipanel`): Remote capabilities and logging; link with `ulticloud login` in the server console
 - **MySQL connection** (`mysql`): Database configuration when using MySQL

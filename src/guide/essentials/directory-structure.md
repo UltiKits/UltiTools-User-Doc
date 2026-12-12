@@ -1,6 +1,6 @@
 # 目录结构
 
-UltiTools 安装后，会在 `plugins/UltiTools/` 下生成以下目录结构：
+UltiTools 7.x 的这些路径位于 `plugins/UltiTools/` 下：
 
 ```
 plugins/UltiTools/
@@ -9,7 +9,8 @@ plugins/UltiTools/
 │   ├── UltiEssentials/
 │   ├── UltiChat/
 │   └── ...
-├── lang/              官方语言文件（zh.json、en.json）及自定义副本
+├── messages/          框架消息覆盖文件与自动生成的参考文件
+│   └── reference/
 ├── sqliteDB/          SQLite 数据库文件（使用 sqlite 存储时）
 ├── backups/           UltiBackup 模块的备份文件
 ├── config.yml         核心配置文件
@@ -31,7 +32,7 @@ plugins/UltiTools/
 UltiTools 的核心配置文件，包含以下设置：
 
 - **数据存储方式**（`datasource.type`）：json、sqlite 或 mysql
-- **语言**（`language`）：`zh`、`en` 或 `zh-myserver` 等自定义名称
+- **语言**（`language`）：`auto` 跟随每位玩家的客户端语言。设为 `zh` 或 `en` 可固定语言。7.x 覆盖文件与 6.x 的旧版 `lang/` 目录见[语言指南](/guide/essentials/language)。
 - **邮件**（`email`）：可选的 SMTP 服务
 - **面板**（`ultipanel`）：远程能力与日志；在服务器控制台执行 `ulticloud login` 绑定
 - **MySQL 连接**（`mysql`）：使用 MySQL 存储时的数据库配置
