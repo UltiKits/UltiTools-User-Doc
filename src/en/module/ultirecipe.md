@@ -308,7 +308,7 @@ A: If the `output` material name is invalid, the entire recipe is skipped and a 
 
 ### Q: Can I create shapeless recipes?
 
-A: The current version only supports shaped recipes, meaning materials must be placed in the exact positions defined by `shape`. Shapeless recipes are not supported at this time.
+A: The current version only supports shaped recipes. The ingredients must follow the relative arrangement defined by `shape`. On Paper, you can also mirror the pattern left to right or shift the whole pattern anywhere it fits in the crafting grid. Shapeless recipes are not supported at this time.
 
 ### Q: Are there restrictions on recipe names?
 
