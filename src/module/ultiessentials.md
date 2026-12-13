@@ -452,13 +452,15 @@ features:
 ### 教程七：使用箱子锁
 
 1. 看向你想要锁定的箱子（或其他容器）
-2. 输入 `/lock` -- 箱子被锁定，只有你能打开
-3. 要解锁，看向箱子输入 `/unlock`
+2. 输入 `/lock`。放置容器本身不会创建锁，也不会让你成为锁的所有者。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
+3. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
 4. 要查看锁定信息，输入 `/unlock info`
 
 管理员如果设置了 `chestlock.admin-bypass: true`，则可以打开被其他玩家锁定的容器。
 
 ## 权限节点
+
+在向默认玩家组授予 `ultiessentials.lock` 权限前，请先确定如何保护共享仓库和公共农场。该组的玩家可以给未上锁的容器上锁并成为锁的所有者，包括其他人放置的容器。
 
 这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultiessentials.back`、`ultiessentials.spawn.teleport`、`ultiessentials.lobby.teleport`、`ultiessentials.wild`、`ultiessentials.home`、`ultiessentials.sethome`、`ultiessentials.delhome`、`ultiessentials.homes`、`ultiessentials.tpa`、`ultiessentials.tpahere`、`ultiessentials.tpaccept`、`ultiessentials.tpdeny`、`ultiessentials.warp.use`、`ultiessentials.warp.list`、`ultiessentials.lock`、`ultiessentials.scoreboard`。例如用 LuckPerms 给默认玩家组授权：
 
