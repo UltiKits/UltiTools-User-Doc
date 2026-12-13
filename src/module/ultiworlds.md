@@ -421,7 +421,7 @@ UltiPanel 成功分派时 `data.output` 是 `Command dispatched to the server co
   `/upm update` 会包含本模块；此前会跳过它。此前发布、不带该标识的模块 jar 不能作为本版本的更新来源。
 
 - `/world delete <名称>` 现在会在删除前先询问。它在原有检查（权限、该名称的世界存在、不是默认世界、
-  不在 `protected_worlds` 中）之后，不再立即删除，而是打开标题为"Confirm Delete: &lt;名称&gt;"的确认窗口；
+  不在 `protected_worlds` 中）之后，不再立即删除，而是打开标题为"确认删除: &lt;名称&gt;"的确认窗口；
   只有点击窗口中绿色的 `OK` 按钮才会删除世界。点击红色的 `Cancel` 按钮，或以其他任何方式关闭窗口，都
   不会删除任何内容。点击 `OK` 时会再次检查权限、默认世界与 `protected_worlds`，因为窗口打开期间它们可能
   发生变化；并且一个窗口最多只执行一次删除，关闭后不再执行，且只响应窗口自身 `OK` 按钮的点击（不会响应在
