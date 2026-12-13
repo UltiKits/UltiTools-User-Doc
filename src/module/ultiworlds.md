@@ -30,10 +30,10 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 1. 打开世界列表 GUI
    /world
 
-2. 创建一个新世界
+2. 创建或重新打开一个世界
    /world create myworld
 
-3. 传送到新世界
+3. 传送到该世界
    /world tp myworld
 
 4. 设置世界出生点
@@ -63,8 +63,8 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
 | `/world wizard` | 启动交互式世界创建向导 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称>` | 创建主世界环境的新世界 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称> <类型>` | 创建指定环境类型的新世界（NORMAL / NETHER / THE_END） | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称>` | 创建主世界（NORMAL），或在 3.0.0 中重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或在 3.0.0 中重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
 | `/world load <名称>` | 加载一个已存在但未加载的世界 | `ultiworlds.admin.load` | 仅玩家 |
 | `/world unload <名称>` | 卸载世界（玩家会被传送到主世界） | `ultiworlds.admin.unload` | 仅玩家 |
 | `/world delete <名称>` | 确认后，3.0.0 从管理中移除世界并保留存档；2.0.0 永久删除存档。 | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
@@ -365,7 +365,7 @@ A: 世界描述支持颜色代码（使用 `&` 前缀，如 `&a` 为绿色）和
 确认前请检查已安装的 UltiWorlds 版本。此命令在 2.0.0 中会永久删除世界存档，在 3.0.0 中会将存档保留在磁盘上。
 :::
 
-先备份，再对确认要删的、未受保护的世界执行 `/world delete myworld`。玩家会看到有效期 30 秒的确认窗口；点击该窗口的绿色 `OK` 按钮确认，点击红色 `Cancel` 或关闭窗口会取消请求。确认会重查权限、默认世界和 `protected_worlds`，关闭、过期或期间本模块已开始过该世界的删除，都会使旧确认不可用。在 3.0.0 中，确认成功后世界会从管理中移除，存档仍保留在磁盘上。
+先备份，再对确认要删的、未受保护的世界执行 `/world delete myworld`。玩家会看到有效期 30 秒的确认窗口；点击该窗口的绿色 `OK` 按钮确认，点击红色 `取消` 或关闭窗口会取消请求。确认会重查权限、默认世界和 `protected_worlds`，关闭、过期或期间本模块已开始过该世界的删除，都会使旧确认不可用。在 3.0.0 中，确认成功后世界会从管理中移除，存档仍保留在磁盘上。
 
 服务器控制台现在也可删除：第一次 `world delete myworld` 只给提示，30 秒内按完全相同的拼写和大小写再次发送才确认；过期会成为新请求。RCON、命令方块不支持；其余 `/world` 子命令仍仅玩家。所有真正以服务器控制台身份执行的命令共用 `CONSOLE` 身份，因此控制台、UltiPanel、定时任务、菜单、礼包、邮件和传送后命令可以互相完成这两次确认。
 
@@ -422,7 +422,7 @@ UltiPanel 成功分派时 `data.output` 是 `Command dispatched to the server co
 
 - `/world delete <名称>` 现在会在删除前先询问。它在原有检查（权限、该名称的世界存在、不是默认世界、
   不在 `protected_worlds` 中）之后，不再立即删除，而是打开标题为"确认删除: &lt;名称&gt;"的确认窗口；
-  只有点击窗口中绿色的 `OK` 按钮才会删除世界。点击红色的 `Cancel` 按钮，或以其他任何方式关闭窗口，都
+  只有点击窗口中绿色的 `OK` 按钮才会删除世界。点击红色的 `取消` 按钮，或以其他任何方式关闭窗口，都
   不会删除任何内容。点击 `OK` 时会再次检查权限、默认世界与 `protected_worlds`，因为窗口打开期间它们可能
   发生变化；并且一个窗口最多只执行一次删除，关闭后不再执行，且只响应窗口自身 `OK` 按钮的点击（不会响应在
   自己背包同一格位的点击）。窗口有效期为 30 秒，与控制台确认使用相同的时限和时钟：超过后点击 `OK` 不会删除
@@ -430,7 +430,7 @@ UltiPanel 成功分派时 `data.output` 是 `Command dispatched to the server co
   聊天提示也随之改变：原来的"正在删除世界……"、"世界已删除"、
   "删除世界失败"三行（`world.delete.deleting`、`world.delete.success`、`world.delete.failed`）不再发送给玩家；
   改由窗口发送"世界 &lt;名称&gt; 已删除"或"删除世界 &lt;名称&gt; 失败"（`command.delete.success`、
-  `command.delete.failed`），点击 `Cancel` 时发送"已取消删除操作"（`command.delete.cancelled`）。如果你为玩家
+  `command.delete.failed`），点击 `取消` 时发送"已取消删除操作"（`command.delete.cancelled`）。如果你为玩家
   自定义过旧的三行文本，请把文本迁移到自定义语言文件的新键上，而不是官方的 `lang/*.yml`：在同一 `lang/` 目录中把
   官方文件复制为以其语言代码加连字符开头的文件（例如 `lang/zh-myserver.yml`），并在 `plugins/UltiTools/config.yml`
   中设置 `language: zh-myserver`。在官方文件中做过的修改不会保留：升级后的首次启动会恢复该文件，并把原文件保留为

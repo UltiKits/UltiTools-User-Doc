@@ -30,10 +30,10 @@ After installation, follow these steps to get started quickly:
 1. Open the world list GUI
    /world
 
-2. Create a new world
+2. Create or reopen a world
    /world create myworld
 
-3. Teleport to the new world
+3. Teleport to that world
    /world tp myworld
 
 4. Set the world spawn point
@@ -63,8 +63,8 @@ After installation, follow these steps to get started quickly:
 | Command | Description | Permission | Executor |
 |---------|-------------|------------|----------|
 | `/world wizard` | Start interactive world creation wizard | `ultiworlds.admin.create` | Player only |
-| `/world create <name>` | Create a new world with Normal environment | `ultiworlds.admin.create` | Player only |
-| `/world create <name> <type>` | Create a new world with specified environment (NORMAL / NETHER / THE_END) | `ultiworlds.admin.create` | Player only |
+| `/world create <name>` | Create a NORMAL world or, in 3.0.0, reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
+| `/world create <name> <type>` | Create a world in the chosen environment (NORMAL / NETHER / THE_END) or, in 3.0.0, reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
 | `/world load <name>` | Load an existing but unloaded world | `ultiworlds.admin.load` | Player only |
 | `/world unload <name>` | Unload a world (players are teleported to the default world) | `ultiworlds.admin.unload` | Player only |
 | `/world delete <name>` | After confirmation, 3.0.0 removes the world from management and keeps the save. 2.0.0 permanently deletes the save. | `ultiworlds.admin.delete` | Player / server console; not RCON |
