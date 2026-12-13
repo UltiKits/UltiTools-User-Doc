@@ -520,6 +520,7 @@ features:
 | `ultiessentials.endersee` | 查看玩家末影箱 | OP |
 | `ultiessentials.armorsee` | 查看玩家装备 | OP |
 | `ultiessentials.lock` | 使用箱子锁 | OP（需显式授权普通玩家） |
+| `ultiessentials.lock.admin` | 启用 `features.chestlock.admin-bypass` 时，可打开或破坏其他玩家锁定的容器。无论是否启用此设置，只要同时拥有 `ultiessentials.lock` 权限，就可以用 `/unlock` 解除这些锁。 | OP |
 | `ultiessentials.scoreboard` | 切换计分板 | OP（需显式授权普通玩家） |
 | `ultiessentials.whitelist.manage` | 管理白名单 | OP |
 | `ultiessentials.deathpunish.bypass` | 绕过死亡惩罚 | OP |
