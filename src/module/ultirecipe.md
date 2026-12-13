@@ -212,24 +212,24 @@ recipes:
 
 即可合成「神圣之剑」。
 
-### 教程二：创建压缩铁块配方
+### 教程二：拆解两个铁块
 
-用 9 个铁锭合成 9 个铁块（相当于压缩）：
+将两个铁块竖直摆放，可合成 18 个铁锭，与分别拆解两个铁块的总产量相同。
 
 ```yaml
-  compressed_iron:
+  unpack_iron_blocks:
     output:
-      material: IRON_BLOCK
-      amount: 9
+      material: IRON_INGOT
+      amount: 18
     shape:
-      - "III"
-      - "III"
-      - "III"
+      - " I "
+      - " I "
+      - "   "
     ingredients:
-      I: IRON_INGOT
+      I: IRON_BLOCK
 ```
 
-注意这个例子中 `output` 没有设置 `name` 和 `lore`，产出的就是普通的铁块，只是数量为 9 个。
+在 Paper 上，如果同一个合成网格也匹配原版配方，运行时添加的自定义配方会优先生效。这个双铁块图案保留了原版的单铁块拆解配方。如果你复制过旧示例，请删除 `compressed_iron` 条目并执行 `/recipe reload`。如需双铁块配方，再添加本示例。
 
 ### 教程三：创建不对称配方
 
@@ -308,7 +308,7 @@ A: 如果 `output` 中的材料名称无效，该配方会被跳过并在控制�
 
 ### Q: 可以创建无序配方（Shapeless Recipe）吗？
 
-A: 当前版本仅支持有序配方（Shaped Recipe），即材料在工作台中的位置必须与 `shape` 定义一致。暂不支持无序配方。
+A: 当前版本仅支持有序配方（Shaped Recipe）。材料的相对位置必须符合 `shape` 定义的图案。在 Paper 上，也可以左右镜像摆放，或在图案放得下的情况下，将整个图案移到合成网格中的任意位置。暂不支持无序配方。
 
 ### Q: 配方名称有什么限制？
 

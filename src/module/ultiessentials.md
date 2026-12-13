@@ -254,7 +254,7 @@ features:
   # ===== 箱子锁 =====
   chestlock:
     enabled: true                    # 启用箱子锁功能
-    admin-bypass: true               # 管理员可以绕过锁定
+    admin-bypass: true               # 打开其他玩家锁定的容器还需要 ultiessentials.lock.admin 权限
 
   # ===== 死亡惩罚 =====
   deathpunish:
@@ -349,7 +349,7 @@ tabbar:
 
 `features.wild.cooldown` 默认 60 秒，范围 0-2147483647，0 不冷却；负数在启动时拒绝模块，重载时保留运行值并警告，其余重载继续。已开始的冷却保持原结束时间。`/wild` 异步加载候选区块，完成后安全检查与传送在主线程进行，提示高度是玩家脚的位置；离线或卸载后不会补传送。`/back` 只记录本模块的 `/home`、`/warp`、`/spawn`、`/lobby`、`/wild`、接受的传送请求及 `/back`；不记录原版 `/tp` 或其他插件传送，退出即清除。
 
-`features.ban.broadcast-ban: false` 将封禁原因只发给执行者，`broadcast-unban: false` 仍给执行者确认但不广播。`features.recall.enabled` 已删除：模块从未提供 `/recall`，删除旧文件中该键可以消除启动及重载警告。`/unbanip` 不存在，请勿用它解除本模块封禁。传送请求任一方离线即无提示地清除，之后 `/tpaccept`、`/tpdeny` 报告无待处理请求；隐身对后加入者也生效，不能看见隐身者的人无法用传送请求或封禁补全发现他们，已隐身者即使关闭功能也能解除隐身。
+`features.ban.broadcast-ban: false` 将封禁原因只发给执行者，`broadcast-unban: false` 仍给执行者确认但不广播。在 UltiEssentials 2.0.0 中，无法使用 `/recall` 和 `/unbanip`，删除已废弃的 `features.recall.enabled` 配置项可消除启动和重载警告。在 3.0.0 中，这两个命令均可使用，且 `features.recall.enabled` 的默认值为 `true`。如果要在 3.0.0 中保持召回关闭，请将该设置保留为 `false`。传送请求任一方离线即无提示地清除，之后 `/tpaccept`、`/tpdeny` 报告无待处理请求；隐身对后加入者也生效，不能看见隐身者的人无法用传送请求或封禁补全发现他们，已隐身者即使关闭功能也能解除隐身。
 
 `/setspawn`、`/setlobby` 只写所属 location 下的六个坐标项，其他行包括手改内容不变；写入被拒绝会提示未保存、记录原因并恢复命令前的运行坐标。移动家、删除地标、解封或拆锁失败会如实提示，不要把失败当作已删除；大箱子两半共同检查锁，解锁要么全部成功，要么仍保持锁定。
 
@@ -452,13 +452,15 @@ features:
 ### 教程七：使用箱子锁
 
 1. 看向你想要锁定的箱子（或其他容器）
-2. 输入 `/lock` -- 箱子被锁定，只有你能打开
-3. 要解锁，看向箱子输入 `/unlock`
+2. 输入 `/lock`。放置容器本身不会创建锁，也不会让你成为锁的所有者。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
+3. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
 4. 要查看锁定信息，输入 `/unlock info`
 
-管理员如果设置了 `chestlock.admin-bypass: true`，则可以打开被其他玩家锁定的容器。
+要让管理员打开其他玩家锁定的容器，请将 `features.chestlock.admin-bypass` 设为 `true`，并授予该管理员 `ultiessentials.lock.admin` 权限。
 
 ## 权限节点
+
+在向默认玩家组授予 `ultiessentials.lock` 权限前，请先确定如何保护共享仓库和公共农场。该组的玩家可以给未上锁的容器上锁并成为锁的所有者，包括其他人放置的容器。
 
 这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultiessentials.back`、`ultiessentials.spawn.teleport`、`ultiessentials.lobby.teleport`、`ultiessentials.wild`、`ultiessentials.home`、`ultiessentials.sethome`、`ultiessentials.delhome`、`ultiessentials.homes`、`ultiessentials.tpa`、`ultiessentials.tpahere`、`ultiessentials.tpaccept`、`ultiessentials.tpdeny`、`ultiessentials.warp.use`、`ultiessentials.warp.list`、`ultiessentials.lock`、`ultiessentials.scoreboard`。例如用 LuckPerms 给默认玩家组授权：
 
@@ -493,14 +495,19 @@ features:
 | `ultiessentials.sethome` | 设置家 | OP（需显式授权普通玩家） |
 | `ultiessentials.delhome` | 删除家 | OP（需显式授权普通玩家） |
 | `ultiessentials.homes` | 列出所有家 | OP（需显式授权普通玩家） |
+| `ultiessentials.home.max.<number>` | 将家的数量上限设为 1 到 100 之间的数值。多个数值匹配时，取最大值。 | OP |
+| `ultiessentials.home.unlimited` | 没有匹配的数字上限时，允许设置不限数量的家。 | OP |
+| `ultiessentials.home.nowarmup` | 跳过传送到家时的预热。 | OP |
 | `ultiessentials.tpa` | 发送 TPA 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpahere` | 发送 TPA-here 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpaccept` | 接受传送请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpdeny` | 拒绝传送请求 | OP（需显式授权普通玩家） |
+| `ultiessentials.recall.other` | 使用 `/recall` 将另一名在线玩家传送到你的位置（3.0.0）。 | OP |
 | `ultiessentials.warp.use` | 使用地标传送 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.list` | 查看地标列表 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.set` | 创建地标 | OP |
 | `ultiessentials.warp.delete` | 删除地标 | OP |
+| `ultiessentials.warp.nowarmup` | 跳过地标传送的预热。 | OP |
 | `ultiessentials.fly` | 切换自己的飞行模式 | OP |
 | `ultiessentials.fly.other` | 切换其他玩家飞行 | OP |
 | `ultiessentials.heal.self` | 恢复自己的生命值/饱食度 | OP |
@@ -513,11 +520,14 @@ features:
 | `ultiessentials.ban` | 永久封禁玩家 | OP |
 | `ultiessentials.ban.temp` | 临时封禁玩家 | OP |
 | `ultiessentials.unban` | 解除封禁 | OP |
+| `ultiessentials.banip` | 使用 `/banip` 在 UltiEssentials 中永久封禁 IP 地址（3.0.0）。 | OP |
+| `ultiessentials.unbanip` | 使用 `/unbanip` 解除 UltiEssentials 中的 IP 封禁（3.0.0）。 | OP |
 | `ultiessentials.banlist` | 查看封禁列表 | OP |
 | `ultiessentials.invsee` | 查看玩家背包 | OP |
 | `ultiessentials.endersee` | 查看玩家末影箱 | OP |
 | `ultiessentials.armorsee` | 查看玩家装备 | OP |
 | `ultiessentials.lock` | 使用箱子锁 | OP（需显式授权普通玩家） |
+| `ultiessentials.lock.admin` | 启用 `features.chestlock.admin-bypass` 时，可打开或破坏其他玩家锁定的容器。无论是否启用此设置，只要同时拥有 `ultiessentials.lock` 权限，就可以用 `/unlock` 解除这些锁。 | OP |
 | `ultiessentials.scoreboard` | 切换计分板 | OP（需显式授权普通玩家） |
 | `ultiessentials.whitelist.manage` | 管理白名单 | OP |
 | `ultiessentials.deathpunish.bypass` | 绕过死亡惩罚 | OP |

@@ -97,6 +97,10 @@ ultipanel:
 
 `language` also accepts a [custom language name](/en/guide/essentials/language), such as `en-myserver`. Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
 
+The linked server forwards console logs by default. Set `ultipanel.capabilities.logs` to `false` to turn off forwarding. After changing any of these reporting switches, run `/ul reload` without a module name or restart the server to apply the settings. Depending on what your server and plugins log, console lines can include player IP addresses, chat messages or command arguments. The framework masks arguments of commands registered as sensitive. Other personal information can still appear in forwarded lines.
+
+Player activity events and automatic error reports are also enabled by default. Set `ultipanel.capabilities.player-events` to `false` to disable player events, or `ultipanel.logging.error-reporting.enabled` to `false` to disable automatic error reports. Each switch controls its own type of reporting.
+
 ## Module Configuration
 
 Each module's configuration files are in `plugins/UltiTools/pluginConfig/ModuleName/`. See individual module documentation for details.

@@ -2,7 +2,7 @@
 
 多世界管理模块 -- 世界创建、传送、保护、背包隔离和精细化世界规则配置。
 
-当前模块 **2.0.0** 要求 **UltiTools-API 6.3.0 或更高版本**。新 JAR 安装与替换后完整重启；`/ul reload` 只重载配置，不加载 JAR。
+当前模块 **3.0.0** 要求 **UltiTools-API 7.1.0 或更高版本**。新 JAR 安装与替换后完整重启；`/ul reload` 只重载配置，不加载 JAR。
 
 ## 功能概述
 
@@ -18,8 +18,8 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 
 **方法二：手动安装**
 
-1. 确保服务器已安装 UltiTools-API 6.3.0 或更高版本
-2. 将 `UltiWorlds-2.0.0.jar` 放入 `plugins/UltiTools/plugins/` 目录
+1. 确保服务器已安装 UltiTools-API 7.1.0 或更高版本
+2. 将 `UltiWorlds-3.0.0.jar` 放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
 ## 快速入门
@@ -67,7 +67,7 @@ UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器�
 | `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或在 3.0.0 中重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
 | `/world load <名称>` | 加载一个已存在但未加载的世界 | `ultiworlds.admin.load` | 仅玩家 |
 | `/world unload <名称>` | 卸载世界（玩家会被传送到主世界） | `ultiworlds.admin.unload` | 仅玩家 |
-| `/world delete <名称>` | 确认后删除世界（不可撤销） | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
+| `/world delete <名称>` | 确认后，3.0.0 从管理中移除世界并保留存档；2.0.0 永久删除存档。 | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
 | `/world setspawn` | 设置当前世界的出生点为你所在位置 | `ultiworlds.admin.setspawn` | 仅玩家 |
 
 ### 设置命令
@@ -323,7 +323,7 @@ world_isolation:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools-API 版本为 6.3.0 或更高；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 完整重启了服务器。查看控制台是否有 "UltiWorlds has been enabled" 字样。
+A: 请确认以下几点：(1) UltiTools-API 版本为 7.1.0 或更高；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 完整重启了服务器。查看控制台是否有 "UltiWorlds has been enabled" 字样。
 
 **Q: 改了配置文件没效果？**
 
@@ -333,9 +333,9 @@ A: 修改 `config/worlds.yml` 后执行 `/ul reload` 即可热加载大部分配
 
 A: 使用标准 Bukkit 权限系统，推荐 LuckPerms。基础使用权限 `ultiworlds.use` 建议给所有玩家。管理员命令默认需要 OP。如果你想控制每个世界的访问权限，在配置中设置 `tp_to_world.permission_per_world: true`，然后通过 `ultiworlds.world.世界名` 来分配。
 
-**Q: 删除世界后还能恢复吗？**
+**Q: 移除世界后，存档会怎样？**
 
-A: 不能。`/world delete` 会先卸载世界，然后递归删除世界文件夹中的所有文件。这个操作不可逆，请在操作前确认或备份。受保护的世界（配置在 `protected_worlds` 中的）不能被删除。
+A: 在 2.0.0 中，`/world delete` 会永久删除存档。在 3.0.0 中，此命令会保存并卸载世界，将其从启动世界列表中移除，并删除 UltiWorlds 保存的世界设置。存档仍留在原目录，服务器日志中的成功消息会显示该路径。请在确认前备份。若要永久移除 3.0.0 保留的存档，请先停止服务器，核实目录和备份，再手动删除目录。默认世界和 `protected_worlds` 中的世界受保护，无法通过此命令移除。
 
 **Q: 背包隔离开启后已有的物品怎么办？**
 
@@ -361,13 +361,17 @@ A: 世界描述支持颜色代码（使用 `&` 前缀，如 `&a` 为绿色）和
 
 ### 删除确认、控制台与面板
 
-先备份，再对确认要删的、未受保护的世界执行 `/world delete myworld`。玩家会看到有效期 30 秒的确认窗口；只有自己的绿色 `OK` 按钮会删除，红色 `取消` 或关闭不删除。确认会重查权限、默认世界和 `protected_worlds`，关闭、过期或期间本模块已开始过该世界的删除，都会使旧确认不可用。删除不可撤销，确认不是备份。
+::: warning
+确认前请检查已安装的 UltiWorlds 版本。此命令在 2.0.0 中会永久删除世界存档，在 3.0.0 中会将存档保留在磁盘上。
+:::
+
+先备份，再对确认要删的、未受保护的世界执行 `/world delete myworld`。玩家会看到有效期 30 秒的确认窗口；点击该窗口的绿色 `OK` 按钮确认，点击红色 `取消` 或关闭窗口会取消请求。确认会重查权限、默认世界和 `protected_worlds`，关闭、过期或期间本模块已开始过该世界的删除，都会使旧确认不可用。在 3.0.0 中，确认成功后世界会从管理中移除，存档仍保留在磁盘上。
 
 服务器控制台现在也可删除：第一次 `world delete myworld` 只给提示，30 秒内按完全相同的拼写和大小写再次发送才确认；过期会成为新请求。RCON、命令方块不支持；其余 `/world` 子命令仍仅玩家。所有真正以服务器控制台身份执行的命令共用 `CONSOLE` 身份，因此控制台、UltiPanel、定时任务、菜单、礼包、邮件和传送后命令可以互相完成这两次确认。
 
 UltiPanel 成功分派时 `data.output` 是 `Command dispatched to the server console. Its output appears in the server log stream.`，只表示已分派。请在服务器日志（或开启日志流的面板日志视图）看确认提示、结果或拒绝原因。**不要把 `world delete` 配成传送后命令**：任意两名玩家在 30 秒内传送进去，或一次传送加其他控制台发送，就可能删除；传送玩家不会收到提示。因此 `ultiworlds.admin.settings` 实际上足以通过这些命令删除未受保护世界，必须仅交给可信管理员。
 
-默认世界与 `protected_worlds` 按忽略大小写保护。删除按世界实际文件夹名执行；符号链接仅删除链接本身，不跟随目标；删除不完整时保留设置并警告。确认不识别外部删掉又同名重建的世界：其他插件或手工在 30 秒内这样操作，旧确认可能作用到新世界；不要在待确认期间用外部工具换世界。
+默认世界与 `protected_worlds` 按忽略大小写保护。在 3.0.0 中，再次使用同一个世界名之前，请查看服务器日志中的成功消息，确认保留的存档目录。确认不识别外部删掉又同名重建的世界：其他插件或手工在 30 秒内这样操作，旧确认可能作用到新世界；不要在待确认期间用外部工具换世界。
 
 ### 已有地图加载与已知限制
 
@@ -417,7 +421,7 @@ UltiPanel 成功分派时 `data.output` 是 `Command dispatched to the server co
   `/upm update` 会包含本模块；此前会跳过它。此前发布、不带该标识的模块 jar 不能作为本版本的更新来源。
 
 - `/world delete <名称>` 现在会在删除前先询问。它在原有检查（权限、该名称的世界存在、不是默认世界、
-  不在 `protected_worlds` 中）之后，不再立即删除，而是打开标题为"Confirm Delete: &lt;名称&gt;"的确认窗口；
+  不在 `protected_worlds` 中）之后，不再立即删除，而是打开标题为"确认删除: &lt;名称&gt;"的确认窗口；
   只有点击窗口中绿色的 `OK` 按钮才会删除世界。点击红色的 `取消` 按钮，或以其他任何方式关闭窗口，都
   不会删除任何内容。点击 `OK` 时会再次检查权限、默认世界与 `protected_worlds`，因为窗口打开期间它们可能
   发生变化；并且一个窗口最多只执行一次删除，关闭后不再执行，且只响应窗口自身 `OK` 按钮的点击（不会响应在

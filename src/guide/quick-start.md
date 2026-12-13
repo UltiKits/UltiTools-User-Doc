@@ -62,7 +62,9 @@ datasource:
 language: "zh"
 ```
 
-修改配置后执行 `/ul reload` 使配置生效。
+修改语言设置后，执行 `/ul reload` 使其生效。修改 `datasource.type` 后，需要重启服务器才能切换存储方式。切换存储方式不会自动迁移已有数据。
+
+如果选择 MySQL，还需设置 `mysql.enable: true`，并按照[数据库指南](/guide/essentials/database)配置可用的数据库连接。
 
 ## 常用命令
 

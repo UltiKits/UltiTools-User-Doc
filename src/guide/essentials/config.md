@@ -97,6 +97,10 @@ ultipanel:
 
 `language` 也可以填写[自定义语言名称](/guide/essentials/language)，例如 `zh-myserver`。绑定面板请在服务器控制台执行 `ulticloud login`；自带配置没有 `account.username` 或 `account.password` 设置。
 
+关联后的服务器默认会转发控制台日志。将 `ultipanel.capabilities.logs` 设为 `false` 可关闭转发。修改这些上报开关后，请执行不带模块名的 `/ul reload` 或重启服务器，使设置生效。视服务器和插件的日志设置而定，控制台日志可能包含玩家 IP 地址、聊天消息或命令参数。框架会遮蔽已登记为敏感命令的参数，其他个人信息仍可能出现在转发的日志中。
+
+玩家活动事件和自动错误报告也默认开启。将 `ultipanel.capabilities.player-events` 设为 `false` 可关闭玩家事件，将 `ultipanel.logging.error-reporting.enabled` 设为 `false` 可关闭自动错误报告。每个开关只控制对应类型的上报。
+
 ## 模块配置
 
 每个模块的配置文件存放在 `plugins/UltiTools/pluginConfig/模块名/` 目录下。具体配置项请参考各模块的文档。

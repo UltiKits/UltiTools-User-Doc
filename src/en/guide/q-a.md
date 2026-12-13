@@ -19,7 +19,9 @@ See [Configuration](/en/guide/essentials/config).
 
 ### How do I switch storage backends?
 
-Edit the `datasource.type` field in `plugins/UltiTools/config.yml`. Options are `json`, `sqlite`, or `mysql`.
+Edit the `datasource.type` field in `plugins/UltiTools/config.yml`. Options are `json`, `sqlite`, or `mysql`. Restart the server to apply the storage change.
+
+If you choose MySQL, also set `mysql.enable: true` and follow the [database guide](/en/guide/essentials/database) to configure a working connection.
 
 ::: warning
 Switching storage backends does not automatically migrate data. Back up your data first.

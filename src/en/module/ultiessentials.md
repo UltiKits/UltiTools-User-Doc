@@ -254,7 +254,7 @@ features:
   # ===== Chest Lock =====
   chestlock:
     enabled: true                    # Enable chest lock feature
-    admin-bypass: true               # Admins can bypass locks
+    admin-bypass: true               # Opening other players' locked containers also requires ultiessentials.lock.admin
 
   # ===== Death Penalty =====
   deathpunish:
@@ -349,7 +349,7 @@ tabbar:
 
 `features.wild.cooldown` defaults to 60 seconds and accepts 0-2147483647; 0 disables cooldown. A negative value refuses startup; reload keeps the running value, warns and completes the other work. Existing cooldowns keep their end time. `/wild` loads candidate chunks asynchronously, then checks safety and teleports on the main thread; its height message is the player's feet position. A player who disconnects or a search pending at unload is not teleported later. `/back` records only this module's `/home`, `/warp`, `/spawn`, `/lobby`, `/wild`, accepted teleport requests and `/back`, not vanilla `/tp` or another plugin's teleports; quitting clears it.
 
-`features.ban.broadcast-ban: false` sends the reason only to the issuer; `broadcast-unban: false` keeps the issuer's confirmation without broadcasting. `features.recall.enabled` was removed: there never was a `/recall` command. Remove that old key to silence startup and reload warnings. `/unbanip` does not exist. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
+`features.ban.broadcast-ban: false` sends the reason only to the issuer; `broadcast-unban: false` keeps the issuer's confirmation without broadcasting. In UltiEssentials 2.0.0, `/recall` and `/unbanip` are unavailable, and removing the obsolete `features.recall.enabled` key silences startup and reload warnings. In 3.0.0, both commands are available and `features.recall.enabled` defaults to `true`. To leave recall disabled in 3.0.0, keep it set to `false`. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
 
 `/setspawn` and `/setlobby` write only the six coordinates under their location setting, preserving every other line including hand edits. A refused write says not saved, logs the reason and restores the running location from before the command. Failed home moves, warp deletions, unbans and lock removals report failure: do not mistake that for deletion. Either half of a double chest checks the shared lock; unlock removes all its records together or leaves it locked.
 
@@ -452,13 +452,15 @@ Players with `ultiessentials.deathpunish.bypass` permission are exempt from deat
 ### Tutorial 7: Using Chest Locks
 
 1. Look at the chest (or other container) you want to lock
-2. Type `/lock` -- the chest is now locked, only you can open it
-3. To unlock, look at the chest and type `/unlock`
+2. Type `/lock`. Placing a container does not automatically create a lock or make you its owner. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
+3. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
 4. To view lock info, type `/unlock info`
 
-If `chestlock.admin-bypass` is set to `true`, admins can open containers locked by other players.
+To let an administrator open a container locked by another player, set `features.chestlock.admin-bypass` to `true` and grant the administrator the `ultiessentials.lock.admin` permission.
 
 ## Permissions
+
+Decide how to protect shared storage and public farms before granting `ultiessentials.lock` to the default group. Players in that group can claim unlocked containers, including ones placed by someone else.
 
 These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultiessentials.back`, `ultiessentials.spawn.teleport`, `ultiessentials.lobby.teleport`, `ultiessentials.wild`, `ultiessentials.home`, `ultiessentials.sethome`, `ultiessentials.delhome`, `ultiessentials.homes`, `ultiessentials.tpa`, `ultiessentials.tpahere`, `ultiessentials.tpaccept`, `ultiessentials.tpdeny`, `ultiessentials.warp.use`, `ultiessentials.warp.list`, `ultiessentials.lock`, `ultiessentials.scoreboard` as needed. For example, with LuckPerms:
 
@@ -493,14 +495,19 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.sethome` | Set a home | OP (grant explicitly to players) |
 | `ultiessentials.delhome` | Delete a home | OP (grant explicitly to players) |
 | `ultiessentials.homes` | List all homes | OP (grant explicitly to players) |
+| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. | OP |
+| `ultiessentials.home.unlimited` | Allow unlimited homes if no numbered home limit matches. | OP |
+| `ultiessentials.home.nowarmup` | Skip the home teleport warmup. | OP |
 | `ultiessentials.tpa` | Send TPA request | OP (grant explicitly to players) |
 | `ultiessentials.tpahere` | Send TPA-here request | OP (grant explicitly to players) |
 | `ultiessentials.tpaccept` | Accept teleport request | OP (grant explicitly to players) |
 | `ultiessentials.tpdeny` | Deny teleport request | OP (grant explicitly to players) |
+| `ultiessentials.recall.other` | Use `/recall` to summon another online player to your location (3.0.0). | OP |
 | `ultiessentials.warp.use` | Use warp teleport | OP (grant explicitly to players) |
 | `ultiessentials.warp.list` | View warp list | OP (grant explicitly to players) |
 | `ultiessentials.warp.set` | Create warps | OP |
 | `ultiessentials.warp.delete` | Delete warps | OP |
+| `ultiessentials.warp.nowarmup` | Skip the warp teleport warmup. | OP |
 | `ultiessentials.fly` | Toggle own flight mode | OP |
 | `ultiessentials.fly.other` | Toggle another player's flight | OP |
 | `ultiessentials.heal.self` | Restore own health/hunger | OP |
@@ -513,11 +520,14 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.ban` | Permanently ban players | OP |
 | `ultiessentials.ban.temp` | Temporarily ban players | OP |
 | `ultiessentials.unban` | Unban players | OP |
+| `ultiessentials.banip` | Use `/banip` to permanently ban an IP address in UltiEssentials (3.0.0). | OP |
+| `ultiessentials.unbanip` | Use `/unbanip` to remove an UltiEssentials IP ban (3.0.0). | OP |
 | `ultiessentials.banlist` | View ban list | OP |
 | `ultiessentials.invsee` | View player inventory | OP |
 | `ultiessentials.endersee` | View player ender chest | OP |
 | `ultiessentials.armorsee` | View player equipment | OP |
 | `ultiessentials.lock` | Use chest lock | OP (grant explicitly to players) |
+| `ultiessentials.lock.admin` | Open or break containers locked by other players when `features.chestlock.admin-bypass` is enabled. With or without the bypass setting, use `/unlock` to remove their locks if you also have `ultiessentials.lock`. | OP |
 | `ultiessentials.scoreboard` | Toggle scoreboard | OP (grant explicitly to players) |
 | `ultiessentials.whitelist.manage` | Manage whitelist | OP |
 | `ultiessentials.deathpunish.bypass` | Bypass death penalty | OP |

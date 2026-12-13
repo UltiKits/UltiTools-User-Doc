@@ -201,6 +201,10 @@ UltiBackup uses a hot/cold data separation storage approach:
 - **Metadata** (backup time, reason, location, checksum, etc.) is stored in the database, determined by UltiTools-API's storage backend (SQLite/MySQL/JSON)
 - **Backup contents** (item data) are stored as YAML files at `plugins/UltiTools/backups/{playerUUID}_{timestamp}.yml`
 
+::: warning
+UltiBackup shares only backup metadata through MySQL. The inventory contents stay in local YAML files. With separate plugin data directories, one server cannot restore another server’s backup, and retention cleanup can remove another server’s metadata while leaving its YAML file behind. Keep both the metadata and the corresponding YAML files in your recovery copy.
+:::
+
 Each backup file starts with a SHA-256 checksum used to verify the file has not been tampered with. The file header includes the following warning:
 
 ```
@@ -246,7 +250,7 @@ Example (LuckPerms):
 
 **Q: Where are backup files stored? How do I manually back up the data?**
 
-A: Backup files (YAML format) are stored in the `plugins/UltiTools/backups/` directory. Metadata is stored in the database. To manually back up the entire system, you need to back up both the `backups/` directory and the database file.
+A: Backup files (YAML format) are stored in the `plugins/UltiTools/backups/` directory. Metadata is stored in the database. To manually back up the entire system, you need to back up both the `backups/` directory and the corresponding metadata from your storage backend.
 
 **Q: Will automatic backups affect server performance?**
 
@@ -258,7 +262,7 @@ A: The backup file (YAML file in the `backups/` directory) was manually edited o
 
 **Q: What happens when the backup limit is reached?**
 
-A: When a player's backup count exceeds the `max_backups_per_player` setting (default 10), the system automatically deletes the oldest backups. Both the database metadata and the on-disk YAML file are cleaned up.
+A: When a player's backup count exceeds the `max_backups_per_player` setting (default 10), the system automatically deletes the oldest backups. Cleanup removes the metadata first, then tries to remove the YAML file from local storage.
 
 ## Changelog
 
