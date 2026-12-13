@@ -141,7 +141,7 @@ recipes:
   #       - "&7A legendary weapon"
   #       - "&7Attack +100"
   #   shape:
-  #     - " D "
+  #     - "D  "
   #     - " D "
   #     - " S "
   #   ingredients:
@@ -194,7 +194,7 @@ Add the following under `recipes:` in `recipes.yml`:
         - "&7A legendary weapon"
         - "&dHas a chance to trigger holy light on attack"
     shape:
-      - " D "
+      - "D  "
       - " D "
       - " S "
     ingredients:
@@ -205,7 +205,7 @@ Add the following under `recipes:` in `recipes.yml`:
 Save the file and run `/recipe reload`, then arrange in the crafting table:
 
 ```
-(empty)  Diamond  (empty)
+Diamond  (empty)  (empty)
 (empty)  Diamond  (empty)
 (empty)  Stick    (empty)
 ```
