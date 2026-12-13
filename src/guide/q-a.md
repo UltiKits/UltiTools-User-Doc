@@ -19,7 +19,7 @@
 
 ### 如何切换数据存储方式？
 
-编辑 `plugins/UltiTools/config.yml` 中的 `datasource.type` 字段，可选值为 `json`、`sqlite`、`mysql`。
+编辑 `plugins/UltiTools/config.yml` 中的 `datasource.type` 字段，可选值为 `json`、`sqlite`、`mysql`。修改后需要重启服务器才能切换存储方式。
 
 ::: warning 注意
 切换存储方式不会自动迁移数据，请提前做好备份。
