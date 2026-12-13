@@ -254,7 +254,7 @@ features:
   # ===== 箱子锁 =====
   chestlock:
     enabled: true                    # 启用箱子锁功能
-    admin-bypass: true               # 管理员可以绕过锁定
+    admin-bypass: true               # 打开其他玩家锁定的容器还需要 ultiessentials.lock.admin 权限
 
   # ===== 死亡惩罚 =====
   deathpunish:
@@ -456,7 +456,7 @@ features:
 3. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
 4. 要查看锁定信息，输入 `/unlock info`
 
-管理员如果设置了 `chestlock.admin-bypass: true`，则可以打开被其他玩家锁定的容器。
+要让管理员打开其他玩家锁定的容器，请将 `features.chestlock.admin-bypass` 设为 `true`，并授予该管理员 `ultiessentials.lock.admin` 权限。
 
 ## 权限节点
 
