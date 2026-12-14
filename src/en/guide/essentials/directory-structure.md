@@ -1,20 +1,14 @@
 # Directory Structure
 
-On UltiTools 7.x, these paths are under `plugins/UltiTools/`:
+On a clean first start with UltiTools 7.7.1 and no modules, UltiTools creates its core configuration and the directory for module JARs:
 
 ```
 plugins/UltiTools/
-├── plugins/           Module JAR files
-├── pluginConfig/      Module configuration directories
-│   ├── UltiEssentials/
-│   ├── UltiChat/
-│   └── ...
-├── messages/          Framework message overrides
-├── sqliteDB/          SQLite database files (when using sqlite storage)
-├── backups/           UltiBackup module backup files
 ├── config.yml         Core configuration file
-└── ultitools.db       Main SQLite database
+└── plugins/           Module JAR directory (empty without modules)
 ```
+
+Create the framework's `messages/` directory when adding [message overrides](/en/guide/essentials/language).
 
 ## Details
 
@@ -24,7 +18,11 @@ Stores all module JAR files. Modules installed via `/upm install` are automatica
 
 ### pluginConfig/
 
-Each module's configuration and data files are stored in `pluginConfig/ModuleName/`. For example, UltiEssentials config is in `pluginConfig/UltiEssentials/`.
+When a module loads, UltiTools creates `pluginConfig/<module-name>/` as needed to write the module's configuration or bundled resources. For example, UltiEssentials uses `pluginConfig/UltiEssentials/`. A module with bundled message catalogues can also get a `messages/reference/` directory under its own module directory after it activates.
+
+### sqliteDB/
+
+With SQLite selected, UltiTools creates `sqliteDB/` when a module first requests SQLite storage. Opening the module's database creates `sqliteDB/<module-name>.db` under `plugins/UltiTools/`. Each module uses its own database file. There is no shared `ultitools.db`.
 
 ### config.yml
 

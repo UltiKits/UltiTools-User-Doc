@@ -31,7 +31,7 @@ footer: false
 2. 将 `UltiTools-x.x.x.jar` 放入服务器的 `plugins/` 文件夹
 3. 启动服务端
 
-首次启动时，UltiTools 将自动生成配置文件和目录结构。
+全新安装 UltiTools 7.7.1 后，首次启动且未安装模块时，可找到 `plugins/UltiTools/config.yml` 和空的 `plugins/UltiTools/plugins/` 目录。选用 SQLite 时，使用 SQLite 的模块在打开数据库后会将数据存储在 `plugins/UltiTools/sqliteDB/<模块名>.db` 中。其他路径的创建时机见[目录结构](/guide/essentials/directory-structure)。
 
 ### 3. 安装功能模块
 

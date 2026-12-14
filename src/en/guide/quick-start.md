@@ -31,7 +31,7 @@ Download the UltiTools JAR from the [7.7.1 release](https://github.com/UltiKits/
 2. Place `UltiTools-x.x.x.jar` in the server's `plugins/` folder
 3. Start the server
 
-UltiTools will automatically generate its configuration files and directory structure on first start.
+On a clean first start with UltiTools 7.7.1 and no modules, look for `plugins/UltiTools/config.yml` and the empty `plugins/UltiTools/plugins/` directory. With SQLite selected, a module that uses SQLite stores its data in `plugins/UltiTools/sqliteDB/<module-name>.db` once it opens the database. See [Directory Structure](/en/guide/essentials/directory-structure) for when other paths appear.
 
 ### 3. Install Modules
 
