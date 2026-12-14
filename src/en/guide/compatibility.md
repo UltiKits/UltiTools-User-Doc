@@ -2,25 +2,26 @@
 
 ## Minecraft Version
 
-UltiTools 6.2.x supports **Minecraft 1.21 and above**.
+| UltiTools | Paper | Java |
+|---|---|---|
+| [7.7.1](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1) | 26.3 build 258 (exact target) | 25 |
+| [6.3.0 (historical)](https://github.com/UltiKits/UltiTools-Reborn/blob/v6.3.0/README.md#requirements) | 1.19.2 build 163 or later per the 6.3.0 requirements | 17 for Paper 1.19.2–1.20.4, 21 from Paper 1.20.5 in the 6.3.0 release requirements |
 
-::: danger Older versions not supported
-UltiTools 6 does not support 1.20.x or below. Please upgrade to Paper 1.21+.
-:::
+If you run Paper 1.21 with Java 21, consult the 6.3.0 requirements and check your modules' own requirements. See [Upgrading to 7.x](/en/guide/upgrade) before switching release lines.
 
 ## Server Software
 
 ### Paper (Recommended)
 
-UltiTools is developed and tested for Paper 1.21+. Paper is the recommended server software.
+Use the Paper build listed for your UltiTools release.
 
 ### Paper Forks (Purpur, Folia, etc.)
 
-Paper-based forks should work in theory but are not officially tested.
+Only the listed Paper build is the target for 7.7.1.
 
 ### Spigot
 
-UltiTools uses some Paper-specific APIs (such as Adventure components). Running on vanilla Spigot may cause compatibility issues. Migrating to Paper is recommended.
+Plain Spigot is unsupported.
 
 ### Unsupported
 

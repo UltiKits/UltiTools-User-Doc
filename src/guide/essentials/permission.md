@@ -11,15 +11,10 @@ UltiTools 的管理命令需要 OP 权限：
 
 ## 模块权限
 
-每个模块定义了自己的权限节点，详见各模块文档。常见权限节点格式：
+请使用各模块文档中列出的权限节点。例如，[UltiEssentials](/module/ultiessentials) 会检查以下节点：
 
-```
-ultikits.模块名.功能名
-```
-
-例如：
-- `ultikits.essentials.home` — 使用 /home 命令
-- `ultikits.essentials.tpa` — 使用 /tpa 命令
+- `ultiessentials.home` — 使用 `/home`
+- `ultiessentials.tpa` — 使用 `/tpa <玩家>`
 
 ## 使用 LuckPerms
 
@@ -28,13 +23,15 @@ UltiTools 对 [LuckPerms](https://luckperms.net/) 有官方支持。
 ### 设置权限
 
 ```
-/lp user <玩家名> permission set ultikits.essentials.home true
+/lp user <玩家名> permission set ultiessentials.home true
+/lp user <玩家名> permission set ultiessentials.tpa true
 ```
 
 ### 按组设置权限
 
 ```
-/lp group default permission set ultikits.essentials.home true
+/lp group default permission set ultiessentials.home true
+/lp group default permission set ultiessentials.tpa true
 ```
 
 ### 查看权限
@@ -49,4 +46,4 @@ UltiTools 对 [LuckPerms](https://luckperms.net/) 有官方支持。
 
 ## 默认权限
 
-大部分模块的基础功能默认对所有玩家开放，管理命令默认需要 OP 权限。具体权限请参考各模块的文档。
+默认访问权限取决于模块和命令。在 UltiEssentials 3.0.0 中，上述两个节点默认仅 OP 拥有。请向普通玩家显式授予所需节点。

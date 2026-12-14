@@ -28,7 +28,7 @@ features:
     details: 涵盖基础指令、多世界、聊天、菜单、礼包、交易、经济、假人机器人等。
   - icon: 🛡️
     title: 稳定可靠
-    details: 专为 Paper 1.21+ 优化，经过大量服务器验证，完全免费开源。
+    details: UltiTools 7.7.1 面向 Paper 26.3 build 258 和 Java 25。纯 Spigot 不受支持。
   - icon: 📦
     title: 数据同步
     details: 支持 JSON/SQLite/MySQL 三种存储方式，配合面板实现多服同步。

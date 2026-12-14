@@ -1,18 +1,41 @@
 # Localization
 
-UltiTools has built-in Chinese and English support. You can also customize language files.
+UltiTools 7.x includes Chinese and English messages. Use a YAML override file to change the messages you need.
 
 ## Setting the Language
 
-Edit `plugins/UltiTools/config.yml`:
+Set the language in `plugins/UltiTools/config.yml`. For example, use English for players and the server fallback:
 
 ```yaml
-language: "en"  # zh for Chinese, en for English
+language: en
+fallback-language: en
 ```
 
-Run `/ul reload` to apply.
+Use `language: auto` to follow each player's client language. The fallback is used for server logs and when a requested translation is missing. If `fallback-language` is automatic, it follows an explicit `language` or uses the server's time zone when both are automatic. Run `/ul reload` after changing these settings.
 
-## Customizing Messages (from 6.3.0)
+## Customizing Messages (7.x)
+
+| Messages | Override file |
+|---|---|
+| Framework | `plugins/UltiTools/messages/<locale>.yml` |
+| Module | `plugins/UltiTools/pluginConfig/<module>/messages/<locale>.yml` |
+
+1. Find the message's stable key in the bundled catalogue. For framework messages in UltiTools 7.7.1, open the UltiTools JAR as an archive and look up the key in `messages/en.yml` or `messages/zh.yml`. For modules, consult the catalogue under `messages/` inside the module JAR. Put your edits in the override file above.
+2. Create a UTF-8 `.yml` file for the locale you want to change, such as `en.yml`. Include only the keys you want to override. Copy any placeholders from the original value and use MiniMessage tags for formatting. For example, in the framework's `messages/en.yml`:
+
+   ```yaml
+   ul.reload.not_found: "<red>No loaded module or connected plugin named <module>.</red>"
+   ```
+
+3. After editing framework messages or changing the language settings, run `/ul reload`. For a specific module's override, run `/ul reload <module>`. Unchanged entries still use the bundled translations.
+
+To check the example, run `/ul reload` and then `/ul reload MissingModule` as an operator whose message language is English. Choose a different name if `MissingModule` is already in use. The reply should show the new wording with the name you entered.
+
+## Migrating from 6.x
+
+Keep a copy of your old `lang/` files. UltiTools 7.x no longer reads them. Legacy names such as `en-myserver` can still select the base language (`en` in this example). Set `language` to the base locale explicitly and recreate each edit in its new override file. Look up the current dotted key and adapt the value to MiniMessage, including its named placeholders. Renaming the old file alone leaves its old keys and syntax unchanged.
+
+## Legacy instructions (6.x only, from 6.3.0)
 
 ::: warning Do not edit the official language files
 The official language files belong to UltiTools, and an official file edited in place is restored to the bundled version at every start.

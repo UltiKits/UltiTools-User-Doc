@@ -2,25 +2,26 @@
 
 ## Minecraft 版本
 
-UltiTools 6.2.x 支持 **Minecraft 1.21 及以上版本**。
+| UltiTools | Paper | Java |
+|---|---|---|
+| [7.7.1](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1) | 26.3 build 258（指定版本） | 25 |
+| [6.3.0（历史版本）](https://github.com/UltiKits/UltiTools-Reborn/blob/v6.3.0/README.md#requirements) | 按 6.3.0 的要求为 1.19.2 build 163 或更新版本 | 按 6.3.0 发布时的要求，Paper 1.19.2–1.20.4 使用 17，从 1.20.5 起使用 21 |
 
-::: danger 不支持旧版本
-UltiTools 6 不支持 1.20.x 及以下版本。如果你使用的是旧版本服务端，请升级到 Paper 1.21+。
-:::
+如果你使用 Paper 1.21 和 Java 21，请查阅 6.3.0 的要求，并核对各模块的要求。切换版本系列前，请阅读[升级到 7.x](/guide/upgrade)。
 
 ## 服务端
 
 ### Paper（推荐）
 
-UltiTools 专为 Paper 1.21+ 开发和测试，推荐使用 Paper 作为服务端。
+请使用与你的 UltiTools 版本对应的 Paper 构建。
 
 ### Paper 分支（Purpur、Folia 等）
 
-基于 Paper 的分支服务端理论上可以正常运行，但不在官方测试范围内。
+7.7.1 的目标仅为表中列出的 Paper 构建。
 
 ### Spigot
 
-UltiTools 使用了部分 Paper 专有 API（如 Adventure 组件），在纯 Spigot 环境下可能出现兼容性问题。建议迁移到 Paper。
+纯 Spigot 不受支持。
 
 ### 不支持的服务端
 

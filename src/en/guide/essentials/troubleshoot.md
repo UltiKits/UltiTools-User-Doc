@@ -8,9 +8,8 @@
 
 **Possible Causes:**
 - JAR file not in the correct location (should be in `plugins/`)
-- Running Spigot (or another server that is not Paper) instead of Paper: UltiTools supports Paper only
-- Server software does not meet the supported minimum (as of v6.3.0): Paper 1.19.2 (build 163 or later) or newer
-- Java version does not meet your Paper version's requirements: Java 17 for Paper 1.19.2–1.20.4, Java 21 from Paper 1.20.5
+- Plain Spigot is unsupported.
+- UltiTools 7.7.1 requires exactly Paper 26.3 build 258 with Java 25. Check the server and Java versions in use against [Compatibility](/en/guide/compatibility).
 
 **Solution:** Check `logs/latest.log` for UltiTools-related error messages.
 
@@ -60,6 +59,7 @@
 If the above doesn't solve your problem:
 
 1. **GitHub Issues**: [github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
+2. [Community support](/en/community)
 
 Please include:
 - Server software and version (e.g., Paper 1.21.1)

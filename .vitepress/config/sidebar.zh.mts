@@ -68,8 +68,8 @@ const sidebarGuideZH: DefaultTheme.SidebarItem[] = [
                 link: 'https://minecraft.fandom.com/zh/wiki/%E6%A0%BC%E5%BC%8F%E5%8C%96%E4%BB%A3%E7%A0%81'
             },
             {
-                text: '官方QQ群',
-                link: 'https://jq.qq.com/?_wv=1027&k=Q6f7vT3k'
+                text: '社区与支持',
+                link: '/community'
             }
         ]
     }

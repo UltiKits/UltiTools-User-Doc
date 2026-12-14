@@ -8,8 +8,10 @@ This guide will help you install and configure UltiTools in 5 minutes.
 
 ## Prerequisites
 
-- Paper 1.21+ server ([Download Paper](https://papermc.io/downloads))
-- Java 21
+- [Paper 26.3 build 258](https://papermc.io/downloads/paper) and Java 25. UltiTools 7.7.1 targets this exact combination.
+- Plain Spigot is unsupported. For older Paper and Java versions, see [Compatibility](/en/guide/compatibility).
+
+Need a server? Follow the [Paper setup guide](/en/guide/paper-server).
 
 ::: tip Optional Dependencies
 - [Vault](https://www.spigotmc.org/resources/vault.34315/) — Economy and permissions API (required by UltiEconomy, UltiKits, etc.)
@@ -21,7 +23,7 @@ This guide will help you install and configure UltiTools in 5 minutes.
 
 ### 1. Download UltiTools
 
-Download the latest UltiTools JAR from [GitHub Releases](https://github.com/UltiKits/UltiTools-Reborn/releases).
+Download the UltiTools JAR from the [7.7.1 release](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1).
 
 ### 2. Install the Plugin
 
@@ -29,7 +31,7 @@ Download the latest UltiTools JAR from [GitHub Releases](https://github.com/Ulti
 2. Place `UltiTools-x.x.x.jar` in the server's `plugins/` folder
 3. Start the server
 
-UltiTools will automatically generate its configuration files and directory structure on first start.
+On a clean first start with UltiTools 7.7.1 and no modules, look for `plugins/UltiTools/config.yml` and the empty `plugins/UltiTools/plugins/` directory. With SQLite selected, a module that uses SQLite stores its data in `plugins/UltiTools/sqliteDB/<module-name>.db` once it opens the database. See [Directory Structure](/en/guide/essentials/directory-structure) for when other paths appear.
 
 ### 3. Install Modules
 
