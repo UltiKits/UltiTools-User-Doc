@@ -41,7 +41,7 @@ Existing configuration values and comments you wrote yourself are not replaced.
 ### With inventory isolation enabled
 
 1. Stop **all** servers that share the database.
-2. Back up three things together: the database, the player data (`playerdata`) and `plugins/UltiTools/pluginConfig/UltiWorlds/config/worlds.yml`.
+2. Back up three things together: the database, the main world folder (for example `world`; it contains the player data) and `plugins/UltiTools/pluginConfig/UltiWorlds/config/worlds.yml` of every server. The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place.
 3. Check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
 4. Update UltiTools and UltiWorlds on all servers, and let players in only after all of them are updated.
 5. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors.
@@ -64,7 +64,7 @@ shared_worlds:
 ```
 
 ::: danger Going back to an old version means restoring all three backups
-Once 4.0.0 has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. Stop the server and restore the database, `playerdata` and `worlds.yml` together; inventory changes made since the backup are lost. Item data written on UltiTools 7.x also cannot be read on 6.x.
+Once 4.0.0 has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. Stop the server and restore the database, the player data and `worlds.yml` together; inventory changes made since the backup are lost. If the player data in the backup is `players/data`, restoring that folder is enough. If it is `playerdata`, restore the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
 :::
 
 ## Quick Start
@@ -246,7 +246,7 @@ With any of the following at startup, the whole module is not loaded and the con
 - `auto_unload.unload_after` is outside 60–86400
 - `tp_to_world.cooldown` is outside 0–300
 
-Fix the file and restart. If you introduce the mistake while the server is running and reload, the module keeps the old values; fix it and reload again.
+Fix the file and restart. If you introduce the mistake while the server is running and reload: with a wrong `auto_unload.check_interval` only the check interval keeps its old value, the other changes take effect and the reload is reported as partial; with any of the other three, none of the changes take effect and the old values stay in use. Fix it and reload again.
 :::
 
 #### Configuration reference (defaults for this language)
@@ -361,7 +361,7 @@ Players with `ultiworlds.bypass.protection` permission are not affected by prote
 
 **Enabling it for the first time**
 
-1. Stop the server and back up the database, the player data (`playerdata`) and `config/worlds.yml`.
+1. Stop the server and back up the database, the main world folder (it contains the player data) and `config/worlds.yml`.
 2. Edit `config/worlds.yml`. Write each group as "ID=world,world":
 
    ```yaml
@@ -392,22 +392,66 @@ Player inventories and ender chests are automatically saved and loaded when swit
 
 **Adding or changing groups later**
 
-1. Stop the server and back up the three things above.
-2. Give a new group a number that was never used:
+Items are saved under the group ID, or under the world name for a world that is in no group. Changing the groups does not move saved items: if no world uses the old ID or world name afterwards, players see an empty inventory without any message, and the old items stay in the database. First check which worlds have to be emptied for your change:
+
+| Change | Worlds to empty first |
+|------|------|
+| Adding a new world that nobody has entered yet to a group | None |
+| Adding a world that is in use but in no group to a new or existing group | That world |
+| Removing a group, or giving it another ID | All worlds of the group |
+| Moving a world to another group, or out of its group | None if the old group still has other worlds: the items stay with the old group and can be reached in those worlds. If it has no other world, all worlds of the old group |
+| Merging two groups | Keep the ID of one group and empty all worlds of the other |
+| Splitting a group in two | None: the items stay with the part that keeps the ID, and the split-off worlds start with an empty inventory |
+
+If nothing has to be emptied, do steps 1, 4 and 5. Otherwise do all steps in order:
+
+1. Stop all servers that share this database, back up the database and the whole folder of every server, then start them again.
+2. Have every player who has been in these worlds enter each world to be emptied (one world per group is enough), put everything from the inventory, armor slots, off hand and ender chest into **ordinary chests in that world**, and then go to a world whose grouping does not change. The items cannot be carried out: carried items and the ender chest are switched with the group. Ordinary chests belong to the world and are not affected by groups. Isolated experience, health, hunger and potion effects cannot be moved this way and start from their initial state after the change.
+3. Stop all servers and make sure no player's items are left there. Do both checks:
+
+   Run this query in the database. The SQLite file is `plugins/UltiTools/sqliteDB/UltiWorlds.db`. Replace `skyblock` with the name of the world to be emptied; for a group, check both forms, `group/group_1` and `group_1`.
+
+   ```sql
+   SELECT player_uuid, world_group FROM ulti_world_inventory
+   WHERE world_group IN ('skyblock', 'group/group_1', 'group_1')
+     AND (REPLACE(REPLACE(SUBSTR(inventory_data, 9), 'A', ''), '=', '') <> ''
+       OR REPLACE(REPLACE(SUBSTR(ender_chest_data, 9), 'A', ''), '=', '') <> '');
+   ```
+
+   In the server folder, look for players who logged out in these worlds. Replace `world` with the folder name of the main world and `skyblock` with the name of the world to be emptied, then search again for the group ID (for example `group_1`):
+
+   ```bash
+   zgrep -il 'skyblock' world/players/data/*.dat
+   ```
+
+   Players listed by the query still have items stored there (records left by 6.x are listed even when empty). The file names are player UUIDs; a player found this way may have logged out there, or may only have slept in a bed there. If any player is listed, start the servers with the old groups, ask those players to join and do step 2, then stop the servers and check again. The database query must end up listing nobody. The file search may still list players who slept there; it is enough that they confirm having done step 2. With JSON storage, or without the `zgrep` command, confirm the players one by one from a list. If someone cannot be reached or confirmed, do not change the groups yet.
+4. With the servers still stopped, edit `worlds.yml` on every server. Give a new group a number that was never used:
 
    ```yaml
    shared_worlds:
      - "group_0=world,world_nether,world_the_end"
      - "group_1=creative_world"
-     - "group_2=skyblock,skyblock_nether"      # New
+     - "group_2=skyblock,skyblock_nether"      # New worlds that nobody has entered yet
    ```
 
-3. Start the server and check the console.
+5. Start the servers and check the console, then ask the players who emptied their inventories to return to the world and take their items out of the chests.
 
-Existing groups must keep their IDs, because saved inventories are matched to groups by ID. The order of the groups may change. Do not use the ID of a removed group again. Do not change `shared_world_ids_migrated`.
+Existing groups must keep their IDs. The order of the groups may change. Do not use the ID of a removed group again, except to get items back as described below. Do not change `shared_world_ids_migrated`.
+
+When several servers share one database, items are told apart only by player and ID, not by server: `group_1` on two servers is the same inventory, and so are worlds with the same name that are in no group. Plan the IDs for all servers together; "a number that was never used" means never used on any of them.
+
+**When items are missing after a group change**
+
+The old items are still in the database and can be seen again once the old groups are back:
+
+1. Have the affected players put the items they got after the change into ordinary chests in that world, then go to a world whose grouping does not change. Items not put away stay under the new ID.
+2. Stop all servers that share the database and back up the database and the whole folder of every server.
+3. Change `shared_worlds` back to what it was, with the same IDs. Remove a world from the group if it was in no group before.
+4. Start the servers. The old items appear again when a player enters that world.
+5. If you still want to change the groups, follow the steps above and empty the worlds first. Give these worlds the same new ID again, so that items left under it appear again.
 
 ::: warning A new group without an ID does not switch inventories
-If you add only `"creative_world"` while other groups already have IDs, inventories are not switched when entering or leaving that world. Players are not told; only the console reports it. Add an ID and restart.
+If you add only `"creative_world"` while other groups already have IDs, inventories are not switched when entering or leaving that world. Players are not told; only the console reports it. Add an ID and restart. After the restart, items carried by players who went through this world may be saved as a recovery copy; see "Using a recovery copy" below.
 
 A comment on its own line between two entries also makes the first automatic conversion fail. Move the comment above `shared_worlds:` and restart. A comment at the end of a line does no harm.
 :::
@@ -420,7 +464,7 @@ A comment on its own line between two entries also makes the first automatic con
 
 **Switching a `separate_*` option off and on again**
 
-Back up the three things above before the change. While the option is off, its contents stay with the player and are not switched between worlds. After it is on again, players first keep what they carry; at the next group change it is saved to the group it belonged to before. If that group can no longer be entered (its world was removed or the groups were changed), the contents are saved as a recovery copy.
+Before the change, stop the server and back up the database, the main world folder and `worlds.yml`. While the option is off, its contents stay with the player and are not switched between worlds. After it is on again, players first keep what they carry; at the next group change it is saved to the group it belonged to before. If that group can no longer be entered (its world was removed or the groups were changed), the contents are saved as a recovery copy.
 
 **Using a recovery copy**
 

@@ -113,7 +113,8 @@ Save the file and run `/sidebar reload`. All online players' sidebars will updat
 
 Command alias: `/sb` (e.g., `/sb toggle` is equivalent to `/sidebar toggle`). The reload line in the help is shown only to those with `ultisidebar.admin`. The console cannot run toggle, on or off and gets an unknown command reply.
 
-- While the sidebar is switched off globally (`enabled: false`), on and toggle reply `Sidebars are disabled server-wide.` and the choice is not saved.
+- While the sidebar is switched off globally (`enabled: false`), on replies `Sidebars are disabled server-wide.` and the choice is not saved.
+- While it is switched off globally, the result of toggle depends on the player's current choice. If that is on (also when the player never chose and `default-enabled` is `true`), it is saved as off, and the player will not see the sidebar after you switch it on globally again. If it is off, toggle does the same as on.
 - In a blacklisted world, on replies `Your sidebar is enabled but hidden in this world.` and the choice is saved.
 
 ### Permissions
@@ -407,7 +408,7 @@ The full history is on the [UltiSideBar releases page](https://github.com/UltiKi
 - Requires UltiTools 7.8.0 or later; an older framework refuses to load it. `sidebar.yml` needs no changes.
 - The automatic display is no longer stored as the player's choice, so changing `default-enabled` works for players who never made one. Choices stored by earlier versions still count.
 - A player's choice is read once when they join. After editing the database directly, rejoin or run `/sidebar reload`.
-- `/sidebar on` and `/sidebar toggle` say when the sidebar is switched off server-wide or hidden in the current world.
+- When switching the sidebar on, `/sidebar on` and `/sidebar toggle` say when the sidebar is switched off server-wide or hidden in the current world.
 - The sidebar appears about half a second after joining.
 - SQLite uses the `NORMAL` write mode by default, so a power cut can lose the last few choices, see "Data Storage" above.
 
