@@ -61,7 +61,7 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
   account-currency: coins
   ```
 
-- **主货币换过**：先把原来的主货币改回 `primary: true`，再启动。这里填错会把两种货币的余额永久混在一起，拿不准就先不要启动。
+- **主货币换过**：先把原来的主货币改回 `primary: true`，不加 `account-currency`，再启动。如果仍然拒绝启动，并要求加这一行，再加上 `account-currency: <原来的主货币 ID>` 并重启。这里填错会把两种货币的余额永久混在一起，拿不准就先不要启动。
 
 这一行只读取一次，启动成功后可以删掉。升级之后不要再让 2.0.0 连接这个数据库。
 
@@ -153,9 +153,9 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 | `ultieconomy.note` | 使用纸币命令（`/note`） | OP（需显式授权普通玩家） |
 | `ultieconomy.admin` | 管理员经济操作（give/take/set/check 和国库 treasury） | OP |
 | `ultieconomy.tax.exempt` | 用 `/pay` 转账时不交转账税 | OP |
-| `ultieconomy.wealthtax.exempt` | 不交财富税 | OP |
+| `ultieconomy.wealthtax.exempt` | 不交财富税（`inactive-days: -1` 时有例外，见[财富税](#财富税)） | OP |
 
-两个免税权限默认 OP 拥有，所以 OP 转账和存款都不会被收税。想让某个 OP 也交税，请用权限插件把对应权限设为 `false`。
+两个免税权限默认 OP 拥有，所以 OP 一般既不交转账税，也不交财富税。想让某个 OP 也交税，请用权限插件把对应权限设为 `false`。
 
 ## 配置
 
@@ -230,7 +230,7 @@ wealth-tax:
 | `tax.transaction-tax.exempt-permission` | 字符串 | `ultieconomy.tax.exempt` | 付款人免税权限 |
 | `wealth-tax.enabled` | 布尔值 | false | 财富税开关 |
 | `wealth-tax.interval` | 整数 | 86400 | 每次收税的间隔，单位秒，最小 60 |
-| `wealth-tax.inactive-days` | 整数 | 7 | 只收最近这么多天内上过线的玩家；最小 1，-1 表示所有人 |
+| `wealth-tax.inactive-days` | 整数 | 7 | 只收最近这么多天内上过线的玩家；最小 1，-1 表示所有人，包括开启后还没上过线的免税玩家和 OP，见[财富税](#财富税) |
 | `wealth-tax.exempt-permission` | 字符串 | `ultieconomy.wealthtax.exempt` | 财富税免税权限 |
 | `wealth-tax.brackets` | 列表 | 10000 以上 1%，100000 以上 2% | 税率档位；`above` 从低到高排列，`rate` 为 0-1 |
 
@@ -295,8 +295,8 @@ currencies:
 
 - 按主货币的现金加银行存款计算，先扣现金，再扣银行。纸币和其他货币不计入。
 - 各档只对超出的部分收税。默认档位下，有 200,000 的玩家每次交 2,900：前 10,000 不收，中间 90,000 收 1% 是 900，剩下 100,000 收 2% 是 2,000。
-- 只收最近 7 天上过线的玩家，收税时不必在线。模块只知道财富税开启期间谁上过线；`inactive-days` 设为 `-1` 时对所有人收。
-- 有 `ultieconomy.wealthtax.exempt` 权限的玩家不交税，OP 默认拥有。离线玩家按最后一次在线时的情况算。
+- 只收最近 7 天上过线的玩家，收税时不必在线。模块只知道财富税开启期间谁上过线；`inactive-days` 设为 `-1` 时对所有人收，开启后还没上过线的免税玩家和 OP 也会被收，直到他们上线一次。
+- 有 `ultieconomy.wealthtax.exempt` 权限的玩家不交税，OP 默认拥有。离线玩家按财富税开启期间最后一次在线时的情况算；设为 `-1` 时的例外见上一条。
 - 停服期间错过的多次只收一次。几台服务器共用数据库时合起来只收一次，它们的 `wealth-tax` 设置要一致。
 - 某项设置写错时不会收税，控制台会指出是哪一项。
 

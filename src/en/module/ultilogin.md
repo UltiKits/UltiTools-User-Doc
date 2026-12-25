@@ -428,7 +428,7 @@ The keypad is off by default. When enabled, players see a numeric keypad interfa
 
 **How to enable:** Set `gui-mode.enabled: true` in `config/login.yml`, then run `/ul reload UltiLogin`.
 
-**Choose the mode before you open the server if you can.** The keypad only takes a fixed number of digits. A password registered in command mode that has letters or another length cannot be entered on it. `/login <password>` does still work then, but the game does not say so and the keypad quickly opens again after closing, so do not expect players to find out. If players have already registered, switch in this order:
+**Choose the mode before you open the server if you can.** The keypad only takes a fixed number of digits. A password registered in command mode that has letters or another length cannot be entered on it. `/login <password>` does still work then, but the game does not say so when the keypad opens. It appears in chat only after a click on the exit button, and the keypad quickly opens again, so do not expect players to find out. If players have already registered, switch in this order:
 
 1. Switch to keypad mode and reload.
 2. Then reset the affected players one by one: `/logadmin reset <player>` creates a number with the right number of digits, which you pass on to the player.

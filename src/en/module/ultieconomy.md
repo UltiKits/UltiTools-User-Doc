@@ -61,7 +61,7 @@ If you upgrade directly from 2.0.0, or that total says `N player(s) left unmerge
   account-currency: coins
   ```
 
-- **The primary currency was changed**: set the original one back to `primary: true` first, then start. A wrong value here mixes the balances of two currencies for good. If you are not sure, do not start yet.
+- **The primary currency was changed**: set the original one back to `primary: true` first, without adding `account-currency`, then start. If it still refuses to start and asks for that line, add `account-currency: <id of the original primary currency>` and restart. A wrong value here mixes the balances of two currencies for good. If you are not sure, do not start yet.
 
 The line is read once; you can remove it after a successful start. Do not connect 2.0.0 to this database again after upgrading.
 
@@ -153,9 +153,9 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultieconomy.note` | Use money note commands (`/note`) | OP (grant explicitly to players) |
 | `ultieconomy.admin` | Admin economy operations (give/take/set/check and treasury) | OP |
 | `ultieconomy.tax.exempt` | Pay no transfer tax on `/pay` | OP |
-| `ultieconomy.wealthtax.exempt` | Pay no wealth tax | OP |
+| `ultieconomy.wealthtax.exempt` | Pay no wealth tax (exception with `inactive-days: -1`, see [Wealth tax](#wealth-tax)) | OP |
 
-Operators have both exemptions by default, so neither tax is taken from them. To tax an operator as well, set the permission to `false` for them in your permissions plugin.
+Operators have both exemptions by default, so they normally pay neither the transfer tax nor the wealth tax. To tax an operator as well, set the permission to `false` for them in your permissions plugin.
 
 ## Configuration
 
@@ -230,7 +230,7 @@ wealth-tax:
 | `tax.transaction-tax.exempt-permission` | string | `ultieconomy.tax.exempt` | Payer's tax exemption permission |
 | `wealth-tax.enabled` | boolean | false | Wealth tax switch |
 | `wealth-tax.interval` | integer | 86400 | Seconds between collections, at least 60 |
-| `wealth-tax.inactive-days` | integer | 7 | Only tax players seen online in this many days; at least 1, or -1 for everyone |
+| `wealth-tax.inactive-days` | integer | 7 | Only tax players seen online in this many days; at least 1, or -1 for everyone, including exempt players and operators not seen since the tax was turned on, see [Wealth tax](#wealth-tax) |
 | `wealth-tax.exempt-permission` | string | `ultieconomy.wealthtax.exempt` | Wealth tax exemption permission |
 | `wealth-tax.brackets` | list | 1% above 10000, 2% above 100000 | Tax brackets; list `above` from low to high, `rate` is 0-1 |
 
@@ -295,8 +295,8 @@ The first collection comes one full interval after you turn it on (24 hours by d
 
 - It counts primary-currency cash plus bank balance, and takes cash first, then bank. Money notes and other currencies are not counted.
 - Each bracket only taxes the part above it. With the default brackets, a player with 200,000 pays 2,900 per collection: nothing on the first 10,000, 1% of the next 90,000 (900) and 2% of the remaining 100,000 (2,000).
-- Only players seen online in the last 7 days are taxed; they do not have to be online at that moment. The module only knows who was online while the tax is on. Set `inactive-days` to `-1` to tax everyone.
-- Players with `ultieconomy.wealthtax.exempt` pay nothing; operators have it by default. For an offline player it counts as it was when they were last online.
+- Only players seen online in the last 7 days are taxed; they do not have to be online at that moment. The module only knows who was online while the tax is on. Set `inactive-days` to `-1` to tax everyone; exempt players and operators who have not been online since the tax was turned on are then taxed too, until they come online once.
+- Players with `ultieconomy.wealthtax.exempt` pay nothing; operators have it by default. For an offline player it counts as it was when they were last online with the tax on; for the exception with `-1`, see the previous point.
 - Collections missed while the server was down are made once. Servers sharing one database collect once between them and need the same `wealth-tax` settings.
 - If a setting cannot be used, nothing is collected and the console names the setting.
 
