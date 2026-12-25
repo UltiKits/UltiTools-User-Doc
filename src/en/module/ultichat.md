@@ -209,6 +209,10 @@ autoreply:
 
 Put quotes around every text in `response` and `commands`. Without quotes, YAML changes some values: `007` becomes `7`, `yes` becomes `true` and `12:30` becomes `750`. If a list contains an unquoted date such as `2026-12-25`, the whole list has no effect and the console logs a warning.
 
+YAML reads a text without quotes that contains a colon followed by a space, such as `- say hi: there`, as a key and a value. That item is neither sent nor run; the others are. At startup and on every reload the console names the rule and the position of the item, and `/uchat reload` lists the place as "ignored". Put quotes around it: `- "say hi: there"`.
+
+`response` and `commands` can also be a single value instead of a list: `commands: "say hello"` runs once. If a rule needs no command, leave `commands` out; `commands: none` runs `none` as a command.
+
 `cooldown` is counted for each player but shared by all rules: after triggering any rule, a player has to wait before another one answers. A single rule cannot have its own cooldown.
 
 ### channels.yml - Channel Configuration
@@ -314,6 +318,16 @@ The announcements, the join, quit and welcome texts, the display names of the sh
 2. Update UltiTools first, then replace the UltiChat JAR and start the server.
 3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
 4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
+
+::: warning Upgrading from 4.0.5 or earlier with your own auto-reply rules: check config/autoreply.yml first
+**Console commands that never ran may start to run.** Before you upgrade, read through the `commands` of every rule and delete the ones you do not want:
+
+- **`commands` with a single value instead of a list**, such as `commands: say hello`: it used to be ignored and now runs.
+- **Placeholders such as `commands: none` or `commands: no`**: they now run as a command too. If a rule needs no command, delete its `commands` key.
+- **An item without quotes that contains a colon and a space**, such as `- say hi: there`: it used to stop the items after it. Now only that item is skipped, and the commands after it run. If it is in `response`, the reply lines after it and all commands of that rule now work as well. To have the item itself sent or run, put quotes around it: `- "say hi: there"`.
+
+After the upgrade and the first start, look for warnings about auto-reply rules in the console.
+:::
 
 ::: warning Upgrading from 4.0.4 or earlier with DiscordSRV: check your channels and the DiscordSRV version first
 - **Channels with a `permission`, including the shipped `staff`**: their chat is no longer forwarded to Discord. To keep forwarding a channel, remove its `permission`, but every player can then join it. Otherwise use something other than DiscordSRV's chat forwarding for it.
@@ -598,6 +612,17 @@ Test the result with an account that is **not an operator**; operators are not l
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiChat/releases) for the full notes.
+
+### v4.0.6 (2026-12-25)
+
+If you wrote auto-reply rules, go through the checks in [Upgrading an older installation](#upgrading-an-older-installation) before upgrading: console commands that never ran may start to run.
+
+- `commands` of an auto-reply rule with a single value, such as `commands: say hello`, now runs once. It used to be ignored without a message. Placeholders such as `commands: none` run as a command too.
+- An item in a `response` or `commands` list that YAML does not read as text, such as `- say hi: there` without quotes, is skipped on its own and no longer stops the items after it. In `response` it also used to stop the rule's commands and its cooldown.
+- At startup and on every reload, the console names every skipped item, and `/uchat reload` lists the places.
+- If the whole value of `response` is a key and a value, such as `response:` with `Note: hi` below it, players no longer receive `{Note=hi}`. Nothing is sent, and the console names the rule.
+
+Full notes: [4.0.6 release](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.6).
 
 ### v4.0.5 (2026-12-25)
 

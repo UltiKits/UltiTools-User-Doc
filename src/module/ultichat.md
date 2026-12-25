@@ -209,6 +209,10 @@ autoreply:
 
 `response` 和 `commands` 里的文字请都加上引号。不带引号时，YAML 会改写一些值：`007` 变成 `7`，`yes` 变成 `true`，`12:30` 变成 `750`；列表里有不带引号的日期（如 `2026-12-25`）时，整个列表都不生效，控制台会警告。
 
+不带引号、又含有冒号加空格的文字（如 `- say hi: there`）会被 YAML 读成键值对，这一条不会发送或执行，其余条目照常。启动和重载时，控制台会写明是哪条规则的第几条，`/uchat reload` 也会以“已忽略”列出位置。加上引号即可：`- "say hi: there"`。
+
+`response` 和 `commands` 也可以只写一个值，不写成列表：`commands: "say hello"` 会执行一次。规则不需要命令时，不要写 `commands`；`commands: none` 会把 `none` 当作命令执行。
+
 `cooldown` 对每个玩家单独计时，但由所有规则共用：玩家触发任意一条规则后，要等冷却结束才能触发下一条。不能给单条规则设置冷却。
 
 ### channels.yml - 频道配置
@@ -314,6 +318,16 @@ emojis:
 2. 先更新 UltiTools，再更换 UltiChat 的 JAR，然后启动服务器。
 3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md)。
 4. 如果使用 DiscordSRV 或其他聊天转发插件，按[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)检查设置。
+
+::: warning 写过自动回复规则，从 4.0.5 或更早版本升级：先检查 config/autoreply.yml
+**以前没有执行的控制台命令，升级后可能会开始执行。** 升级前请通读每条规则的 `commands`，删掉不想执行的：
+
+- **`commands` 只写了一个值，不是列表**，例如 `commands: say hello`：以前会被忽略，现在会执行。
+- **`commands: none`、`commands: no` 这类占位写法**：现在也会当作命令执行。规则不需要命令时，删掉 `commands` 这个键。
+- **没加引号、带冒号加空格的条目**，例如 `- say hi: there`：以前它会让后面的条目中断，现在只跳过它自己，后面的命令会执行。如果它在 `response` 里，它后面的几行回复和这条规则的全部命令，现在也会生效。想让这一条本身也发送或执行，给它加上引号：`- "say hi: there"`。
+
+升级并启动后，查看控制台有没有自动回复规则的警告。
+:::
 
 ::: warning 使用 DiscordSRV，从 4.0.4 或更早版本升级：先检查频道设置和 DiscordSRV 版本
 - **设了 `permission` 的频道（包括出厂的 `staff`）**：聊天不再转发到 Discord。想继续转发，请去掉该频道的 `permission`，但去掉后所有玩家都能加入；否则请改用 DiscordSRV 聊天转发以外的办法。
@@ -597,6 +611,17 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiChat/releases)。
+
+### v4.0.6 (2026-12-25)
+
+写过自动回复规则的服务器，升级前请先看[从旧版本升级](#从旧版本升级)里的检查项：以前没有执行的控制台命令可能会开始执行。
+
+- 自动回复的 `commands` 只写一个值时（例如 `commands: say hello`），现在会执行一次；以前会被忽略，也没有提示。`commands: none` 这类占位写法也会当作命令执行。
+- `response` 或 `commands` 列表里没有被 YAML 读成文字的条目（例如没加引号的 `- say hi: there`）只跳过这一条，不再中断后面的条目。以前它在 `response` 里时，这条规则的命令也不执行，冷却也不生效。
+- 启动和每次重载时，控制台会写明每个被跳过的条目，`/uchat reload` 也会列出位置。
+- `response` 的值整个是键值对时（例如 `response:` 下面写着 `Note: hi`），玩家不再收到 `{Note=hi}`，什么也不发送，控制台会写明是哪条规则。
+
+完整说明见 [4.0.6 发布页](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.6)。
 
 ### v4.0.5 (2026-12-25)
 
