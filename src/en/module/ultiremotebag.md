@@ -33,17 +33,23 @@ After installation, the configuration file is automatically generated at `plugin
 :::
 
 1. Stop every server that shares the database.
-2. Back up:
-   - The whole bag database, including the tables `remote_bag_refunds` and `remote_bag_claims`
-   - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of every server. Its `pending-deposits/` folder can hold players' items
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup), and make sure that it contains:
+   - Three database tables: `remote_bags` (the contents of the bags), `remote_bag_refunds` and `remote_bag_claims`
+   - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of **every** server. Its `pending-deposits/` folder can hold players' items, which are not in the shared database
 
    If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
 3. On each server, update UltiTools first, then replace the UltiRemoteBag JAR file.
 4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
 
+::: warning Check your earlier MySQL backups before updating
+If you backed up only the MySQL table `ulti_remote_bag`, which an earlier README of the module named, that table does not exist, and your backup may hold no bags. The contents of the bags are in the table `remote_bags`. Make a new backup before you update.
+:::
+
+After an update from 4.0.1 or earlier, players hear the sound set in `sound.close` when they close a bag page. If you do not want it, `sound.enabled: false` turns off all sounds of this module.
+
 If you upgrade from 6.x, text you changed has to move to a new place. See [Custom Text](#custom-text).
 
-**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out. If several servers share a database, stop all of them and go back on all of them together, not on just one.
+**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
 
 A row in `remote_bag_refunds` does not mean that items are still owed. Check its `delivery` column, see [Item Returns and Recovery](#item-returns-and-recovery).
 
@@ -123,17 +129,47 @@ Only three cases need a check by hand:
 
 1. The log says "Could not save the recovery file for …".
 2. The log says "At shutdown, storage of this refund for … could not be confirmed".
-3. The server crashed while it was returning items ([UltiKits/UltiRemoteBag#119](https://github.com/UltiKits/UltiRemoteBag/issues/119)).
+3. The server crashed while it was returning items. For the steps, see [The Server Crashed During a Return](#unfinished-returns).
 
-Wait until automatic recovery has finished. Then look at the bag page, the entries in `remote_bag_refunds`, the return messages in the log and the player's inventory, in that order. Only replace items that are confirmed missing and have no automatic return waiting.
+In the first two cases, wait until automatic recovery has finished. Then look at the bag page, the entries in `remote_bag_refunds`, the return messages in the log and the player's inventory, in that order. Only replace items that are confirmed missing and have no automatic return waiting.
 
 The `delivery` column of `remote_bag_refunds` shows the state of each row:
 
 - Starts with `due`: still waiting for the automatic return. Do not give the items back by hand.
 - `paid`: already returned.
-- Starts with `closed:`: the return was started, but there is no record that it finished. It is not returned automatically again, so check the player's inventory and the log.
+- Starts with `closed:`: the return was started, but there is no record that it finished. It is not returned automatically again. Follow [The Server Crashed During a Return](#unfinished-returns).
 
 Do not delete `paid` and `closed:` rows. They prevent the same items from being returned again.
+
+### The Server Crashed During a Return {#unfinished-returns}
+
+Once a return has started, the module does not try it again by itself, so that the player does not get the items twice. A return that did not finish leaves a record with the complete items, which you have to check and settle. There are two kinds:
+
+- **A file** in `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` whose name ends in `.yml.delivering`. Until you settle it, every start lists it in the log: "Giving items back to … did not finish".
+- **A row** in the table `remote_bag_refunds` whose `delivery` starts with `closed:` and whose `contents` is not empty.
+
+First look in the log for "Gave back to …" or `Delivered bag refund … once. Receipt cleanup failed` for this return. If one of them is there and the server did not crash right after it, the items were already handed over: follow case 1 below, even if the player no longer has them.
+
+Otherwise, compare the player's inventory with the items listed in the log:
+
+1. **The player has the items**: delete the file. Leave a row as it is.
+2. **The player has none of them**: let the module return them again. Do this once, and do not also give the items by hand.
+   1. Stop every server that shares the database, and back up the `pending-deposits/` folder and the database.
+   2. For a file, remove `.delivering` from the end of its name, so that it ends in `.yml`. For a row, replace `<id>` with the `id` of the row and run:
+
+      ```sql
+      UPDATE remote_bag_refunds SET delivery='due'
+      WHERE id='<id>' AND delivery LIKE 'closed:%';
+      ```
+
+   3. Start the server. The module returns the items when the player is online.
+3. **The player has some of them**: give the missing ones by hand, then delete the file. Leave a row as it is.
+
+With JSON storage, start the server once after the crash and stop it normally before you edit anything. Then, instead of running the SQL, change the value of `"delivery"` from `"closed:…"` to `"due"` in `plugins/UltiTools/data/UltiRemoteBag/remote_bag_refunds/<id>.json`.
+
+After the items are handed over, they are removed from the record. If the server crashes after that but before it saves the player's inventory, there is no record to restore from. Replace the items by hand with the help of the log, which lists the type and amount of each item.
+
+If the log says that items "were given back to … but their record could not be deleted", they were already handed over. Do not replace them. Just delete the file named in the log by hand.
 
 ### Damaged Slots on a Page
 
@@ -294,7 +330,7 @@ economy:
 sound:
   enabled: true                     # Enable sound effects
   open: "BLOCK_CHEST_OPEN"          # Sound when opening a bag
-  close: "BLOCK_CHEST_CLOSE"        # Sound after a successful click on "Save"
+  close: "BLOCK_CHEST_CLOSE"        # Sound when a player closes a bag page
   purchase: "ENTITY_PLAYER_LEVELUP" # Sound on successful purchase
   error: "ENTITY_VILLAGER_NO"       # Sound on error
   volume: 1.0                       # Volume (range: 0.0-1.0)
@@ -318,9 +354,9 @@ lock:
 | `economy.base_price` | `10000` | 0–1000000000; base price |
 | `economy.price_increase_enabled` | `true` | Increase the price with the page number |
 | `economy.price_increase_rate` | `0.1` | 0–10; the final price is rounded up |
-| `sound.enabled` | `true` | Play sounds |
+| `sound.enabled` | `true` | Play sounds; `false` turns off all sounds of this module |
 | `sound.open` | `BLOCK_CHEST_OPEN` | Sound when a bag opens; must not be empty |
-| `sound.close` | `BLOCK_CHEST_CLOSE` | Sound after a successful click on "Save"; must not be empty; not played when a window closes |
+| `sound.close` | `BLOCK_CHEST_CLOSE` | Played once when a player closes a bag page with Esc or the Close button, also a read-only page; must not be empty. Not played for "Save", switching screens, going back to the bag list or closing the list |
 | `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | Sound on a successful purchase; must not be empty |
 | `sound.error` | `ENTITY_VILLAGER_NO` | Sound on an error; must not be empty |
 | `sound.volume` | `1.0` | 0–1; volume |
@@ -330,8 +366,8 @@ lock:
 
 - Run `/ul reload UltiRemoteBag` after a change.
 - With a value out of range, the module refuses to load at startup. A reload fails as a whole: the other settings you changed do not apply either, and the module keeps all its previous settings. Check the message, correct the value and reload again.
-- For sounds, use full keys such as `minecraft:block.note_block.pling`. An unknown name gives no error, only silence. `/bag list`, `create`, `delete`, `clear` and `/bag save` have no sound.
-- Fourteen comments in the file follow the server language. They are updated at startup or after `/ul reload` without arguments. Your values and your own comments stay as they are.
+- For sounds, you can use full keys such as `minecraft:block.note_block.pling` or old names such as `BLOCK_NOTE_BLOCK_PLING`. An unknown name plays nothing, and the console warns about it once. `/bag list`, `create`, `delete`, `clear` and `/bag save` have no sound.
+- Some of the comments that the module writes into the file follow the server language. They are updated at startup or after `/ul reload` without arguments. Your values and your own comments stay as they are.
 - `rows_per_page`, `auto_save_interval`, `save_on_close`, `require_manual_save`, `gui_title`, and `no_permission`, `page_locked` and `bag_saved` under `messages` no longer do anything in an old file. The module warns about each of them at startup. You can simply delete them.
 
 ## Usage Tutorials
@@ -359,8 +395,9 @@ If you do not see this button, read the [FAQ](#faq).
 
 The price rises with the page number and is rounded up. With the default settings (base price 10000, increase 10%):
 - Page 2: 11000
-- Page 3: 12101
-- Page 4: 13311
+- Page 3: 12100
+- Page 4: 13310
+- Page 5: 14641
 
 ### Scenario 3: Admin Viewing a Player's Bag
 
@@ -470,7 +507,7 @@ A: Normally not, because every change is saved at once. If the database does not
 A: It depends on the storage settings in `plugins/UltiTools/config.yml`:
 - **SQLite** (default): `plugins/UltiTools/sqliteDB/UltiRemoteBag.db`
 - **MySQL**: a remote MySQL database
-- **JSON**: JSON files under `plugins/UltiTools/`
+- **JSON**: the folder `plugins/UltiTools/data/UltiRemoteBag/`
 
 **Q: What is the difference between delete and clear?**
 
@@ -483,6 +520,31 @@ A: Run `/upm uninstall UltiRemoteBag`. It takes effect at the next restart, and 
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v4.0.2 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. For the upgrade steps, see [Upgrading](#upgrading); for the full notes, see the [release page](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.2).
+
+#### Fixed
+
+- The sound set in `sound.close` plays again when a player closes a bag page, with Esc or the Close button, once per close, also for a read-only page. Since 3.0.0 it played only after a click on "Save".
+- Clicking "Save" no longer plays the close sound, because the page stays open.
+
+### v4.0.1 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. For the upgrade steps, see [Upgrading](#upgrading); for the full notes, see the [release page](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.1).
+
+#### Changed
+
+- Items owed to a player stay on record until they are handed over. If the server crashes during a return, the recovery file stays in `pending-deposits/` with a name ending in `.yml.delivering`. Every start lists it in the log, and it is not handed out again automatically. For the steps, see [The Server Crashed During a Return](#unfinished-returns).
+- The log now lists the items before they are handed over.
+
+#### Fixed
+
+- Page prices that are whole numbers are no longer one too high. With the default settings, pages 3, 4 and 5 now cost 12100, 13310 and 14641 instead of 12101, 13311 and 14642.
+- Old sound names such as `BLOCK_NOTE_BLOCK_PLING` work again. The console warns once about a name that matches no sound.
+- The comment above `default_pages` now says what the setting does: it is the highest page a player without a page permission may reach, not a number of pages given. The old comment in an existing file is replaced, and values do not change.
+- The backup advice in the README is corrected: it now says to stop the server first and lists the tables and folders the module really uses.
 
 ### v4.0.0 (2026-12-23)
 

@@ -40,21 +40,41 @@ Some modules need an extra step:
 | Module | What to do |
 |---|---|
 | [UltiEconomy](https://github.com/UltiKits/UltiEconomy/releases) | On a server that ever ran 2.0.0, 5.x may refuse to start until you set `account-currency` in `config/currencies.yml`. Enter the currency the accounts have always used; a wrong value mixes balances for good. Do not change the primary currency or add a currency in the restart that first runs the new version. Set the value before you upgrade: if 5.x refuses to start after an update with `/upm`, the old version is put back, and you must run the update command and restart again once the value is set |
-| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | Have players finish all trades before you stop the server. If you already use MySQL, also back up the `trade_logs` table after stopping, and run [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.0/docs/mysql-trade-log.sql) on the database once. New installations, SQLite and JSON storage do not need it |
-| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | If inventory isolation is on, back up the database, the player data (in the main world folder; see the backup section below for the folder name) and `worlds.yml` together |
+| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | Have players finish all trades before you stop the server. If you come from 3.0.0 or earlier and already use MySQL, stop the server, make the backup, and then run [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.2/docs/mysql-trade-log.sql) on the database once. New installations, SQLite and JSON storage do not need it |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | If inventory isolation is on, read [the UltiWorlds upgrade steps](/en/module/ultiworlds#with-inventory-isolation-enabled) first. When you come from 4.0.0 or earlier, a spawn that was saved with `/world setspawn` at X = 0 and never worked takes effect at once; see [the note](/en/module/ultiworlds#spawn-x0) |
 | [UltiKits](https://github.com/UltiKits/UltiKits/releases) | From 4.0.0, a kit whose price is `.inf` becomes free. Set a normal price, or limit the kit with a permission, before upgrading |
 
 On JSON storage, move copies you made by hand (for example `<id> - copy.json`) out of the data folders. If a file name does not match the ID inside the file, UltiTools refuses to open that table and the module may not load.
 
 ### Back up {#backup}
 
-Stop the server, then back up all of the following from the same moment and keep it outside the server folder:
+These steps are the same for every module.
 
-1. The whole server folder, including all worlds (the player data is in the main world folder: `players/data` on Paper 26.3; `playerdata` in an older save that has not been started on 26.3 yet, which the first start on 26.3 moves to the new place), `plugins/` and `.ultikits/`. JSON and SQLite data is inside `plugins/UltiTools/`.
-2. If you use MySQL, a dump of the whole database. A file backup does not contain the data in MySQL.
-3. The Paper, UltiTools and module JARs you are running now.
+Stop the server normally first. If several servers share one database, **stop all of them before you begin**. While a server runs, the newest data may not be in the files yet, and the copy would be incomplete.
 
-The files and the database must be from the same moment. Otherwise, after a restore, the items players carry no longer match the records in the database.
+Then copy the whole server folder to a place outside the server directory, and make sure that the copy contains:
+
+| What | Where |
+|---|---|
+| The JARs of Paper, UltiTools and other plugins | The server folder and `plugins/` |
+| Module JARs, settings, custom messages and files that modules keep | The whole `plugins/UltiTools/` folder |
+| SQLite data (the default) | `plugins/UltiTools/sqliteDB/<module>.db`. If `<module>.db-wal` or `<module>.db-shm` is still beside it after the stop, copy it together with the `.db` file |
+| JSON data | `plugins/UltiTools/data/` |
+| Worlds and player data | All world folders. The player data is in the main world folder: `players/data` on Paper 26.3; `playerdata` in an older save that has not been started on 26.3 yet, which the first start on 26.3 moves to the new place |
+| Internal state of UltiTools | `.ultikits/` (a hidden folder) |
+
+**If you use MySQL**, the data is not in these files. Also export the whole database that `mysql.database` in `plugins/UltiTools/config.yml` names, for example:
+
+```bash
+mysqldump -u root -p ultitools > ultitools-backup.sql
+```
+
+Make sure that the export ended without an error. The last line of a complete file normally says `Dump completed`.
+
+- **Back up the files and the database during the same stop**, without starting a server in between. Otherwise, after a restore, the items players carry do not match the records in the database: some may appear twice and others may be missing.
+- **Make one copy per server** and label it. `plugins/UltiTools/` holds files that belong to that server only, so the copies cannot be swapped.
+
+To restore a backup, see [Going back to an older version](#rollback).
 
 ### Keep players out while you check {#keep-players-out}
 
@@ -155,7 +175,7 @@ The new versions create these two files, one of each per server. Back them up an
 - `plugins/UltiTools/UltiTrade/server-id` (UltiTrade): without it, items from a trade cut short by a crash are not returned automatically.
 :::
 
-If you use UltiRemoteBag, also include `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` in your backups from now on. It can hold players' items.
+If you use UltiRemoteBag, `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` is also separate on every server. It can hold players' items, which are not in the shared database. Put it back only on the server it came from.
 
 ## Upgrading from 6.x to 7.x {#from-6x}
 
@@ -171,17 +191,61 @@ If you use UltiRemoteBag, also include `plugins/UltiTools/pluginConfig/UltiRemot
    - Delete all old module JARs from `plugins/UltiTools/plugins/` and add the latest ones from each module's releases page. `/upm update` does not help here: modules that were refused do not appear in the update list.
 5. Start the server and do the [startup checks](#check).
 6. Check player data. On the test server, make sure that saved items in inventories, backups, mail and kits can be read before you let modules write new data. See the [stored-item compatibility limits](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.9.0/COMPATIBILITY.md#stored-item-limitations-and-backups).
-7. If you use UltiWorlds, check the terrain of every world with the [legacy world migration steps](https://github.com/UltiKits/UltiWorlds/blob/v4.0.0/docs/migration-6x-to-7x.md#legacy-world-saves).
+7. If you use UltiWorlds, check the terrain of every world with the [legacy world migration steps](https://github.com/UltiKits/UltiWorlds/blob/v4.0.2/docs/migration-6x-to-7x.md#legacy-world-saves).
 8. Rewrite your custom messages. 7.x no longer reads the `lang/` folders; see [Localization](/en/guide/essentials/language). Each module repository lists the old and new keys in `docs/migration-6x-to-7x.md`.
 9. When the test passes, repeat the same steps on the live server. If several servers share a database, stop and start them in the order given under [Servers that share a database](#shared-database).
 
 ## Going back to an older version {#rollback}
 
-**Do not only swap the JARs back.** Stop the server and restore the server files, the database and the JARs from the backup you made before upgrading, all together. Servers that share a database must all go back together. Everything that happened after the backup is lost.
+**Do not only swap the JARs back.** First find out which case is yours:
 
-For these modules, swapping the JAR alone is not enough to leave 4.0.0. Read their upgrade notes first:
+| What you want | Read |
+|---|---|
+| The whole server as it was before the upgrade. Choose this if you are not sure | [Restoring everything](#restore-all) |
+| Only one module on its old version, with the data of all other modules as it is now | [Going back with one module only](#restore-one) |
 
-- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0): once it has started with inventory isolation on, restore the database, the player data and `worlds.yml` together. If the player data in the backup is `playerdata`, restore the whole main world folder; if it is `players/data`, restoring that folder is enough.
-- [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0): on a shared database, the old version lists and removes the backups of other servers.
-- [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0): first let players collect what is owed to them and make sure `pending-deposits/` is empty. The old version does not hand out items left there.
-- [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0): first finish all trades and stop the server normally. After a crash, start 4.0.0 once more and let it recover the items.
+### Restoring everything {#restore-all}
+
+Everything that happened after the backup is lost: the data of all modules, the worlds and the items players carry. Servers that share a database must all be restored together. Use only files from the same [backup](#backup).
+
+1. Stop the server. If several servers share a database, stop all of them and start none until all are restored. Also [keep players out](#keep-players-out).
+2. **Put the files back**: rename the current server folder or move it away, then put the backup in its place. Replace the folder as a whole. **Do not copy the backup over the existing folder**, because newer files would stay in it.
+
+   If you do not replace the whole server folder, at least replace all of `plugins/UltiTools/`, `.ultikits/` and every world folder. Then move the newer UltiTools JAR out of `plugins/` and put back the one from the backup.
+3. **With SQLite**, make sure that the current `.db`, `.db-wal` and `.db-shm` files went away with the old folder. If you put back a single `.db` file, move these three files away first: an old `-wal` file left there can bring newer changes back into the restored database.
+4. **With MySQL**, restore the database that `mysql.database` in `config.yml` names:
+   1. Export its current data to another file first. Go on only when the export ended without an error and the file is complete.
+   2. Empty that database, then import the backup. If you do not empty it, tables that are not in the backup stay. If other plugins or programs use the same database, their data goes back to the backup too.
+   3. You can also leave it as it is and import the backup into a new, empty database. Then set `mysql.database` in `config.yml` to the new name on **every** server, or the servers keep using the old one.
+5. With several servers, give each one its own copy back. Do not swap them.
+6. Start only when all of this is done, one server at a time. Do the [startup checks](#check) on each, and let players in after they pass.
+
+### Going back with one module only {#restore-one}
+
+In this case, **do not restore the whole database and do not replace the whole `plugins/UltiTools/` folder**. That would also take the data of other modules, such as economy balances and remote bags, back to the backup. First check what the module needs:
+
+| Module | From 4.0.0 or later back to 3.0.0 |
+|---|---|
+| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0) | Finish all trades and stop the server normally, then change the JAR. It does not require restoring data. After a crash, start the newer version once more first and let it recover the items |
+| [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0) | First let players collect what is owed to them and make sure that `pending-deposits/` is empty on every server. Then stop the server and change the JAR. It does not require restoring data. The old version does not hand out items left there; see [the UltiRemoteBag upgrade notes](/en/module/ultiremotebag#upgrading) |
+| [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0) | Its own data has to be restored; the steps are below. If you change only the JAR on a shared database, the old version lists and removes the backups of other servers |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0) | Once it has started with inventory isolation on, it cannot go back on its own. Use [Restoring everything](#restore-all): the database, the player data and `worlds.yml` must come from the same backup |
+
+For other modules, read their releases page first. If it does not say that the module can go back on its own, or if the data to restore contains players' items or balances, use [Restoring everything](#restore-all).
+
+To restore the data of one module, with UltiBackup as the example:
+
+1. Stop every server that shares the database, and make a complete [backup](#backup) of the current state first.
+2. In `plugins/UltiTools/plugins/`, change this module's JAR back to the old version.
+3. Restore only its data:
+   - **SQLite**: move the current `UltiBackup.db`, `UltiBackup.db-wal` and `UltiBackup.db-shm` out of `plugins/UltiTools/sqliteDB/`, then put back the files of the same name from the backup.
+   - **JSON**: replace the whole folder `plugins/UltiTools/data/UltiBackup/`.
+   - **MySQL**: do not empty the database in use. Import the backup made before the upgrade into a temporary empty database, export only the tables of this module from it (`backup_metadata` for UltiBackup), and import them into the database in use, where they replace the tables of the same name:
+
+     ```bash
+     mysql -u root -p temp_restore < ultitools-backup.sql
+     mysqldump -u root -p temp_restore backup_metadata > backup_metadata.sql
+     mysql -u root -p ultitools < backup_metadata.sql
+     ```
+4. Replace the module's own folder as a whole. For UltiBackup this is each server's own `plugins/UltiTools/backups/`.
+5. When all servers are done, start them one at a time and do the [startup checks](#check).

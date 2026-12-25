@@ -40,21 +40,41 @@
 | 模块 | 要做什么 |
 |---|---|
 | [UltiEconomy](https://github.com/UltiKits/UltiEconomy/releases) | 运行过 2.0.0 的服务器，升到 5.x 时可能拒绝启动，直到在 `config/currencies.yml` 里设好 `account-currency`。填写账户一直使用的货币，填错会把余额永久混在一起。首次启动新版本的那次重启不要更换主货币，也不要新增货币。请在升级前先设好：用 `/upm` 更新时，如果 5.x 拒绝启动，会退回旧版本，设好后要重新执行一次更新命令并重启 |
-| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | 停服前先让玩家结束所有交易。已在使用 MySQL 的，停服后另外备份 `trade_logs` 表，并对数据库执行一次 [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.0/docs/mysql-trade-log.sql)。新安装以及 SQLite、JSON 存储不用执行 |
-| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | 开启了背包隔离的，数据库、玩家数据（在主世界文件夹里，目录名见下面的「备份」）和 `worlds.yml` 要一起备份 |
+| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | 停服前先让玩家结束所有交易。从 3.0.0 或更早版本升级、并且已在使用 MySQL 的，停服备份后对数据库执行一次 [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.2/docs/mysql-trade-log.sql)。新安装以及 SQLite、JSON 存储不用执行 |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | 开启了背包隔离的，先看 [UltiWorlds 的升级步骤](/module/ultiworlds#已经启用背包隔离)。从 4.0.0 或更早版本升级时，以前在 X 坐标为 0 处用 `/world setspawn` 保存、一直没有生效的出生点，会直接生效，见[说明](/module/ultiworlds#spawn-x0) |
 | [UltiKits](https://github.com/UltiKits/UltiKits/releases) | 价格写成 `.inf` 的礼包在 4.0.0 起会变成免费。升级前改成正常的价格，或用权限限制领取 |
 
 使用 JSON 存储时，请把数据文件夹里手动复制的副本（例如 `<id> - 副本.json`）移到别处。文件名与文件里的 ID 不一致时，对应的数据表会被拒绝打开，模块可能因此不加载。
 
 ### 备份 {#backup}
 
-先停服，再在同一时间点备份以下内容，并放到服务器目录以外：
+这一套步骤对所有模块都适用。
 
-1. 整个服务器文件夹，包括所有世界（玩家数据在主世界文件夹里：Paper 26.3 是 `players/data`；还没有用 26.3 启动过的旧存档是 `playerdata`，第一次用 26.3 启动时会移到新位置）、`plugins/` 和 `.ultikits/`。JSON 和 SQLite 的数据都在 `plugins/UltiTools/` 里。
-2. 使用 MySQL 时，整个数据库的导出。只备份文件不包含 MySQL 里的数据。
-3. 正在使用的 Paper、UltiTools 和各模块的 JAR 文件。
+先正常停服。多台服务器共用一个数据库时，**全部停下以后再开始**。服务器运行时，最新的数据可能还没有写进文件，复制出来的内容会不完整。
 
-文件和数据库必须是同一时间点的，否则还原后玩家身上的物品会和数据库里的记录对不上。
+停服后，把整个服务器文件夹复制到服务器目录以外，并确认里面有：
+
+| 内容 | 位置 |
+|---|---|
+| Paper、UltiTools 和其他插件的 JAR | 服务器文件夹和 `plugins/` |
+| 各模块的 JAR、设置、自定义文字，以及模块自己存的文件 | 整个 `plugins/UltiTools/` |
+| SQLite 数据（默认） | `plugins/UltiTools/sqliteDB/<模块名>.db`。停服后旁边如果还有 `<模块名>.db-wal`、`<模块名>.db-shm`，要和 `.db` 一起复制 |
+| JSON 数据 | `plugins/UltiTools/data/` |
+| 世界和玩家数据 | 所有世界文件夹。玩家数据在主世界文件夹里：Paper 26.3 是 `players/data`；还没有用 26.3 启动过的旧存档是 `playerdata`，第一次用 26.3 启动时会移到新位置 |
+| UltiTools 的内部状态 | `.ultikits/`（隐藏文件夹） |
+
+**使用 MySQL 时**，数据不在这些文件里，还要另外导出整个数据库。库名是 `plugins/UltiTools/config.yml` 中 `mysql.database` 写的那个，例如：
+
+```bash
+mysqldump -u root -p ultitools > ultitools-backup.sql
+```
+
+确认导出没有报错。完整的导出文件，最后一行通常写有 `Dump completed`。
+
+- **文件和数据库必须在同一次停服期间备份**，中间不能启动过服务器。否则还原后，玩家身上的物品会和数据库里的记录对不上，可能多出来，也可能少掉。
+- **每台服务器各备份一份**，标明是哪一台。`plugins/UltiTools/` 里有只属于这台服务器的文件，不能互换。
+
+还原的步骤见[退回旧版本](#rollback)。
 
 ### 检查期间挡住玩家 {#keep-players-out}
 
@@ -155,7 +175,7 @@
 - `plugins/UltiTools/UltiTrade/server-id`（UltiTrade）：缺少它，因崩溃中断的交易物品不会自动退还。
 :::
 
-使用 UltiRemoteBag 的，以后还要把 `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` 一起备份，里面可能存有玩家的物品。
+使用 UltiRemoteBag 的，每台服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` 也是各自独立的，里面可能存有玩家的物品，不在共用的数据库里。同样只放回原来那台服务器。
 
 ## 从 6.x 升级到 7.x {#from-6x}
 
@@ -171,17 +191,61 @@
    - 从 `plugins/UltiTools/plugins/` 删除全部旧模块 JAR，放入从各模块发布页下载的最新版。`/upm update` 在这一步用不上：被拒绝加载的旧模块不会出现在更新列表里。
 5. 启动，做[启动检查](#check)。
 6. 检查玩家数据：在测试服务器上确认背包、备份、邮件、礼包里已保存的物品能正常读取，再让模块写入新数据。限制见[已保存物品的兼容性说明](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.9.0/COMPATIBILITY.md#stored-item-limitations-and-backups)（英文）。
-7. 使用 UltiWorlds 的，按[旧世界存档迁移步骤](https://github.com/UltiKits/UltiWorlds/blob/v4.0.0/docs/migration-6x-to-7x.md#legacy-world-saves)（英文）核对每个世界的地形。
+7. 使用 UltiWorlds 的，按[旧世界存档迁移步骤](https://github.com/UltiKits/UltiWorlds/blob/v4.0.2/docs/migration-6x-to-7x.md#legacy-world-saves)（英文）核对每个世界的地形。
 8. 重写自定义文字：7.x 不再读取 `lang/` 文件夹，做法见[自定义语言](/guide/essentials/language)。新旧键名对照表在各模块仓库的 `docs/migration-6x-to-7x.md` 里。
 9. 测试通过后，在正式服务器上重复同样的步骤。多台服务器共用数据库的，按[共用数据库的服务器](#shared-database)的顺序停服和启动。
 
 ## 退回旧版本 {#rollback}
 
-**不要只换回旧的 JAR。** 停服后，把升级前备份的服务器文件、数据库和 JAR 一起还原；共用数据库的服务器要全部一起退回。备份之后产生的变化会丢失。
+**不要只换回旧的 JAR。** 先看你属于哪一种：
 
-以下模块的 4.0.0 不能只靠换 JAR 退回，操作前请先读它们的升级说明：
+| 你想做什么 | 看哪一节 |
+|---|---|
+| 整台服务器回到升级之前。拿不准时选这个 | [整体还原](#restore-all) |
+| 只把一个模块换回旧版，其他模块的数据保持现在的样子 | [只退回一个模块](#restore-one) |
 
-- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0)：开启背包隔离启动过之后，必须把数据库、玩家数据和 `worlds.yml` 三样一起还原。备份里的玩家数据是 `playerdata` 时，要还原整个主世界文件夹；是 `players/data` 时，还原这个目录即可。
-- [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0)：共用数据库时，旧版本会列出并清理其他服务器的备份。
-- [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0)：退回前先让玩家领完待归还的物品，并确认 `pending-deposits/` 为空，旧版本不会发放留在那里的物品。
-- [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0)：退回前先结束所有交易并正常停服。发生过崩溃的，先用 4.0.0 再启动一次，等它找回物品。
+### 整体还原 {#restore-all}
+
+备份之后产生的变化会全部丢失，包括所有模块的数据、世界和玩家身上的物品。共用数据库的服务器要全部一起还原。只使用同一次[备份](#backup)里的文件。
+
+1. 停服。多台服务器共用数据库时，全部停下，全部还原完之前一台也不要启动。同时[挡住玩家](#keep-players-out)。
+2. **换回文件**：把现在的服务器文件夹改名或移到别处，再把备份放回原来的位置。要整个替换，**不要把备份复制到现有文件夹上覆盖**，否则较新的文件会留在里面。
+
+   不换整个服务器文件夹时，至少要整个换掉 `plugins/UltiTools/`、`.ultikits/` 和所有世界文件夹，再把 `plugins/` 里较新的 UltiTools JAR 移走，放回备份里的那个。
+3. **使用 SQLite 时**，确认现有的 `.db`、`.db-wal`、`.db-shm` 都已经随旧文件夹移走。如果只是单独放回某个 `.db`，要先把现有的这三个文件移走：留下的旧 `-wal` 可能把较新的改动带回还原后的数据库。
+4. **使用 MySQL 时**，还原 `config.yml` 中 `mysql.database` 写的那个数据库：
+   1. 先把现有数据另外导出一份，确认没有报错、文件完整，再继续。
+   2. 清空这个数据库，然后导入备份。不清空的话，备份里没有的表会留下来。其他插件或程序也用这个数据库时，它们的数据会一起回到备份时的样子。
+   3. 也可以不清空，改为导入一个新的空数据库。这时要把**每台**服务器 `config.yml` 中的 `mysql.database` 都改成新名字，否则服务器仍会使用原来的数据库。
+5. 有多台服务器时，每台放回自己的那一份备份，不要互换。
+6. 全部完成后再启动，多台服务器一台一台来。每台都做[启动检查](#check)，通过后再放玩家进来。
+
+### 只退回一个模块 {#restore-one}
+
+这时**不要还原整个数据库，也不要替换整个 `plugins/UltiTools/`**，否则经济余额、远程背包等其他模块的数据也会回到备份时。先看这个模块的要求：
+
+| 模块 | 从 4.0.0 或更新版本退回 3.0.0 时 |
+|---|---|
+| [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0) | 先结束所有交易并正常停服，再换 JAR，不要求还原数据。发生过崩溃的，先用新版本再启动一次，等它找回物品 |
+| [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0) | 先让玩家领完待归还的物品，并确认每台服务器的 `pending-deposits/` 都为空，再停服换 JAR，不要求还原数据。旧版本不会发放留在那里的物品，见 [UltiRemoteBag 的升级说明](/module/ultiremotebag#升级) |
+| [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0) | 要还原它自己的数据，步骤见下。共用数据库时如果只换 JAR，旧版本会列出并清理其他服务器的备份 |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0) | 开启背包隔离启动过之后，不能单独退回，请用[整体还原](#restore-all)：数据库、玩家数据和 `worlds.yml` 必须来自同一次备份 |
+
+其他模块先看它的发布页。发布页没有写可以单独退回，或者要还原的数据里有玩家的物品或余额时，请用[整体还原](#restore-all)。
+
+只还原一个模块的数据，以 UltiBackup 为例：
+
+1. 停止共用数据库的全部服务器，先给现在的状态做一份完整[备份](#backup)。
+2. 在 `plugins/UltiTools/plugins/` 里把这个模块的 JAR 换回旧版。
+3. 只还原它的数据：
+   - **SQLite**：先移走 `plugins/UltiTools/sqliteDB/` 里现有的 `UltiBackup.db`、`UltiBackup.db-wal` 和 `UltiBackup.db-shm`，再放回备份里的同名文件。
+   - **JSON**：整个替换 `plugins/UltiTools/data/UltiBackup/`。
+   - **MySQL**：不要清空正在使用的数据库。把升级前的备份导入一个临时的空数据库，从里面只导出这个模块的表（UltiBackup 是 `backup_metadata`），再导入正在使用的数据库，替换同名的表：
+
+     ```bash
+     mysql -u root -p temp_restore < ultitools-backup.sql
+     mysqldump -u root -p temp_restore backup_metadata > backup_metadata.sql
+     mysql -u root -p ultitools < backup_metadata.sql
+     ```
+4. 整个替换这个模块自己的文件夹。UltiBackup 是每台服务器各自的 `plugins/UltiTools/backups/`。
+5. 全部服务器都换好后，再一台一台启动，并做[启动检查](#check)。

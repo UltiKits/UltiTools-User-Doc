@@ -31,9 +31,13 @@ After installation, the configuration file is automatically generated at `plugin
 :::
 
 1. Stop the server.
-2. Back up these three things together: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
 3. Update UltiTools first, then replace the UltiBackup JAR file.
 4. Start the server and check with `/backup list` that the earlier backups are still listed.
+
+::: warning From 4.0.0 or earlier: check the permissions of your staff
+Creating a backup of yourself in the menu needs `ultibackup.create`. If you gave some people only `ultibackup.use`, they can no longer use the "Create New Backup" button in the menu after the update. To let them keep it, grant `ultibackup.create` as well.
+:::
 
 If you are upgrading from 6.x, also note:
 
@@ -42,9 +46,10 @@ If you are upgrading from 6.x, also note:
 
 If one of several servers refuses to load UltiBackup while they are starting, restart that server. No data is affected.
 
-**Going back to 3.0.0**: if several servers share a database, stop all of them, restore the copy you made before the upgrade, and go back on all of them together. If you change only the JAR, 3.0.0 lists and removes the backups of other servers.
+**Going back to 3.0.0**: if several servers share a database, you must stop all of them, restore the backup made before the upgrade, and go back on all of them together. If you change only the JAR, 3.0.0 lists and removes the backups of other servers.
 
-Restore only the `backup_metadata` table and each server's own `backups/` directory. With MySQL, all UltiTools modules share one database, so **do not restore the whole database**: that would also take the data of other modules, such as economy balances and remote bags, back to the time before the upgrade.
+- If only UltiBackup goes back, restore only the `backup_metadata` table and each server's own `backups/` directory. **Do not restore the whole database.** With MySQL, all modules share one database, so that would also take the data of other modules, such as economy balances and remote bags, back to the time before the upgrade. For the steps, see [Going back with one module only](/en/guide/upgrade#restore-one).
+- Restore the whole database only if the whole server goes back to the time before the upgrade. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all).
 
 ## Quick Start
 
@@ -74,7 +79,7 @@ In the menu:
 - Left-click a backup to **restore it immediately**, without a confirmation. Read [Before restoring or deleting](#before-restoring-or-deleting) first
 - Shift+Left-click to preview backup contents (without restoring)
 - Right-click to **delete the backup immediately**, without a confirmation
-- Click the emerald "Create New Backup" at the bottom to create a backup right away
+- Click the emerald "Create New Backup" at the bottom to create a backup right away. This needs `ultibackup.create` and shares a 30-second cooldown with `/backup create`
 - If there are many backups, use "Previous Page" and "Next Page" at the two ends of the bottom row
 
 ## Commands
@@ -127,7 +132,7 @@ With LuckPerms, assuming your staff group is called `admin`:
 |------------|-------------|---------|---------|
 | `ultibackup.auto` | Receive automatic backups (death, quit, timed). Also decides whether `/backup saveall` includes the player | OP | All players |
 | `ultibackup.use` | Required for every `/backup` command. Open the menu, list and restore your own backups | OP | Staff |
-| `ultibackup.create` | Use `/backup create`. It limits only the command; the "Create New Backup" button in the menu does not check it | OP | Staff |
+| `ultibackup.create` | Create a backup of yourself. Both `/backup create` and the "Create New Backup" button in the menu need it, and they share a 30-second cooldown | OP | Staff |
 | `ultibackup.delete` | Delete backups with a right-click in the menu. Not needed with `ultibackup.admin` | OP | Staff |
 | `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
 
@@ -228,12 +233,14 @@ The player sees "Admin XXX has restored your inventory backup." Everything the p
 
 ### Scenario 3: Checksum Verification Failure
 
-If you see a red warning "Backup file checksum verification failed!" during restoration, the backup file was edited, is corrupted, or no longer exists.
+If you see a red warning "Backup file checksum verification failed!" during restoration, the backup file was edited or is corrupted.
 
 - When restoring in the menu, a confirmation page appears, warns you of the risks and lets you choose whether to continue
 - When restoring with a command, run `/backup restore <number> force`. It opens the same confirmation page, and nothing is restored until you confirm
 - Force restoration may result in item data anomalies, so use it carefully
-- If the file is missing or its contents cannot be read, a force restore fails as well and the inventory stays unchanged. Recover the file from your server backup
+- If the contents are too damaged to be loaded, a force restore fails as well with "Failed to load backup file!", and the inventory stays unchanged. Recover the file from your server backup
+
+If you see "Backup file is missing or cannot be read!" instead, the file is not in the `backups/` directory, or the server is not allowed to read it. There is nothing to restore then, so no confirmation page appears, not even with `force`. Recover the file from your server backup, or correct its read permission, and restore again.
 
 ### Scenario 4: Batch Backup All Online Players
 
@@ -283,7 +290,7 @@ For a full backup, and when you move or restore a server, these three things mus
 2. The `plugins/UltiTools/backups/` directory
 3. The `plugins/UltiTools/backup-server-id` file
 
-Stop the server before you copy them. When restoring, put all three in place before the first start.
+For the steps, see [Back up](/en/guide/upgrade#backup) and [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide. When restoring, put all three in place before the first start.
 
 If `backup-server-id` is missing, the module creates a new ID and the earlier backups are no longer listed. The data is not lost. To repair this:
 
@@ -365,7 +372,7 @@ A: Only reading the player's items and experience happens on the main thread. Fi
 
 **Q: Why does checksum verification fail for some backups?**
 
-A: The backup file (YAML file in the `backups/` directory) was manually edited, is corrupted, or was deleted. If the file still exists and you are confident the contents are fine, you can choose to force the restore on the confirmation page. If the file is gone, a force restore does not help either; recover it from your server backup.
+A: The backup file (YAML file in the `backups/` directory) was manually edited or is corrupted. If you are confident the contents are fine, you can choose to force the restore on the confirmation page. If the message is "Backup file is missing or cannot be read!", recover the file from your server backup, see [Scenario 3](#scenario-3-checksum-verification-failure).
 
 **Q: What happens when the backup limit is reached?**
 
@@ -374,6 +381,19 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v4.0.1 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.1) for the full notes.
+
+#### Changed
+
+- When you create a backup of yourself in the backup menu, the create button now needs `ultibackup.create` and has a 30-second cooldown, the same as `/backup create`. The button and the command share one cooldown. Nothing changes when an admin creates a backup for someone else.
+
+#### Fixed
+
+- When a backup file is missing or cannot be read, the restore command, the menu and `/backup restore <number> force` now say so and no longer offer a force restore that cannot work. A file that fails its checksum still offers it.
+- `/backup admin <player>` no longer pauses the server while it looks up a name the server has not cached; the backup menu opens once the lookup finishes.
 
 ### v4.0.0 (2026-12-23)
 

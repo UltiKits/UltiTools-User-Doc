@@ -32,19 +32,21 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 
 ### 没有启用背包隔离
 
-1. 停止服务器，备份世界文件夹、服务器文件和数据库。
+1. 停止服务器，按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。
 2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
 3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
+4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
 
 已有的配置值和你自己写的注释不会被替换。
 
 ### 已经启用背包隔离
 
 1. 停止**所有**共用同一个数据库的服务器。
-2. 同时备份三样东西：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/config/worlds.yml`。玩家数据在 Paper 26.3 上是 `world/players/data`；还没有用 26.3 启动过的旧存档是 `world/playerdata`，第一次用 26.3 启动时会移到新位置。
-3. 检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。其中三样东西必须来自同一次停服：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录（包括 `config/worlds.yml`）。玩家数据在 Paper 26.3 上是 `world/players/data`；还没有用 26.3 启动过的旧存档是 `world/playerdata`，第一次用 26.3 启动时会移到新位置。两个目录都在时，都要备份。
+3. 从 3.0.0 或更早版本升级时，检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
 4. 在所有服务器上更新 UltiTools 和 UltiWorlds，全部更新后再开放给玩家。
 5. 启动后打开 `worlds.yml`，确认每组前面都有 `group_0=` 这样的标识，并查看控制台有没有报错。
+6. 从 4.0.0 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4 步。
 
 转换前后的例子：
 
@@ -64,7 +66,15 @@ shared_worlds:
 ```
 
 ::: danger 退回旧版本要还原全部三份备份
-4.0.0 启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。请停服后把数据库、玩家数据和 `worlds.yml` 一起还原，备份之后的背包变化会丢失。备份里的玩家数据是 `players/data` 时，还原这个目录即可；是 `playerdata` 时，请还原整个主世界文件夹，因为 Paper 26.3 不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
+4.0.0 或更新版本启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。数据库、玩家数据和 `worlds.yml` 必须用同一次的备份一起还原，步骤见升级指南的[整体还原](/guide/upgrade#restore-all)，备份之后的变化会丢失。玩家数据要随整个主世界文件夹一起还原，因为 Paper 26.3 不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
+:::
+
+### 在 X=0 处保存过出生点 {#spawn-x0}
+
+::: warning 从 4.0.0 或更早版本升级时，这个出生点会直接生效
+如果以前用 `/world setspawn` 在 X 坐标正好为 0 的位置保存过出生点，它一直没有起作用，传送时用的是世界自身的出生点。升级后不用重新设置，它就会生效：`/world tp` 和世界列表会把玩家送到当时保存的位置和朝向。
+
+升级后请用 `/world tp` 检查各个世界的落点。想换位置，在新位置再执行一次 `/world setspawn`。`world_spawn.use_spawn_location` 设为 `false` 时不受影响。
 :::
 
 ## 快速入门
@@ -127,9 +137,9 @@ load_worlds_on_start:
 | `/world create <名称>` | 创建主世界（NORMAL），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
 | `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
 | `/world load <名称>` | 加载一个未加载的世界，包括移除后保留的存档和[已有地图](#加载已有地图) | `ultiworlds.admin.load` | 仅玩家 |
-| `/world unload <名称>` | 保存并卸载世界（玩家会被传送到主世界）。只拒绝默认世界，`protected_worlds` 中的其他世界也能手动卸载 | `ultiworlds.admin.unload` | 仅玩家 |
+| `/world unload <名称>` | 保存并卸载世界（玩家会被移到默认世界）。只拒绝默认世界，`protected_worlds` 中的其他世界也能手动卸载 | `ultiworlds.admin.unload` | 仅玩家 |
 | `/world delete <名称>` | 确认后从管理中移除世界，存档保留在磁盘上，见[移除世界](#移除世界) | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
-| `/world setspawn` | 设置当前世界的出生点为你所在位置 | `ultiworlds.admin.setspawn` | 仅玩家 |
+| `/world setspawn` | 把当前世界的传送落点设为你所在的位置和朝向 | `ultiworlds.admin.setspawn` | 仅玩家 |
 
 世界名称最多 32 个字符，只能使用字母、数字、下划线和连字符。重新打开已有存档时，种子和世界类型不会改变，命令会提示这一点。
 
@@ -152,7 +162,7 @@ load_worlds_on_start:
 | `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 | `ultiworlds.admin.settings` | 仅玩家 |
 | `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 | `ultiworlds.admin.settings` | 仅玩家 |
 | `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> protectExplosion <true/false>` | 是否阻止实体（例如苦力怕、TNT）爆炸破坏方块，不包括床和重生锚 | `ultiworlds.admin.settings` | 仅玩家 |
+| `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 | `ultiworlds.admin.settings` | 仅玩家 |
 
 `monsters` 和 `animals` 管哪些生物：
 
@@ -174,14 +184,14 @@ load_worlds_on_start:
 
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
-| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互和实体爆炸） | `ultiworlds.admin.protect` | 仅玩家 |
+| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） | `ultiworlds.admin.protect` | 仅玩家 |
 | `/world unprotect <世界>` | 禁用所有保护 | `ultiworlds.admin.protect` | 仅玩家 |
 
 ### 访问控制命令
 
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
-| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被踢回主世界） | `ultiworlds.admin.block` | 仅玩家 |
+| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被移到默认世界） | `ultiworlds.admin.block` | 仅玩家 |
 | `/world unblock <世界>` | 允许玩家进入世界 | `ultiworlds.admin.block` | 仅玩家 |
 
 ### 传送后命令
@@ -289,6 +299,8 @@ world_isolation:
 - `/world tp` 命令固定 5 秒，不能修改。
 - `tp_to_world.cooldown` 默认 10 秒，同时作用于命令和点击世界列表。设为 `0` 后，命令仍有固定的 5 秒。
 
+如果传送被其他插件取消，玩家会看到「未能将你传送到世界 …。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令；`/world tp` 固定的 5 秒仍然有效。
+
 #### 自动卸载空世界
 
 `auto_unload.enabled` 设为 `true` 后，除默认世界和 `protected_worlds` 外，**所有**世界都可能被自动卸载，因为每个世界的 `autoUnload` 默认都是 `true`。
@@ -326,6 +338,8 @@ world_isolation:
 
 每一步有 60 秒输入时限，超时自动取消。随时输入 `cancel` 可取消操作。
 
+如果提示未能完成创建，原因写在控制台，例如「无法创建世界 …：…」。用 `/world create` 创建失败时也一样。
+
 创建后，把世界加入 `load_worlds_on_start`，这样重启后会自动加载。
 
 ### 教程二：配置世界规则
@@ -342,7 +356,7 @@ world_isolation:
 /world difficulty myworld PEACEFUL     -- 设置难度为和平
 ```
 
-显示名称中的 `&a` 等颜色代码只在世界列表 GUI 中变成颜色，在聊天里（传送提示、`/world list`）会原样显示。
+显示名称可以使用 `&a` 等颜色代码，在世界列表和聊天（传送提示、`/world list`）中都会显示为颜色。
 
 ### 教程三：配置世界保护
 
@@ -353,7 +367,7 @@ world_isolation:
                                         禁止方块破坏
                                         禁止方块放置
                                         禁止交互
-                                        禁止实体爆炸
+                                        禁止爆炸破坏方块
 
 /world unprotect lobby                 -- 禁用所有保护
 ```
@@ -361,7 +375,7 @@ world_isolation:
 拥有 `ultiworlds.bypass.protection` 权限的玩家不受保护限制。
 
 - 交互保护会阻止玩家右键任何方块，包括门、按钮和箱子。大厅里要让玩家开门，请关闭这一项：`/world set lobby protectInteract false`。
-- 爆炸保护只针对实体造成的爆炸，例如苦力怕和 TNT。床和重生锚的爆炸不受限制（UltiKits/UltiWorlds#141）。
+- 爆炸保护会阻止所有爆炸破坏方块，包括苦力怕、TNT、床和重生锚。它只保护方块，玩家仍会受到爆炸伤害。
 
 ### 教程四：配置背包隔离
 
@@ -457,7 +471,7 @@ world_isolation:
 5. 仍要改分组时，按上面的步骤先清空再改，并给这些世界用同一个新标识，留在新标识下的物品才会再出现。
 
 ::: warning 新增的组没写标识，背包就不会切换
-如果只写 `"creative_world"` 而其他组已有标识，进出这个世界时背包不会切换，玩家不会收到提示，只有控制台会报错。请补上标识后重启。重启后，进出过这个世界的玩家身上的物品可能会存成恢复副本，处理方法见下面的「使用恢复副本」。
+如果只写 `"creative_world"` 而其他组已有标识，进出这个世界时背包不会切换。玩家每次进入时会看到「背包切换失败，物品已保留。请返回原世界或联系管理员。」；直接在这个世界上线时没有提示。启动时控制台会报错，并说明应该怎么写。请补上标识后重启。重启后，进出过这个世界的玩家身上的物品可能会存成恢复副本，处理方法见下面的「使用恢复副本」。
 
 两项之间单独一行的注释也会让首次自动转换失败。请把注释移到 `shared_worlds:` 的上方再重启。写在行尾的注释没有影响。
 :::
@@ -504,15 +518,17 @@ world_isolation:
 ### 教程六：管理世界访问
 
 ```
-/world block event_world               -- 禁止进入（已在里面的玩家被踢回主世界）
+/world block event_world               -- 禁止进入（已在里面的玩家被移到默认世界）
 /world unblock event_world             -- 允许进入
 /world set event_world locked true     -- 锁定世界（需要权限才能进入）
 /world set event_world hidden true     -- 从列表中隐藏世界
 ```
 
 - 只有 `/world block` 会把已经在里面的玩家移出。`/world set … blocked true` 和 `locked true` 只阻止之后的进入。
+- `/world block`、`/world unload` 和 `/world delete` 移出玩家时，不检查玩家有没有默认世界的权限，默认世界被封禁或锁定时也能移过去。
+- 如果有玩家没能移出，例如传送被其他插件取消，管理员会看到「有 … 名玩家未能移到默认世界，仍在世界 … 中。」。这时卸载和移除会失败，世界保持加载；`/world block` 的封禁照样生效。
 - 要阻止玩家进入世界，请使用锁定、封禁或 `permission_per_world`。`tp_to_world.enabled: false` 只关闭 `/world tp` 命令，玩家仍可以点击世界列表传送。
-- 开启 `permission_per_world: true` 后，默认世界也需要权限。请给玩家授予默认世界的权限，否则他们回不去：
+- 开启 `permission_per_world: true` 后，玩家自己前往默认世界也需要权限。请给玩家授予默认世界的权限，否则他们回不去：
 
   ```
   /lp group default permission set ultiworlds.world.world true
@@ -627,6 +643,37 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v4.0.2 (2026-12-25)
+
+需要 UltiTools 7.8.0 或更高版本。从 4.0.1 升级时，替换 JAR 并重启即可。完整说明见[发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.2)。
+
+#### 修复
+
+- 有玩家没能移出时，`/world unload` 和 `/world delete` 失败后现在会说明还有几名玩家留在该世界。`/world block` 也会给出人数，世界照样封禁。仍在里面的玩家不再收到已被移出的提示。
+- 开启 `tp_to_world.permission_per_world`（默认关闭）时，这三个命令现在能把没有默认世界权限的玩家移出去。玩家自己前往默认世界，仍然需要该世界的权限。
+- 默认世界自身被封禁或锁定时，这三个命令现在也能把玩家移过去。
+
+### v4.0.1 (2026-12-25)
+
+需要 UltiTools 7.8.0 或更高版本。升级步骤见[升级](#升级)，完整说明见[发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.1)。
+
+#### 变更
+
+- 以前用 `/world setspawn` 在 X=0 处保存、一直被忽略的出生点，升级后会直接生效，见[说明](#spawn-x0)。
+- 消息 `worlds.wizard.error` 不再提供 `<error>` 参数。自定义过这条文字的，请删掉其中的 `<error>`。
+- 开启背包隔离时，玩家进入已停用背包切换的世界，现在会看到提示。
+- `config/worlds.yml` 中 `tp_to_world.enabled` 和 `world_spawn.use_spawn_location` 的注释改为说明实际作用，下次启动时自动更新。你自己写的注释不变。
+
+#### 修复
+
+- 传送被其他插件取消时不再提示成功，不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令。
+- 爆炸保护现在也覆盖床和重生锚。
+- 没有权限使用管理命令时，提示改为说明不能使用该命令，并列出缺少的权限。
+- `/world create` 或创建向导失败时，控制台会记录原因。
+- 世界显示名称中的颜色代码，现在在聊天中也会显示为颜色。
+- `shared_worlds` 条目缺少有效标识时，控制台的错误信息现在也说明新增的组应该怎么写。
+- 创建向导的种子提示不再建议留空。
 
 ### v4.0.0 (2026-12-23)
 
