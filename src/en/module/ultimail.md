@@ -243,7 +243,7 @@ If you also want to include compensation items for everyone, use:
 /mail sendall Maintenance compensation items
 ```
 
-A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. A broadcast with items takes a while. Stay online until it is finished: if it fails after you left, the items cannot be handed back to you and are only recorded in the server log.
+A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
 
 ### Scenario 4: Managing Mail via GUI
 
@@ -313,7 +313,39 @@ Attachments are returned in these cases:
 
 Returned items go back into the inventory, and what does not fit drops at the player's feet. If it cannot be dropped (for example because another plugin prevents it), or the player has left or the server is stopping, the items that do not fit are kept in the player's own mailbox, in a mail named `Returned items`. A player who is online is told; `/mail inbox` shows the number, and `/mail claim <number>` claims the items.
 
-**In two cases attachments are not returned**: storage cannot confirm whether the mail was stored, or a broadcast stops part-way, because some of the mail may have arrived. Do not send again. Check the server log first; it records the mail and items concerned.
+**In two cases attachments are not returned**:
+
+- Storage cannot confirm whether the mail was stored. This also applies to the first mail of a broadcast
+- A broadcast stops after at least one mail was stored, because the items are in the stored mail
+
+Do not send again. Check the server log first. For a broadcast, follow the next section.
+
+### A Broadcast That Did Not Reach Everyone {#broadcast-stopped}
+
+`/mail sendall <content> items` can end early in three ways:
+
+| Situation | Items | What to do |
+|---|---|---|
+| The items cannot be attached, or storage rejects the first mail | Returned to you at once | Fix the reported problem and broadcast again |
+| The server stops or storage fails after at least one mail was stored | Not returned, because they are in the stored mail | The stored mail stays valid. Send only to the players listed in the log: look up the player name for each UUID, then use `/sendmail` one by one, with items you provide separately |
+| Storage cannot confirm whether a mail was stored | Not returned; recorded in the server log | An admin has to check by hand, see below |
+
+::: warning It does not continue after a restart
+After a server stop or a storage failure during a broadcast, the remaining mail is not sent later. This also applies to text-only broadcasts. If some players were not reached, the server log has a warning that starts with `The broadcast of <player>` and says how many mails are confirmed as stored; if there is at least one, it also lists the UUIDs of the players without a mail. If the very first mail of a broadcast with items cannot be confirmed, there is no such warning and no list, see below.
+
+Once any mail was stored, do not repeat the whole broadcast, or players who already have the mail get it again.
+:::
+
+**How to check when storage cannot confirm a mail**: the log has the ID, the receiver and the items of that mail. Wait until the database works again, then look for the mail, because MySQL can finish the write late. Then look at `confirmed deliveries` in the log, the number of mails confirmed before this one:
+
+| Broadcast with items | The mail is there | The mail is really missing |
+|---|---|---|
+| The first mail cannot be confirmed (`0/…`). No other player got one, and the log has no list | This receiver has the mail; do not return the items. Send to every other player one by one. Do not repeat the broadcast, or this receiver gets a second copy | Nobody has it. Check that the sender does not have the items, return them to the sender, and then you can broadcast again |
+| A later mail cannot be confirmed (`1/…` or more). The earlier players have theirs, and those not reached are in the list | This receiver has the mail and needs nothing. Send only to the players in the list | Give the items from the log to this receiver, not to the sender. Then send to the players in the list |
+
+The receiver of the unconfirmed mail is never in the list and has to be handled separately as shown above. The log contains the items, so protect it like the mail data.
+
+If the database does not answer, storing the first mail with items makes the server pause, as with `/sendmail`.
 
 Until the mail is created, these items exist only in memory and cannot be recovered after a server crash.
 
@@ -327,6 +359,8 @@ Other plugins can attach commands to a mail, which run when it is read:
 A failed deletion says that the mail was not deleted. Batch deletion continues with the rest and reports the deleted and the not deleted mail separately.
 
 ### Known Limitations and Reload
+
+On MySQL, when the database accepts connections but does not answer writes, stopping the server can take longer: for each unfinished broadcast, and for each mail whose attached commands were about to run, it waits for one write, about 30 seconds with the default settings and up to about 60 seconds on an encrypted connection. Do not kill the server earlier.
 
 The final subject word `attach` and final broadcast-content word `items` are attachment switches. Reword text that needs to end with that word. A switch without content sends nothing and shows help. If `messages` is written as `{}`, `~` or `null`, the default text is used and one warning is logged. UltiTools then no longer writes to the file, so other missing settings, such as `expiry.retention-days`, are not added either. To fix this, leave nothing after the colon in `messages:` or write `mail-received` explicitly.
 
@@ -356,6 +390,16 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v4.0.2 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.1, replace the JAR and restart; settings and stored mail need no change. From an earlier version, see [Upgrading](#upgrading). Full notes: [GitHub Release](https://github.com/UltiKits/UltiMail/releases/tag/v4.0.2).
+
+- `/mail sendall <content> items` stores the first mail before it takes the items. If storage rejects the first mail, the items are returned at once instead of being lost
+- If storage cannot confirm whether the first mail was stored, the items are still not returned; they are recorded in the server log and have to be checked by hand
+- When the server stops or storage fails during a broadcast, the log says how many mails are stored and lists the UUIDs of the players without one. The rest is not sent after a restart, see [A broadcast that did not reach everyone](#broadcast-stopped)
+- If the database does not answer, confirming a broadcast with items makes the server pause, as with `/sendmail`
+- For plugin developers: `MailService.trySendToAll` now also returns `false` when the items cannot be attached or storage rejects the first mail; the items have then been returned. Call it on the server thread
 
 ### v4.0.1 (2026-12-25)
 

@@ -43,7 +43,7 @@ After installation, the configuration file is generated at `plugins/UltiTools/pl
 4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
 5. Start the servers.
 
-When you update from 4.0.0 or 4.0.1, settings and saved data do not change, and you can skip step 3.
+When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.
 
 If you are upgrading from 6.x, let players collect their pending item returns on the original server **before** the upgrade, see [Before upgrading](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#before-upgrading). Texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
 
@@ -125,7 +125,9 @@ By default an open trade window has no time limit. Use `window-timeout` to set o
 
 ### Settlement
 
-Before completing, the module checks the balances and experience of both players, then withdraws both players' money, then pays it out. If the economy plugin refuses a withdrawal or a payment, the trade is cancelled, money already taken is refunded, no items or experience move, and no tax is charged.
+After both players confirm, the module first records both players' items in the database and then starts the settlement. This usually takes a very short time, and longer while the database is slow. If a player is dead and has not respawned when the settlement starts, the trade is cancelled and no money, experience or items move.
+
+The settlement first checks the balances and experience of both players, then withdraws both players' money, then pays it out. If the economy plugin refuses a withdrawal or a payment, the trade is cancelled, money already taken is refunded, no items or experience move, and no tax is charged.
 
 If a refund fails, the console records both UUIDs, the amount and the currency, and you have to correct it by hand. If the log says "Outcome unknown", check the actual balance in your economy plugin before deciding whether to compensate anyone; do not simply refund again.
 
@@ -138,9 +140,10 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 | Trade cancelled, player online | Returned to the inventory; what does not fit drops at the player's feet |
 | Trade ended, the inventory is full, and another plugin cancels the drop | Saved and returned at a later join, once there is room |
 | Trade cancelled, player offline | Saved and returned at the next join; what does not fit stays saved until the player frees space and rejoins |
-| Death during a trade, `keepInventory` off | The dead player's offered items **drop** with their other items; the other player gets their own items back |
-| Death during a trade, `keepInventory` on | Both players get their own items back |
-| The player is dead when the items are handed over, for example after dying between the confirmation and the end of the settlement | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
+| Death before both have confirmed, `keepInventory` off | The dead player's offered items **drop** with their other items; the other player gets their own items back |
+| Death before both have confirmed, `keepInventory` on | Both players get their own items back |
+| Death after both have confirmed, not respawned when the settlement starts | The trade is cancelled. The living player gets their own items back at once; the dead player's offered items do **not** drop and are returned after the respawn. The same with `keepInventory` on or off |
+| The player is dead when the items are handed over | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
 | Server crash | Returned automatically when the player joins after the next start |
 | Saving an offline player's items fails | Dropped at that player's last location; if the location is not known either, given to the player who started the trade |
 | Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
@@ -455,7 +458,14 @@ Pressing Esc in the trade window cancels the trade. Items you placed are returne
 
 ### 6. What if a player dies during a trade?
 
-The trade is cancelled. With `keepInventory` off, the dead player's offered items drop together with the rest of their inventory and are not returned. With `keepInventory` on, they are returned to that player. The other player always gets their own items back. No money or experience moves.
+It depends on whether both players had confirmed when the player died:
+
+- **Not both confirmed yet**: the trade is cancelled at once. With `keepInventory` off, the dead player's offered items drop together with the rest of their inventory and are not returned. With `keepInventory` on, they are returned to that player.
+- **Both confirmed, not respawned when the settlement starts**: the trade is cancelled. The dead player's offered items do not drop and are returned after the respawn, whatever `keepInventory` is set to.
+- **Both confirmed, respawned before the settlement starts**: the trade completes as usual.
+- **Death after the settlement**: the trade is already complete and does not change.
+
+When the trade is cancelled, both players see `Trade cancelled!` and who died, the other player gets their own items back at once, and no money or experience moves.
 
 ### 7. What if one player goes offline during a trade?
 
@@ -472,6 +482,15 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v4.0.3 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. Settings and saved data do not change. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.3) for the full notes.
+
+#### Fixed
+
+- When a player dies after both confirmed and has not respawned by the settlement, the trade is now cancelled, both players are told who died, and no money, experience or items move. Before, the trade completed, and the experience the dead player received was gone after the respawn. This applies with `keepInventory` on or off.
+- The living player then gets their own items back at once, and the dead player after the respawn. If the player has already respawned by the settlement, the trade completes as usual.
 
 ### v4.0.2 (2026-12-25)
 
