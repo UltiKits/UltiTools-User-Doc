@@ -327,14 +327,23 @@ Do not send again. Check the server log first. For a broadcast, follow the next 
 | Situation | Items | What to do |
 |---|---|---|
 | The items cannot be attached, or storage rejects the first mail | Returned to you at once | Fix the reported problem and broadcast again |
-| The server stops or storage fails after at least one mail was stored | Not returned, because they are in the stored mail | The stored mail stays valid. Use the list in the log to send only to the players who got none |
+| The server stops or storage fails after at least one mail was stored | Not returned, because they are in the stored mail | The stored mail stays valid. Send only to the players listed in the log: look up the player name for each UUID, then use `/sendmail` one by one, with items you provide separately |
 | Storage cannot confirm whether a mail was stored | Not returned; recorded in the server log | An admin has to check by hand, see below |
 
 ::: warning It does not continue after a restart
-After a server stop or a storage failure during a broadcast, the remaining mail is not sent later. This also applies to text-only broadcasts. The server log has a warning that starts with `The broadcast of <player>` and says how many mails are confirmed as stored; if there is at least one, it also lists the UUIDs of the players without a mail. Do not repeat the whole broadcast, or players who already have the mail get it again.
+After a server stop or a storage failure during a broadcast, the remaining mail is not sent later. This also applies to text-only broadcasts. If some players were not reached, the server log has a warning that starts with `The broadcast of <player>` and says how many mails are confirmed as stored; if there is at least one, it also lists the UUIDs of the players without a mail. If the very first mail of a broadcast with items cannot be confirmed, there is no such warning and no list, see below.
+
+Once any mail was stored, do not repeat the whole broadcast, or players who already have the mail get it again.
 :::
 
-**How to check when storage cannot confirm a mail**: the log has the ID, the receiver and the items of that mail. Wait until the database works again, then look for the mail. Only if it is still missing, restore the items by hand: to the sender if the log says that 0 mails were confirmed before it, otherwise to the receiver of that mail, because the earlier players already have their copies. This receiver is not in the UUID list above and has to be handled separately. The log contains the items, so protect it like the mail data.
+**How to check when storage cannot confirm a mail**: the log has the ID, the receiver and the items of that mail. Wait until the database works again, then look for the mail, because MySQL can finish the write late. Then look at `confirmed deliveries` in the log, the number of mails confirmed before this one:
+
+| Broadcast with items | The mail is there | The mail is really missing |
+|---|---|---|
+| The first mail cannot be confirmed (`0/…`). No other player got one, and the log has no list | This receiver has the mail; do not return the items. Send to every other player one by one. Do not repeat the broadcast, or this receiver gets a second copy | Nobody has it. Check that the sender does not have the items, return them to the sender, and then you can broadcast again |
+| A later mail cannot be confirmed (`1/…` or more). The earlier players have theirs, and those not reached are in the list | This receiver has the mail and needs nothing. Send only to the players in the list | Give the items from the log to this receiver, not to the sender. Then send to the players in the list |
+
+The receiver of the unconfirmed mail is never in the list and has to be handled separately as shown above. The log contains the items, so protect it like the mail data.
 
 If the database does not answer, storing the first mail with items makes the server pause, as with `/sendmail`.
 
@@ -351,7 +360,7 @@ A failed deletion says that the mail was not deleted. Batch deletion continues w
 
 ### Known Limitations and Reload
 
-On MySQL, when the database accepts connections but does not answer writes, stopping the server can take longer: for each unfinished broadcast it waits for one write, about 30 seconds with the default settings and up to about 60 seconds on an encrypted connection. Do not kill the server earlier.
+On MySQL, when the database accepts connections but does not answer writes, stopping the server can take longer: for each unfinished broadcast, and for each mail whose attached commands were about to run, it waits for one write, about 30 seconds with the default settings and up to about 60 seconds on an encrypted connection. Do not kill the server earlier.
 
 The final subject word `attach` and final broadcast-content word `items` are attachment switches. Reword text that needs to end with that word. A switch without content sends nothing and shows help. If `messages` is written as `{}`, `~` or `null`, the default text is used and one warning is logged. UltiTools then no longer writes to the file, so other missing settings, such as `expiry.retention-days`, are not added either. To fix this, leave nothing after the colon in `messages:` or write `mail-received` explicitly.
 
