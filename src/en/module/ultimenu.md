@@ -37,7 +37,7 @@ The sample menu has a "Server Rules" button, but the `rules.yml` it opens is not
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing configuration and menu files are not changed. After the upgrade, check the points for your previous version:
 
-- **From 3.0.0 or earlier**: the `position` of a button must be a whole number without quotes. `11.0` and `"11"` used to work; now the button is skipped with a warning
+- **From 3.0.0 or earlier**: the `position` of a button must be a whole number without quotes. Before, `11.0` was rounded down and `"11"` put the button in slot 0; now both skip the button with a warning
 - **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see [Custom messages](#custom-messages)
 - **From 1.0.0**: every way of opening a menu requires `ultikits.menu.use`, including bound items. For players without it, right-clicking a bound item is blocked; see [Letting ordinary players open menus](#letting-ordinary-players-open-menus)
 - **If a menu file still has a top-level `command: servermenu`**: it never had an effect and causes a warning at every load. Just delete it. To give a menu its own command, use `open-command`
@@ -252,6 +252,16 @@ Whether a command that did not work is refunded depends on the case:
 - The command does not exist or only replies with a failure message: **no refund**. Test every paid button yourself first
 
 If money cannot be returned safely while the module is unloaded or the server stops, the console logs `Manual refund required for <player> (<uuid>), menu <menu>, amount <price>. No deposit attempted.` Look for this line in the log after a shutdown and pay the player back by hand.
+
+If the refund itself does not succeed, the console logs other messages. Search the log for these as well:
+
+| Search for | Chinese console | Meaning |
+|---|---|---|
+| `was not attempted` | `未尝试向` | No economy was available, so no refund was attempted |
+| `Could not refund` | `无法向` | The economy refused the deposit or failed; it is not retried |
+| `Could not confirm refund` | `无法确认退款` | A command threw an error and the refund could not be confirmed |
+
+When the economy fails with an error, the money may still have arrived, so check the player's balance before you pay by hand.
 
 ### Two kinds of reload
 
@@ -534,7 +544,7 @@ This list covers what server owners notice. The full notes are on the [UltiMenu 
 ### v4.0.0 (2026-12-23)
 
 - Requires UltiTools 7.8.0 or later
-- A `position` that is not a whole number or lies outside the menu skips only that button, with a warning; before, `11.0` and `"11"` were converted, and a value outside the range kept the whole menu from opening
+- A `position` that is not a whole number or lies outside the menu skips only that button, with a warning; before, `11.0` was rounded down, `"11"` put the button in slot 0, and a value outside the range kept the whole menu from opening
 - When a command of a paid button throws an error, the price is refunded once and the player is told whether that worked
 - Money that cannot be returned safely while the module is unloaded or the server stops is reported in the console as `Manual refund required`
 - Paid buttons also work when the economy plugin cannot format an amount
