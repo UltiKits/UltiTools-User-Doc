@@ -4,7 +4,7 @@ UltiChat is a standalone chat module for the UltiTools framework, providing comp
 
 ## Feature Overview
 
-UltiChat was extracted from UltiEssentials as an independent module with significant enhancements. The auto-reply system supports three matching modes (exact, contains, and regex), with each rule supporting multi-line responses, trigger cooldowns, and console command execution. Chat formatting supports PlaceholderAPI variables, letting you freely design how chat messages appear. The channel system allows creating multiple channels (global, local, staff, etc.) with distance-based range and cross-world controls. The anti-spam system provides message cooldowns, duplicate detection, uppercase ratio limits. A failed check rejects the current message; it does not automatically mute the player.
+UltiChat was extracted from UltiEssentials as an independent module with significant enhancements. The auto-reply system supports three matching modes (exact, contains, and regex), with each rule supporting multi-line responses and console command execution. All rules share one cooldown. Chat formatting supports PlaceholderAPI variables, letting you freely design how chat messages appear. The channel system allows creating multiple channels (global, local, staff, etc.) with distance-based range and cross-world controls. The anti-spam system provides message cooldowns, duplicate detection and uppercase ratio limits. By default a failed check only rejects the current message. You can also turn on automatic muting, so that a player who trips the checks several times in a short period cannot chat for a while.
 
 ## Installation
 
@@ -16,17 +16,19 @@ Run in the server console or in-game:
 /upm install UltiChat
 ```
 
+UPM picks the latest version that is compatible with your UltiTools. Restart the server afterwards; the module loads only after a restart.
+
 ### Method 2: Manual Installation
 
-1. Ensure your server has UltiTools-API 6.3.0 or higher installed
-2. Place `UltiChat-2.0.0.jar` in the `plugins/UltiTools/plugins/` directory
+1. Make sure the server runs Paper 26.3 (build 258 or later) and Java 25, with the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiChat 4.x needs UltiTools 7.8.0 or later
+2. Download the latest JAR from the [UltiChat releases page](https://github.com/UltiKits/UltiChat/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory. If an older UltiChat JAR is there, move it away first
 3. Restart the server
 
 > Note: After adding/replacing JAR files, a full server restart is required. `/ul reload` only reloads configuration files.
 
 ## Quick Start
 
-After installation, UltiChat works immediately with default settings. Here is a common scenario -- configuring chat format and auto-reply for your server:
+After installation and a restart, UltiChat works with its default settings. Here is a common scenario -- configuring chat format and auto-reply for your server:
 
 **1. Customize the chat format**
 
@@ -35,28 +37,31 @@ Edit `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/chat.yml`:
 ```yaml
 chat:
   format-enabled: true
-  format: "&7[&f%player_world%&7] &f{player}&7: &f{message}"
+  format: "&7[&f{world}&7] &f{player}&7: &f{message}"
 ```
 
-Modify `format` to your desired style. `{player}` represents the player name, `{message}` the message content, and `%xxx%` are PlaceholderAPI variables.
+Modify `format` to your desired style. `{player}` represents the player name, `{message}` the message content, `{world}` the world the player is in, and `%xxx%` are PlaceholderAPI variables.
 
-**2. Add an auto-reply rule**
+**2. Put your server address into the auto-reply**
 
-Edit `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/autoreply.yml`, adding under `rules`:
+Edit `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/autoreply.yml`. The shipped file already has a `server-ip` rule. Change that rule, the keyword and the response **together**:
 
 ```yaml
 autoreply:
   enabled: true
   cooldown: 10  # Global cooldown in seconds
   rules:
-    greeting:
-      keyword: "hello"
+    server-ip:
+      keyword: "server IP"
       response:
-        - "&aWelcome to the server!"
-        - "&7Type /help for assistance"
+        - "Server address: mc.example.net"
       mode: contains
       case-sensitive: false
 ```
+
+Replace `mc.example.net` with your own address and leave the other rules in the file as they are.
+
+> Do not add a second rule with the same keyword: the first matching rule in the file wins, so players would still see the shipped reply. Also check both fields after an edit. A shipped rule that you have not changed answers to `server IP` and to the Chinese `服务器IP`; once you change either field, only the keyword in the file works.
 
 **3. Reload the configuration**
 
@@ -66,7 +71,9 @@ Run in-game or from the console:
 /uchat reload
 ```
 
-Now, when a player sends a message containing "hello", the system will automatically reply with the two welcome lines.
+**4. Test as an ordinary player**
+
+With an account that is **not an operator**, type "server IP" in chat. You should receive the address you entered. Operators have the `ultichat.autoreply.bypass` and `ultichat.spam.bypass` permissions by default, so they never trigger auto-replies and are not limited by anti-spam. A test with an operator account shows nothing.
 
 ## Commands
 
@@ -78,8 +85,8 @@ Base command: `/uchat`. Requires permission `ultichat.admin`. Usable by both pla
 |---------|-------------|---------|
 | `/uchat reload` | Reload all configuration files | `/uchat reload` |
 | `/uchat autoreply list` | List all auto-reply rules | `/uchat autoreply list` |
-| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (defaults to contains mode) | `/uchat autoreply add faq Server address is play.example.com` |
-| `/uchat autoreply setkeyword <name> <keyword...>` | Set a whole phrase as the keyword | `/uchat autoreply setkeyword faq server IP` |
+| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (contains mode; the rule name is used as the keyword at first) | `/uchat autoreply add faq Server address is play.example.com` |
+| `/uchat autoreply setkeyword <name> <keyword...>` | Change the keyword to a word or phrase other than the rule name | `/uchat autoreply setkeyword faq server IP` |
 | `/uchat autoreply remove <name>` | Remove an auto-reply rule | `/uchat autoreply remove faq` |
 
 ### Channel Commands
@@ -91,11 +98,13 @@ Base command: `/ch` or `/channel`. Requires permission `ultichat.channel`. Both 
 | `/ch list` | List all channels you have permission to join | `/ch list` |
 | `/ch <channel>` | Switch to a specific channel | `/ch local` |
 
-> The channel system is controlled by `channels.enabled` in `config/channels.yml`. When disabled, channel commands will be unavailable.
+> The channel system is controlled by `channels.enabled` in `config/channels.yml`. When disabled, channel commands will be unavailable. **Restart the server** after changing this switch; `/uchat reload` neither enables nor disables the channel commands.
 
 ## Configuration
 
 UltiChat uses 5 separate configuration files, all located in `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/`.
+
+The values below are the defaults of a new installation. The built-in texts in the files are English, but each player sees them in their own language. A text you have edited is shown to everyone as written. See [Built-in texts and languages](#built-in-texts-and-languages).
 
 ### chat.yml - Main Chat Configuration
 
@@ -106,8 +115,8 @@ UltiChat uses 5 separate configuration files, all located in `plugins/UltiTools/
 chat:
   format-enabled: true  # Enable custom chat formatting
   # Chat format, supports PlaceholderAPI variables
-  # {player} = player name, {message} = message content, {displayname} = display name
-  format: "&7[&f%player_world%&7] &f{player}&7: &f{message}"
+  # {player} = player name, {message} = message content, {displayname} = display name, {world} = current world
+  format: "&7[&f{world}&7] &f{player}&7: &f{message}"
 
 # Join/quit messages
 join-quit:
@@ -135,7 +144,7 @@ join-quit:
 mentions:
   enabled: true  # Enable @mentions
   format: "&e@{player}&r"  # Mention highlight format, {player} = mentioned player name
-  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"  # Sound played when mentioned
+  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"  # Sound played when mentioned; leave empty ("") for silence
   self-mention: false  # Allow @self
 
 # Anti-spam
@@ -144,8 +153,17 @@ anti-spam:
   cooldown: 2  # Minimum interval between messages (seconds, range: 0-60)
   max-duplicate: 3  # Maximum allowed consecutive duplicate messages (range: 1-20)
   duplicate-window: 0  # Seconds, 0-600; 0 has no window expiry, but clears history after 24 hours idle
-  caps-limit: 70  # Maximum uppercase letter percentage (0-100, 0 = no limit)
+  caps-limit: 70  # Maximum uppercase letter percentage (0-100, 0 or 100 = no limit; messages under 5 characters are not checked)
+  auto-mute:
+    enabled: false  # Automatically mute players who trip anti-spam repeatedly
+    threshold: 3  # Refusals before a mute (range: 2-20)
+    window: 60  # Time window in which refusals are counted (seconds, range: 1-600)
+    duration: 30  # Length of the mute (seconds, range: 5-600)
 ```
+
+**Mention sound**: prefer Paper names such as `minecraft:ui.button.click`. To see the available names, type `/playsound ` in-game and press Tab. Older names such as `ENTITY_EXPERIENCE_ORB_PICKUP` still work.
+
+**Automatic muting**: off by default. Set `anti-spam.auto-mute.enabled` to `true` and run `/uchat reload` to turn it on; `anti-spam.enabled` must be `true` as well. With the default values, a player whose message is refused by anti-spam for the third time within 60 seconds is muted for 30 seconds. Trying to chat while muted does not extend the time. A mute survives reconnecting and configuration reloads and is cleared by a server restart. It only blocks chat messages, not commands. There is no unmute command: either give that player the `ultichat.spam.bypass` permission for a while, or turn automatic muting off and run `/uchat reload`, which clears the mutes of all players.
 
 ### autoreply.yml - Auto-Reply Configuration
 
@@ -157,12 +175,12 @@ autoreply:
   cooldown: 10  # Global cooldown after triggering auto-reply per player (seconds, range: 0-300)
   rules:
     server-ip:  # Rule name (unique identifier)
-      keyword: "server IP"  # Match keyword
+      keyword: "server IP"  # Match keyword; while the rule is unchanged, the Chinese "服务器IP" also triggers it
       response: "Server address: play.example.com"  # Response (string or list)
       mode: contains  # Match mode: contains / exact / regex
       case-sensitive: false  # Case sensitive matching
     rules-info:
-      keyword: "rules"
+      keyword: "rules"  # While the rule is unchanged, the Chinese "规则" also triggers it
       response: "Please check /rules for server rules."
       mode: contains
       case-sensitive: false
@@ -176,16 +194,18 @@ autoreply:
   cooldown: 10
   rules:
     welcome:
-      keyword: "hello"
+      keyword: "new here"
       mode: contains
       case-sensitive: false
-      response:  # Multi-line response
-        - "&aWelcome to the server!"
+      response:  # Multi-line response, {player} = the player who triggered it
+        - "&aWelcome to the server, {player}!"
         - "&7Type /help for assistance"
       permission: ""  # Empty means anyone can trigger it
       commands:  # Console commands executed when triggered
         - "give {player} bread 5"
 ```
+
+`cooldown` is counted for each player but shared by all rules: after triggering any rule, a player has to wait before another one answers. A single rule cannot have its own cooldown.
 
 ### channels.yml - Channel Configuration
 
@@ -199,20 +219,21 @@ channels:
     global:  # Channel name
       display-name: "&f[Global]"  # Channel display name, supports color codes
       permission: ""  # Join permission, empty means open to all
-      range: -1  # Message range (-1 = unlimited)
+      range: -1  # Distance within the same channel, in blocks (-1 or 0 = unlimited)
       cross-world: true  # Allow cross-world messaging
     local:
       display-name: "&a[Local]"
       permission: ""
-      range: 100  # Only players within 100 blocks can see messages
+      range: 100  # Only players in the same channel and world within 100 blocks can see messages
       cross-world: false  # Same world only
     staff:
       display-name: "&c[Staff]"
-      format: "{display} &f{player}&7: {message}"
       permission: "ultichat.channel.staff"  # Requires permission to join
       range: -1
       cross-world: true
 ```
+
+Only players **in the same channel** as the sender can see a message; `range` and `cross-world` limit it further. With a `range` above 0, only players in the same world receive it, even if `cross-world` is `true`.
 
 ### announcements.yml - Scheduled Broadcast Configuration
 
@@ -265,17 +286,31 @@ emojis:
 
 You can add more custom mappings in the format `":shortcode:": "replacement text"`.
 
-The text examples above illustrate English settings. Announcements, join/quit text, shipped channel display names and the two example replies are written in the framework's `language`. Built-in text follows that language; edited values are kept. Apply a language change with a full `/ul reload` or restart: `/uchat reload` does not reread the framework language. Edit these configuration files, rather than expecting extracted language-file edits to change announcement text.
+### Built-in texts and languages
+
+The announcements, the join, quit and welcome texts, the display names of the shipped channels and the two example replies are built-in texts. A built-in text you have not changed is shown in each player's language, and the text in the configuration file is not rewritten.
+
+- To use your own text, edit the configuration files above. An edited text is the same for all players.
+- Change the keyword and the response of an example rule together. Once either is changed, the whole rule follows the file: if you only edit `response`, the only keyword left is the `server IP` in the file, and `服务器IP` no longer triggers it.
+- With `language: auto`, the English and the Chinese keyword both trigger an example rule. With a fixed language, only the keyword of that language does.
+- Other messages, such as command replies and anti-spam notices, are not in these configuration files. To change them, create `en.yml` in `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/` as described in [Custom languages](/en/guide/essentials/language).
 
 ### Upgrading an older installation
 
-Do not overwrite your existing file with a complete example. An existing `duplicate-window: 60` now really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry, but history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor auto-reply cooldown. Removing the old `anti-spam.mute-duration` only silences its warning: automatic muting never happened.
+1. Stop the server and back up the UltiChat JAR and the `plugins/UltiTools/pluginConfig/UltiTools-Chat/` directory.
+2. Update UltiTools first, then replace the UltiChat JAR and start the server.
+3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
+4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
 
-All three announcement intervals now follow the configured values, including edits made before upgrading. They use seconds, 1-107374182. Reload keeps their cycle position. Invalid intervals refuse startup; reload ignores them and keeps the running interval. `/uchat reload` reports partial completion or the failure cause instead of always claiming success.
+Do not overwrite your existing file with a complete example. The first start adds missing settings, such as `anti-spam.auto-mute` (off by default), and keeps your values. An existing `chat.format` is not changed either; edit it yourself to use `{world}`.
 
-Shipped channels no longer set `format`. The staff format above is a custom example; remove that line to use the channel display name followed by the global chat format. Channel formats apply only when both `channels.enabled` and `chat.format-enabled` are true. Startup removes the three exact legacy shipped formats. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. Reloading after removing a player's channel moves and notifies them to this default target.
+When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry; history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor the auto-reply cooldown. The old `anti-spam.mute-duration` has no effect, and removing it silences its warning; automatic muting is controlled only by `anti-spam.auto-mute`.
 
-A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands persist only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
+All three announcement intervals follow the configured values, in seconds, 1-107374182. Reload keeps their cycle position. An invalid interval stops the module from loading at startup; a reload ignores it and keeps the running interval. `/uchat reload` reports partial completion or the failure cause.
+
+Shipped channels set no `format`; their chat lines are the channel display name followed by the global chat format. A channel's own `format` applies only when both `channels.enabled` and `chat.format-enabled` are true. The three channel formats shipped by old versions are not used even if they are still in the file. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. Reloading after removing a player's channel moves and notifies them to this default target.
+
+A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands write only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. If the rules are written on one line, such as `rules: {one: {keyword: hi, ...}}`, the commands refuse to save: back up the file, put each rule name and each of its settings on its own indented line, then run `/uchat reload`. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
 
 ## Usage Tutorials
 
@@ -286,7 +321,7 @@ Want custom messages when players join and leave? Edit `config/chat.yml`:
 ```yaml
 join-quit:
   join-message-enabled: true
-  join-message-format: "&a&l>>> &e%player_name% &ajoined the game &7| &fOnline: %online_players%"
+  join-message-format: "&a&l>>> &e%player_name% &ajoined the game"
   quit-message-enabled: true
   quit-message-format: "&c&l<<< &e%player_name% &cleft the game"
   welcome-enabled: true
@@ -305,7 +340,7 @@ join-quit:
 
 ### Scenario 2: Create a Staff-Only Channel
 
-Edit `config/channels.yml` and add under `channels`:
+The shipped `config/channels.yml` already has a `staff` channel. Edit that one instead of adding a second channel with the same name. This example gives it its own chat format:
 
 ```yaml
 channels:
@@ -318,7 +353,7 @@ channels:
       cross-world: true
 ```
 
-After granting admins the `ultichat.channel.staff` permission, they can use `/ch staff` to switch to the staff channel. Messages in this channel are only visible to others in the same channel.
+Grant admins the `ultichat.channel.staff` permission and run `/uchat reload`. They can then use `/ch staff` to switch to the staff channel. Messages in this channel are only visible to others in the same channel.
 
 ### Scenario 3: Set Up Scheduled Broadcasts
 
@@ -340,21 +375,21 @@ Messages rotate in order -- first broadcast shows the first message, second broa
 
 ### Scenario 4: Use Regex Auto-Reply
 
-For matching more complex chat patterns, use regex mode. Edit `config/autoreply.yml`:
+For matching more complex chat patterns, use regex mode. Edit `config/autoreply.yml` and change the shipped `server-ip` rule to:
 
 ```yaml
 autoreply:
   rules:
-    ip-question:
-      keyword: "(?i)(ip|address|server address|how.+join)"
+    server-ip:
+      keyword: "(\\bip\\b|server address|how.+join)"
       mode: regex
       case-sensitive: false
       response:
-        - "&aServer address: &fplay.example.com"
+        - "&aServer address: &fmc.example.net"
         - "&aPort: &f25565"
 ```
 
-This rule triggers when a player's message contains "ip", "address", "server address", or "how to join" (and similar variations).
+This rule triggers when a player's message contains the separate word "ip", "server address", or "how to join" (and similar variations). `\b` marks a word boundary (written `\\b` inside double quotes); it keeps words such as "ship" and "skip" from triggering the rule.
 
 ### Scenario 5: Add Custom Emojis
 
@@ -371,7 +406,9 @@ emojis:
     ":fire:": "&c&l🔥&r"
 ```
 
-When a player types `:heart:` in chat, it is automatically replaced with a red heart symbol. Using emojis requires the `ultichat.emoji` permission.
+When a player types `:heart:` in chat, it is automatically replaced with a red heart symbol. Using emojis requires the `ultichat.emoji` permission. If a mapping contains `&` color codes, the player also needs `ultichat.color`; otherwise the codes are shown as written, for example `&c❤&r`.
+
+`ultichat.color` also lets players use color codes in ordinary chat. If you do not want that, use the symbol alone in the mapping, without color codes.
 
 ## Permissions
 
@@ -392,33 +429,60 @@ To restrict `/ch`, explicitly deny the channel command permission for the defaul
 | `ultichat.admin` | Admin commands (`/uchat`) | OP |
 | `ultichat.channel` | Channel commands (`/ch`) | All players (registered by the module as granted by default) |
 | `ultichat.channel.<name>` | Join a specific channel (set via `permission` field in channel config) | Varies |
-| `ultichat.color` | Use `&` color codes in chat messages | OP |
+| `ultichat.color` | Use `&` color codes in chat messages and colored emojis | OP |
 | `ultichat.emoji` | Use emoji shortcodes in chat | OP (grant explicitly to players) |
-| `ultichat.spam.bypass` | Bypass anti-spam checks | OP |
+| `ultichat.spam.bypass` | Bypass anti-spam checks and automatic muting | OP |
 | `ultichat.autoreply.bypass` | Bypass auto-reply triggers | OP |
 
 ## Soft Dependencies
 
 | Plugin | Purpose |
 |--------|---------|
-| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Use `%xxx%` variables in chat format, join/quit messages, broadcasts, etc. |
-| [Vault](https://www.spigotmc.org/resources/vault.34315/) | Reserved for future economy-related features |
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 or later | Use `%xxx%` variables in the chat format, channel formats, and join, quit and welcome texts |
 
-Without these plugins installed, PlaceholderAPI variables will display as-is (e.g., `%player_world%`), but built-in placeholders like `{player}` and `{displayname}` always work.
+Variables that work in each place:
+
+| Place | Without PlaceholderAPI | With PlaceholderAPI |
+|-------|------------------------|---------------------|
+| Chat format, channel formats | `{player}`, `{displayname}`, `{message}`, `{world}` | `%xxx%` variables work |
+| Join, quit, welcome and first-join texts | `%player_name%`, `{player}`, `{displayname}`, `%online_players%`, `%max_players%` | `%xxx%` variables work |
+| Auto-reply responses and commands | `{player}` | `%xxx%` variables are not supported |
+| Scheduled broadcasts | None | `%xxx%` variables are not supported |
+
+Without PlaceholderAPI, other `%xxx%` variables are shown as written. `%player_world%` in a chat format is the exception: it still shows the world name.
+
+With PlaceholderAPI installed, UltiChat also offers two variables to other plugins, such as scoreboards:
+
+| Variable | Content |
+|----------|---------|
+| `%ultichat_channel%` | Name of the player's current channel, such as `global` |
+| `%ultichat_channel_display%` | Display name of the player's current channel, with colors, such as `[Local]` |
+
+Both are empty while the channel system is disabled. Restart the server after installing or removing PlaceholderAPI.
+
+## Using DiscordSRV and other forwarders
+
+With DiscordSRV, set this option in its configuration file, then restart the server:
+
+```yaml
+UseModernPaperChatEvent: true
+```
+
+UltiChat only handles Paper's modern chat event. A forwarding plugin that only listens to the old chat event reads messages before UltiChat has checked them, so a message refused by anti-spam may still be forwarded. Forwarders without support for the modern event are not compatible with UltiChat.
 
 ## FAQ
 
 ### What if the plugin doesn't work after installation?
 
 Follow these troubleshooting steps:
-1. Confirm UltiTools-API version is 6.3.0 or higher
+1. Confirm that UltiTools is 7.8.0 or later and the server runs Paper 26.3 (build 258 or later) with Java 25
 2. Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 3. Restart the server completely (not `/ul reload` -- new module installations require a full restart)
 4. Check the console log for any UltiChat-related error messages
 
 ### Config changes not taking effect?
 
-Run `/uchat reload` to reload the configuration. If changes still don't apply, check your YAML formatting -- indentation must use spaces (not tabs), and there must be a space after colons.
+Run `/uchat reload` to reload the configuration. If changes still don't apply, check your YAML formatting -- indentation must use spaces (not tabs), and there must be a space after colons. `channels.enabled` is the exception: it needs a server restart.
 
 ### How to set up permissions?
 
@@ -432,15 +496,22 @@ UltiChat permissions are managed through your permission plugin (e.g., LuckPerms
 
 ### PlaceholderAPI variables not resolving?
 
-Make sure PlaceholderAPI is installed and the corresponding expansion is downloaded. For example, to use `%player_world%`, run `/papi ecloud download Player` to install the Player expansion.
+First check that the variable is in a place that supports it: scheduled broadcasts and auto-replies do not resolve PlaceholderAPI variables. See [Soft Dependencies](#soft-dependencies).
+
+Then make sure PlaceholderAPI 2.12.3 or later is installed and the corresponding expansion is downloaded. For example, to use `%player_health%`, run `/papi ecloud download Player` to install the Player expansion, then `/papi reload` to enable it. To show the world name, use `{world}`; it needs no expansion.
 
 ### Messages still visible server-wide after switching channels?
 
-Confirm that `channels.enabled` is `true` in `config/channels.yml`. Also check the `range` setting for your channel -- if it is `-1`, that means unlimited range, so messages are indeed visible server-wide. Set it to a specific number (e.g., `100`) to limit the range.
+Each message is only visible to players in the same channel. All players start in the `global` channel, so talking in `global` reaches practically the whole server. If messages are still visible server-wide after switching to another channel, check:
+
+- Whether `channels.enabled` is `true` in `config/channels.yml`. A change to this switch needs a server restart.
+- Whether the other players are in this channel too. With a `range` of `-1` or `0`, everyone in the channel sees the message at any distance. Set it to a specific number (e.g., `100`) to limit the range.
 
 ### Regex auto-reply not working?
 
-Ensure `mode` is set to `regex` and the regular expression syntax is correct. Common mistakes include forgetting to escape special characters (e.g., `.` should be `\\.`). Test your expression in an online regex tester first.
+First test with an account that is **not an operator**; operators do not trigger auto-replies by default.
+
+Then ensure `mode` is set to `regex` and the regular expression syntax is correct. A common mistake is forgetting to escape special characters: to match a literal `.`, write `\\.` inside double quotes and `\.` inside single quotes. Test your expression in an online regex tester first.
 
 ### Anti-spam falsely blocking normal players?
 
@@ -449,9 +520,45 @@ Adjust the anti-spam parameters in `config/chat.yml`:
 - Increase the `max-duplicate` value (e.g., from 3 to 5)
 - Grant trusted players the `ultichat.spam.bypass` permission
 
+Test the result with an account that is **not an operator**; operators are not limited by anti-spam by default.
+
 ## Changelog
 
-### v2.0.0
+See the [GitHub releases](https://github.com/UltiKits/UltiChat/releases) for the full notes.
+
+### v4.0.2 (2026-12-24)
+
+- A join or quit message that another plugin has cleared stays cleared; UltiChat no longer puts its own message back, and a player whose join message is cleared gets no first-join broadcast. If another plugin clears all join and quit messages, turn that off in the other plugin to see UltiChat's messages.
+- The online count in the welcome message and the welcome title covers only the players the joining player can see, that player included.
+
+### v4.0.1 (2026-12-24)
+
+- Mentioning a player you cannot see, for example a vanished one, no longer highlights the name. It looks the same as the name of a player who is offline. The mentioned player still hears the sound.
+
+### v4.0.0 (2026-12-23)
+
+- Requires UltiTools 7.8.0 or later. Upgrade UltiTools before replacing the module JAR.
+- Chat formats and channel formats accept `{world}`, which needs no PlaceholderAPI. New installations use it by default; existing configuration files are not changed.
+- A mention has to be the complete name of an online player. With Bob online, `@Bobby` is no longer highlighted and plays no sound for Bob.
+- Without PlaceholderAPI, `%player_world%` in a chat format shows the sender's world instead of the variable itself.
+- PlaceholderAPI variables placed after `{player}` or `{message}` are now filled in.
+- If the rules in `autoreply.yml` are written on one line, `/uchat autoreply add` and `setkeyword` refuse to save. See [Upgrading an older installation](#upgrading-an-older-installation) for what to do.
+
+### v3.0.0 (2026-12-06)
+
+- Requires Paper 26.3, Java 25 and UltiTools 7.1.0 or later. If you use PlaceholderAPI, it must be 2.12.3 or later.
+- New: automatic muting (`anti-spam.auto-mute`), off by default.
+- New: the variables `%ultichat_channel%` and `%ultichat_channel_display%`.
+- Built-in announcements, join, quit and welcome texts, channel display names and example replies are shown in each player's language, and the configuration files are no longer rewritten. An example rule whose keyword or response was edited follows the configuration exactly.
+- Only Paper's modern chat event is handled. DiscordSRV needs `UseModernPaperChatEvent: true`; forwarders without support for the modern event are not compatible.
+- `lang/` is no longer read. Move edited texts by hand to `messages/<language>.yml`.
+- The mention sound accepts names such as `minecraft:ui.button.click`; older names still work.
+- Removed the Vault soft dependency, which had no use.
+- The channel formats shipped by old versions stay in `channels.yml` instead of being deleted, and are not used.
+
+### v2.0.0 (2026-10-21)
+
+This entry describes the behavior of 2.0.0 when it was released. The parts about `lang/` and rewritten built-in texts apply to UltiTools 6.x only.
 
 #### Changed
 
@@ -708,13 +815,13 @@ Adjust the anti-spam parameters in `config/chat.yml`:
   listeners stayed active until the server restarted (UltiKits/UltiChat#23).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-18)
 
-Added: Auto-reply system with contains/exact/regex matching modes, multi-line responses, and console command triggers
-Added: Custom chat formatting with PlaceholderAPI variable support and color codes
-Added: Join/quit message customization including join messages, quit messages, welcome text, welcome titles, and first-join broadcasts
-Added: Scheduled broadcast system supporting chat messages, boss bar, and title display modes
-Added: @mention feature with highlight formatting and sound notifications
-Added: Chat channel system with global/local/custom channels, range limits, and cross-world control
-Added: Anti-spam with message cooldown, duplicate detection, uppercase limits, and automatic muting
-Added: Custom emoji shortcodes replaced with Unicode characters
+- Added: Auto-reply system with contains/exact/regex matching modes, multi-line responses, and console command triggers
+- Added: Custom chat formatting with PlaceholderAPI variable support and color codes
+- Added: Join/quit message customization including join messages, quit messages, welcome text, welcome titles, and first-join broadcasts
+- Added: Scheduled broadcast system supporting chat messages, boss bar, and title display modes
+- Added: @mention feature with highlight formatting and sound notifications
+- Added: Chat channel system with global/local/custom channels, range limits, and cross-world control
+- Added: Anti-spam with message cooldown, duplicate detection, and uppercase limits (this version also listed automatic muting, but it had no effect; it is available since 3.0.0)
+- Added: Custom emoji shortcodes replaced with Unicode characters
