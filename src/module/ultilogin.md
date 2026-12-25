@@ -2,11 +2,11 @@
 
 UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-mode）服务器提供安全的注册和登录系统。
 
-当前模块版本为 **2.0.0**，要求 **UltiTools-API 6.3.0 或更高版本**。先升级框架再更换 `UltiLogin-2.0.0.jar`，放入 `plugins/UltiTools/plugins/` 后完整重启；`/ul reload` 不加载新 JAR。
+需要 **UltiTools-API 7.8.0 或更高版本**、Paper 26.3 build 258 和 Java 25。UltiTools 7.x 不能加载为 6.x 做的旧版 UltiLogin，请先更新框架，再装最新版模块。
 
 ## 功能概述
 
-UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器后必须注册或登录才能进行任何操作。登录前，移动、聊天、破坏方块、交互等所有行为都会被阻止，还可以给未登录玩家添加失明效果。系统支持两种登录模式：传统的命令模式（输入 `/login <密码>`）和可视化的 GUI 模式（在数字键盘界面点击输入密码）。密码使用 SHA-256 加盐（salt）哈希加密存储。此外还支持 IP 会话保持（短时间重连免登录）、登录失败锁定（防暴力破解）、同一 IP 注册数量限制等安全措施。管理员可以重置玩家密码、强制登录、删除账号和查看账号信息。v1.0.0 版还新增了邮箱绑定和密码找回功能，以及 UltiCloud 面板登录集成。
+UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器后必须注册或登录才能进行任何操作。登录前，移动、聊天、破坏方块、交互等所有行为都会被阻止，还可以给未登录玩家添加失明效果。默认使用聊天栏命令登录（输入 `/login <密码>`）；数字键盘（GUI）模式是可选的，默认关闭。密码使用 SHA-256 加盐（salt）哈希加密存储。此外还支持 IP 会话保持（短时间重连免登录）、登录失败锁定（防暴力破解）、同一 IP 注册数量限制等安全措施。管理员可以重置玩家密码、强制登录、删除账号和查看账号信息。另外还支持绑定邮箱、用邮箱找回密码，以及通过 UltiCloud 网页面板登录。
 
 ## 安装
 
@@ -18,11 +18,29 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 /upm install ultilogin
 ```
 
+执行后重启服务器才会生效。
+
 ### 方法二：手动安装
 
-1. 先安装 UltiTools-API 6.3.0 或更高版本，再下载 `UltiLogin-2.0.0.jar`
+1. 先安装 UltiTools-API 7.8.0 或更高版本，再从 [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases) 下载最新版 UltiLogin 的 JAR
 2. 将 JAR 文件放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
+
+### 装完一定要检查
+
+1. 看控制台有没有 `UltiLogin 已启用！`（英文为 `UltiLogin has been enabled!`）。
+2. 用一个测试账号进服，确认它被要求注册。
+
+如果模块没有加载成功，玩家进服时不会被要求登录。请先解决控制台里的报错，再开放服务器。每次更新模块或改完配置重启后，也这样检查一遍。
+
+### 从旧版本升级
+
+1. 停止服务器。
+2. 备份账号数据库和整个 `plugins/UltiTools/pluginConfig/UltiLogin/` 文件夹。其中的 `pending-returns/` 记着还没登录的玩家原来的位置，也要一起备份。
+3. 更新 UltiTools-API，再替换 UltiLogin 的 JAR。
+4. 启动服务器，按上面的方法检查。
+
+如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
 
 ## 快速开始
 
@@ -34,7 +52,7 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 4. **下次加入** - 看到提示 `请使用 /login <密码> 登录`
 5. **登录** - 输入 `/login mypassword`
 
-如果想使用 GUI 数字键盘模式，在配置文件中将 `gui-mode.enabled` 设为 `true`，执行 `/ul reload UltiLogin` 后，下次提示时使用数字键盘；网页创建且尚无游戏密码的账号除外。
+如果想使用 GUI 数字键盘模式，在配置文件中将 `gui-mode.enabled` 设为 `true`，执行 `/ul reload UltiLogin` 后，下次提示时使用数字键盘；网页创建且尚无游戏密码的账号除外。已经有玩家注册的服务器，切换前先看[切换到键盘模式](#gui-数字键盘模式-可选)。
 
 ## 命令
 
@@ -63,6 +81,11 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
 
+- `forcelogin` 要填在线玩家的完整名字，只写开头不行。
+- `reset`、`info`、`unregister` 按账号里保存的名字查找，玩家不在线也可以。
+- `unregister` 会永久删除账号，绑定的邮箱也一起删除，无法撤销。
+- 开启数字键盘模式后，`reset` 指定的新密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
+
 ## 权限
 
 这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultilogin.changepassword`、`ultilogin.email`、`ultilogin.recover`。例如用 LuckPerms 给默认玩家组授权：
@@ -85,6 +108,12 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 ### 登录主配置
 
 文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
+
+:::warning 填错的值会让模块在下次启动时停用
+文字留空，或数字超出范围，UltiLogin 下次启动时就不会加载，玩家也就不会被要求登录。执行 `/ul reload` 时，填错的文件会被拒绝，服务器继续用旧的值，所以问题要到重启后才显现。
+
+每次改完请这样做：执行 `/ul reload UltiLogin`，看控制台有没有报错；下次重启后，再用测试账号登录一次。
+:::
 
 ```yaml
 # ==================== 基础设置 ====================
@@ -110,7 +139,7 @@ gui-mode:
   # 启用 GUI 登录模式（数字键盘界面）
   enabled: false
 
-  # GUI 模式密码位数（1-9 数字，推荐 4-6 位）
+  # GUI 模式密码位数（推荐 4-6 位，每一位是 0-9）
   # 范围：1-9
   password-length: 4
 
@@ -262,21 +291,21 @@ messages:
 | `session-timeout` | number | `30` | 会话过期时间（分钟）；范围：1-1440 |
 | `max-register-per-ip` | number | `0` | 同一IP最大注册账户数（0为不限制，默认值）。许多玩家可能共用同一个公网 IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），设为大于 0 的值可能导致正常玩家无法注册。设置后也适用于通过 /panel 在网页上创建的账号；范围：0-100 |
 | `gui-mode.enabled` | boolean | `false` | 启用GUI登录模式（数字键盘界面） |
-| `gui-mode.password-length` | number | `4` | GUI模式密码位数（1-9数字，推荐4-6位）；范围：1-9 |
+| `gui-mode.password-length` | number | `4` | GUI模式密码位数（推荐4-6位，每一位是 0-9）；范围：1-9 |
 | `gui-mode.title-login` | text | `"&6请输入密码"` | GUI登录界面标题 |
 | `gui-mode.title-register` | text | `"&6请设置密码"` | GUI注册界面标题 |
 | `gui-mode.title-confirm` | text | `"&6请再次输入密码"` | GUI确认密码界面标题 |
-| `password.min-length` | number | `6` | 命令模式密码最小长度；范围：4-32 |
+| `password.min-length` | number | `6` | 命令模式密码最小长度，不要大于 `max-length`；范围：4-32 |
 | `password.max-length` | number | `32` | 命令模式密码最大长度；范围：6-128 |
 | `security.max-login-attempts` | number | `5` | 最大登录失败次数（0为不限制）；范围：0-20 |
 | `security.lockout-duration` | number | `900` | 登录失败封禁时长（秒）；范围：60-86400 |
 | `security.lockout-type` | text | `BOTH` | 封禁类型：IP / UUID / BOTH（默认 BOTH）。IP 按地址计数并封禁；登录成功不会清除失败计数，计数在最近一次失败的 lockout-duration 秒后过期。UUID 按账号计数并封禁，成功清除自身账号计数。BOTH 在同一地址的同一账号失败达到 max-login-attempts 次时封禁该组合，在同一地址失败的不同账号达到 max-login-attempts 个时封禁整个地址；成功只清除自身组合计数，不清除地址集合。集合中每个账号在其最近一次失败的 lockout-duration 秒后过期。未封禁的组合和 UUID 计数不会随时间过期；每项封禁保留自身解锁时间，过期时重置对应计数 |
 | `spawn-location.enabled` | boolean | `false` | 未登录时传送到指定位置 |
-| `spawn-location.world` | text | `world` | 出生点世界 |
+| `spawn-location.world` | text | `world` | 出生点世界；世界名写错时不会有警告，也不会传送 |
 | `spawn-location.x` | number | `0` | 出生点X |
 | `spawn-location.y` | number | `64` | 出生点Y；范围：-64 至 320 |
 | `spawn-location.z` | number | `0` | 出生点Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令 |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令；用小写字母写，不带 `/` |
 | `blind-effect` | boolean | `true` | 未登录时给予失明效果 |
 | `ulticloud.enabled` | boolean | `false` | 启用 UltiCloud 网页面板登录集成 |
 | `messages.register-prompt` | text | `"&e请使用 /register <密码> <确认密码> 注册账号"` | 注册提示（命令模式） |
@@ -306,7 +335,7 @@ messages:
 
 文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
 
-邮箱功能需要在 UltiTools 主配置中启用 EmailService（邮件服务）。
+邮箱功能用的是 UltiTools 主配置 `plugins/UltiTools/config.yml` 里的邮件设置。请先在那里设 `email.enable: true`，并填好 `email.smtp` 下的 `host`、`port`、`username`、`password` 等项和 `email.from` 下的发件人，然后重启服务器。`host` 留着示例值 `smtp.example.com` 等于没有配置。
 
 ```yaml
 # ==================== 验证码设置 ====================
@@ -350,6 +379,15 @@ reward:
     - "givemoney %player% 500"
 ```
 
+默认的奖励命令 `givemoney` 不是任何 UltiKits 模块的命令。启用奖励前，请换成你服务器上真有的命令。装了 [UltiEconomy](./ultieconomy) 的可以写：
+
+```yaml
+reward:
+  enabled: true
+  commands:
+    - "eco give %player% 500"
+```
+
 #### 配置项速查（本语言默认值）
 
 | 键 | 类型 | 默认值 | 说明 / 范围 |
@@ -358,10 +396,10 @@ reward:
 | `verification.code-expiry-seconds` | number | `300` | 验证码有效期（秒）；范围：60-1800 |
 | `verification.max-attempts` | number | `3` | 每个验证码最大尝试次数；范围：1-10 |
 | `verification.cooldown-seconds` | number | `60` | 重新发送验证码冷却时间（秒）；范围：30-600 |
-| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | 邮箱域名黑名单（临时邮箱） |
+| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | 邮箱域名黑名单（临时邮箱）；只匹配完全相同的域名，子域名要另外写 |
 | `max-accounts-per-email` | number | `1` | 每个邮箱最多绑定账号数；范围：1-10 |
 | `reward.enabled` | boolean | `false` | 启用绑定邮箱奖励 |
-| `reward.commands` | list | `["givemoney %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名） |
+| `reward.commands` | list | `["givemoney %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要先换掉，见上文 |
 
 
 ## 使用教程
@@ -380,14 +418,23 @@ reward:
 2. 输入 `/login MyPass123`
 3. 看到 `登录成功！欢迎回来！` 提示后即可正常游戏
 
-### GUI 数字键盘模式
+密码请不要以英文双引号 `"` 开头：开头的双引号会被当成“引住一段文字”的符号，不算密码的一部分，少了结尾的引号命令还会被拒绝。以前的密码如果以双引号开头而登录不了，请管理员执行 `/logadmin reset <玩家>`。
 
-启用后，玩家加入时会自动弹出一个数字键盘界面：
+### GUI 数字键盘模式（可选）
 
-**启用方法：** 在 `config/login.yml` 中设置 `gui-mode.enabled: true`
+数字键盘默认关闭。启用后，玩家加入时会自动弹出一个数字键盘界面。
+
+**启用方法：** 在 `config/login.yml` 中设置 `gui-mode.enabled: true`，再执行 `/ul reload UltiLogin`。
+
+**最好在开服前就定好用哪种模式。** 键盘只能输入固定位数的数字，用命令模式注册的密码如果含有字母，或者位数不同，就没法在键盘上输入。这时 `/login <密码>` 其实仍然有效，但打开键盘时不会提示，只有点了键盘上的退出按钮，聊天栏才会显示，键盘关掉后又会很快弹出来，不要指望玩家自己发现。已经有玩家注册的服务器请按这个顺序切换：
+
+1. 先切换到键盘模式并重载。
+2. 再给受影响的玩家逐个重置密码：`/logadmin reset <玩家>` 会生成一个位数正确的数字密码，把它告诉玩家。
+
+顺序不能反：重置密码时按当前模式检查和生成。
 
 **界面说明：**
-- 数字按钮 1-9：用不同颜色的羊毛方块表示，数量对应数字
+- 数字按钮 0-9：用羊毛方块表示；1-9 是不同颜色，数量对应数字，0 是黑色羊毛
 - 密码显示：顶部纸张图标显示已输入/未输入位数（`●` 和 `○`）
 - 确认按钮（绿色）：手动确认提交
 - 清空按钮（红色）：清除已输入的密码
@@ -417,19 +464,23 @@ reward:
 
 例如：`/cpw OldPass123 NewPass456 NewPass456`
 
+修改成功后玩家会退出登录状态，需要马上用新密码再登录一次。
+
 ### 绑定邮箱
 
-登录后可以绑定邮箱用于密码找回：
+登录后可以绑定邮箱用于密码找回。**绑定成功后不能再更换或解绑，请先确认邮箱地址是对的。**
 
 1. 输入 `/regs your@email.com`
-2. 收到邮件后，输入 `/regs 123456`（替换为实际验证码）
-3. 看到绑定成功提示
+2. 到邮箱里查看验证码
+3. 输入 `/regs 123456`（替换为实际验证码）
+4. 看到绑定成功提示
 
 注意事项：
 - 必须先登录才能绑定邮箱
 - 临时邮箱域名会被屏蔽
 - 每个邮箱默认只能绑定 1 个账号
 - 发送验证码有 60 秒冷却
+- 验证码 300 秒内有效，最多输错 3 次
 
 ### 密码找回
 
@@ -451,14 +502,16 @@ reward:
 ```
 /logadmin reset Steve
 ```
-系统会生成一个随机密码并显示给管理员。请在游戏内执行重置；控制台回复含密码并进入日志，面板远程重置的命令本身也进入远程审计日志。
+系统会生成一个随机密码并显示给管理员。请在游戏内执行重置：命令里的密码会在日志中遮住，但在服务器控制台重置时，回复里仍会显示新密码，并留在日志里。
 
-**强制在线玩家登录：**
+数字键盘模式下，指定的密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
+
+**强制在线玩家登录（要写完整名字）：**
 ```
 /logadmin forcelogin Steve
 ```
 
-**删除玩家账号（允许重新注册）：**
+**删除玩家账号（永久删除，邮箱也一起删除；之后可以重新注册）：**
 ```
 /logadmin unregister Steve
 ```
@@ -492,12 +545,14 @@ spawn-location:
 - JAR 文件放在 `plugins/UltiTools/plugins/` 目录下（不是 `plugins/` 根目录）
 - 服务器已完全重启（不是 `/reload`）
 - 控制台没有报错信息
-- UltiTools-API 版本 >= 6.3.0
-- 服务器是离线模式（`server.properties` 中 `online-mode=false`）
+- UltiTools-API 是 7.8.0 或更高版本，服务端是 Paper 26.3 build 258，Java 是 25
+- `login.yml` 和 `email.yml` 里没有留空的文字或超出范围的数字
+
+本模块不检查 `server.properties` 里的 `online-mode`。不要为了用它而关闭正版验证。
 
 ### 改了配置文件没效果？
 
-修改 `config/login.yml` 或 `config/email.yml` 后，需要执行 `/ul reload` 或重启服务器。
+修改 `config/login.yml` 或 `config/email.yml` 后，需要执行 `/ul reload` 或重启服务器。然后看一眼控制台：文件里有填错的值时，重载会被拒绝，服务器继续用旧的值，而下次重启时模块会停用。请改对后再重载一次。
 
 ### 权限怎么设置？
 
@@ -512,7 +567,7 @@ spawn-location:
 
 | 对比项 | 命令模式（默认） | GUI 模式 |
 |--------|-----------------|----------|
-| 密码类型 | 任意字符 | 纯数字（1-9） |
+| 密码类型 | 任意字符 | 纯数字（0-9） |
 | 密码长度 | 6-32 字符（可配置） | 固定位数（默认 4 位） |
 | 操作方式 | 输入命令 | 点击数字按钮 |
 | 安全性 | 较高（密码复杂） | 较低（纯数字短密码） |
@@ -522,36 +577,56 @@ spawn-location:
 
 ### 会话保持（Session）是什么意思？
 
-启用后，玩家用相同 IP 地址在短时间内（默认 30 分钟）重新连接服务器时，不需要再次输入密码，系统会自动登录。这对掉线重连的玩家很方便。可以在配置中调整会话超时时间或禁用此功能。
+启用后，玩家用密码登录过一次，之后在一段时间内（默认 30 分钟）从同一个 IP 地址重新进服，就不用再输密码。
+
+- 时间从上一次用密码或网页登录时算起，不是从退出服务器时算起。
+- 注册、用 `/recover` 找回密码、管理员 `forcelogin` 都不会开始计时，下次进服仍要登录。
+- 重启服务器会清除所有会话；修改或重置密码、删除账号后，该玩家的会话也会失效。
+
+如果玩家共用公网 IP，或者代理（如 Velocity、BungeeCord）没有转发玩家的真实地址，建议设 `session-enabled: false`，然后执行 `/ul reload UltiLogin`。
 
 ### 玩家被锁定了怎么解除？
 
 如果玩家因登录失败次数过多被锁定：
 - **等待锁定时间到期** - 默认 900 秒（15 分钟）
 - **管理员强制登录** - 执行 `/logadmin forcelogin 玩家名` 可让玩家游戏，但不解除或缩短已有封禁；不是清除 IP 封禁的办法
-- **重启服务器** - 锁定信息存储在内存中，重启后清除
+- **重启服务器** - 锁定信息存储在内存中，重启后清除；所有玩家的会话也会一起清除，都要重新登录
 
 ### 邮箱绑定不可用怎么办？
 
 邮箱功能依赖 UltiTools 框架的 EmailService。如果提示"邮件服务未启用"：
-1. 确认 UltiTools 主配置中已配置 SMTP 邮件服务
-2. 确认邮件服务已启用且连接正常
+1. 打开 `plugins/UltiTools/config.yml`，确认 `email.enable` 是 `true`
+2. 确认 `email.smtp` 下的服务器地址、端口、账号和密码都填对了，改完重启服务器
 3. 检查服务器控制台是否有邮件相关报错
 
 ### 网页面板登录与首个游戏密码
 
-`/panel` 不要求玩家先在游戏内登录，但要求服主先在服务器控制台执行 `ulticloud login`，并在 `config/login.yml` 设置 `ulticloud.enabled: true`。创建和轮询链接都使用服务器所有者的 UltiCloud 凭据；旧匿名路径立即停用，没有匿名回退或宽限期。未登录 UltiCloud、连接失败或凭据被拒绝时，不生成链接；请按游戏和控制台提示处理，不要关闭认证来绕过。
+玩家可以用 `/panel` 在网页上登录。使用前，服主要做两件事：在服务器控制台执行 `ulticloud login`，并在 `config/login.yml` 设置 `ulticloud.enabled: true`。没有登录 UltiCloud、连接失败或凭据被拒绝时，不会生成链接，请按游戏和控制台的提示处理。
 
-1. 玩家执行 `/panel`，点击聊天中的链接（有效期五分钟）。仅打开链接不会登录。
-2. 已关联的游戏名需要关联账号的密码，或点击一次该账号先前记住的设备；已在游戏内登录的玩家可以由已登录的网站账号确认关联；没有本服 UltiLogin 账号的名字可在网页新建账号。
-3. 已有游戏账号但既未游戏内登录也未关联时，网页会拒绝并要求先执行 `/login`，然后重新执行 `/panel`。普通游戏 `/login`、正常网站账号登录，以及带链接代码的浏览器验证、完成和取消均仍可用。
-4. 网页新建账号会在本服创建无游戏密码的账号并登录，提示 `/setpassword <新密码> <确认新密码>`。例如登录后输入 `/setpassword MyPass123 MyPass123`。已有密码请用 `/changepassword`。无游戏密码时 `/login` 始终拒绝，且不计为密码错误；GUI 模式也不会弹出无法验证的数字键盘。
+1. 玩家执行 `/panel`，点击聊天中的链接。链接 10 分钟内有效；只打开链接不会登录。
+2. 已关联的游戏名需要输入关联账号的密码，或在该账号记住过的设备上点击一次；已在游戏内登录的玩家可以由已登录的网站账号确认关联；没有本服 UltiLogin 账号的名字可以在网页新建账号。
+3. 已有游戏账号、但既没在游戏内登录也没关联过时，网页会拒绝。请先执行 `/login`，再重新执行 `/panel`。
+4. 网页新建账号后，本服会创建一个没有游戏密码的账号并让玩家登录，同时提示用 `/setpassword <新密码> <确认新密码>` 设一个游戏密码，例如 `/setpassword MyPass123 MyPass123`。它是连不上 UltiCloud 时用的备用密码，不要和 UltiKits 账号的密码相同。已经有密码的账号请用 `/changepassword`。没有设游戏密码时，`/login` 总会拒绝，但不算输错密码；键盘模式也不会弹出键盘。
 
-待处理链接暂停未登录玩家的登录倒计时，但不解除移动、聊天等限制。网页取消、拒绝或过期后按剩余时间继续，绝不重新计满；创建失败静默恢复剩余倒计时。取消的链接到期前仍可在浏览器完成。玩家退出后待处理链接作废，之后网页完成不会登录任何人。网页结果和拒绝原因会在游戏显示，服务器凭据被拒绝也会记入控制台。再次执行 `/panel` 可继续按每个链接五分钟暂停倒计时，但仍受其他登录限制。
+需要知道的几点：
+
+- 在网页上取消或拒绝后，这个链接就作废了，再执行一次 `/panel` 获取新链接。
+- 链接作废后才在网页上完成的注册，仍会创建账号，但不会让任何人登录。再执行一次 `/panel` 即可。
+- 玩家退出服务器后，他的链接作废。
+- 链接有效期间，登录倒计时会暂停，最长 10 分钟；移动、聊天等限制不变。链接结束后按剩下的时间继续。
+- 设置了 `max-register-per-ip` 时，会在生成链接之前先检查同一 IP 的注册数量。
+
+可能看到的提示：
+
+| 提示 | 怎么办 |
+|------|--------|
+| `刚才请求的面板链接太多了。请等一分钟再执行 /panel。` | 等一分钟再试 |
+| `网页面板无法在这里为你登录。如果你的账号有游戏密码，请先用 /login 登录，再执行 /panel。` | 本服不能为这位玩家创建登录链接；先用 `/login` 登录 |
+| `你取消了网页面板登录。如需继续，请重新执行 /panel 获取新链接。` | 重新执行 `/panel` |
 
 ### 登录封禁与升级配置
 
-新文件的 `max-register-per-ip` 为 `0`（不限），因为校园、移动网络等玩家可能共用公网地址。已有的 `3` 等取值不改写；若主动设上限，网页注册也受限，可能网页已注册而游戏因 IP 上限拒绝创建账号。
+新文件的 `max-register-per-ip` 为 `0`（不限），因为校园、移动网络等玩家可能共用公网地址。已有的 `3` 等取值不改写；若主动设上限，网页注册也受限，达到上限时不会生成 `/panel` 注册链接。
 
 `security.lockout-type` 新默认是 `BOTH`：同一地址与同一账号组成一对，失败达到阈值封禁该组合；同一地址失败的不同账号数达到阈值，另封禁整个地址。`UUID` 仅按账号，`IP` 按地址共享。成功只清除自身 UUID 或组合计数，不清除 IP 计数或 BOTH 地址集合，也不缩短已有封禁。IP 计数及地址集合每个成员在各自最近失败的 `lockout-duration` 秒后过期；未锁定的 UUID/组合计数不随时间过期，对应成功或封禁到期才重置。
 
@@ -559,197 +634,148 @@ spawn-location:
 
 `allowed-commands: []` 或 `~` 不能用来禁止所有命令：运行中回退到出厂非空列表并警告，保留磁盘原值。要增减放行命令，请逐条修改列表。
 
-### 语言、重载与已知限制
+### 自定义提示文字
 
-配置中的三个 GUI 标题与二十一条消息仍为内置文本（包括其他语言或旧出厂文本）时，会在启动和 `/ul reload` 后跟随服务器语言；服主改过的文本不变。若想保留出厂文本又不跟随语言，至少改一个字符。请在 `config/login.yml` 改这些文本，不要改语言文件来替代它们。框架已写的配置注释跟随语言更新，自写注释保留。官方 JSON 语言文件在启动和模块重载会恢复，旧修改保留为 `.bak`；自定义请复制为 `lang/zh-myserver.json`，在 UltiTools 主配置设置 `language: zh-myserver`。`messages.wrong-password` 从未生效，已不再写入新配置；旧文件中残留会警告，可删除。实际错误密码提示来自自定义语言文件的 `wrong_password`。
+有两个地方可以改提示文字，选一个就行：
 
-模块启用期间会遮蔽 Paper 玩家命令日志中的密码参数（含别名、大小写和命名空间），不遮蔽所有可能的输出：通过面板远程控制台发送密码重置仍写入远程命令与审计日志；在服务器控制台重置的回复仍含新密码并同步到面板日志流。请在游戏内执行管理员重置，回复仅发给执行者。若日志过滤器安装失败，启动会警告，不能假定已遮蔽。
+- **`messages/<语言>.yml`（推荐）**：打开或新建 `plugins/UltiTools/pluginConfig/UltiLogin/messages/zh.yml`（英文是 `en.yml`），只写要改的那几条，使用 MiniMessage 格式。例如改密码错误的提示：
 
-会话自动登录也算游戏内已登录；共用公网 IP 的离线模式服务器上，别人可能在有效窗口以尚未关联的名字接管网页关联，请关闭会话（`session-enabled: false`）或尽早关联自己的名字。网页注册完成前已在游戏注册的账号保持不变。账号写入失败会记日志，但登录、面板登录和邮箱绑定仍沿原有失败路径继续；尤其绑定写入丢失仍可能提示成功并给奖励，不应把提示当成持久保存保证。仅更新 JAR 必须重启，`/ul reload UltiLogin` 只重读配置和语言；卸载会注销命令和监听器。
+  ```yaml
+  login.auth.wrong_password: "<red>密码不对，再试一次。"
+  ```
+
+  没改的文字使用模块自带的，按每个玩家的语言显示。
+- **`config/login.yml`**：里面的 3 个标题和 21 条消息可以直接改，颜色用 `&` 代码。改过的文字对所有玩家都一样，不再跟随玩家语言，并且优先于上面的文件。
+
+改完执行 `/ul reload UltiLogin`。旧的 `lang/` 文件已经不读了；以前改过的，请按[迁移对照表](https://github.com/UltiKits/UltiLogin/blob/master/docs/migration-6x-to-7x.md)搬到 `messages/` 里。更多说明见[自定义语言与国际化](/guide/essentials/language)。
+
+旧文件里的 `messages.wrong-password` 从来不起作用，留着会在启动和重载时警告，删掉即可。
+
+### 日志、会话与其他说明
+
+- 日志里，登录、注册、改密码、找回密码、重置密码这些命令的参数会显示为 `******`。但在服务器控制台执行 `logadmin reset` 时，回复里仍有新密码，所以请在游戏内重置。如果启动时有警告说日志过滤没有装上，就不要假定密码已被遮住。
+- 会话自动登录也算已在游戏内登录。共用公网 IP 的服务器请关闭会话（`session-enabled: false`），并让玩家尽早关联自己的名字。
+- 数据库写入出错时，`/login` 登录或邮箱绑定会停下，玩家会看到出错提示。请先解决控制台里的数据库报错，再让玩家重试。
+- 更新 JAR 必须重启；`/ul reload UltiLogin` 只重读配置和提示文字。
 
 ## 更新日志
 
-### v2.0.0
+### v4.0.0 (2026-12-23)
+
+- 需要 UltiTools-API 7.8.0 或更高版本。升级前请先读[从旧版本升级](#从旧版本升级)。
+- `/logadmin forcelogin` 现在要写在线玩家的完整名字。
+- 开启登录出生点时，玩家没登录就退出，或者服务器在他登录前停止，下次登录后仍会回到原来的位置。位置记在 `pending-returns/` 里。
+- 没有开启登录出生点时，登录后不再把已被传送走的玩家拉回去。
+- 数字键盘增加了 0 键；快速双击不会多输入一位。
+- 玩家重新进服后，不再出现上一次留下的登录提示。
+- 用 `/recover` 找回密码成功后算作一次登录。
+- 日志里 `/regs` 的参数也会遮住。
+- 网页注册创建账号出错时，会提示玩家再执行一次 `/panel`。
+- 数据库出错时，`/login` 登录和邮箱绑定会停下，并告诉玩家出错了，不再显示成功。
+
+### v3.0.0 (2026-12-06)
+
+- 需要 Paper 26.3、Java 25 和 UltiTools-API 7.1.0 或更高版本。
+- 提示文字按每个玩家的语言显示，不再把自带文字写回 `login.yml`。旧的 `lang/` 改动不会自动导入，请搬到 `messages/<语言>.yml`。
+- 命令参数开头的双引号现在表示引住一段文字。以双引号开头的旧密码需要由管理员重置。
+- 在数字键盘上快速点击时，每一下都算数。
+
+### v2.1.0 (2026-11-09)
+
+- 需要 UltiTools-API 6.3.1 或更高版本；Minecraft 1.21 之前的服务器需要 6.4.0 或更高版本。
+- 2.0.0 的 `/panel` 在 UltiTools-API 6.3.1 及以后的版本上不能用，从这个版本起恢复。
+- 在网页上取消后，链接立即作废；重新执行 `/panel` 获取新链接。请求太频繁或不能在这里登录时，会有对应的提示。
+- 设置了 `max-register-per-ip` 时，先检查数量，再生成链接。
+- `/setpassword` 的提示说明了它是连不上 UltiCloud 时用的备用密码。
+- 发往 UltiCloud 的命令记录里，密码参数会被遮住。
+- 修复未登录玩家可能从方块边缘掉下去的问题。
+
+### v2.0.0 (2026-10-22)
+
+:::tip
+以下是当时的说明。其中关于 `lang/` 文件、以及自带文字写入 `login.yml` 的内容只适用于 UltiTools 6.x；现在的做法见[自定义提示文字](#自定义提示文字)。
+:::
 
 #### 新增
 
-- `/setpassword <新密码> <确认>`（别名 `/setpw`）为通过 `/panel` 在网页上创建的账号设置第一个游戏密码。仅在玩家已登录且账号没有
-  游戏密码时可用，密码规则与 `/register` 相同；之后即可用 `/login` 登录。已有密码的账号会被提示使用 `/changepassword`。
+- `/setpassword <新密码> <确认>`（别名 `/setpw`）为通过 `/panel` 在网页上创建的账号设置第一个游戏密码。仅在玩家已登录且账号没有游戏密码时可用，密码规则与 `/register` 相同；之后即可用 `/login` 登录。已有密码的账号会被提示使用 `/changepassword`。
 
-- 网页注册视同 UltiLogin 注册。名字在本服务器上没有 UltiLogin 账号的玩家在 `/panel` 页面上新建 UltiKits 账号后，游戏会为其创建
-  一个没有游戏密码的 UltiLogin 账号、让其登录，并提示一次用 `/setpassword` 设置游戏密码。在设置游戏密码之前，无论输入什么
-  `/login` 都会拒绝该账号，且不计为密码错误。若玩家先在游戏内注册，则保留该账号不变。设置了 `max-register-per-ip` 时同样适用。
-  在 `gui-mode.enabled: true` 下，这样的账号不会弹出任何数字都无法通过的数字键盘：进入服务器及每次再次提示时，玩家都会被告知
-  用 `/panel` 登录，然后设置游戏密码。
+- 网页注册视同 UltiLogin 注册。名字在本服务器上没有 UltiLogin 账号的玩家在 `/panel` 页面上新建 UltiKits 账号后，游戏会为其创建一个没有游戏密码的 UltiLogin 账号、让其登录，并提示一次用 `/setpassword` 设置游戏密码。在设置游戏密码之前，无论输入什么 `/login` 都会拒绝该账号，且不计为密码错误。若玩家先在游戏内注册，则保留该账号不变。设置了 `max-register-per-ip` 时同样适用。在 `gui-mode.enabled: true` 下，这样的账号不会弹出任何数字都无法通过的数字键盘：进入服务器及每次再次提示时，玩家都会被告知用 `/panel` 登录，然后设置游戏密码。
 
-- `/panel` 链接在网页上的每种结果都会在游戏内显示：网页取消、网页拒绝（附原因）、链接过期、登录成功，或服务器的 UltiCloud 凭据被
-  拒绝（同时写入控制台）。未登录的玩家持有待处理链接期间，登录倒计时暂停；链接被取消、拒绝或过期后，按暂停时剩余的时间继续，
-  绝不重新计满。其他限制保持不变。玩家离开服务器后其待处理链接作废，
-  此后在网页上完成的登录不会让任何人登录。
+- `/panel` 链接在网页上的每种结果都会在游戏内显示：网页取消、网页拒绝（附原因）、链接过期、登录成功，或服务器的 UltiCloud 凭据被拒绝（同时写入控制台）。未登录的玩家持有待处理链接期间，登录倒计时暂停；链接被取消、拒绝或过期后，按暂停时剩余的时间继续，绝不重新计满。其他限制保持不变。玩家离开服务器后其待处理链接作废，此后在网页上完成的登录不会让任何人登录。
 
 #### 变更
 
-- **登录封禁重构（UltiKits/UltiLogin#50）：** BOTH 改为按（地址、账号 UUID）组合计数并封禁，同一账号在其他地址不受该组合封禁影响；
-  同一地址失败的不同账号数达到 `max-login-attempts` 时另封禁整个地址。成功只清除自身组合计数，不清除地址集合。
-  IP 模式成功不再清除共用地址计数，修复成功登录清零绕过；IP 计数和 BOTH 的每个地址集合成员在最近一次失败的 `lockout-duration` 秒后过期。
-  未封禁的 UUID/组合计数仍只在自身成功或对应封禁到期时重置。新文件或缺少键时默认 BOTH；现有值（含 IP、小写 uuid）逐字节保留，
-  无效值只警告并在内存回退到 BOTH。已识别的旧出厂注释更新，自写注释不覆盖。
+- **登录封禁重构（UltiKits/UltiLogin#50）：** BOTH 改为按（地址、账号 UUID）组合计数并封禁，同一账号在其他地址不受该组合封禁影响；同一地址失败的不同账号数达到 `max-login-attempts` 时另封禁整个地址。成功只清除自身组合计数，不清除地址集合。IP 模式成功不再清除共用地址计数，修复成功登录清零绕过；IP 计数和 BOTH 的每个地址集合成员在最近一次失败的 `lockout-duration` 秒后过期。未封禁的 UUID/组合计数仍只在自身成功或对应封禁到期时重置。新文件或缺少键时默认 BOTH；现有值（含 IP、小写 uuid）逐字节保留，无效值只警告并在内存回退到 BOTH。已识别的旧出厂注释更新，自写注释不覆盖。
 
-- **`/panel` 要求服务器先登录 UltiCloud。** 创建和轮询链接都使用服务器所有者的凭据；没有匿名回退，也不为旧插件保留宽限期。
-  服务器未登录时不生成链接，玩家会被提示请服主在控制台执行 `ulticloud login`。创建失败会按剩余时间静默恢复登录倒计时，
-  不会重新给予完整超时。凭据被拒绝（HTTP 401/403）时会在游戏内及控制台提示，绝不改用无凭据请求重试。仅打开链接不会让玩家登录：
-  网页会要求输入关联账号的密码、使用该账号让其记住的设备（点击一次）、由已登录账号确认（仅限已在游戏内登录的玩家），或新建账号
-  （仅限没有 UltiLogin 账号的名字）。已有 UltiLogin 账号、但既未在游戏内登录也未关联的名字会被拒绝，直到玩家先执行一次 `/login`。
-  正常网站账号登录、浏览器链接验证／完成／取消，以及游戏 `/login` 均保留。
+- **`/panel` 要求服务器先登录 UltiCloud。** 创建和轮询链接都使用服务器所有者的凭据；没有匿名回退，也不为旧插件保留宽限期。服务器未登录时不生成链接，玩家会被提示请服主在控制台执行 `ulticloud login`。创建失败会按剩余时间静默恢复登录倒计时，不会重新给予完整超时。凭据被拒绝（HTTP 401/403）时会在游戏内及控制台提示，绝不改用无凭据请求重试。仅打开链接不会让玩家登录：网页会要求输入关联账号的密码、使用该账号让其记住的设备（点击一次）、由已登录账号确认（仅限已在游戏内登录的玩家），或新建账号（仅限没有 UltiLogin 账号的名字）。已有 UltiLogin 账号、但既未在游戏内登录也未关联的名字会被拒绝，直到玩家先执行一次 `/login`。正常网站账号登录、浏览器链接验证／完成／取消，以及游戏 `/login` 均保留。
 
-- UltiLogin 2.0.0 需要 UltiTools-API 6.3.0 或更高版本，`plugin.yml` 中的 `api-version` 从上一个发布版本 1.0.0 的 `620`
-  提高到 `630`。更早的框架无法加载本模块；请先升级 UltiTools，再安装本模块。新的模块 JAR 需要重启服务器，`/ul reload` 只会
-  重载配置（UltiKits/UltiTools-Reborn#544）。
+- UltiLogin 2.0.0 需要 UltiTools-API 6.3.0 或更高版本，`plugin.yml` 中的 `api-version` 从上一个发布版本 1.0.0 的 `620` 提高到 `630`。更早的框架无法加载本模块；请先升级 UltiTools，再安装本模块。新的模块 JAR 需要重启服务器，`/ul reload` 只会重载配置（UltiKits/UltiTools-Reborn#544）。
 
-- `plugin.yml` 现在声明 `identify-string: ultilogin`，即本模块在 UltiCloud 模块目录中的条目键。框架的更新检查和 `/upm update`
-  会跳过未声明该键的模块，因此本模块现在会参与两者：带有同一键的更高发布版本会在启动时提示，并可用 `/upm update` 安装
-  （UltiKits/UltiTools-Reborn#474）。
+- `plugin.yml` 现在声明 `identify-string: ultilogin`，即本模块在 UltiCloud 模块目录中的条目键。框架的更新检查和 `/upm update` 会跳过未声明该键的模块，因此本模块现在会参与两者：带有同一键的更高发布版本会在启动时提示，并可用 `/upm update` 安装（UltiKits/UltiTools-Reborn#474）。
 
-- `config/login.yml` 中的 `max-register-per-ip` 出厂值由 `3` 改为 `0`（不限制同一 IP 的注册数）。许多玩家可能共用同一个公网
-  IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），限制可能导致正常玩家无法注册；该键上方的注释现已写明这一点。
-  只有缺少该键的文件才写入新默认值：文件中已有的值（包括 `3`）保持不变，只替换旧版本写在其上方的注释。设置限制后，它同样
-  适用于通过 `/panel` 在网页上创建的账号：网页会显示注册成功，但游戏内拒绝创建账号，玩家会看到 IP 上限提示。
+- `config/login.yml` 中的 `max-register-per-ip` 出厂值由 `3` 改为 `0`（不限制同一 IP 的注册数）。许多玩家可能共用同一个公网 IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），限制可能导致正常玩家无法注册；该键上方的注释现已写明这一点。只有缺少该键的文件才写入新默认值：文件中已有的值（包括 `3`）保持不变，只替换旧版本写在其上方的注释。设置限制后，它同样适用于通过 `/panel` 在网页上创建的账号：网页会显示注册成功，但游戏内拒绝创建账号，玩家会看到 IP 上限提示。
 
-- `config/login.yml` 中的 `allowed-commands: []`（或 `~`）不再让未登录玩家的所有命令都被拒绝。该设置声明了 `@NotEmpty`，
-  自 UltiTools 6.3.0 起框架把此类列表的空值视为不可用：模块改用出厂列表（`login, l, register, reg, panel, regs,
-  recover`），并记录一条 WARNING，写明 `allowed-commands`、你写下的值与该默认值；文件保持你写的原样。此前 `[]` 按空列表
-  加载，连 `/login` 与 `/register` 也会被拒绝；`~` 会使用默认列表，但文件会被改写。想放行更少的命令，请逐条列出；
-  想放行更多，请追加（UltiKits/UltiLogin#52）。
+- `config/login.yml` 中的 `allowed-commands: []`（或 `~`）不再让未登录玩家的所有命令都被拒绝。该设置声明了 `@NotEmpty`，自 UltiTools 6.3.0 起框架把此类列表的空值视为不可用：模块改用出厂列表（`login, l, register, reg, panel, regs, recover`），并记录一条 WARNING，写明 `allowed-commands`、你写下的值与该默认值；文件保持你写的原样。此前 `[]` 按空列表加载，连 `/login` 与 `/register` 也会被拒绝；`~` 会使用默认列表，但文件会被改写。想放行更少的命令，请逐条列出；想放行更多，请追加（UltiKits/UltiLogin#52）。
 
-- `config/login.yml` 中的消息与标题设置——三个界面标题（`gui-mode.title-login`、`gui-mode.title-register`、
-  `gui-mode.title-confirm`）与二十一条消息（`messages.register-prompt`、`register-prompt-gui`、`login-prompt`、
-  `login-prompt-gui`、`register-success`、`login-success`、`already-logged`、`not-registered`、`already-registered`、
-  `password-mismatch`、`password-too-short`、`password-too-long`、`timeout-kick`、`account-locked`、`attempts-remaining`、
-  `gui-password-invalid`，以及 `messages.admin.password-reset`、`force-login`、`unregister`、`player-not-found`、
-  `account-not-found`）——在模块启动时按服务器语言写入，文件内容即模块显示的内容；此前它们是写死的中文，`language: en`
-  对它们不起作用。仍为内置文本（任一语言的内置文本，或旧版本的出厂默认值）的设置会跟随 `language`：模块启动或执行
-  `/ul reload` 后改写为当前语言的文本。你改过的设置保持不变。若想保留内置文本又不让它跟随语言，请至少改动一个字符
-  （UltiKits/UltiLogin#20）。写入的是本模块的内置文本：请在 `config/login.yml` 中修改这些设置；修改已解压的语言文件不会改变它们（旧版本同样从不从语言文件读取它们）。
+- `config/login.yml` 中的消息与标题设置——三个界面标题（`gui-mode.title-login`、`gui-mode.title-register`、`gui-mode.title-confirm`）与二十一条消息（`messages.register-prompt`、`register-prompt-gui`、`login-prompt`、`login-prompt-gui`、`register-success`、`login-success`、`already-logged`、`not-registered`、`already-registered`、`password-mismatch`、`password-too-short`、`password-too-long`、`timeout-kick`、`account-locked`、`attempts-remaining`、`gui-password-invalid`，以及 `messages.admin.password-reset`、`force-login`、`unregister`、`player-not-found`、`account-not-found`）——在模块启动时按服务器语言写入，文件内容即模块显示的内容；此前它们是写死的中文，`language: en` 对它们不起作用。仍为内置文本（任一语言的内置文本，或旧版本的出厂默认值）的设置会跟随 `language`：模块启动或执行 `/ul reload` 后改写为当前语言的文本。你改过的设置保持不变。若想保留内置文本又不让它跟随语言，请至少改动一个字符（UltiKits/UltiLogin#20）。写入的是本模块的内置文本：请在 `config/login.yml` 中修改这些设置；修改已解压的语言文件不会改变它们（旧版本同样从不从语言文件读取它们）。
 
-- `language: en` 现在对本模块显示或记录的全部内容生效：`/login`、`/register`、`/changepassword`、`/logadmin`、`/panel`
-  的帮助，`/changepassword` 与 `/logadmin` 的回复，`/logadmin info` 信息块，IP 注册数达到上限时的拒绝提示，会话自动登录
-  提示，登录与注册数字键盘（物品名称、说明、确认步骤与注册失败提示），七个命令描述以及控制台日志。其中大部分原先在任何
-  语言下都是写死的中文，而语言文件中其实已有其中许多内容的无人读取的英文文本；控制台日志原先写死为英文，现在也跟随
-  `language: zh`（UltiKits/UltiLogin#20）。
+- `language: en` 现在对本模块显示或记录的全部内容生效：`/login`、`/register`、`/changepassword`、`/logadmin`、`/panel` 的帮助，`/changepassword` 与 `/logadmin` 的回复，`/logadmin info` 信息块，IP 注册数达到上限时的拒绝提示，会话自动登录提示，登录与注册数字键盘（物品名称、说明、确认步骤与注册失败提示），七个命令描述以及控制台日志。其中大部分原先在任何语言下都是写死的中文，而语言文件中其实已有其中许多内容的无人读取的英文文本；控制台日志原先写死为英文，现在也跟随 `language: zh`（UltiKits/UltiLogin#20）。
 
-- 登录与注册数字键盘的按钮现在在任何语言以及你自定义的标题下都能正常使用；键盘如何识别见 `### Fixed` 中 UltiKits/UltiLogin#35
-  一条。此前的识别方式是
-  物品栏标题是否包含"密码"、"登录"或"注册"：标题不含这些词的键盘会取消每一次点击——标题跟随 `language` 后英文标题也会如此；
-  而其他插件的物品栏只要标题恰好含有其中一个词，未登录的玩家就能在其中点击（UltiKits/UltiLogin#20）。
+- 登录与注册数字键盘的按钮现在在任何语言以及你自定义的标题下都能正常使用；键盘如何识别见 `### Fixed` 中 UltiKits/UltiLogin#35 一条。此前的识别方式是物品栏标题是否包含"密码"、"登录"或"注册"：标题不含这些词的键盘会取消每一次点击——标题跟随 `language` 后英文标题也会如此；而其他插件的物品栏只要标题恰好含有其中一个词，未登录的玩家就能在其中点击（UltiKits/UltiLogin#20）。
 
-- `/recover <验证码> <密码> <确认密码>` 输错验证码时，现在会显示剩余尝试次数，例如 `验证码错误！剩余尝试次数: 2`。
-  此前找回密码流程从未填入该值，直接显示占位符 `{COUNT}`；`/regs <验证码>` 一直是正常的（UltiKits/UltiLogin#21）。
+- `/recover <验证码> <密码> <确认密码>` 输错验证码时，现在会显示剩余尝试次数，例如 `验证码错误！剩余尝试次数: 2`。此前找回密码流程从未填入该值，直接显示占位符 `{COUNT}`；`/regs <验证码>` 一直是正常的（UltiKits/UltiLogin#21）。
 
-- 未登录的玩家现在无法再为盔甲架穿脱物品、对实体身体的精确位置进行交互，也无法交换主手与副手的物品。此前这三种
-  操作均可执行：登录保护已经拦截了普通的实体交互，但 Bukkit 通过各自独立的事件分发上述操作，因此原有的拦截从未
-  收到它们。其中被报告并复现的是盔甲架穿戴——未登录玩家成功把一个方块装备到盔甲架上，其手持物品数量随之减少一个。
+- 未登录的玩家现在无法再为盔甲架穿脱物品、对实体身体的精确位置进行交互，也无法交换主手与副手的物品。此前这三种操作均可执行：登录保护已经拦截了普通的实体交互，但 Bukkit 通过各自独立的事件分发上述操作，因此原有的拦截从未收到它们。其中被报告并复现的是盔甲架穿戴——未登录玩家成功把一个方块装备到盔甲架上，其手持物品数量随之减少一个。
 
-- 登录前书写告示牌现在会被拒绝。其他插件可以为尚未登录的玩家打开告示牌编辑界面，这一路径不经过该玩家自身的任何
-  交互，因此此前没有任何拦截。除写入之外，打开编辑界面本身也会被拒绝。
+- 登录前书写告示牌现在会被拒绝。其他插件可以为尚未登录的玩家打开告示牌编辑界面，这一路径不经过该玩家自身的任何交互，因此此前没有任何拦截。除写入之外，打开编辑界面本身也会被拒绝。
 
-- 登录前书写成书现在会被拒绝。未登录玩家确实能打开成书编辑界面——该界面由客户端自行打开，不询问服务器，因此
-  任何拦截都无法阻止它打开——写入随后会独立到达服务器，而此前没有任何拦截。编辑界面仍会打开，但输入的正文与
-  签名不再产生任何效果，成书保持空白。
+- 登录前书写成书现在会被拒绝。未登录玩家确实能打开成书编辑界面——该界面由客户端自行打开，不询问服务器，因此任何拦截都无法阻止它打开——写入随后会独立到达服务器，而此前没有任何拦截。编辑界面仍会打开，但输入的正文与签名不再产生任何效果，成书保持空白。
 
-- 以下操作在登录前同样会被拒绝，但并未证实存在可触发的路径，也可能本就不存在：在物品栏内拖拽物品、中键取物、
-  将手持物品与装备栏互换，以及配方书点击。此处选择明确拒绝，而不是继续依赖"其他拦截使其无法触发"这一预期
-  （UltiKits/UltiLogin#24）。
+- 以下操作在登录前同样会被拒绝，但并未证实存在可触发的路径，也可能本就不存在：在物品栏内拖拽物品、中键取物、将手持物品与装备栏互换，以及配方书点击。此处选择明确拒绝，而不是继续依赖"其他拦截使其无法触发"这一预期（UltiKits/UltiLogin#24）。
 
-- 执行 `/upm uninstall UltiLogin` 后，本模块的命令（`/login`、`/register`、`/changepassword`、
-  `/logadmin`、`/recover`、`/regs`、`/panel`）现在会被真正移除，其 `LoginProtectionListener` 监听器也不再
-  触发。此前本模块用一个只打印日志的方法替换了框架的卸载方法，因此两者都会一直保持生效，直到服务器重启
-  （UltiKits/UltiLogin#29）。
+- 执行 `/upm uninstall UltiLogin` 后，本模块的命令（`/login`、`/register`、`/changepassword`、`/logadmin`、`/recover`、`/regs`、`/panel`）现在会被真正移除，其 `LoginProtectionListener` 监听器也不再触发。此前本模块用一个只打印日志的方法替换了框架的卸载方法，因此两者都会一直保持生效，直到服务器重启（UltiKits/UltiLogin#29）。
 
-- 设置 `security.max-login-attempts: 0`（不限制尝试次数）时，输错密码现在回复“密码错误！请重试。”，不再在实际未封禁时声称
-  账号已锁定。该回复取自本模块语言文件的 `wrong_password`，跟随 `language`。设置次数上限时，输错密码会显示剩余次数，
-  只有实际达到封禁条件时才显示 `messages.account-locked`（UltiKits/UltiLogin#23）。
+- 设置 `security.max-login-attempts: 0`（不限制尝试次数）时，输错密码现在回复“密码错误！请重试。”，不再在实际未封禁时声称账号已锁定。该回复取自本模块语言文件的 `wrong_password`，跟随 `language`。设置次数上限时，输错密码会显示剩余次数，只有实际达到封禁条件时才显示 `messages.account-locked`（UltiKits/UltiLogin#23）。
 
 #### 移除
 
-- 移除 `lang/en.yml` 与 `lang/zh.yml`。框架只读取 `lang/en.json` 与 `lang/zh.json`，两个 YAML 文件中的每一条都是同语言
-  JSON 文件中某一条的副本，因此修改它们从未产生任何效果。若你在磁盘上自定义过 `lang/*.yml`，请把这些修改放进自定义语言文件，
-  而不是官方的 `lang/*.json`：在同一 `lang/` 目录中把官方文件复制为以其语言代码加连字符开头、扩展名不变的文件
-  （例如 `lang/zh-myserver.json`），并在 `plugins/UltiTools/config.yml` 中设置 `language: zh-myserver`。在官方文件中
-  做的修改会在每次启动和模块重载恢复该文件时被撤销，只保留在其 `.bak` 中（UltiKits/UltiTools-Reborn#616）。
+- 移除 `lang/en.yml` 与 `lang/zh.yml`。框架只读取 `lang/en.json` 与 `lang/zh.json`，两个 YAML 文件中的每一条都是同语言 JSON 文件中某一条的副本，因此修改它们从未产生任何效果。若你在磁盘上自定义过 `lang/*.yml`，请把这些修改放进自定义语言文件，而不是官方的 `lang/*.json`：在同一 `lang/` 目录中把官方文件复制为以其语言代码加连字符开头、扩展名不变的文件（例如 `lang/zh-myserver.json`），并在 `plugins/UltiTools/config.yml` 中设置 `language: zh-myserver`。在官方文件中做的修改会在每次启动和模块重载恢复该文件时被撤销，只保留在其 `.bak` 中（UltiKits/UltiTools-Reborn#616）。
 
 - 移除 `email_bind_reward` 与 `panel_auth_success` 两个语言条目。从未有代码读取它们，因此移除它们不会改变玩家看到的任何内容。
 
-- 移除本模块卸载时输出的"UltiLogin 已禁用！"控制台行、`/ul reload UltiLogin` 时输出的
-  "UltiLogin 配置已重载！"控制台行，以及未被读取的 `login_disabled`、`login_reloaded` 语言键。
-  UltiTools 6.3.0 会为每个模块输出一行重载日志（`Module 'UltiLogin' reloaded.`）。重载仍会像以前一样把
-  `login.yml` 重新读入运行中的模块：此前本模块的重载方法已先调用框架的重载方法完成这一步
-  （UltiKits/UltiLogin#29）。
+- 移除本模块卸载时输出的"UltiLogin 已禁用！"控制台行、`/ul reload UltiLogin` 时输出的 "UltiLogin 配置已重载！"控制台行，以及未被读取的 `login_disabled`、`login_reloaded` 语言键。UltiTools 6.3.0 会为每个模块输出一行重载日志（`Module 'UltiLogin' reloaded.`）。重载仍会像以前一样把 `login.yml` 重新读入运行中的模块：此前本模块的重载方法已先调用框架的重载方法完成这一步（UltiKits/UltiLogin#29）。
 
-- 移除 `config/login.yml` 中的 `messages.wrong-password` 设置项。它在任何版本中都从未生效：没有任何代码读取它，
-  修改它从未改变玩家看到的内容。现在新增的"密码错误"回复（见 `### Fixed`）改为从本模块的语言文件读取文本——
-  `config` 文件夹旁 `lang/<语言>.json` 中的 `wrong_password` 条目——因此会跟随服务器的 `language` 设置，
-  要自定义它，请把官方语言文件复制为以其语言代码加连字符开头的文件（例如 `lang/zh-myserver.json`），在副本中修改
-  `wrong_password`，并在 `plugins/UltiTools/config.yml` 中设置 `language: zh-myserver`；直接修改官方文件的改动会在
-  下次启动或模块重载时被恢复，修改过的文件保留为 `.bak`（UltiKits/UltiTools-Reborn#616）。
-  从旧版本升级的服务器，其 `login.yml` 中仍会保留该键，因为框架从不删除运维文件中的键；只要该键还在，
-  本模块会在启动时以及每次重载本模块时（`/ul reload` 或 `/ul reload UltiLogin`）记录一条警告，指出文件与键名，直接删除该键即可
-  （UltiKits/UltiLogin#23）。
+- 移除 `config/login.yml` 中的 `messages.wrong-password` 设置项。它在任何版本中都从未生效：没有任何代码读取它，修改它从未改变玩家看到的内容。现在新增的"密码错误"回复（见 `### Fixed`）改为从本模块的语言文件读取文本——`config` 文件夹旁 `lang/<语言>.json` 中的 `wrong_password` 条目——因此会跟随服务器的 `language` 设置，要自定义它，请把官方语言文件复制为以其语言代码加连字符开头的文件（例如 `lang/zh-myserver.json`），在副本中修改 `wrong_password`，并在 `plugins/UltiTools/config.yml` 中设置 `language: zh-myserver`；直接修改官方文件的改动会在下次启动或模块重载时被恢复，修改过的文件保留为 `.bak`（UltiKits/UltiTools-Reborn#616）。从旧版本升级的服务器，其 `login.yml` 中仍会保留该键，因为框架从不删除运维文件中的键；只要该键还在，本模块会在启动时以及每次重载本模块时（`/ul reload` 或 `/ul reload UltiLogin`）记录一条警告，指出文件与键名，直接删除该键即可（UltiKits/UltiLogin#23）。
 
 #### 修复
 
-- 密码不再以明文进入服务器日志。Paper 会把玩家输入的每条命令写入控制台和 `logs/latest.log`，UltiTools-API 6.3.0 还会把控制台同步到
-  UltiPanel 面板日志流，因此 `/login`、`/register`、`/changepassword`、`/setpassword`、`/recover` 和 `/logadmin reset`
-  （含所有别名）过去会连同密码一起被记录。现在模块启用期间，服务器 Log4j 根日志器上的过滤器会把这些命令的参数替换为 `******`
-  （`Steve issued server command: /login ******`），不区分大小写、带任何命名空间前缀均可；其他命令照常记录，模块卸载时过滤器随之
-  移除。有两条路径未覆盖，已写入"已知限制"：通过面板远程控制台发送的重置，以及在控制台执行 `logadmin reset` 时的回复
-  （UltiKits/UltiLogin#57）。
+- 密码不再以明文进入服务器日志。Paper 会把玩家输入的每条命令写入控制台和 `logs/latest.log`，UltiTools-API 6.3.0 还会把控制台同步到 UltiPanel 面板日志流，因此 `/login`、`/register`、`/changepassword`、`/setpassword`、`/recover` 和 `/logadmin reset`（含所有别名）过去会连同密码一起被记录。现在模块启用期间，服务器 Log4j 根日志器上的过滤器会把这些命令的参数替换为 `******`（`Steve issued server command: /login ******`），不区分大小写、带任何命名空间前缀均可；其他命令照常记录，模块卸载时过滤器随之移除。有两条路径未覆盖，已写入"已知限制"：通过面板远程控制台发送的重置，以及在控制台执行 `logadmin reset` 时的回复（UltiKits/UltiLogin#57）。
 
-- 失败登录次数现在按 `security.lockout-type` 所封禁的对象计数。使用 `UUID` 时按账号计数：一个账号被封禁后，同一地址上
-  的其他账号不再只差一次输错就被封禁，一个账号输错密码也不再算到另一个账号头上；`messages.attempts-remaining`
-  同样按账号。使用 `IP` 时仍按地址计数（同一地址背后的账号共用，设计如此）。使用 `BOTH` 时按（地址、账号 UUID）组合计数，
-  另统计每个地址上失败的不同账号数，详见上面的登录封禁重构；显示的剩余次数按组合计数
-  （UltiKits/UltiLogin#48、UltiKits/UltiLogin#45）。
+- 失败登录次数现在按 `security.lockout-type` 所封禁的对象计数。使用 `UUID` 时按账号计数：一个账号被封禁后，同一地址上的其他账号不再只差一次输错就被封禁，一个账号输错密码也不再算到另一个账号头上；`messages.attempts-remaining` 同样按账号。使用 `IP` 时仍按地址计数（同一地址背后的账号共用，设计如此）。使用 `BOTH` 时按（地址、账号 UUID）组合计数，另统计每个地址上失败的不同账号数，详见上面的登录封禁重构；显示的剩余次数按组合计数（UltiKits/UltiLogin#48、UltiKits/UltiLogin#45）。
 
-- 账号记录已不存在时的写入，现在在所有存储类型上都按失败处理。多台服务器共用数据库时，另一台服务器的
-  `/logadmin unregister` 恰好发生在本模块读与写之间，过去这次写入会悄悄落空。六处写入（登录、面板登录、`/changepassword`、
-  管理员重置密码、找回密码重置、绑定邮箱）现在都会先输出该处原有的错误日志，再附上“已存储的账号记录已不存在，未写入任何内容”，
-  并沿用该处对失败写入原有的结果：管理员或找回重置不会给出新密码，`/changepassword` 不会改动任何内容；登录、面板登录和
-  绑定邮箱则和写入失败时一样继续（绑定丢失的玩家仍会被告知绑定成功并领取奖励）（UltiKits/UltiLogin#47）。
+- 账号记录已不存在时的写入，现在在所有存储类型上都按失败处理。多台服务器共用数据库时，另一台服务器的 `/logadmin unregister` 恰好发生在本模块读与写之间，过去这次写入会悄悄落空。六处写入（登录、面板登录、`/changepassword`、管理员重置密码、找回密码重置、绑定邮箱）现在都会先输出该处原有的错误日志，再附上“已存储的账号记录已不存在，未写入任何内容”，并沿用该处对失败写入原有的结果：管理员或找回重置不会给出新密码，`/changepassword` 不会改动任何内容；登录、面板登录和绑定邮箱则和写入失败时一样继续（绑定丢失的玩家仍会被告知绑定成功并领取奖励）（UltiKits/UltiLogin#47）。
 
-- `config/login.yml` 与 `config/email.yml` 中各配置项上方的注释（分别 42 条和 8 条）现在取自模块的语言文件：
-  `language: en` 的服务器全新安装时写入英文注释（此前所有语言下都写入纯中文注释）。框架在这些项上写下的注释（包括旧版本写下的
-  中文注释，`security.lockout-type` 上方的旧注释也在内，UltiKits/UltiLogin#51）会在下次启动时、以及你修改 `language` 并执行
-  不带参数的 `/ul reload` 后切换为服务器语言；配置值不变，你自己写的注释保持原样（UltiKits/UltiTools-Reborn#611）。`security.lockout-type` 上方的注释同时写明各类型计数和封禁的对象（见失败登录次数一条）（UltiKits/UltiLogin#46、UltiKits/UltiLogin#45）。
+- `config/login.yml` 与 `config/email.yml` 中各配置项上方的注释（分别 42 条和 8 条）现在取自模块的语言文件：`language: en` 的服务器全新安装时写入英文注释（此前所有语言下都写入纯中文注释）。框架在这些项上写下的注释（包括旧版本写下的中文注释，`security.lockout-type` 上方的旧注释也在内，UltiKits/UltiLogin#51）会在下次启动时、以及你修改 `language` 并执行不带参数的 `/ul reload` 后切换为服务器语言；配置值不变，你自己写的注释保持原样（UltiKits/UltiTools-Reborn#611）。`security.lockout-type` 上方的注释同时写明各类型计数和封禁的对象（见失败登录次数一条）（UltiKits/UltiLogin#46、UltiKits/UltiLogin#45）。
 
-- 关于本版本已不再读取的配置项的控制台警告现在按原样给出文件路径：此前路径先于 `{KEY}`、`{REASON}` 占位符插入，
-  安装目录名含这两个占位符的服务器会看到不存在的路径。现在同一行的所有占位符一次性替换（与 UltiKits/UltiMail#37 相同的修复）。
+- 关于本版本已不再读取的配置项的控制台警告现在按原样给出文件路径：此前路径先于 `{KEY}`、`{REASON}` 占位符插入，安装目录名含这两个占位符的服务器会看到不存在的路径。现在同一行的所有占位符一次性替换（与 UltiKits/UltiMail#37 相同的修复）。
 
-- 插件 NPC 不再被当作未登录玩家：带有 Citizens 等 NPC 插件所设 `NPC` 元数据的玩家型 NPC 不受登录保护的任何限制——可以受伤、乘骑和移动，
-  也不会收到登录提示或因超时被踢出。此前这样的 NPC 无敌、无法乘骑，行驶中的载具还会让其下车（UltiKits/UltiLogin#42）。
+- 插件 NPC 不再被当作未登录玩家：带有 Citizens 等 NPC 插件所设 `NPC` 元数据的玩家型 NPC 不受登录保护的任何限制——可以受伤、乘骑和移动，也不会收到登录提示或因超时被踢出。此前这样的 NPC 无敌、无法乘骑，行驶中的载具还会让其下车（UltiKits/UltiLogin#42）。
 
-- 在 `security.lockout-type: UUID` 下，封禁到期后玩家重新获得完整的 `security.max-login-attempts` 次机会。
-  此前失败计数被保留，封禁结束后第一次输错密码就会立即再次锁定（UltiKits/UltiLogin#38）。
+- 在 `security.lockout-type: UUID` 下，封禁到期后玩家重新获得完整的 `security.max-login-attempts` 次机会。此前失败计数被保留，封禁结束后第一次输错密码就会立即再次锁定（UltiKits/UltiLogin#38）。
 
-- `config/login.yml` 中无法使用的 `security.lockout-type`（忽略大小写及两端空格后，仍不是 `IP`、`UUID` 或 `BOTH` 的值）现在仅在
-  内存中回退到 `BOTH`。模块在启动和 `/ul reload` 时会在控制台警告中原样引用该值，文件不变。此前无法识别的值会关闭登录封禁，
-  而密码错误的回复仍称账号已被锁定（UltiKits/UltiLogin#37）。
+- `config/login.yml` 中无法使用的 `security.lockout-type`（忽略大小写及两端空格后，仍不是 `IP`、`UUID` 或 `BOTH` 的值）现在仅在内存中回退到 `BOTH`。模块在启动和 `/ul reload` 时会在控制台警告中原样引用该值，文件不变。此前无法识别的值会关闭登录封禁，而密码错误的回复仍称账号已被锁定（UltiKits/UltiLogin#37）。
 
-- 注册窗口（`gui-mode.enabled: true`）在输入第一次密码后会显示 `gui-mode.title-confirm`，密码不一致后重新显示
-  `gui-mode.title-register`：页面以新标题重新打开窗口，已输入的内容保留。此前标题只被记录，已打开的窗口仍显示最初的标题，
-  两个阶段看起来一样（UltiKits/UltiLogin#25）。
+- 注册窗口（`gui-mode.enabled: true`）在输入第一次密码后会显示 `gui-mode.title-confirm`，密码不一致后重新显示 `gui-mode.title-register`：页面以新标题重新打开窗口，已输入的内容保留。此前标题只被记录，已打开的窗口仍显示最初的标题，两个阶段看起来一样（UltiKits/UltiLogin#25）。
 
-- 修复：未登录玩家不能再在登录界面整理自己的背包。登录或注册数字键盘打开时，玩家自己背包那几行的点击此前是被允许的，因为键盘是按
-  整个窗口的标题识别的，而窗口包含玩家自己的背包行。现在按打开的是哪个窗口识别——本模块自己的登录或注册页面，无论标题如何——并且
-  只允许点击键盘本身；标题看起来像键盘的其他物品栏不再对未登录玩家打开（UltiKits/UltiLogin#35）。
+- 未登录玩家不能再在登录界面整理自己的背包。登录或注册数字键盘打开时，玩家自己背包那几行的点击此前是被允许的，因为键盘是按整个窗口的标题识别的，而窗口包含玩家自己的背包行。现在按打开的是哪个窗口识别——本模块自己的登录或注册页面，无论标题如何——并且只允许点击键盘本身；标题看起来像键盘的其他物品栏不再对未登录玩家打开（UltiKits/UltiLogin#35）。
 
-- 修复：未登录玩家不能再被载具带着移动。此前矿车乘客、船的第二座乘客、被铁轨或水流带着走的玩家会在未登录状态下跨方块移动，
-  因为只有操控载具的玩家会被拦住；坐在行驶中的矿车里下线的玩家重进时会被放回矿车并继续移动。现在未登录玩家不乘坐任何载具：
-  上载具被拒绝，坐着下线的玩家重进后一刻会被请下载具（载具留在原处），登录被撤销时会下载具，行驶中的矿车或船会让这样的乘客下车。
-  登录后可以重新上载具（UltiKits/UltiLogin#41）。
+- 未登录玩家不能再被载具带着移动。此前矿车乘客、船的第二座乘客、被铁轨或水流带着走的玩家会在未登录状态下跨方块移动，因为只有操控载具的玩家会被拦住；坐在行驶中的矿车里下线的玩家重进时会被放回矿车并继续移动。现在未登录玩家不乘坐任何载具：上载具被拒绝，坐着下线的玩家重进后一刻会被请下载具（载具留在原处），登录被撤销时会下载具，行驶中的矿车或船会让这样的乘客下车。登录后可以重新上载具（UltiKits/UltiLogin#41）。
 
 ### v1.0.0 (2026-02-15)
 
-新增：登录验证系统核心功能
+首次发布，包含登录验证系统的核心功能。
+
 - 新增：玩家注册和登录，支持命令模式和 GUI 数字键盘模式
 - 新增：SHA-256 + Salt 密码加密存储
 - 新增：IP 会话保持（同一 IP 短期重连免登录）
