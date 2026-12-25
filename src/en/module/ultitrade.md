@@ -137,8 +137,8 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 
 | Situation | What happens to the items |
 |---|---|
-| Trade cancelled or completed, player online | Placed in the inventory; what does not fit drops at the recipient's feet, and only the recipient can pick it up |
-| The module or the server stops during a trade | The same: returned to the inventory; what does not fit drops at the player's feet, and only that player can pick it up |
+| Trade cancelled or completed, player online | Placed in the inventory; what does not fit drops at the recipient's feet, and no other player can pick it up |
+| The module or the server stops during a trade | The same: returned to the inventory; what does not fit drops at the player's feet, and no other player can pick it up |
 | Trade ended, the inventory is full, and another plugin cancels the drop | Saved and returned at a later join, once there is room |
 | Trade cancelled, player offline | Saved and returned at the next join. When a player leaves the server and that cancels the trade, items that do not fit in the inventory are saved too. What does not fit at the join stays saved until the player frees space and rejoins |
 | Death before both have confirmed, `keepInventory` off | The dead player's offered items **drop** with their other items, and anybody can pick them up; the other player gets their own items back |
@@ -146,7 +146,7 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 | Death after both have confirmed, not respawned when the settlement starts | The trade is cancelled. The living player gets their own items back at once; the dead player's offered items do **not** drop and are returned after the respawn. The same with `keepInventory` on or off |
 | The player is dead when the items are handed over | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
 | Server crash | Returned automatically when the player joins after the next start. After a crash during the payment they are held, see [Handling Pending Returns](#handling-pending-returns) |
-| Saving an offline player's items fails | Dropped at that player's last location, where only that player can pick them up; if the location is not known either, given to the player who started the trade |
+| Saving an offline player's items fails | Dropped at that player's last location, where no other player can pick them up; if the location is not known either, given to the player who started the trade |
 | Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
 
 ### Reloading the Configuration
@@ -472,7 +472,7 @@ Having only Vault without an economy provider won't work.
 
 ### 5. What happens when I close the trade window?
 
-Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can pick it up. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where no other player can pick it up. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
 ### 6. What if a player dies during a trade?
 
@@ -512,7 +512,7 @@ Requires UltiTools 7.8.0 or later. See [Upgrading](#upgrading) for the steps and
 
 #### Changed
 
-- Items of a cancelled or completed trade that do not fit in the inventory still drop at the recipient's feet, but now only the recipient can pick them up. The same applies when the module or the server stops during a trade, and to items dropped at an offline owner's last location. With `keepInventory` off, the items offered by a player who dies during a trade remain ordinary death drops, which anybody can pick up. See [Where Returned Items Go](#where-returned-items-go).
+- Items of a cancelled or completed trade that do not fit in the inventory still drop at the recipient's feet, but now no other player can pick them up. The same applies when the module or the server stops during a trade, and to items dropped at an offline owner's last location. With `keepInventory` off, the items offered by a player who dies during a trade remain ordinary death drops, which anybody can pick up. See [Where Returned Items Go](#where-returned-items-go).
 - For an entry left by an interrupted settlement, `/trade pending list` and the warning at startup say who offered the items, who is the recipient, and which command to use after checking the payment. Entries left by 4.0.0 do not have the agreed amounts but show the rest.
 
 #### Fixed
