@@ -23,7 +23,7 @@
 |---|---|
 | [UltiEconomy](https://github.com/UltiKits/UltiEconomy/releases) | 运行过 2.0.0 的服务器，升到 5.x 时可能拒绝启动，直到在 `config/currencies.yml` 里设好 `account-currency`。填写账户一直使用的货币，填错会把余额永久混在一起。首次启动新版本的那次重启不要更换主货币，也不要新增货币。请在升级前先设好：用 `/upm` 更新时，如果 5.x 拒绝启动，会退回旧版本，设好后要重新执行一次更新命令并重启 |
 | [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | 停服前先让玩家结束所有交易。已在使用 MySQL 的，停服后另外备份 `trade_logs` 表，并对数据库执行一次 [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.0/docs/mysql-trade-log.sql)。新安装以及 SQLite、JSON 存储不用执行 |
-| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | 开启了背包隔离的，数据库、玩家数据（`playerdata`）和 `worlds.yml` 要一起备份 |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | 开启了背包隔离的，数据库、玩家数据（在主世界文件夹里，目录名见下面的「备份」）和 `worlds.yml` 要一起备份 |
 | [UltiKits](https://github.com/UltiKits/UltiKits/releases) | 价格写成 `.inf` 的礼包在 4.0.0 起会变成免费。升级前改成正常的价格，或用权限限制领取 |
 
 使用 JSON 存储时，请把数据文件夹里手动复制的副本（例如 `<id> - 副本.json`）移到别处。文件名与文件里的 ID 不一致时，对应的数据表会被拒绝打开，模块可能因此不加载。
@@ -32,7 +32,7 @@
 
 先停服，再在同一时间点备份以下内容，并放到服务器目录以外：
 
-1. 整个服务器文件夹，包括所有世界（`playerdata` 在主世界存档里）、`plugins/` 和 `.ultikits/`。JSON 和 SQLite 的数据都在 `plugins/UltiTools/` 里。
+1. 整个服务器文件夹，包括所有世界（玩家数据在主世界文件夹里：Paper 26.3 是 `players/data`；还没有用 26.3 启动过的旧存档是 `playerdata`，第一次用 26.3 启动时会移到新位置）、`plugins/` 和 `.ultikits/`。JSON 和 SQLite 的数据都在 `plugins/UltiTools/` 里。
 2. 使用 MySQL 时，整个数据库的导出。只备份文件不包含 MySQL 里的数据。
 3. 正在使用的 Paper、UltiTools 和各模块的 JAR 文件。
 
@@ -152,7 +152,7 @@
 
 以下模块的 4.0.0 不能只靠换 JAR 退回，操作前请先读它们的升级说明：
 
-- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0)：开启背包隔离启动过之后，必须把数据库、`playerdata` 和 `worlds.yml` 三样一起还原。
+- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0)：开启背包隔离启动过之后，必须把数据库、玩家数据和 `worlds.yml` 三样一起还原。备份里的玩家数据是 `playerdata` 时，要还原整个主世界文件夹；是 `players/data` 时，还原这个目录即可。
 - [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0)：共用数据库时，旧版本会列出并清理其他服务器的备份。
 - [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0)：退回前先让玩家领完待归还的物品，并确认 `pending-deposits/` 为空，旧版本不会发放留在那里的物品。
 - [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0)：退回前先结束所有交易并正常停服。发生过崩溃的，先用 4.0.0 再启动一次，等它找回物品。

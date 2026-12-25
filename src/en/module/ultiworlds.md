@@ -2,11 +2,11 @@
 
 Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
 
-The current module **3.0.0** requires **UltiTools-API 7.1.0 or later**. Fully restart after installing or replacing the JAR; `/ul reload` reloads configuration, not JARs.
+This module needs **UltiTools 7.8.0 or later**; see [Compatibility](/en/guide/compatibility) for the server and Java requirements. Fully restart after installing or replacing the JAR; `/ul reload` reloads configuration, not JARs.
 
 ## Feature Overview
 
-UltiWorlds is the multi-world management module for the UltiTools framework, providing a complete toolkit for operating servers with multiple worlds. You can create new worlds via commands or an interactive wizard (supporting Normal, Nether, and End environments), and independently configure PVP toggle, monster/animal spawning, weather control, and difficulty level for each world. The teleportation system supports both a GUI browser and command-line access, with cooldowns and permission checks. The protection system can enable block breaking/placing/interaction/explosion protection with a single command. Access control includes world locking, blocking, and hiding. The inventory isolation system supports isolating inventories, ender chests, experience, health, hunger, and potion effects per world or world group. Additional features include multi-line world descriptions (with color codes and built-in placeholders), post-teleport command execution, and automatic unloading of empty worlds.
+UltiWorlds is the multi-world management module for the UltiTools framework, providing a complete toolkit for operating servers with multiple worlds. You can create new worlds via commands or an interactive wizard (supporting Normal, Nether, and End environments), and independently configure PVP toggle, monster/animal spawning, weather control, and difficulty level for each world. The teleportation system supports both a GUI browser and command-line access, with cooldowns and permission checks. The protection system can enable block breaking/placing/interaction/explosion protection with a single command. Access control includes world locking, blocking, and hiding. The inventory isolation system supports isolating inventories, ender chests, experience, health, hunger, and potion effects per world or world group. Additional features include world descriptions (with color codes and built-in placeholders), post-teleport command execution, and automatic unloading of empty worlds.
 
 ## Installation
 
@@ -16,11 +16,56 @@ UltiWorlds is the multi-world management module for the UltiTools framework, pro
 /upm install ultiworlds
 ```
 
+UPM picks a version that is compatible with your UltiTools, and the installation completes at the next restart.
+
 **Method 2: Manual installation**
 
-1. Ensure your server has UltiTools-API 7.1.0 or higher installed
-2. Place `UltiWorlds-3.0.0.jar` in the `plugins/UltiTools/plugins/` directory
+1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
+2. Download the latest JAR from the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
+
+::: warning The server directory must not be a symbolic link
+If the path of the server contains a symbolic link, creating and loading worlds is refused. Use the real path.
+:::
+
+## Upgrading
+
+### Without inventory isolation
+
+1. Stop the server and back up the world folders, the server files and the database.
+2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
+
+Existing configuration values and comments you wrote yourself are not replaced.
+
+### With inventory isolation enabled
+
+1. Stop **all** servers that share the database.
+2. Back up three things together: the database, the main world folder (for example `world`; it contains the player data) and `plugins/UltiTools/pluginConfig/UltiWorlds/config/worlds.yml` of every server. The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place.
+3. Check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
+4. Update UltiTools and UltiWorlds on all servers, and let players in only after all of them are updated.
+5. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors.
+
+An example before and after the conversion:
+
+```yaml
+# 3.0.0 and earlier
+shared_worlds:
+  - "world,world_nether,world_the_end"
+  - "creative_world"
+```
+
+```yaml
+# After the first start of 4.0.0
+shared_world_ids_migrated: true
+shared_worlds:
+  - "group_0=world,world_nether,world_the_end"
+  - "group_1=creative_world"
+```
+
+::: danger Going back to an old version means restoring all three backups
+Once 4.0.0 has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. Stop the server and restore the database, the player data and `worlds.yml` together; inventory changes made since the backup are lost. If the player data in the backup is `players/data`, restoring that folder is enough. If it is `playerdata`, restore the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
+:::
 
 ## Quick Start
 
@@ -36,6 +81,9 @@ After installation, follow these steps to get started quickly:
 3. Teleport to that world
    /world tp myworld
 
+   To load it after a restart too, add myworld to load_worlds_on_start
+   in config/worlds.yml; otherwise run /world load myworld after a restart
+
 4. Set the world spawn point
    /world setspawn
 
@@ -46,16 +94,29 @@ After installation, follow these steps to get started quickly:
    /world wizard
 ```
 
+::: tip Loading new worlds automatically after a restart
+A created or loaded world is not added to the startup list automatically. Add it in `config/worlds.yml`:
+
+```yaml
+load_worlds_on_start:
+  - "myworld"
+```
+
+If you forget this, the world is not lost. `/world load myworld` opens it again.
+:::
+
 ## Commands
+
+Command alias: `/worlds` (e.g., `/worlds list` is equivalent to `/world list`).
 
 ### Basic Commands
 
 | Command | Description | Permission | Executor |
 |---------|-------------|------------|----------|
 | `/world` | Open world list GUI | `ultiworlds.use` | Player only |
-| `/world list` | List all worlds with player counts | `ultiworlds.use` | Player only |
-| `/world tp <world>` | Teleport to a world (5s cooldown) | `ultiworlds.use` | Player only |
-| `/world info [world]` | View detailed info about your current world | `ultiworlds.use` | Player only |
+| `/world list` | List worlds with player counts, except hidden worlds | `ultiworlds.use` | Player only |
+| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown)) | `ultiworlds.use` | Player only |
+| `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | `ultiworlds.use` | Player only |
 | `/world help` | Show help; console lists deletion only | `ultiworlds.use` | Player / server console |
 
 ### Creation and Management Commands
@@ -63,33 +124,37 @@ After installation, follow these steps to get started quickly:
 | Command | Description | Permission | Executor |
 |---------|-------------|------------|----------|
 | `/world wizard` | Start interactive world creation wizard | `ultiworlds.admin.create` | Player only |
-| `/world create <name>` | Create a NORMAL world or, in 3.0.0, reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
-| `/world create <name> <type>` | Create a world in the chosen environment (NORMAL / NETHER / THE_END) or, in 3.0.0, reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
-| `/world load <name>` | Load an existing but unloaded world | `ultiworlds.admin.load` | Player only |
-| `/world unload <name>` | Unload a world (players are teleported to the default world) | `ultiworlds.admin.unload` | Player only |
-| `/world delete <name>` | After confirmation, 3.0.0 removes the world from management and keeps the save. 2.0.0 permanently deletes the save. | `ultiworlds.admin.delete` | Player / server console; not RCON |
+| `/world create <name>` | Create a NORMAL world, or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
+| `/world create <name> <type>` | Create a world in the chosen environment (NORMAL / NETHER / THE_END), or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
+| `/world load <name>` | Load a world that is not loaded, including a save kept after removal and an [existing map](#loading-existing-maps) | `ultiworlds.admin.load` | Player only |
+| `/world unload <name>` | Save and unload a world (players are teleported to the default world). Only the default world is refused; other worlds in `protected_worlds` can be unloaded by hand | `ultiworlds.admin.unload` | Player only |
+| `/world delete <name>` | After confirmation, remove the world from management and keep the save on disk, see [Removing a world](#removing-a-world) | `ultiworlds.admin.delete` | Player / server console; not RCON |
 | `/world setspawn` | Set the current world's spawn to your location | `ultiworlds.admin.setspawn` | Player only |
+
+World names have at most 32 characters and may contain only letters, digits, underscores and hyphens. When an existing save is reopened, its seed and world type do not change, and the command says so.
 
 ### Settings Commands
 
 | Command | Description | Permission | Executor |
 |---------|-------------|------------|----------|
 | `/world set <world> pvp <true/false>` | Toggle PVP | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> monsters <true/false>` | Toggle monster spawning | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> animals <true/false>` | Toggle animal spawning | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> weather <true/false>` | Toggle weather changes | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> monsters <true/false>` | Toggle monster spawning. Monsters from commands, plugins and spawn eggs are not affected | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> animals <true/false>` | Toggle animal spawning. Animals from commands, plugins, spawn eggs and buckets are not affected | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> weather <true/false>` | `false` stops new rain and thunder; rain that is already falling continues | `ultiworlds.admin.settings` | Player only |
 | `/world set <world> hidden <true/false>` | Hide world from list | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> locked <true/false>` | Lock world access | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> blocked <true/false>` | Block world entry | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> displayname <name>` | Set display name | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> description <text>` | Set description text | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> icon <material>` | Set GUI icon material | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> locked <true/false>` | Lock the world: players without `ultiworlds.bypass.locked` cannot enter; players already inside stay | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> blocked <true/false>` | Block world entry; players already inside stay, use `/world block` to move them out | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> displayname <name>` | Set display name; `name` also works | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> description <text>` | Set description text (one line); `desc` also works | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item | `ultiworlds.admin.settings` | Player only |
 | `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> autoUnload <true/false>` | Set this flag | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectBreak <true/false>` | Set this flag | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectPlace <true/false>` | Set this flag | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectInteract <true/false>` | Set this flag | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectExplosion <true/false>` | Set this flag | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests | `ultiworlds.admin.settings` | Player only |
+| `/world set <world> protectExplosion <true/false>` | Whether explosions caused by entities (such as creepers and TNT) are kept from breaking blocks; beds and respawn anchors are not covered | `ultiworlds.admin.settings` | Player only |
+
+Switches also accept `on` / `off` and `1` / `0`. Put names and descriptions with spaces in double quotes; post-teleport commands need no quotes.
 
 ### Difficulty Command
 
@@ -103,7 +168,7 @@ Difficulty options: `PEACEFUL`, `EASY`, `NORMAL`, `HARD`.
 
 | Command | Description | Permission | Executor |
 |---------|-------------|------------|----------|
-| `/world protect <world>` | Enable full protection (block break/place/interact/explosion) | `ultiworlds.admin.protect` | Player only |
+| `/world protect <world>` | Enable full protection (block break/place/interact and entity explosions) | `ultiworlds.admin.protect` | Player only |
 | `/world unprotect <world>` | Disable all protection | `ultiworlds.admin.protect` | Player only |
 
 ### Access Control Commands
@@ -121,7 +186,7 @@ Difficulty options: `PEACEFUL`, `EASY`, `NORMAL`, `HARD`.
 | `/world postcmd <world> list` | View configured post-teleport commands | `ultiworlds.admin.settings` | Player only |
 | `/world postcmd <world> clear` | Clear all post-teleport commands | `ultiworlds.admin.settings` | Player only |
 
-Post-teleport commands support `{player}` and `{world}` placeholders and run as console.
+Post-teleport commands support `{player}` and `{world}` placeholders and run as console. They run only for teleports made with `/world tp` or a click in the world list.
 
 ## Configuration
 
@@ -140,23 +205,24 @@ protected_worlds:
   - "world_the_end"
 
 # Worlds to auto-load on server start
+# Created or loaded worlds are not added automatically; add them yourself
 load_worlds_on_start: []
 
 # ===== Auto-Unload Settings =====
 auto_unload:
-  enabled: false                     # Enable auto-unloading of empty worlds
+  enabled: false                     # When on, applies to all normal worlds, see "Unloading empty worlds"
   check_interval: 60                 # Check interval (seconds, 1-107374182; at least 10 recommended)
   unload_after: 300                  # Unload after being empty for (seconds, 60-86400)
 
 # ===== Teleport Settings =====
 tp_to_world:
-  enabled: true                      # Allow players to teleport between worlds
+  enabled: true                      # Allow /world tp (does not affect clicks in the world list)
   permission_per_world: false        # Require permission for each world
   cooldown: 10                       # Teleport cooldown (seconds, 0-300)
   show_description: true             # Show world description on teleport
 
 world_spawn:
-  use_spawn_location: true           # Teleport to world spawn (instead of last location)
+  use_spawn_location: true           # true: position saved by /world setspawn; false: the world's own spawn
 
 # ===== Inventory Isolation Settings =====
 world_isolation:
@@ -167,26 +233,37 @@ world_isolation:
   separate_health: false             # Isolate health
   separate_hunger: false             # Isolate hunger
   separate_effects: false            # Isolate potion effects
-  shared_worlds:                     # World groups that share inventory (comma-separated)
+  shared_world_ids_migrated: false   # Set by the module; do not change
+  shared_worlds:                     # Groups that share inventory; the first start with isolation on adds IDs such as group_0=
     - "world,world_nether,world_the_end"
-
 ```
+
+::: danger These values stop the module from starting
+With any of the following at startup, the whole module is not loaded and the console names the setting:
+
+- `default_world` is an empty string `""`
+- `auto_unload.check_interval` is outside 1–107374182
+- `auto_unload.unload_after` is outside 60–86400
+- `tp_to_world.cooldown` is outside 0–300
+
+Fix the file and restart. If you introduce the mistake while the server is running and reload: with a wrong `auto_unload.check_interval` only the check interval keeps its old value, the other changes take effect and the reload is reported as partial; with any of the other three, none of the changes take effect and the old values stay in use. Fix it and reload again.
+:::
 
 #### Configuration reference (defaults for this language)
 
 | Key | Type | Default | Description / range |
 |---|---|---|---|
-| `default_world` | text | `"world"` | Default world name |
-| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | Protected worlds (cannot be auto-unloaded or deleted) |
-| `load_worlds_on_start` | list | `[]` | Worlds to auto-load on server start |
-| `auto_unload.enabled` | boolean | `false` | Enable auto-unloading of empty worlds |
+| `default_world` | text | `"world"` | Default world name, must not be empty. If the world is not found, the console warns and the server's first world is used |
+| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | Worlds that are not unloaded automatically and cannot be removed with `/world delete`; `/world unload` by hand still works |
+| `load_worlds_on_start` | list | `[]` | Worlds to auto-load on server start; add new worlds yourself |
+| `auto_unload.enabled` | boolean | `false` | Enable auto-unloading of empty worlds; applies to all worlds except the default world and `protected_worlds` |
 | `auto_unload.check_interval` | number | `60` | Check interval (seconds, 1-107374182; at least 10 recommended) |
 | `auto_unload.unload_after` | number | `300` | Unload after being empty for (seconds, 60-86400) |
-| `tp_to_world.enabled` | boolean | `true` | Allow players to teleport between worlds |
+| `tp_to_world.enabled` | boolean | `true` | Whether `/world tp` may be used; clicks in the world list are not affected |
 | `tp_to_world.permission_per_world` | boolean | `false` | Require permission for each world |
-| `tp_to_world.cooldown` | number | `10` | Teleport cooldown (seconds, 0-300) |
+| `tp_to_world.cooldown` | number | `10` | Teleport cooldown (seconds, 0-300), covers both the command and the world list |
 | `tp_to_world.show_description` | boolean | `true` | Show world description on teleport |
-| `world_spawn.use_spawn_location` | boolean | `true` | Teleport to world spawn (instead of last location) |
+| `world_spawn.use_spawn_location` | boolean | `true` | `true` uses the exact position saved by `/world setspawn`, `false` uses the world's own spawn |
 | `world_isolation.enabled` | boolean | `false` | Enable inventory isolation (off by default) |
 | `world_isolation.separate_inventory` | boolean | `true` | Isolate inventories |
 | `world_isolation.separate_ender_chest` | boolean | `true` | Isolate ender chests |
@@ -194,9 +271,35 @@ world_isolation:
 | `world_isolation.separate_health` | boolean | `false` | Isolate health |
 | `world_isolation.separate_hunger` | boolean | `false` | Isolate hunger |
 | `world_isolation.separate_effects` | boolean | `false` | Isolate potion effects |
-| `world_isolation.shared_worlds` | list of strings | `["world,world_nether,world_the_end"]` | Each string is one group; separate world names within a group with commas |
+| `world_isolation.shared_world_ids_migrated` | boolean | `false` | Set to `true` by the module after the group IDs are assigned; do not change |
+| `world_isolation.shared_worlds` | list of strings | `["world,world_nether,world_the_end"]` | Each string is one group; for the format see [Tutorial 4](#tutorial-4-configuring-inventory-isolation) |
 
+Run `/ul reload UltiWorlds` after a change. `enabled` and `shared_worlds` under `world_isolation` are read only at startup and need a restart.
 
+#### Teleport cooldown
+
+Two cooldowns apply at the same time:
+
+- The `/world tp` command has a fixed 5 seconds that cannot be changed.
+- `tp_to_world.cooldown`, 10 seconds by default, covers both the command and clicks in the world list. With `0`, the command still has its fixed 5 seconds.
+
+#### Unloading empty worlds
+
+With `auto_unload.enabled` set to `true`, **every** world except the default world and those in `protected_worlds` can be unloaded automatically, because `autoUnload` of each world is `true` by default.
+
+- After a world has been empty for `unload_after` seconds, it is saved and unloaded at the next check. Any visit restarts the count.
+- Players cannot enter an unloaded world until an admin runs `/world load <world>`.
+- To keep a world loaded at all times:
+
+  ```
+  /world set lobby autoUnload false
+  ```
+
+#### Custom messages
+
+The title of the world list and all messages can be changed. Put the keys you change into `plugins/UltiTools/pluginConfig/UltiWorlds/messages/en.yml` (`zh.yml` for Chinese) in MiniMessage format, then run `/ul reload UltiWorlds`. The steps are in [Custom language](/en/guide/essentials/language); for the old 6.x key names see the [UltiWorlds key table](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md).
+
+Leftover `gui_title`, `messages.world_teleport`, `messages.world_not_found`, `messages.no_permission`, `messages.world_created`, `messages.world_deleted`, `unload_empty_worlds` and `unload_delay` entries in the configuration file do nothing, warn at every startup and reload, and can be deleted.
 ## Usage Tutorials
 
 ### Tutorial 1: Creating a World with the Wizard
@@ -212,10 +315,12 @@ The wizard will ask you in sequence:
 2. Environment type (1 = Normal / 2 = Nether / 3 = The End)
 3. Terrain type (1 = Normal / 2 = Flat / 3 = Amplified / 4 = Large Biomes)
 4. Whether to generate structures (villages, temples, etc.)
-5. World seed (leave empty for random)
+5. World seed (type `random` for a random seed; clients normally cannot send an empty message)
 6. Confirmation
 
-Each step has a 60-second input limit. Type `cancel` at any time to abort.
+Each step has a 60-second input limit and the wizard is cancelled when the time is up. Type `cancel` at any time to abort.
+
+After creating the world, add it to `load_worlds_on_start` so that it is loaded after a restart.
 
 ### Tutorial 2: Configuring World Rules
 
@@ -224,12 +329,14 @@ After creating a world, you can customize its rules:
 ```
 /world set myworld pvp false           -- disable PVP
 /world set myworld monsters false      -- disable monster spawning
-/world set myworld weather false       -- lock weather to clear
-/world set myworld displayname "&aMy World"  -- set display name
+/world set myworld weather false       -- no new rain or thunder (rain already falling continues)
+/world set myworld displayname "My World"  -- set display name
 /world set myworld description "A peaceful world"  -- set description
 /world set myworld icon DIAMOND_BLOCK  -- set GUI icon
 /world difficulty myworld PEACEFUL     -- set difficulty to peaceful
 ```
+
+Color codes such as `&a` in a display name become colors only in the world list GUI. In chat (teleport message, `/world list`) they are shown as typed.
 
 ### Tutorial 3: Setting Up World Protection
 
@@ -240,41 +347,139 @@ Enable full protection with one command (ideal for lobbies, showcases, etc.):
                                         block breaking disabled
                                         block placing disabled
                                         interaction disabled
-                                        explosions disabled
+                                        entity explosions disabled
 
 /world unprotect lobby                 -- disables all protection
 ```
 
 Players with `ultiworlds.bypass.protection` permission are not affected by protection.
 
+- Interaction protection stops players from right-clicking any block, including doors, buttons and chests. To let players open doors in a lobby, switch it off: `/world set lobby protectInteract false`.
+- Explosion protection only covers explosions caused by entities, such as creepers and TNT. Beds and respawn anchors are not covered (UltiKits/UltiWorlds#141).
+
 ### Tutorial 4: Configuring Inventory Isolation
 
-Enable inventory isolation in `config/worlds.yml`:
+**Enabling it for the first time**
 
-```yaml
-world_isolation:
-  enabled: true
-  separate_inventory: true
-  separate_ender_chest: true
-  separate_experience: true
-  shared_worlds:
-    - "world,world_nether,world_the_end"   # Overworld dimensions share inventory
-    - "creative_world"                      # Creative world has its own inventory
-```
+1. Stop the server and back up the database, the main world folder (it contains the player data) and `config/worlds.yml`.
+2. Edit `config/worlds.yml`. Write each group as "ID=world,world":
+
+   ```yaml
+   world_isolation:
+     enabled: true
+     separate_inventory: true
+     separate_ender_chest: true
+     separate_experience: true
+     shared_worlds:
+       - "group_0=world,world_nether,world_the_end"   # Overworld dimensions share inventory
+       - "group_1=creative_world"                      # Creative world has its own inventory
+   ```
+
+3. Start the server and make sure the console shows no error about `shared_worlds`.
 
 With this configuration:
 - The overworld (world), nether (world_nether), and end (world_the_end) share the same inventory
 - creative_world has a separate inventory
 - All other worlds have their own individual inventories
 
-Player inventories and ender chests are automatically saved and loaded when switching worlds.
+Player inventories and ender chests are automatically saved and loaded when switching between worlds of different groups.
+
+**The group format**
+
+- An ID is `group_` plus a number, for example `group_0` or `group_12`, and must be unique.
+- Write IDs either on every group or on none. If none has an ID, the first start with isolation on adds `group_0=`, `group_1=` and so on in order.
+- World names are separated by commas and matched ignoring case. A world listed in two groups belongs only to the first one, and the console warns.
+
+**Adding or changing groups later**
+
+Items are saved under the group ID, or under the world name for a world that is in no group. Changing the groups does not move saved items: if no world uses the old ID or world name afterwards, players see an empty inventory without any message, and the old items stay in the database. First check which worlds have to be emptied for your change:
+
+| Change | Worlds to empty first |
+|------|------|
+| Adding a new world that nobody has entered yet to a group | None |
+| Adding a world that is in use but in no group to a new or existing group | That world |
+| Removing a group, or giving it another ID | All worlds of the group |
+| Moving a world to another group, or out of its group | None if the old group still has other worlds: the items stay with the old group and can be reached in those worlds. If it has no other world, all worlds of the old group |
+| Merging two groups | Keep the ID of one group and empty all worlds of the other |
+| Splitting a group in two | None: the items stay with the part that keeps the ID, and the split-off worlds start with an empty inventory |
+
+If nothing has to be emptied, do steps 1, 4 and 5. Otherwise do all steps in order:
+
+1. Stop all servers that share this database, back up the database and the whole folder of every server, then start them again.
+2. Have every player who has been in these worlds enter each world to be emptied (one world per group is enough), put everything from the inventory, armor slots, off hand and ender chest into **ordinary chests in that world**, and then go to a world whose grouping does not change. The items cannot be carried out: carried items and the ender chest are switched with the group. Ordinary chests belong to the world and are not affected by groups. Isolated experience, health, hunger and potion effects cannot be moved this way and start from their initial state after the change.
+3. Stop all servers and make sure no player's items are left there. Do both checks:
+
+   Run this query in the database. The SQLite file is `plugins/UltiTools/sqliteDB/UltiWorlds.db`. Replace `skyblock` with the name of the world to be emptied; for a group, check both forms, `group/group_1` and `group_1`.
+
+   ```sql
+   SELECT player_uuid, world_group FROM ulti_world_inventory
+   WHERE world_group IN ('skyblock', 'group/group_1', 'group_1')
+     AND (REPLACE(REPLACE(SUBSTR(inventory_data, 9), 'A', ''), '=', '') <> ''
+       OR REPLACE(REPLACE(SUBSTR(ender_chest_data, 9), 'A', ''), '=', '') <> '');
+   ```
+
+   In the server folder, look for players who logged out in these worlds. Replace `world` with the folder name of the main world and `skyblock` with the name of the world to be emptied, then search again for the group ID (for example `group_1`):
+
+   ```bash
+   zgrep -il 'skyblock' world/players/data/*.dat
+   ```
+
+   Players listed by the query still have items stored there (records left by 6.x are listed even when empty). The file names are player UUIDs; a player found this way may have logged out there, or may only have slept in a bed there. If any player is listed, start the servers with the old groups, ask those players to join and do step 2, then stop the servers and check again. The database query must end up listing nobody. The file search may still list players who slept there; it is enough that they confirm having done step 2. With JSON storage, or without the `zgrep` command, confirm the players one by one from a list. If someone cannot be reached or confirmed, do not change the groups yet.
+4. With the servers still stopped, edit `worlds.yml` on every server. Give a new group a number that was never used:
+
+   ```yaml
+   shared_worlds:
+     - "group_0=world,world_nether,world_the_end"
+     - "group_1=creative_world"
+     - "group_2=skyblock,skyblock_nether"      # New worlds that nobody has entered yet
+   ```
+
+5. Start the servers and check the console, then ask the players who emptied their inventories to return to the world and take their items out of the chests.
+
+Existing groups must keep their IDs. The order of the groups may change. Do not use the ID of a removed group again, except to get items back as described below. Do not change `shared_world_ids_migrated`.
+
+When several servers share one database, items are told apart only by player and ID, not by server: `group_1` on two servers is the same inventory, and so are worlds with the same name that are in no group. Plan the IDs for all servers together; "a number that was never used" means never used on any of them.
+
+**When items are missing after a group change**
+
+The old items are still in the database and can be seen again once the old groups are back:
+
+1. Have the affected players put the items they got after the change into ordinary chests in that world, then go to a world whose grouping does not change. Items not put away stay under the new ID.
+2. Stop all servers that share the database and back up the database and the whole folder of every server.
+3. Change `shared_worlds` back to what it was, with the same IDs. Remove a world from the group if it was in no group before.
+4. Start the servers. The old items appear again when a player enters that world.
+5. If you still want to change the groups, follow the steps above and empty the worlds first. Give these worlds the same new ID again, so that items left under it appear again.
+
+::: warning A new group without an ID does not switch inventories
+If you add only `"creative_world"` while other groups already have IDs, inventories are not switched when entering or leaving that world. Players are not told; only the console reports it. Add an ID and restart. After the restart, items carried by players who went through this world may be saved as a recovery copy; see "Using a recovery copy" below.
+
+A comment on its own line between two entries also makes the first automatic conversion fail. Move the comment above `shared_worlds:` and restart. A comment at the end of a line does no harm.
+:::
+
+**When a switch fails**
+
+- When a player sees `Your inventory could not be switched. You kept your items. Return to your original world or contact an administrator.`, they still have the items they carried. Ask the player to return to the previous world, then look for the reason in the console.
+- For a slow database, raise `mysql.socketTimeout` in `plugins/UltiTools/config.yml` (milliseconds, 30 seconds by default, `0` means no limit) and restart.
+- With SQLite, a power cut or system crash can lose the last few saves. To write every save to disk at once, set `sqlite.synchronous` in the same file to `FULL` and restart.
+
+**Switching a `separate_*` option off and on again**
+
+Before the change, stop the server and back up the database, the main world folder and `worlds.yml`. While the option is off, its contents stay with the player and are not switched between worlds. After it is on again, players first keep what they carry; at the next group change it is saved to the group it belonged to before. If that group can no longer be entered (its world was removed or the groups were changed), the contents are saved as a recovery copy.
+
+**Using a recovery copy**
+
+Recovery copies are stored in the table `ulti_world_inventory` under a key of the form `recovery/<UUID>`. The player and the console receive a message with this key. Before returning anything:
+
+1. Stop the server and back up the database.
+2. Find all rows of that player in this table, for every group and every other recovery copy.
+3. Compare them with the recovery copy one by one and return only items that no other row contains, because the same item may also be stored in another row.
 
 ### Tutorial 5: Using Post-Teleport Commands
 
 Post-teleport commands execute automatically as console when a player teleports to a world:
 
 ```
-/world postcmd pvp_arena add effect {player} speed 600 1
+/world postcmd pvp_arena add effect give {player} speed 600 1
 /world postcmd pvp_arena add gamemode survival {player}
 /world postcmd pvp_arena list              -- view configured commands
 /world postcmd pvp_arena clear             -- clear all commands
@@ -284,6 +489,12 @@ Supported placeholders:
 - `{player}` -- player name
 - `{world}` -- target world name
 
+They run only for teleports made with `/world tp` or a click in the world list, not when a player enters the world through a portal, another plugin or a vanilla command.
+
+::: danger Never use `world delete` as a post-teleport command
+Post-teleport commands run as the server console. Two teleports within 30 seconds are the same as confirming the removal in the console, and the teleporting players are not told. Give the `ultiworlds.admin.settings` permission, which allows adding post-teleport commands, only to trusted admins.
+:::
+
 ### Tutorial 6: Managing World Access
 
 ```
@@ -292,6 +503,54 @@ Supported placeholders:
 /world set event_world locked true     -- lock world (requires permission to enter)
 /world set event_world hidden true     -- hide world from list
 ```
+
+- Only `/world block` moves out players who are already inside. `/world set … blocked true` and `locked true` only stop later entries.
+- To keep players out of a world, use lock, block or `permission_per_world`. `tp_to_world.enabled: false` only switches the `/world tp` command off; players can still teleport by clicking a world in the list.
+- With `permission_per_world: true` the default world needs its permission as well. Grant it to players, otherwise they cannot return there:
+
+  ```
+  /lp group default permission set ultiworlds.world.world true
+  ```
+
+### Removing a World
+
+`/world delete` saves and unloads the world, takes it off `load_worlds_on_start` and deletes its UltiWorlds settings. The save stays on disk, and the success message names the directory. The default world and worlds in `protected_worlds` are refused, ignoring case.
+
+::: warning 2.0.0 deletes the save
+If you still run 2.0.0, this command permanently deletes the save. Check the installed version and make a backup before confirming.
+:::
+
+**In the game**: run `/world delete myworld` and click the green `OK` button in the confirmation window within 30 seconds. The red `Cancel` button or closing the window cancels the request.
+
+**In the server console**: run `world delete myworld`, then run exactly the same command again (including case) within 30 seconds.
+
+RCON, command blocks and UltiPanel cannot remove a world and get `Only a player or the server console can delete a world.` In UltiPanel this reply appears in `data.output`. Use the command in the game or the server console instead. Scheduled tasks, menus, kits and other commands that run as the console share one confirmation with it, so do not put `world delete` into them.
+
+During the 30 seconds of a pending confirmation, do not replace the world with another one of the same name by hand or with another plugin, because the confirmation would apply to the new world.
+
+**Bringing a removed world back**: run `/world load myworld`. Terrain and builds are still there, but the earlier settings and protection are not restored and the world is not added to `load_worlds_on_start`; set these again.
+
+**Deleting the save for good**: stop the server, check the directory from the success message and your backup, then delete the directory by hand.
+
+### Loading Existing Maps
+
+You can import a downloaded map or an old 6.x save as a world. Try it on a copy of the server first, then on the live server.
+
+1. Stop the server and back up the whole server directory.
+2. Put the map folder next to the main world folder (on the same level as `world`). The folder name becomes the world name and may contain only letters, digits, underscores and hyphens.
+3. Make sure the folder meets all conditions:
+   - It has `level.dat` and a valid `uid.dat`
+   - It contains **exactly one** of `region`, `DIM-1/region` and `DIM1/region`, for overworld, Nether and End
+   - The main world's `dimensions/` folder has no world of the same name
+   - It contains no symbolic links
+4. Start the server and run `/world load <name>`, or write the name into `load_worlds_on_start` beforehand.
+5. Enter the world and check the terrain, then add the name to `load_worlds_on_start`.
+
+Paper moves the folder to `<main world>/dimensions/minecraft/<name>` and nothing stays in the old place, which is why the backup in step 1 matters.
+
+A map that does not meet the conditions is refused, not loaded with a default environment, and the console gives the reason. A single-player save usually keeps all three dimensions in one folder; move the dimensions you do not need out of it in the copy first. Move them, do not delete them, because they may hold player builds.
+
+`/world create` cannot import a map.
 
 ## Permissions
 
@@ -306,7 +565,7 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiworlds.use` | Basic usage (open GUI, teleport, view info) | OP (grant explicitly to players) |
 | `ultiworlds.admin` | Controls which admin commands the help lists; grant each `ultiworlds.admin.*` node separately (a wildcard provided by your permission plugin also works) | OP |
 | `ultiworlds.admin.create` | Create worlds | OP |
-| `ultiworlds.admin.delete` | Delete worlds | OP |
+| `ultiworlds.admin.delete` | Remove worlds from management | OP |
 | `ultiworlds.admin.load` | Load worlds | OP |
 | `ultiworlds.admin.unload` | Unload worlds | OP |
 | `ultiworlds.admin.setspawn` | Set world spawn | OP |
@@ -317,29 +576,33 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiworlds.bypass.blocked` | Bypass world block restriction | OP |
 | `ultiworlds.bypass.protection` | Bypass world protection | OP |
 | `ultiworlds.world.*` | Access all worlds (when `permission_per_world` is enabled) | OP |
-| `ultiworlds.world.<worldname>` | Access a specific world (when `permission_per_world` is enabled) | - |
+| `ultiworlds.world.<worldname>` | Access a specific world (when `permission_per_world` is enabled), needed for the default world as well | OP |
 
 ## FAQ
 
 **Q: What if the plugin doesn't work after installation?**
 
-A: Check the following: (1) UltiTools-API version is 7.1.0 or higher; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server. Check the console for the "UltiWorlds has been enabled!" message.
+A: Check the following: (1) UltiTools version is 7.8.0 or later; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server. Check the console for the `UltiWorlds has been enabled!` message (`UltiWorlds 已启用！` when the console language is Chinese). If the console reports an invalid configuration value, see [Configuration](#configuration).
 
 **Q: Config changes not taking effect?**
 
-A: After editing `config/worlds.yml`, run `/ul reload` to hot-reload most settings. However, core toggles like `world_isolation.enabled` require a full server restart to take effect.
+A: After editing `config/worlds.yml`, run `/ul reload UltiWorlds` to hot-reload most settings, and check whether the console reports an invalid value. `world_isolation.enabled` and `shared_worlds` require a full server restart to take effect.
 
 **Q: How to set up permissions?**
 
-A: Use the standard Bukkit permission system; we recommend LuckPerms. The basic permission `ultiworlds.use` should be given to all players. Admin commands require OP by default. To control per-world access, set `tp_to_world.permission_per_world: true` in the config, then assign `ultiworlds.world.<worldname>` to the appropriate groups.
+A: Use the standard Bukkit permission system; we recommend LuckPerms. The basic permission `ultiworlds.use` should be given to all players. Admin commands require OP by default. To control per-world access, set `tp_to_world.permission_per_world: true` in the config, then assign `ultiworlds.world.<worldname>` to the appropriate groups. Assign the default world too, for example `ultiworlds.world.world`.
+
+**Q: The world I created is gone after a restart?**
+
+A: The world is still on disk, it is just not loaded. Run `/world load <name>` to open it and add the name to `load_worlds_on_start`.
 
 **Q: What happens to the save after removing a world?**
 
-A: `/world delete` in 2.0.0 permanently deletes the save. In 3.0.0, the command saves and unloads the world, then removes it from the startup world list and removes its saved UltiWorlds settings. The save stays in its existing directory, whose path appears in the success message in the server log. Back up before confirming. To permanently remove a save retained by 3.0.0, stop the server, verify the directory and your backup, then delete the directory manually. The default world and worlds listed in `protected_worlds` are protected from this command.
+A: The save stays on disk, and `/world load <name>` opens it again. The steps are in [Removing a world](#removing-a-world).
 
 **Q: What happens to existing items when inventory isolation is enabled?**
 
-A: When inventory isolation is first enabled, the player's current inventory in their current world is saved as the initial inventory for that world group. Other world groups start with empty inventories. It is recommended to enable this feature when no players are online to avoid data confusion.
+A: When inventory isolation is first enabled, the items a player carries belong to the group of the world they are in. On the first visit to another group, the inventory is empty. Enable it while no players are online, and make a backup first. The steps are in [Tutorial 4](#tutorial-4-configuring-inventory-isolation).
 
 **Q: What if the wizard times out?**
 
@@ -347,57 +610,53 @@ A: Each wizard step has a 60-second input limit. On timeout, the creation proces
 
 **Q: What format does the world description support?**
 
-A: World descriptions support color codes (using `&` prefix, e.g., `&a` for green) and placeholders (`{player}` for player name, `{world}` for world name). Multi-line descriptions use `\n` as separator. This module handles the two placeholders above in teleport descriptions; unverified third-party placeholders are not an inbuilt guarantee.
+A: World descriptions support color codes (using `&` prefix, e.g., `&a` for green) and two placeholders: `{player}` for the player name and `{world}` for the display name of the world. Other placeholders are not supported. A command can currently set only one line; `\n` does not start a new line.
 
-### Upgrading to 2.0.0: Scheduling, Configuration and World Settings
+**Q: When are settings synchronized between servers that share one database?**
 
-Upgrade UltiTools-API to 6.3.0 or later before installing `UltiWorlds-2.0.0.jar`, then restart fully. The configuration root is `plugins/UltiTools/pluginConfig/UltiWorlds/`; upgrading does not replace your worlds, existing configuration values or custom comments. `auto_unload.check_interval` is in seconds, accepts 1–107374182 (at least 10 recommended), and defaults to 60. The first check is one interval after module load. `/ul reload UltiWorlds` applies a changed interval while preserving the cycle position. An out-of-range startup value refuses the module; at reload it keeps the running interval, warns with the key and reports partial completion. Running reload alone is not proof that the new value applied.
+A: A setting changed on another server takes effect here when this server next changes any setting of that world, or after a restart. The PVP setting of the world follows when a player enters it, and the difficulty after a restart. If the console says that world settings could not be updated, the change is held only in this server's memory; run the command again. Use MySQL when several servers share settings, and do not let them write to one SQLite file.
 
-Automatic unloading also needs global `auto_unload.enabled: true`, the world's own `autoUnload: true`, no `protected_worlds` match, and emptiness longer than `auto_unload.unload_after`. Checks are periodic, not guaranteed at the exact threshold instant. An unknown `default_world` warns and falls back to the server's first world; failed `load_worlds_on_start` entries are reported at startup. Changing `world_isolation.enabled` needs a restart. Shared groups are built at startup, so restart after changing `shared_worlds` too; do not regroup while online players change worlds.
-
-The eight unused keys are `gui_title`, `messages.world_teleport`, `messages.world_not_found`, `messages.no_permission`, `messages.world_created`, `messages.world_deleted`, `unload_empty_worlds` and `unload_delay`. They never took effect. Existing files keep them and warn for each at startup and module reload. Use `auto_unload.enabled` and `auto_unload.unload_after` instead. Customize messages and the list title by copying official `lang/en.yml` to `lang/en-myserver.yml` in the same folder, editing the copy and setting `language: en-myserver` in the UltiTools main configuration. Official files are restored at startup or module reload; previous edits remain only in `.bak`.
-
-`/world info <world>` lists difficulty and all twelve flags. `/world set myworld autoUnload true`, `protectBreak`, `protectPlace`, `protectInteract` and `protectExplosion` set individual flags. Both text `/world list` and the GUI omit hidden worlds. A GUI click teleports next tick; direct `/world tp` is unchanged. Settings use the world's real name regardless of typed case. Old differently-cased rows are warned about, not merged; MySQL's case-insensitive collation may still find them. Shared inventory groups also ignore case, warning on duplicates and keeping the first group.
-
-### Deletion Confirmation, Console and Panel
-
-::: warning
-Check your installed UltiWorlds version before confirming. In 2.0.0 this command permanently deletes the world save. In 3.0.0 it keeps the save on disk.
-:::
-
-Back up first, then run `/world delete myworld` only for an unprotected world you intend to remove. Players receive a 30-second confirmation window. Use its green `OK` button to confirm. The red `Cancel` button or closing the window cancels the request. Confirmation rechecks permission, the default world and `protected_worlds`. Closing, expiry or this module starting another deletion of that name invalidates the old confirmation. In 3.0.0, a successful confirmation removes the world from management and leaves its save on disk.
-
-The server console can now delete too: the first `world delete myworld` only prompts, and the same spelling and case repeated within 30 seconds confirms. An expired repeat becomes a new request. RCON and command blocks are refused; other `/world` subcommands stay player-only. All commands actually executed as the server console share the `CONSOLE` identity. The console, UltiPanel, scheduled commands, menus, kits, mail and post-teleport commands can therefore complete one another's two-step confirmation.
-
-After UltiPanel accepts dispatch, `data.output` says `Command dispatched to the server console. Its output appears in the server log stream.` This proves dispatch only. Read confirmation prompts, outcomes and refusals in the server log, or the panel log view with streaming enabled. **Never configure `world delete` as a post-teleport command**: two players teleporting within 30 seconds, or one teleport plus another console dispatch, may delete the world without prompting those players. Thus `ultiworlds.admin.settings` is effectively enough to delete an unprotected world through these commands; grant it only to trusted admins.
-
-The default world and `protected_worlds` match ignoring case. In 3.0.0, check the success message in the server log for the retained save directory before reusing a world name. Confirmation does not recognize external delete-and-recreate: another plugin or hand replacement under the same name within 30 seconds can make the old confirmation delete the new world. Do not replace worlds externally while a confirmation is pending.
-
-### Loading Existing Maps and Known Limitations
-
-Back up an existing Nether or End world before `/world load myworld`. Every load reads the current folder shape instead of reusing an earlier inference. Only one real top-level `DIM-1` or `DIM1` without top-level `region` supplies NETHER or THE_END. Both dimensions, symbolic links, or a dimension plus `region` supply no guess, leave the server default and log what was observed. An ordinary overworld with no dimension directory keeps its previous behavior. If reorganizing, **move directories out, never delete them**: either can hold player builds.
-
-Complete folder-shape reference (also reproduced in the Chinese page):
-
-| folder holds | applied | move X out -> |
-|---|---|---|
-| `DIM-1` | NETHER | `DIM-1` -> none |
-| `DIM1` | THE_END | `DIM1` -> none |
-| `DIM-1`, `region` | none | `region` -> NETHER; `DIM-1` -> none |
-| `DIM1`, `region` | none | `region` -> THE_END; `DIM1` -> none |
-| `DIM-1`, `DIM1`, `region` | none | `DIM1` -> none; `DIM-1` -> none |
-| `DIM-1`, `DIM1` | none | `DIM1` -> NETHER; `DIM-1` -> THE_END |
-| `DIM-1(link)`, `region` | none | `region` -> none |
-| `DIM-1(dangling)` | none | `DIM-1` -> none |
-| `region` | none | |
-
-Each shared-database setting change re-reads the row and writes only if it still matches. Contention is retried up to three times; afterwards it warns and the change is held in this server's memory only until its next successful change to that world or restart. Another server's changes reach this server's checks on its next change to any setting of that world or restart; the world's own PvP flag follows on a player entering, and difficulty after restart. A success chat line is not proof of durable storage; a removed row, for example, adds only a console failure.
-
-Do not hand-edit internal tables while running. When repairing legacy shared SQLite data, write booleans only as `0`/`1`, and never write boolean or numeric settings as `NULL`; other spellings/nulls can make comparisons conflict until corrected. Several servers writing one SQLite file can make a settings command fail immediately; retry it. Use MySQL for shared settings. Inventory-save failures are logged, but changing worlds is not an atomic transaction or a no-loss guarantee under failure, disconnection or shutdown. Back up and schedule an empty-server maintenance window before enabling isolation or regrouping.
+Do not edit the database by hand while the server is running.
 
 ## Changelog
 
-### v2.0.0
+The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v4.0.0 (2026-12-23)
+
+The upgrade steps are under "Upgrading" above. With inventory isolation enabled, stop the servers and make the three backups first.
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later; an older framework refuses to load it.
+- Inventory groups now carry an ID, for example `group_0=world,world_nether`. The first start with isolation on converts them automatically. Reordering the groups afterwards no longer gives players the inventory of another group.
+- A world whose name looks like a group ID (such as `group_0`) now has its own inventory, which starts empty.
+- The monster and animal switches now cover all matching mobs, for example husks, cave spiders, donkeys and mooshrooms. Mobs from commands, plugins, spawn eggs and buckets are not affected.
+- With a comment on its own line between list entries, the first start with isolation on cannot convert the groups, and `/world delete` may not be able to remove the entry from `load_worlds_on_start`. Move the comment above the list key and restart.
+- SQLite no longer writes every save to disk at once by default, so a power cut can lose the last few saves; `sqlite.synchronous: FULL` restores the old behavior. MySQL reads time out after 30 seconds by default, adjustable with `mysql.socketTimeout`.
+
+#### Fixed
+
+- When an inventory cannot be saved or loaded during a world change, the player keeps the items they carry and is told.
+- The default world is no longer unloaded automatically. An empty world is unloaded at the first check after `unload_after`, and any visit restarts the count. Switching `auto_unload.enabled` off for a full check interval and on again restarts the count too.
+- New Nether and End worlds have their own icons in the world list; worlds already recorded keep theirs.
+- After a `separate_*` option is switched on again, what players carry is saved to the group it belonged to; if that group cannot be entered, it becomes a recovery copy and its key is given.
+- With `separate_effects` on, potion effects keep their icon setting after a group change.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25.
+- `/world delete` now saves the world and removes it from management instead of deleting the save. `/world load` can open it again later.
+- When `/world create` finds a verified save of the same name, it reopens it and says that the seed and world type had no effect.
+- `/world load` and `load_worlds_on_start` can import 6.x saves that meet the conditions under "Loading Existing Maps" above.
+- `lang/` files are no longer read. Custom texts go into `messages/<locale>.yml`.
+- Player-only subcommands such as `world list` from the console reply with unknown command and the help available to the console.
+- In the world list and the confirmation window, another click on the same icon within 250 milliseconds is ignored.
+- Item data written on 7.x cannot be read on 6.x; back up isolated inventories before upgrading.
+
+### v2.0.0 (2026-10-21)
 
 #### Added
 
@@ -442,7 +701,7 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
   (`world.delete.deleting`, `world.delete.success`, `world.delete.failed`) are no longer sent to a
   player; the window sends "World &lt;name&gt; has been deleted" or "Failed to delete world &lt;name&gt;"
   (`command.delete.success`, `command.delete.failed`), and "Delete operation cancelled"
-  (`command.delete.cancelled`) for `Cancel`. If you customised those three old lines for players, carry
+  (`command.delete.cancelled`) for `Cancel`. If you customised those three old lines for players (the steps here apply to UltiTools 6.x only; for 7.x see "Custom messages" above), carry
   your text over to the new keys in a custom language file, not in the official `lang/*.yml`: copy the
   official file in the same `lang/` folder to a name that starts with its language code and a hyphen
   (for example `lang/en-myserver.yml`) and set `language: en-myserver` in `plugins/UltiTools/config.yml`.
@@ -474,7 +733,7 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
   includes UltiPanel remote commands, post-teleport commands added with `/world postcmd add`, and
   console commands run by other modules or plugins (for example scheduled commands, menu actions,
   kit commands and mail commands).
-  - **UltiPanel.** A panel user can delete a world by sending `world delete <name>` twice within 30
+  - **UltiPanel** (UltiTools 6.x only; since 7.1.0 a panel command no longer counts as the console and is refused)**.** A panel user can delete a world by sending `world delete <name>` twice within 30
     seconds. When the server accepts the command dispatch, `command_result`'s `data.output` reads
     "Command dispatched to the server console. Its output appears in the server log stream."
     This acknowledges dispatch, not deletion: the command runs as the server console, and its prompt,
@@ -508,8 +767,7 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
   that world or a restart. A change made on another server reaches this server's own checks (the module's PvP
   damage check, protection, access, the world list) when this server next changes any setting of that world, or
   after a restart; the world's own PvP flag follows when a player changes into that world, and a difficulty
-  change reaches this server's world only after a restart. One narrow limit is documented in `FEATURES.md`
-  (`ultiworlds.settings.shared-db-external-change-kept`) (UltiKits/UltiWorlds#55).
+  change reaches this server's world only after a restart (UltiKits/UltiWorlds#55).
 
 - `/world delete` typed in another letter case than the world's name now deletes the world's own folder.
   The world was found ignoring case and unloaded, but the folder was looked up under the typed text; on a
@@ -606,54 +864,15 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
   environment, so overworld terrain generated over the stored world. The environment is read from
   the dimension folder the server writes inside the world folder, and it is read again every time
   the command runs -- so it survives a restart, and it describes the folder as it is now rather
-  than as it was earlier in the session. That is what makes the `move X out ->` column below
-  something you can act on without restarting the server (UltiKits/UltiWorlds#22).
+  than as it was earlier in the session (UltiKits/UltiWorlds#22).
 
 - `/world load` now works out a world's environment when it has to, refuses to work it out when
   the world folder is ambiguous, and says in the console which of those happened and what it saw.
-  The console line reports what was found; it never tells you what to do, because the module has
-  just said it cannot read the folder. The shapes below are listed in the order the module tries
-  them, and the first one that matches decides — so a folder answering to more than one description,
-  both dimension directories and no `region`, say, is the earlier shape:
-  - **shape 1 — a dimension entry that is a link leading nowhere** — an unmounted volume or a moved
-    directory. Nothing is applied. Restore what the link points at, or replace the link with a real
-    directory.
-  - **shape 2 — no dimension entry at all** — the ordinary overworld case. Nothing is worked out,
-    nothing is logged, and nothing changes from previous versions.
-  - **shape 3 — a dimension entry that is a symbolic link** — the module does not follow links when
-    reading a world folder, so it did not read what the link points at. Nothing is applied. Because
-    the order above reaches this before the two shapes under it, moving other directories out cannot
-    help while the link is still a link; replace it with a real directory and the folder is read as
-    whichever shape it then matches.
-  - **shape 4 — both `DIM-1` and `DIM1` at the top level** — a single-player save or a downloaded
-    map, where all three dimensions share one folder. Nothing is applied. Moving the dimension
-    directory you do not want out leaves you in shape 5 if the folder also has a top-level `region`
-    directory, as a single-player save does, and in shape 6 if it does not.
-  - **shape 5 — a dimension directory AND a top-level `region` directory** — two worlds' terrain in
-    one folder, which is what `UltiKits/UltiWorlds#22` produced. Nothing is applied. Whichever
-    directory you move out, **move** it and do not delete it: players may have built in either one.
-  - **shape 6 — a dimension directory and no top-level `region`** — an ordinary nether (or end)
-    world, and the one shape where an environment is applied.
-  The outcomes are the table below rather than prose, because a test reads this table and fails if
-  it and the code ever disagree. `folder holds` lists the world folder's top-level entries,
-  `(link)` marking a symbolic link to a directory and `(dangling)` one whose target is missing;
-  `applied` is the environment the server is given, `none` meaning the module supplies none and the
-  server uses its own default; `move X out ->` is what you get after moving that entry to a path
-  outside the world folder.
-
-  | folder holds | applied | move X out -> |
-  |---|---|---|
-  | `DIM-1` | NETHER | `DIM-1` -> none |
-  | `DIM1` | THE_END | `DIM1` -> none |
-  | `DIM-1`, `region` | none | `region` -> NETHER; `DIM-1` -> none |
-  | `DIM1`, `region` | none | `region` -> THE_END; `DIM1` -> none |
-  | `DIM-1`, `DIM1`, `region` | none | `DIM1` -> none; `DIM-1` -> none |
-  | `DIM-1`, `DIM1` | none | `DIM1` -> NETHER; `DIM-1` -> THE_END |
-  | `DIM-1(link)`, `region` | none | `region` -> none |
-  | `DIM-1(dangling)` | none | `DIM-1` -> none |
-  | `region` | none | |
-
-  (UltiKits/UltiWorlds#22)
+  The console line reports what was found. An environment is applied in one case only: the folder
+  has one real dimension directory (`DIM-1` or `DIM1`) and no top-level `region`. When a dimension
+  directory is a link, when both are present, or when one stands beside `region`, nothing is worked
+  out and the server uses its default. These rules apply to 2.0.0 only; for the current rules see
+  "Loading Existing Maps" above (UltiKits/UltiWorlds#22).
 
 - `/world unload` and `/world delete` now compare the name you typed against `default_world`
   without regard to letter case. With `default_world: lobby`, `/world unload LOBBY` used to miss
@@ -699,7 +918,7 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
 - Six `config/worlds.yml` keys that no code ever read: `gui_title` and `messages.world_teleport`,
   `messages.world_not_found`, `messages.no_permission`, `messages.world_created`,
   `messages.world_deleted`. Changing any of them never changed anything: the world list's title and
-  every world message come from the language files (`lang/en.yml`, `lang/zh.yml`); to customise them, copy
+  every world message come from the language files (`lang/en.yml`, `lang/zh.yml`); to customise them (UltiTools 6.x only; for 7.x see "Custom messages" above), copy
   the official language file to one whose name starts with its language code and a hyphen (for example
   `lang/en-myserver.yml`), edit the entries there and set `language: en-myserver` in
   `plugins/UltiTools/config.yml` (an edit made in the official file itself is restored at the next start or module reload,
@@ -723,11 +942,11 @@ Do not hand-edit internal tables while running. When repairing legacy shared SQL
   `worlds_disabled` language key in `lang/en.yml` and `lang/zh.yml`) and
   "UltiWorlds configuration reloaded!" on `/ul reload UltiWorlds` (printed in English under either
   `language` setting). UltiTools 6.3.0 logs one reload line per module
-  (`Module 'UltiWorlds' reloaded.`); reloading still re-reads `config/worlds.yml` and reports
-  `@ConditionalOnConfig` drift, because the framework's reload method does both
+  (`Module 'UltiWorlds' reloaded.`); reloading still re-reads `config/worlds.yml` and still
+  says when a changed switch needs a restart
   (UltiKits/UltiWorlds#27).
 
 
 ### v1.0.0 (2026-02-15)
 
-First published UltiWorlds module. The changes in the current 2.0.0 release are listed above.
+First published UltiWorlds module.

@@ -23,7 +23,7 @@ Some modules need an extra step:
 |---|---|
 | [UltiEconomy](https://github.com/UltiKits/UltiEconomy/releases) | On a server that ever ran 2.0.0, 5.x may refuse to start until you set `account-currency` in `config/currencies.yml`. Enter the currency the accounts have always used; a wrong value mixes balances for good. Do not change the primary currency or add a currency in the restart that first runs the new version. Set the value before you upgrade: if 5.x refuses to start after an update with `/upm`, the old version is put back, and you must run the update command and restart again once the value is set |
 | [UltiTrade](https://github.com/UltiKits/UltiTrade/releases) | Have players finish all trades before you stop the server. If you already use MySQL, also back up the `trade_logs` table after stopping, and run [`mysql-trade-log.sql`](https://github.com/UltiKits/UltiTrade/blob/v4.0.0/docs/mysql-trade-log.sql) on the database once. New installations, SQLite and JSON storage do not need it |
-| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | If inventory isolation is on, back up the database, the player data (`playerdata`) and `worlds.yml` together |
+| [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases) | If inventory isolation is on, back up the database, the player data (in the main world folder; see the backup section below for the folder name) and `worlds.yml` together |
 | [UltiKits](https://github.com/UltiKits/UltiKits/releases) | From 4.0.0, a kit whose price is `.inf` becomes free. Set a normal price, or limit the kit with a permission, before upgrading |
 
 On JSON storage, move copies you made by hand (for example `<id> - copy.json`) out of the data folders. If a file name does not match the ID inside the file, UltiTools refuses to open that table and the module may not load.
@@ -32,7 +32,7 @@ On JSON storage, move copies you made by hand (for example `<id> - copy.json`) o
 
 Stop the server, then back up all of the following from the same moment and keep it outside the server folder:
 
-1. The whole server folder, including all worlds (`playerdata` is in the main world save), `plugins/` and `.ultikits/`. JSON and SQLite data is inside `plugins/UltiTools/`.
+1. The whole server folder, including all worlds (the player data is in the main world folder: `players/data` on Paper 26.3; `playerdata` in an older save that has not been started on 26.3 yet, which the first start on 26.3 moves to the new place), `plugins/` and `.ultikits/`. JSON and SQLite data is inside `plugins/UltiTools/`.
 2. If you use MySQL, a dump of the whole database. A file backup does not contain the data in MySQL.
 3. The Paper, UltiTools and module JARs you are running now.
 
@@ -152,7 +152,7 @@ If you use UltiRemoteBag, also include `plugins/UltiTools/pluginConfig/UltiRemot
 
 For these modules, swapping the JAR alone is not enough to leave 4.0.0. Read their upgrade notes first:
 
-- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0): once it has started with inventory isolation on, restore the database, `playerdata` and `worlds.yml` together.
+- [UltiWorlds](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.0): once it has started with inventory isolation on, restore the database, the player data and `worlds.yml` together. If the player data in the backup is `playerdata`, restore the whole main world folder; if it is `players/data`, restoring that folder is enough.
 - [UltiBackup](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.0): on a shared database, the old version lists and removes the backups of other servers.
 - [UltiRemoteBag](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.0): first let players collect what is owed to them and make sure `pending-deposits/` is empty. The old version does not hand out items left there.
 - [UltiTrade](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.0): first finish all trades and stop the server normally. After a crash, start 4.0.0 once more and let it recover the items.
