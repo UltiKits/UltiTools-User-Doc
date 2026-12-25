@@ -6,6 +6,15 @@ A UltiKits account connects your Minecraft server to the web panel. Installing a
 
 Visit [panel.ultikits.com](https://panel.ultikits.com) and click Register to create your UltiKits account.
 
+## Change Your Email
+
+1. Sign in to the panel, click your avatar and open "Account".
+2. Under "Profile" or "Security", click "Change" next to your email, enter the new address and click "Send code".
+3. Enter the code sent to the new address, then your current password. If your account has no password and its current email is verified, enter the separate code sent to the current address instead.
+4. Click "Confirm change".
+
+If you cannot receive the code at your current address or have forgotten your current password, click "Having trouble verifying? Contact support" in the dialog.
+
 ## Bind Your Server
 
 ::: warning

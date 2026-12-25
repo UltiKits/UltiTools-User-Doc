@@ -145,6 +145,39 @@ If a page has a slot that cannot be read, the whole page opens read-only with th
 
 Do not use `/bag clear` for this. It also empties the good slots of the page.
 
+### Two Rows for the Same Page {#duplicate-rows}
+
+In 3.0.0 and earlier, two servers sharing a database could each store a row for the same bag page. The module now uses only the row with the smallest `id`. The other row is kept, but its items cannot be seen in game.
+
+::: danger Do not use `/bag delete` on such a page
+`/bag delete` deletes **every row** of the page, including the one that cannot be seen in game.
+:::
+
+How to check:
+
+1. Stop every server that shares the database and back up the database.
+2. Look for pages with more than one row in the database. If nothing is returned, there are no duplicates and you can stop here:
+
+   ```sql
+   SELECT player_uuid, page_number, COUNT(*) AS row_count
+   FROM remote_bags
+   GROUP BY player_uuid, page_number
+   HAVING COUNT(*) > 1;
+   ```
+
+3. For each page found, list all its rows, using the UUID and page number from the previous step. The first row is the one the module uses; the others are the ones that cannot be seen:
+
+   ```sql
+   SELECT id, last_updated, contents
+   FROM remote_bags
+   WHERE player_uuid = 'player-uuid' AND page_number = page-number
+   ORDER BY id;
+   ```
+
+4. Compare the `contents` of the rows, which hold the item data. Both rows may hold the same items, so do not simply hand them out as lost items.
+
+An extra row does no harm in the database, so **you do not need to delete it**. Deleting a row loses no items only if its `contents` are empty and it is not the first row. In that case, delete that one row by its `id`, never by player and page number.
+
 ### Database Advice
 
 - **MySQL**: keep the database close to every server, with low latency. `mysql.socketTimeout` in `plugins/UltiTools/config.yml` is already 30000 milliseconds by default. You do not need to add it, and do not set it to `0`. Over TLS, a read without an answer ends after about 60 seconds.
@@ -191,7 +224,7 @@ These commands need **both** `ultibag.use` and the permission in the table.
 | `/bag see <player>` | View the player's stored page with the lowest number | `/bag see Steve` | `ultibag.admin.see` |
 | `/bag see <player> <page>` | View a player's specific bag page | `/bag see Steve 3` | `ultibag.admin.see` |
 | `/bag create <player>` | Create the player's next bag page for free, regardless of the page limit | `/bag create Steve` | `ultibag.admin.create` |
-| `/bag delete <player> <page>` | Delete a player's bag page | `/bag delete Steve 3` | `ultibag.admin.delete` |
+| `/bag delete <player> <page>` | Delete a player's bag page, including any [duplicate rows](#duplicate-rows) | `/bag delete Steve 3` | `ultibag.admin.delete` |
 | `/bag clear <player> <page>` | Clear a player's bag page contents | `/bag clear Steve 2` | `ultibag.admin.clear` |
 | `/bag list <player>` | List all of a player's bags | `/bag list Steve` | `ultibag.admin.list` |
 

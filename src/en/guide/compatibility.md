@@ -46,6 +46,8 @@ Not officially supported. May work, but issues won't be investigated.
 | PlaceholderAPI | Optional | Placeholder variables. If you install it, use 2.12.3 or later; older versions do not load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders |
 | LuckPerms | Optional | Permission management, recommended |
 
+With PlaceholderAPI installed, UltiTools downloads any missing Player, Server, Math, Vault and LocalTime expansions after a player joins, then reloads PlaceholderAPI once. An expansion that takes longer than about a minute to download is not loaded automatically, and its placeholders show up as plain text. In that case, run `/papi reload`.
+
 ## Compatibility with Other Plugins
 
 ### Economy Plugins

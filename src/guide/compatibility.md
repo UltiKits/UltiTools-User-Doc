@@ -47,6 +47,8 @@ Mod 端不在官方支持范围内。可能可以运行，但出现问题时不�
 | PlaceholderAPI | 可选 | 变量占位符。要安装就用 2.12.3 或更高版本，更旧的版本在 Paper 26.3 上无法加载。没有它时 UltiSideBar 仍可运行，只是不解析它的变量 |
 | LuckPerms | 可选 | 权限管理，推荐安装 |
 
+装有 PlaceholderAPI 时，玩家进服后 UltiTools 会自动下载缺少的 Player、Server、Math、Vault、LocalTime 扩展，下载好后重载一次 PlaceholderAPI。下载超过约一分钟才完成的扩展不会自动生效，变量会原样显示，这时请执行 `/papi reload`。
+
 ## 与其他插件的兼容性
 
 ### 经济类插件

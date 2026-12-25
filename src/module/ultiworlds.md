@@ -154,6 +154,12 @@ load_worlds_on_start:
 | `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 | `ultiworlds.admin.settings` | 仅玩家 |
 | `/world set <世界> protectExplosion <true/false>` | 是否阻止实体（例如苦力怕、TNT）爆炸破坏方块，不包括床和重生锚 | `ultiworlds.admin.settings` | 仅玩家 |
 
+`monsters` 和 `animals` 管哪些生物：
+
+- `monsters` 管所有怪物，包括疣猪兽。有末影龙战斗的世界，末影龙仍会正常生成。
+- `animals` 除了动物，还管鱼、鱿鱼等水生生物和蝙蝠。
+- 设为 `false` 后，刷怪笼刷出、繁殖和扔鸡蛋孵出的对应生物也不会出现。
+
 开关的值也可以写 `on` / `off` 或 `1` / `0`。带空格的名称和描述要加英文双引号，传送后命令不用加。
 
 ### 难度命令
