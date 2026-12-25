@@ -393,7 +393,7 @@ The header and footer are sent once, when a player joins. The online count that 
 ### Value ranges
 
 ::: warning Values out of range
-At startup a single value outside the range in the comments above, or an empty scoreboard title, stops the whole module from loading. The console names the key. A reload ignores the invalid value and keeps the previous one.
+At startup a single value outside the range in the comments above, or an empty scoreboard title, stops the whole module from loading. The console names the key. A reload with such a value fails as a whole: other edits in the same file are not applied, custom messages, scheduled commands, the scoreboard and name prefixes are not refreshed, and the module keeps its previous settings. Correct the value and reload again. `features.wild.cooldown` is an exception; see [Reload and runtime behavior](#reload-and-runtime-behavior).
 :::
 
 `features.wild.min-range` must be smaller than `max-range`. The module still loads if it is not, but `/wild` reports "Wild range is misconfigured".
@@ -626,7 +626,7 @@ A: Check the following: (1) UltiTools is 7.8.0 or later, on Paper 26.3 build 258
 
 **Q: Config changes not taking effect?**
 
-A: After editing `config/essentials.yml` or other config files, run `/ul reload` to hot-reload. Some features like scheduled commands re-register automatically on reload. Tab list changes only show for players who join later. If changes still don't apply, do a full server restart.
+A: After editing `config/essentials.yml` or other config files, run `/ul reload` to hot-reload. Some features like scheduled commands re-register automatically on reload. Tab list changes only show for players who join later. If the reply says the reload failed, correct the value it names and reload again. If changes still don't apply, do a full server restart.
 
 **Q: How to set up permissions?**
 

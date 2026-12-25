@@ -209,7 +209,7 @@ messages:
 The title and message defaults in a new file are always Chinese. As long as you do not change them, English players see the English texts listed in the [configuration reference](#configuration-reference). See [Custom messages](#custom-messages) for how to change them.
 
 ::: warning Values out of range and empty messages
-At startup a single value outside its range, or a single empty message, stops the whole module from loading, and the `/friend` command does not exist. The console names the key. A reload keeps the previous values instead.
+At startup a single value outside its range, or a single empty message, stops the whole module from loading, and the `/friend` command does not exist. The console names the key. A reload with such a value fails as a whole: other edits in the file are not applied either, and the previous settings stay in use. Correct the value and reload again.
 
 To turn off join and leave notices, set `notifications.friend_online` and `notifications.friend_offline` to `false`. Do not clear the messages.
 :::
@@ -306,7 +306,7 @@ When you want to meet up with a friend:
 1. Run `/friend tp Alex`
 2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
 3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
-4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline or is no longer your friend, the menu closes and tells you why
+4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline, you are told so and the menu stays open; if you are no longer friends, the menu closes and tells you why
 
 If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
 
@@ -350,7 +350,7 @@ Check the following:
 
 ### 2. Config changes not taking effect?
 
-After saving the configuration file, you need to run `/ul reload UltiSocial` or restart the server to reload the configuration. Make sure the YAML format is correct -- indentation must use spaces, not tabs. If a value is out of range or empty, a reload reports an error in the console and keeps the previous values.
+After saving the configuration file, you need to run `/ul reload UltiSocial` or restart the server to reload the configuration. Make sure the YAML format is correct -- indentation must use spaces, not tabs. If a value is out of range or empty, a reload reports an error in the console and fails as a whole, so other edits in the file are not applied either.
 
 ### 3. How to set up permissions?
 
@@ -438,7 +438,7 @@ See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for t
 
 #### Fixed
 
-- Teleporting from the menu is refused, and the list closes, if the friend has gone offline, is no longer a friend or a block exists.
+- After you click to teleport from the menu, the teleport is refused and the list closes if the friend goes offline before it happens, is no longer a friend or a block exists.
 - Removing a friend also deletes duplicate entries of that friend in old data.
 
 ### v2.0.0 (2026-10-21)
