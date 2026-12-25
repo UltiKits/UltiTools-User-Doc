@@ -22,16 +22,16 @@ features:
     details: Install only what you need. Use the UPM package manager to add or remove modules in one command.
   - icon: 🌐
     title: Cloud Panel
-    details: Manage your server remotely via web panel — view logs, run commands, edit files from anywhere.
+    details: Link your server, then view its status and logs, manage files and run commands in the web panel. Running commands and changing files are off by default; turn them on in the configuration.
   - icon: 🔌
-    title: 16+ Official Modules
-    details: Essentials, multi-world, chat, menus, kits, trading, economy, fake player bots, and more.
+    title: 15 Official Modules
+    details: Essentials, multi-world, chat, menus, kits, trading, economy, and more.
   - icon: 🛡️
     title: Stable & Reliable
-    details: UltiTools 7.7.1 targets Paper 26.3 build 258 with Java 25. Plain Spigot is unsupported.
+    details: The latest UltiTools release targets Paper 26.3 build 258 with Java 25. Plain Spigot is unsupported.
   - icon: 📦
     title: Data Sync
-    details: JSON/SQLite/MySQL storage backends with panel integration for multi-server synchronization.
+    details: JSON/SQLite/MySQL storage backends. Servers that use the same MySQL database share data in the modules that support it.
   - icon: 🌍
     title: Multi-Language
     details: Built-in Chinese and English support. Easily add custom translations for any language.

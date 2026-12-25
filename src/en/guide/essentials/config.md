@@ -4,21 +4,29 @@
 
 The core configuration file is located at `plugins/UltiTools/config.yml`.
 
-### Full Configuration Example (6.3.0 shipped defaults)
+### Full Configuration Example (7.9.0 shipped defaults)
+
+Parts marked "restart to apply", including every key below them, need a server restart after a change. For everything else, `/ul reload` without a module name is enough.
 
 ```yaml
-datasource:
+datasource:  # restart to apply
   type: "sqlite"
   flushRate: 10
-language: "zh"
-mysql:
+language: "auto"
+fallback-language: "auto"
+sqlite:  # restart to apply
+  synchronous: NORMAL
+mysql:  # restart to apply
   enable: false
   host: localhost
   port: 3306
   username: root
   password: password
   database: ultitools
-  connectionTimeout: 30000
+  connectionTimeout: 3000
+  connectTimeout: 3000
+  socketTimeout: 30000
+  failFastMillis: 5000
   keepaliveTime: 60000
   maxLifetime: 1800000
   connectionTestQuery: "select 1"
@@ -28,7 +36,7 @@ mysql:
   prepStmtCacheSqlLimit: 2048
 email:
   enable: false
-  smtp:
+  smtp:  # restart to apply
     host: "smtp.example.com"
     port: 587
     username: ""
@@ -40,7 +48,7 @@ email:
   from:
     address: "noreply@example.com"
     name: "UltiTools Server"
-  debug: false
+  debug: false  # restart to apply
 ultipanel:
   logging:
     error-reporting:
@@ -52,12 +60,8 @@ ultipanel:
     action-log:
       max-size-bytes: 1048576
       max-files: 5
-    batch:
-      enabled: true
-      size: 10
-      interval: 5000
   commands:
-    blocklist:
+    blocklist:  # restart to apply
       - op
       - deop
       - stop
@@ -68,8 +72,11 @@ ultipanel:
       - whitelist
       - save-off
       - save-all
+      - execute
+      - return
+      - function
   files:
-    editable-roots:
+    editable-roots:  # restart to apply
       - plugins
       - logs
   capabilities:
@@ -81,36 +88,82 @@ ultipanel:
     file-delete: false
     commands: false
     server-properties: false
+    power-actions: false
+    player-actions: false
 ```
+
+::: warning Compare your file after an upgrade
+UltiTools never replaces a key that is already in your file with a new default. If you upgraded, or once pasted an older example, compare your file with the one above. Check these two first:
+
+- `ultipanel.commands.blocklist` now also contains `execute`, `return` and `function`. Add them if your file does not have them.
+- `mysql.connectionTimeout` is now `3000`. An older file may still say `30000`.
+
+`ultipanel.logging.batch` in an older file no longer does anything and can be deleted.
+:::
 
 ### Configuration Reference
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| `datasource.type` | Storage backend | `sqlite` |
-| `datasource.flushRate` | JSON auto-save interval (seconds) | `10` |
-| `language` | Interface language | `zh` |
+| `datasource.type` | Storage backend: `json`, `sqlite` or `mysql`, in lower case | `sqlite` |
+| `datasource.flushRate` | JSON auto-save interval (seconds). `0` means 10 seconds; a negative value turns the timed save off with a console warning | `10` |
+| `language` | Interface language. `auto` follows each player's client; `zh` or `en` applies to everyone | `auto` |
+| `fallback-language` | Console language, also used when a player's language has no translation; see the [language guide](/en/guide/essentials/language) | `auto` |
+| `sqlite.synchronous` | How SQLite writes to disk; see the [database guide](/en/guide/essentials/database#sqlite-setting) | `NORMAL` |
 | `mysql.enable` | Enable the MySQL connection | `false` |
+| Other `mysql` keys | Connection, timeouts and pool; see the [database guide](/en/guide/essentials/database#mysql-setup) | See example above |
 | `email.enable` | Enable the optional SMTP email service | `false` |
 | `email.smtp` / `email.from` | SMTP connection and sender settings | See example above |
-| `ultipanel` | Panel capabilities, command blocklist, editable roots and logging | See example above |
+| `ultipanel.logging` | Error reports and the panel action log; see the next section | See example above |
+| `ultipanel.commands.blocklist` | Commands the panel cannot run | See example above |
+| `ultipanel.files.editable-roots` | Directories the panel can access, relative to the server root | `plugins`, `logs` |
+| `ultipanel.capabilities` | Switches for the panel features; see [Web Panel](/en/guide/essentials/restful-api#features-and-switches) | See example above |
 
-`language` also accepts a [custom language name](/en/guide/essentials/language), such as `en-myserver`. Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
+Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
 
-The linked server forwards console logs by default. Set `ultipanel.capabilities.logs` to `false` to turn off forwarding. After changing any of these reporting switches, run `/ul reload` without a module name or restart the server to apply the settings. Depending on what your server and plugins log, console lines can include player IP addresses, chat messages or command arguments. The framework masks arguments of commands registered as sensitive. Other personal information can still appear in forwarded lines.
+For the data that leaves a linked server and the switch for each kind, see [What a Linked Server Sends](/en/guide/essentials/account-bind#what-a-linked-server-sends). The server also keeps recent history on its own disk in `.ultikits/history`: up to 5,000 console lines and seven days of player joins and quits. It follows the same switches and is deleted when you unlink the server or its credential is revoked.
 
-Player activity events and automatic error reports are also enabled by default. Set `ultipanel.capabilities.player-events` to `false` to disable player events, or `ultipanel.logging.error-reporting.enabled` to `false` to disable automatic error reports. Each switch controls its own type of reporting.
+### Logging Settings
+
+These two keys are not in the shipped file. Add them under `ultipanel.logging` when you need them:
+
+```yaml
+ultipanel:
+  logging:
+    levels:
+      - info
+      - warning
+      - error
+    excluded-loggers:
+      - "SomePlugin"
+```
+
+- `levels`: the log levels sent to the panel, from `debug`, `info`, `warning` and `error`. Without this key: `info`, `warning` and `error`.
+- `excluded-loggers`: log sources whose name starts with one of these texts are not sent to the panel and create no error reports. Without this key, nothing is excluded.
+
+Allowed values of the other settings:
+
+| Setting | Description | Allowed values |
+|---------|-------------|----------------|
+| `error-reporting.dedup-window-seconds` | The same error is reported once within this time (seconds) | Whole number, 1 or more |
+| `error-reporting.max-errors-per-batch` | Most errors reported in one batch | Whole number, 1 or more |
+| `error-reporting.sample-after-count` | Sampling starts after the same error occurred this many times | Whole number, 0 or more |
+| `error-reporting.sample-rate` | Share of errors sampled; `0.1` is 10% | 0 to 1 |
+| `action-log.max-size-bytes` | Size of one panel action log file (bytes) | Whole number, 0 or more |
+| `action-log.max-files` | Number of action log files to keep | Whole number, 1 or more |
+
+A value outside its range is ignored: the previous value stays in use and the console says so. If `dedup-window-seconds` is outside its range, none of the other changes under `error-reporting` take effect either.
 
 ## Module Configuration
 
-Each module's configuration files are in `plugins/UltiTools/pluginConfig/ModuleName/`. See individual module documentation for details.
+Each module's configuration files are in `plugins/UltiTools/pluginConfig/ModuleName/`. `ModuleName` is the name `/ul list` shows. For four modules it differs from the page title: `UltiTools-Chat` for UltiChat, `UltiTools-Economy` for UltiEconomy, `UltiTools-Kits` for UltiKits and `UltiTools-Menu` for UltiMenu. See individual module documentation for details.
 
 ### Resetting and blanking a setting (from 6.3.0)
 
 This applies to module configuration files. The core `plugins/UltiTools/config.yml` is different: it is created when absent, but deleting an ordinary core key does not put it back in the file; its bundled default is used in memory. Some missing panel keys are added by a separate startup migration.
 
 - **Back to the default**: delete the setting and restart the server: its key line, every line of its value below it (for a list, each `- ...` line), and the comment lines directly above it. At start the framework puts the missing setting back with its default and its explanatory comment, and changes no other byte of the file when it can safely write the change. With layouts such as hand-aligned trailing comments, trailing spaces or YAML anchors, or when a missing setting would be inserted right after another setting left with nothing after its colon (unlike an emptied section, described below), it may refuse the write: the file stays untouched and defaults are used in memory. If the console shows `Configuration file <path> was not written: <reason>. Keys this write would have changed: <keys>. The values in memory are used; the file is unchanged.`, change the line named in the reason, or check the listed keys if no line is named, then restart (for anchors, follow its file-level warning). Deleting only the key line of a list leaves its `- ...` lines behind. Usually the file can then no longer be read: the console shows `Cannot load <file>: ...; file will not be overwritten`, and every setting in that file runs on its default until you remove those lines. Otherwise the setting above takes them as part of its value.
-- **Leave a text setting blank**: write an empty string, for example UltiChat's join title subtitle in `chat.yml`, `sub: ''` under `join-quit.title`. **Do not delete the line**: a deleted setting comes back with its default at the next start, which resets it rather than blanking it. An empty string is never rewritten by a start, a reload or a save. A number or true/false setting cannot be blank: with `''` the console shows a warning and the default is used, and the file is not changed. Some text settings must not be empty, for example UltiChat's announcement `prefix`. With `''` there, the console says the module `refused to load` and names the field (for example `field 'prefix' must not be empty`): the module does not load (a `/ul reload` is refused and keeps the running values). Give such a setting other text instead.
+- **Leave a text setting blank**: write an empty string, for example UltiChat's join title subtitle in `chat.yml`, `sub: ''` under `join-quit.title`. **Do not delete the line**: a deleted setting comes back with its default at the next start, which resets it rather than blanking it. An empty string is never rewritten by a start, a reload or a save. A number or true/false setting cannot be blank: with `''` the console shows a warning and the default is used, and the file is not changed. Some text settings must not be empty, for example `prefix` under `announcements.chat` in UltiChat's `announcements.yml`. With `''` there, the console says the module `refused to load` and names the field (for example `field 'chatPrefix' must not be empty`; this is the field name in the code, not the key in the file): the module does not load (a `/ul reload` is refused and keeps the running values). Give such a setting other text instead.
 - **Every setting of a section deleted**: for example, you delete the only line under `messages:` and leave `messages:` with nothing after the colon. At the next start the framework puts the missing settings back below that line. The line keeps its key and its comment; only extra spaces on it may be tidied (`messages :   # note  ` becomes `messages: # note`). Lines you commented out under it stay where they are, as long as they follow the line directly, with no blank line, at the file's usual indentation. Otherwise (a blank line before them, a blank line between two commented blocks, or a deeper indentation) the settings are not put back and the console names the line: remove the blank line or fix the indentation and restart.
 - **A section written as an empty value**: `messages: {}`, `messages: ~` or `messages: null` is a value you wrote. The framework does not change it and does not add the missing settings to it. The console names the line: delete the value after the colon (leaving just `messages:`) and the settings come back at the next start, or add them by hand.
 
@@ -119,9 +172,23 @@ This applies to module configuration files. The core `plugins/UltiTools/config.y
 After modifying configuration files:
 
 ```
-/ul reload          # Reload all module configs
+/ul reload          # Reload the core config and all module configs
 /ul reload ModuleName   # Reload a specific module's config
 ```
+
+Use the module name that `/ul list` shows, in upper or lower case, for example `/ul reload UltiTools-Chat`.
+
+Only `/ul reload` without a module name reads the core `plugins/UltiTools/config.yml` again, and some of its settings need a restart:
+
+| Core setting | How to apply a change |
+|--------------|-----------------------|
+| `datasource`, `sqlite`, `mysql` | Restart the server |
+| `email.smtp`, `email.debug` | Restart the server |
+| `ultipanel.commands.blocklist` | Restart the server |
+| `ultipanel.files.editable-roots` | Restart the server |
+| `language`, `fallback-language` | `/ul reload` or restart |
+| `email.enable`, `email.from` | `/ul reload` or restart |
+| `ultipanel.logging`, `ultipanel.capabilities` | `/ul reload` or restart |
 
 ::: tip
 `/ul reload` only reloads configuration files. It does not reload module JARs. If you modified a module's JAR file, restart the server.

@@ -11,7 +11,7 @@ language: zh
 fallback-language: zh
 ```
 
-使用 `language: auto` 可跟随每位玩家的客户端语言。服务器日志和缺少所请求翻译的消息使用回退语言。如果 `fallback-language` 设为自动，它会采用明确指定的 `language`；两者均为自动时，则根据服务器时区选择。修改这些设置后执行 `/ul reload`。
+使用 `language: auto` 可跟随每位玩家的客户端语言。服务器日志和缺少所请求翻译的消息使用回退语言。如果 `fallback-language` 设为自动，它会采用明确指定的 `language`；两者均为自动时，则根据服务器时区选择：中国大陆、香港和澳门的时区使用中文，其他时区一律使用英文，包括云主机和容器常用的 UTC。如果控制台显示英文而你想要中文，请设置 `fallback-language: zh`。修改这些设置后执行 `/ul reload`。
 
 ## 自定义消息文本（7.x）
 
@@ -20,7 +20,9 @@ fallback-language: zh
 | 框架 | `plugins/UltiTools/messages/<locale>.yml` |
 | 模块 | `plugins/UltiTools/pluginConfig/<module>/messages/<locale>.yml` |
 
-1. 在内置消息表中查找对应的固定键名。在 UltiTools 7.7.1 中，要查找框架消息的键名，请用压缩文件工具打开 UltiTools JAR，查阅其中的 `messages/en.yml` 或 `messages/zh.yml`。模块消息可查阅模块 JAR 内的 `messages/` 目录。请把修改写入上表所列的覆盖文件。
+`<module>` 是 `/ul list` 显示的名称。其中四个模块与文档标题不同：UltiChat 是 `UltiTools-Chat`，UltiEconomy 是 `UltiTools-Economy`，UltiKits 是 `UltiTools-Kits`，UltiMenu 是 `UltiTools-Menu`。放错目录的覆盖文件不会生效，也没有任何提示。
+
+1. 查找要修改的消息的键名。框架消息在 `plugins/UltiTools/messages/reference/<locale>.yml`，已加载模块的消息在 `plugins/UltiTools/pluginConfig/<module>/messages/reference/`。这些对照文件每次启动都会重写，修改它们没有效果；请把修改写入上表所列的覆盖文件，也就是 `reference/` 的上一级目录。
 2. 为要修改的语言创建 UTF-8 编码的 `.yml` 文件，例如 `zh.yml`。只填写要覆盖的键，保留原文中的占位符，并使用 MiniMessage 标签设置格式。例如，在框架的 `messages/zh.yml` 中填写：
 
    ```yaml

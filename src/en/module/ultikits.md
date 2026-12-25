@@ -16,29 +16,51 @@ Run in-game or from the console:
 /upm install ultikits.kits
 ```
 
+The command picks a version that your UltiTools can load. Restart the server to load it.
+
 ### Method 2: Manual Installation
 
-1. Install UltiTools-API 6.3.0 or later, then download `UltiKits-2.0.0.jar`
-2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiKits 4.x needs UltiTools 7.8.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+2. Download the latest JAR file from the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-## Upgrading to 2.0.0
+PlaceholderAPI, if installed, must be 2.12.3 or later. UltiKits itself uses no placeholders.
 
-Back up configuration, kit files and claim records, install UltiTools-API 6.3.0 or later, replace `UltiKits-2.0.0.jar` and restart fully. Its catalogue identity is **`ultikits.kits`**, including the dot, used by framework update checks and `/upm update`. Framework reload/uninstall uses its `plugin.yml` name, `UltiTools-Kits`. `/ul reload` cannot load new JARs and does not replace existing values with new defaults.
+## Upgrading
 
-Check the old main configuration: `enabled`, `kits_per_page` and `click_cooldown_ms` now take effect, with unchanged defaults true, 28 and 200. If your file already says `enabled: false`, upgrading switches the kit system off, including help, list, reload and Save in an open editor. To restore it, set `enabled: true` in `plugins/UltiTools/pluginConfig/UltiTools-Kits/config/config.yml` and run `/ul reload UltiTools-Kits`; the also-disabled `/kits reload` cannot restore the switch.
+1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
+2. Upgrade UltiTools first, then replace the UltiKits JAR and move the old one away
+3. Start the server and look for kit warnings in the console
 
-The first start copies `starter.yml` only if the kits folder does not exist: Chinese gets 新手礼包, English gets Starter Kit, and a language without an example gets English. An existing folder is not overwritten. The shipped example has an empty `items` string: add items with the editor before claiming. For custom messages copy official `lang/en.json` to `lang/en-myserver.json`, migrate to ASCII keys such as `kits.claim.success`, select `language: en-myserver` in the framework's `plugins/UltiTools/config.yml`, then use a full `/ul reload` or restart. Official language files are restored at startup with a backup, so do not edit them directly. Missing custom keys fall back to the prefix's official language; a module without that official language uses English.
+Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.
+
+Before you upgrade, check the points for your current version:
+
+- **From 3.0.0 or earlier**: since 4.0.0, `price`, `cooldown` and `levelRequired` written as `.inf` or `.nan` in a kit file count as `0`, with a warning. A kit you closed off with `price: .inf` therefore becomes free. Set a `permission` on it before you upgrade
+- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see "Custom messages" below. An older server may not be able to load kit items that were saved on Paper 26.3; to go back to an old version, restore the backup from before the upgrade
+- **From 1.0.0**: `enabled`, `kits_per_page` and `click_cooldown_ms` only take effect since 2.0.0. If the old file says `enabled: false`, the whole kit system is off after the upgrade
+
+The module has two names: installation and `/upm update` use **`ultikits.kits`**, including the dot; reload and uninstall use `UltiTools-Kits`.
+
+### Example kit
+
+On the first start, if the `kits` folder does not exist yet, the module adds a `starter.yml`. An existing folder is not changed. A Chinese server gets 新手礼包, every other language gets the English Starter Kit. If `language` in UltiTools is `auto`, `fallback-language` decides. The example has empty `items`: add items with the editor before players can claim it.
+
+### Custom messages
+
+Put the entries you want to change into `plugins/UltiTools/pluginConfig/UltiTools-Kits/messages/en.yml` (`zh.yml` for Chinese), in MiniMessage format, then run `/ul reload UltiTools-Kits`. See [Custom Language](/en/guide/essentials/language). To move texts from 6.x, look up the new keys in the [key table](https://github.com/UltiKits/UltiKits/blob/master/docs/migration-6x-to-7x.md).
 
 ## Quick Start
 
 After installation, follow these steps to create your first kit:
 
 1. **Prepare items** - Place the items you want in the kit into your inventory
-2. **Create the kit** - Run `/kits create welcome` to save all items in your inventory as a kit named `welcome`
+2. **Create the kit** - Run `/kits create welcome` to copy the items in the 36 storage slots of your inventory into a kit named `welcome`. Worn armor and the off-hand item are not included, and the originals stay in your inventory
 3. **Browse kits** - Run `/kits` to open the GUI browser and see the kit you just created
 4. **Claim a kit** - Click the kit icon in the GUI, or run `/kits claim welcome`
 5. **Edit a kit** - Run `/kits edit welcome` to open the visual editor where you can drag and drop items
+
+A kit made with `/kits create` is free, needs no permission and can be claimed at once. For paid and VIP kits, follow the steps in the [tutorial](#creating-a-paid-vip-kit) instead.
 
 On first run, the plugin automatically generates an example kit configuration file called `starter` that you can use as a reference.
 
@@ -48,13 +70,15 @@ On first run, the plugin automatically generates an example kit configuration fi
 |---------|-------------|-------------|---------|
 | `/kits` | Open the kit browser GUI | Player only | `/kits` |
 | `/kits claim <name>` | Claim a specific kit | Player only | `/kits claim starter` |
-| `/kits list` | List all available kits | Player / Console | `/kits list` |
-| `/kits create <name>` | Create a kit from current inventory | Player only | `/kits create vip` |
+| `/kits list` | List the kits; players see only those they have permission for | Player / Console | `/kits list` |
+| `/kits create <name>` | Copy the items in your inventory into a new kit | Player only | `/kits create vip` |
 | `/kits edit <name>` | Open the kit content editor | Player only | `/kits edit starter` |
 | `/kits delete <name>` | Delete a kit | Player / Console | `/kits delete oldkit` |
 | `/kits reload` | Reload all kit configurations | Player / Console | `/kits reload` |
 
 Command aliases: both `/kit` and `/kits` work.
+
+A new kit name can have up to 32 characters and cannot contain `/`, `\` or `..`. Put a name with spaces in double quotes, for example `/kits create "my kit"`.
 
 ## Permissions
 
@@ -67,9 +91,9 @@ These permission nodes have no declared default grant and are operators-only by 
 | Permission | Description | Default |
 |------------|-------------|---------|
 | `ultikits.kits.use` | Basic access: browse GUI, claim kits, list kits | OP (grant explicitly to players) |
-| `ultikits.kits.admin` | Admin access: create, edit, delete, reload kits | OP only |
+| `ultikits.kits.admin` | Admin access: create, edit, delete, reload kits; `ultikits.kits.use` is needed as well | OP only |
 
-Additionally, each kit can have its own custom permission node (see the `permission` field in kit configuration).
+Additionally, each kit can have its own custom permission node (see the `permission` field in kit configuration). Kits a player has no permission for are hidden from the browser and from `/kits list`; they are not shown as locked.
 
 ## Configuration
 
@@ -90,11 +114,13 @@ click_cooldown_ms: 200
 kits_per_page: 28
 ```
 
+With a value outside the range, the module does not load at startup, and a reload keeps the old values. The file is not changed in either case, and the console names the setting.
+
 ### Kit Configuration Files
 
 Each kit has its own YAML file stored in `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/`. The filename (lowercase) becomes the kit name.
 
-Below is the complete bundled example file `kits/starter.yml`:
+Below is an annotated version of the bundled example `kits/starter.yml`. The keys and values match the file; the comments explain more than those in the file:
 
 ```yaml
 # Kit display name (supports color codes)
@@ -137,11 +163,9 @@ items: ""
 
 ### Creating a Paid VIP Kit
 
-Suppose you want to create a VIP kit that costs 500 in-game currency and requires VIP permission:
+Suppose you want to create a VIP kit that costs 500 in-game currency and requires VIP permission. Write the price and the permission first and add the items last, so that the kit is for VIPs only from the start:
 
-1. Place diamond sword, diamond armor, etc. in your inventory
-2. Run `/kits create vip`
-3. Edit the config file `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/vip.yml`:
+1. Create the file `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/vip.yml` and leave `items` empty:
 
 ```yaml
 displayName: "&b&lVIP Exclusive Kit"
@@ -157,15 +181,20 @@ cooldown: 0
 playerCommands: []
 consoleCommands:
   - "say {player} claimed the VIP Kit!"
-items: "..."  # Auto-generated by /kits create
+items: ""
 ```
 
-4. Run `/kits reload` to apply changes
-5. Grant VIP players the `ultikits.kit.vip` permission
+2. Run `/kits reload` to load the file. The kit is still empty: a claim is refused, charges nothing and leaves no claim record
+3. Run `/kits edit vip`, put in the diamond sword, diamond armor and other VIP items, and click the emerald to save. The kit can be claimed right away
+4. Grant VIP players the `ultikits.kit.vip` permission
+
+Do not start with `/kits create vip` and add the price and permission afterwards: until you have edited the file and reloaded, every player with `ultikits.kits.use` can claim the kit for free.
+
+On Linux, `vip.yml` must belong to the account that runs the server and be writable, otherwise saving in step 3 fails. If you uploaded the file with another account such as root, run `chown <server account> vip.yml` and then `/kits reload`.
 
 ### Creating a Daily Kit
 
-A free kit that can be claimed once every 24 hours:
+A free kit that can be claimed once every 24 hours. The steps are the same as above: create the file, run `/kits reload`, then add the items with `/kits edit <name>`:
 
 ```yaml
 displayName: "&e&lDaily Reward"
@@ -180,7 +209,7 @@ reBuyable: true
 cooldown: 86400  # 24 hours = 86400 seconds
 playerCommands: []
 consoleCommands: []
-items: "..."
+items: ""
 ```
 
 ### Creating a Kit with Command Rewards
@@ -202,13 +231,13 @@ playerCommands:
 consoleCommands:
   - "xp give {player} 100"
   - "say {player} claimed the Reward Kit"
-items: "..."
+items: ""
 ```
 
 ### Using the GUI Editor
 
 1. Run `/kits edit starter` to open a 6-row chest interface
-2. The first 5 rows (45 slots) are the item area: move/add items, but do not drop or clone pre-filled items in the grid
+2. The first 5 rows (45 slots) are the item area: you can move and add items, also with Shift-click and dragging. While you edit, the items the kit already had cannot be dropped or cloned, not even from your own inventory
 3. The bottom row contains controls:
    - **Emerald** - Save
    - **Book** - Kit info display
@@ -223,21 +252,29 @@ items: "..."
 | `kits_per_page` | Integer | 28 | 7-28; page size and page indicator agree; new value applies on the next open |
 | `click_cooldown_ms` | Integer | 200 | 50-5000 milliseconds; too-fast icon clicks are silently ignored |
 
-After changing these keys run `/ul reload UltiTools-Kits`. After editing kit YAML run `/kits reload` (with enabled true). If fewer kits or a changed page size invalidates an open page, the browser shows the last real page with working arrows. Write `price`, `cooldown` and `levelRequired` as unquoted non-negative numbers. Negative or non-numeric values warn and use 0, not reject the whole kit: a mistake can make a kit free or remove a requirement, so correct it. A missing displayName uses Kit / 礼包 according to language.
+After changing these keys run `/ul reload UltiTools-Kits`. After editing kit YAML run `/kits reload` (with enabled true). If fewer kits or a changed page size invalidates an open page, the browser shows the last real page with working arrows. Write `price`, `cooldown` and `levelRequired` as unquoted non-negative numbers. Negative or non-numeric values, and also `.inf` and `.nan`, count as 0 with a warning. The kit still loads, so a mistake can make it free or remove a requirement: correct it. To keep players from claiming a kit for a while, set a `permission` on it instead of a huge price. A missing displayName uses Kit / 礼包 according to language.
 
 ### Claim failures and reward commands
 
-Claims charge → record → deliver items → schedule reward commands. A paid kit without an economy provider explicitly reports the missing economy, not insufficient funds. A refused withdrawal delivers and records nothing; the console warns once per kit per server session, reset by `/kits reload`. A failed record refuses the claim and refunds; a failed refund also tells the player and logs player, kit and amount for an admin to repay. JSON's deferred disk-write failures cannot be seen at claim time: this is not a guarantee of durable records across a crash.
+Claims charge → record → deliver items → schedule reward commands. A paid kit without an economy provider explicitly reports the missing economy, not insufficient funds. A refused withdrawal delivers and records nothing; the console warns once per kit per server session, reset by `/kits reload`. A failed record refuses the claim and refunds; a failed refund also tells the player and logs player, kit and amount for an admin to repay. If the price of a kit changes after a player opened the browser, a click charges nothing and asks the player to reopen `/kits`.
 
-Space checks follow the running server's stack behavior, refusing before payment when items will not fit. Any leftovers during delivery are dropped at the player's feet with a message, not destroyed. Player reward commands run next tick in list order, before console commands, so a reward can open another GUI. A player who disconnected by then runs no player commands, with each logged as not run. Failed player commands notify the player; every failed player/console reward logs kit, command and player. The claim still stands, with no refund or automatic retry: admins should inspect logs and make good the reward. `/kits list` and insufficient-funds prices use the economy's own format rather than a hard-coded dollar sign.
+Claim records do not survive every failure. With SQLite, the default storage, a power loss or a crash of the operating system can lose the last few claim records; a crash of the server process alone does not. To write every record to disk at once, set `sqlite.synchronous: FULL` in `plugins/UltiTools/config.yml` and restart; writes become a little slower. JSON storage writes at intervals, and a failed write cannot be seen at claim time.
+
+Space checks follow the running server's stack behavior, refusing before payment when items will not fit. Any leftovers during delivery are dropped at the player's feet with a message, not destroyed. Player reward commands run next tick in list order, before console commands, so a reward can open another GUI. If the player leaves right after claiming, the player commands do not run and each is logged. The console commands still run, but a command aimed at a player who is offline usually does nothing and may leave no log line. Failed player commands notify the player; every failed player/console reward logs kit, command and player. The claim still stands, with no refund or automatic retry. Check what the player really received before you give a reward by hand. `/kits list` and insufficient-funds prices use the economy's own format rather than a hard-coded dollar sign.
 
 ### Editing, saving and file conflicts
 
 A successful save replies `Saved kit: <kit>` and changes only `items` in the original file, preserving other settings, comments and unknown keys byte for byte. A disk edit since load refuses the save: run `/kits reload`, then reopen the editor. Non-UTF-8 text or a write affecting other content (such as YAML anchors) also refuses, with a logged reason. Failure leaves the loaded kit unchanged. Closing without saving returns added items and reclaims pre-filled ones, reclaiming first to free space; the cursor is checked even when Esc closes mid-drag. Cancel never writes the file.
 
-Q/Ctrl+Q drops and Creative middle-click cloning are refused inside the grid. Moving a pre-filled item to your own inventory first, then dropping/cloning it there, still bypasses that protection. This is a known limitation: grant editor access only to trusted admins and do not perform those actions during editing. Items outside the inventory cannot be guaranteed recoverable.
+While the editor is open, clicking outside the window does not drop the item on the cursor; it stays there. Your own items that have nothing to do with the kit can still be dropped from your inventory with Q.
 
-Hand-placed filenames may contain capitals; save/delete use the actual loaded file. Do not define the same kit with both `VIP.yml` and `vip.yml`: one may load for claiming, but edit/save/create/delete refuse and name the conflicting files. Back up, move the extra file away, then reload. New names cannot contain `/`, `\` or `..`; existing files not yet reloaded or unreadable are not overwritten. A failed delete reports not deleted, stays loaded and logs the path: resolve permissions and retry. Editor saves replace atomically; a crash during file creation can still leave a truncated file, so retain backups. `/upm uninstall UltiTools-Kits` really unregisters `/kits` and `/kit`.
+On Linux, the editor can only save a kit file that is writable and belongs to the account that runs the server. A file uploaded with another account may load and be claimable, but saving is refused and the console gives the reason. Correct the owner, run `/kits reload` and open the editor again. On Linux, saving and creating never leave a half-written file; on Windows, a crash during a write can leave the file incomplete, so keep backups.
+
+Hand-placed filenames may contain capitals; save/delete use the actual loaded file. Do not define the same kit with both `VIP.yml` and `vip.yml`: one may load for claiming, but edit/save/create/delete refuse and name the conflicting files. Back up, move the extra file away, then reload. `/kits create` does not overwrite a file that is not loaded yet or cannot be read. A failed delete reports not deleted, stays loaded and logs the path: resolve permissions and retry.
+
+### Switching off and uninstalling
+
+`/upm uninstall UltiTools-Kits` takes effect at the next restart; until then `/kits` and `/kit` keep working. To stop the module at once, set `enabled` to `false` in `config.yml` and run `/ul reload UltiTools-Kits`. To turn it on again, set it back to `true` and run the same command; `/kits reload` is switched off too and cannot do it.
 
 ## FAQ
 
@@ -247,7 +284,7 @@ Check the following:
 - The JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
 - The server has been fully restarted (not just `/reload`)
 - There are no errors in the console
-- UltiTools-API version is >= 6.3.0
+- UltiTools is recent enough: UltiKits 4.x needs 7.8.0 or later
 
 ### Config changes not taking effect?
 
@@ -269,7 +306,7 @@ UltiKits pricing requires Vault and an economy plugin (e.g., EssentialsX, CMI). 
 
 ### How do I create a kit if my inventory is empty?
 
-The `/kits create` command reads non-empty items from your current inventory. If your inventory is completely empty, it will show an "Inventory is empty" error. Place the desired items in your inventory first, then run the command. Alternatively, create a kit first, then use `/kits edit <name>` to open the editor and place items directly.
+The `/kits create` command reads only the 36 storage slots of your inventory, not worn armor or the off-hand. If those slots are empty, it answers "Inventory is empty". Put the items into the storage slots first, then run the command. You can also write a kit file with `items: ""` by hand, run `/kits reload` and add the items with `/kits edit <name>`.
 
 ### How to set up cooldown timers?
 
@@ -282,7 +319,35 @@ The `/kits create` command reads non-empty items from your current inventory. If
 
 ## Changelog
 
-### v2.0.0
+This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v4.0.0 (2026-12-23)
+
+- Requires UltiTools 7.8.0 or later. Kit files, claim records and settings need no migration
+- `price`, `cooldown` and `levelRequired` written as `.inf` or `.nan` count as `0`, with a warning. **A kit with `price: .inf` becomes free**
+- If the price of a kit changes while a player has the browser open, a click no longer charges the new price; the player is asked to reopen `/kits`
+- While the editor is open, clicking outside the window no longer drops the item on the cursor
+- SQLite, the default storage, no longer writes every change to disk at once, so a power loss can lose the last few claim records; `sqlite.synchronous: FULL` restores that
+- An extremely large `cooldown` no longer counts as already over
+- After a kit reload, a refusal in a browser that is already open shows the current level requirement and cooldown; a cooldown that ends at that moment shows zero seconds
+
+### v3.0.0 (2026-12-06)
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25; PlaceholderAPI, if installed, must be 2.12.3 or later
+- Custom texts in the old `lang/` files are no longer read; they now go into the `messages/` folder, see "Custom messages" above
+- An older server may not be able to load kit items saved on Paper 26.3, so going back needs the backup from before the upgrade
+- When two admins edit the same kit, the first save wins and the later one writes nothing
+- In the editor, items the kit already had can no longer be dropped or cloned after moving them to your own inventory
+- The editor no longer supports collecting with a double-click, swapping with the off-hand, swapping different items with a right-click, or dragging across the kit slots and your own inventory
+- On Linux, saving a kit needs a writable file that belongs to the account running the server; creating and saving never leave a half-written file
+- Player-only subcommands run from the console get the unknown-command reply followed by the help
+
+### v2.1.0 (2026-11-09)
+
+- On Minecraft below 1.21 with UltiTools older than 6.4.0, the module refuses to load and asks you to update UltiTools
+- When the editor refuses to save, the reply says that the kit was not saved and that neither the file nor the kit changed; the log tells an unreadable file apart from one that is not UTF-8
+
+### v2.0.0 (2026-10-21)
 
 #### Changed
 
@@ -303,7 +368,7 @@ The `/kits create` command reads non-empty items from your current inventory. If
   Existing installs are not affected: the example is copied only when the kits folder does not exist
   yet (UltiKits/UltiKits#33).
 
-- Language keys were renamed from Chinese sentences to ASCII keys (for example `kits.claim.success`).
+- (The `lang/` steps below apply to UltiTools 6.x only; for 7.x see [Custom Language](/en/guide/essentials/language).) Language keys were renamed from Chinese sentences to ASCII keys (for example `kits.claim.success`).
   This module's official language files (`lang/en.json` and `lang/zh.json` under
   `plugins/UltiTools/pluginConfig/UltiTools-Kits/`) belong to UltiTools: from UltiTools-API 6.3.0 an edited
   official file is restored to the shipped text at every start, its edited copy kept as a backup and
@@ -366,7 +431,7 @@ The `/kits create` command reads non-empty items from your current inventory. If
   same way an unschedulable one already was, and every console command after it in the kit's list is
   still attempted. Before, that failure escaped the claim after payment, recording and item delivery
   had already run, produced no warning for that command, and silently skipped every console command
-  after it in the list (UltiKits/UltiKits#39 review of #25).
+  after it in the list ([UltiKits/UltiKits#25](https://github.com/UltiKits/UltiKits/issues/25)).
 
 - `/kits list` and the "Insufficient balance, requires …" reply now write a kit's price in the server
   economy's own format, as the kit browser already did. Before, they printed a hard-coded `$` and the
@@ -391,25 +456,23 @@ The `/kits create` command reads non-empty items from your current inventory. If
   is given back to them, from wherever it could be: the player's own inventory (the common case), or
   still on the cursor if Esc closed the window mid-drag, before it was placed anywhere -- reclaimed
   there too, before the server would otherwise hand it back to the player once the window finishes
-  closing. A cancelled edit now costs nothing in either direction (UltiKits/UltiKits#38 review of #39).
+  closing. A cancelled edit now costs nothing in either direction (UltiKits/UltiKits#39).
 
 - Pressing Q (or Ctrl+Q), or Creative-mode middle-clicking (clone), over a pre-filled item in the
   editor's grid no longer does anything. The first drops the item into the world, a place the
   reconciliation above cannot see or reach; the second leaves the original in place and puts a free
   copy on the cursor, so reconciliation never even sees anything missing to reclaim. Either way,
   cancelling afterward left the kit file unchanged and a free duplicate of its item, on the ground or
-  in the player's inventory. Both are refused only for the grid: the GUI library this editor is built
-  on only honours a refusal there, not for a click confined to the player's own inventory, where a
-  pre-filled item taken out first (an ordinary move) and then Q-dropped or cloned still reaches the
-  same outcome in two steps -- a known limitation reported for a decision, not fixed here
-  (UltiKits/UltiKits#39 review).
+  in the player's inventory. In this version both are refused only
+  inside the grid; since 3.0.0 also in the player's own inventory
+  (UltiKits/UltiKits#39).
 
 - Cancelling the editor with a full inventory now reclaims the kit's own copy before handing back an
   item the player added, so the returned item lands in the slot the reclaim just freed instead of
   being dropped at the player's feet for want of room. Before, the order was reversed: a personal item
   swapped into the grid for a pre-filled one could be dropped on the ground -- exposed to despawning or
   another player picking it up -- even though the exact slot it needed was about to be freed one step
-  later (UltiKits/UltiKits#39 review).
+  later (UltiKits/UltiKits#39).
 
 - When a kit claim cannot be recorded, the claim is refused and any payment refunded, so a one-time
   kit can no longer be claimed twice after a storage failure. A claim is now charged, then recorded,
@@ -507,7 +570,7 @@ The `/kits create` command reads non-empty items from your current inventory. If
   the framework's unload method with an empty one (UltiKits/UltiKits#18).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Added: Kit system core features
 - Added: Paginated GUI browser for viewing all available kits

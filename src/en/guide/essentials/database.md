@@ -16,12 +16,28 @@ Edit `plugins/UltiTools/config.yml`:
 
 ```yaml
 datasource:
-  type: "sqlite"  # Options: json, sqlite, mysql
+  type: "sqlite"  # Options: json, sqlite, mysql (lower case)
 ```
+
+**Restart the server** after a change. `/ul reload` does not switch the storage backend.
 
 ::: danger Important
 Switching storage backends **does not migrate data automatically**. Back up your data first.
 :::
+
+### SQLite Setting
+
+```yaml
+sqlite:
+  synchronous: NORMAL  # Options: NORMAL, FULL
+```
+
+- `NORMAL` (default): faster. A power loss or an operating system crash can lose the last few writes.
+- `FULL`: waits for the disk on every commit. Safer when the power fails, but writes are slower.
+
+Restart the server after a change.
+
+While running, SQLite keeps `-wal` and `-shm` files next to each `.db` file, and the latest data may still be in them. Stop the server before you back up `sqliteDB/`, then copy the whole directory. Files copied while the server is running can be incomplete or inconsistent.
 
 ## MySQL Setup
 
@@ -40,31 +56,52 @@ mysql:
   database: ultitools
 ```
 
+Restart the server, then check which backend is really in use: the console should print `Data Storage Method: mysql` (`数据存储方式：mysql` when the console language is Chinese).
+
 ::: tip
 You need to create the database beforehand. UltiTools will automatically create the required tables.
 :::
 
+::: danger If MySQL cannot be reached at startup, UltiTools uses local JSON storage
+The server still opens, but it reads and writes local data in `plugins/UltiTools/data/`, so the data your players have in MySQL seems to be gone. When MySQL works again, the data written locally in the meantime is **not merged back**.
+
+The console prints a line that starts with `Data store downgraded` (`数据存储降级` in Chinese) and gives the reason. When you see it:
+
+1. **Stop the server first**, so that nobody keeps playing.
+2. Repair the connection or `config.yml`; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
+3. Start the server and check that the console prints `Data Storage Method: mysql`.
+
+The same happens when `mysql.enable` is not `true`, or when `datasource.type` is not in lower case (for example `MySQL`).
+:::
+
 ### Connection Pool Settings
 
-These can be left at defaults unless you have specific requirements:
+These settings are under `mysql` and can be left at defaults unless you have specific requirements. Restart the server after a change.
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| `connectionTimeout` | Connection timeout (ms) | 30000 |
+| `connectionTimeout` | Longest wait for a connection from the pool (ms); must be at least 250 | 3000 |
+| `connectTimeout` | Longest wait for the network connection to the database (ms) | 3000 |
+| `socketTimeout` | Longest wait for an answer from the database (ms); `0` means no limit | 30000 |
+| `failFastMillis` | After two failed connections in a row, requests fail at once for this long instead of waiting (ms); `0` turns this off | 5000 |
 | `keepaliveTime` | Keep-alive interval (ms) | 60000 |
 | `maxLifetime` | Max connection lifetime (ms) | 1800000 |
 | `maximumPoolSize` | Max pool connections | 8 |
 
+If the database is far away and connecting takes longer, raise both `connectionTimeout` and `connectTimeout`.
+
 ## Multi-Server Sync
 
-For BungeeCord/Velocity proxy networks, configure all sub-servers to use the same MySQL database:
+For BungeeCord/Velocity proxy networks, all sub-servers can use the same MySQL database and share the data that modules store there:
 
 1. Set up a MySQL database
-2. Configure the same MySQL connection in every sub-server's `config.yml`
-3. Restart all sub-servers
+2. Stop all sub-servers and configure the same MySQL connection in every sub-server's `config.yml`
+3. Start all sub-servers and check on each one that the console prints `Data Storage Method: mysql`
 
-Sub-servers share the data that modules store in the same MySQL database.
+How quickly a change on one server shows up on another depends on the module; see the module's page.
+
+When you update UltiBackup, UltiTrade or UltiRemoteBag, stop every sub-server that uses this database, replace the module on all of them, and only then start them. Do not run old and new versions together.
 
 ::: warning
-UltiBackup shares only backup metadata through MySQL. The inventory contents stay in local YAML files. With separate plugin data directories, one server cannot restore another server’s backup, and retention cleanup can remove another server’s metadata while leaving its YAML file behind. Keep both the metadata and the corresponding YAML files in your recovery copy. [UltiBackup storage details](/en/module/ultibackup#backup-storage-details)
+UltiBackup shares only backup metadata through MySQL. The inventory contents stay in local YAML files. With separate plugin data directories, one server cannot restore another server’s backup; each server lists and cleans up only its own backups. Keep both the metadata and the corresponding YAML files in your recovery copy. See [UltiBackup storage details](/en/module/ultibackup#backup-storage-details).
 :::

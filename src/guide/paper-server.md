@@ -3,7 +3,7 @@
 ## 准备 Java 和 Paper
 
 1. [安装 Java 25](https://docs.papermc.io/misc/java-install/)，并在终端运行 `java -version`，确认终端使用的版本。
-2. 在 [Paper 下载页](https://papermc.io/downloads/paper)下载 **Paper 26.3 build 258**。UltiTools 7.7.1 面向这个指定的 Paper 构建和 Java 25。
+2. 下载 [**Paper 26.3 build 258**](https://fill-data.papermc.io/v1/objects/c5df5fb9f6155e48380c67c6e2b2dc2581b7db1a4b665d2c3818057b7efb6692/paper-26.3-258.jar)（官方文件 `paper-26.3-258.jar`）。最新版 UltiTools 面向这个指定的 Paper 构建和 Java 25。Paper 下载首页默认提供更新的构建，请不要用它代替；要自己查找，请打开 [26.3 的构建列表](https://fill-ui.papermc.io/projects/paper/version/26.3)，选择 258。
 3. 创建服务器文件夹，将下载的 JAR 文件放入其中，并重命名为 `paper.jar`。
 
 ## 启动服务器

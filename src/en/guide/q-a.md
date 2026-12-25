@@ -8,12 +8,16 @@ Use the UPM package manager:
 ```
 /upm install ModuleName
 ```
-Restart the server after installation. See [Module Management](/en/guide/essentials/module).
+Restart the server after installation. The module name is usually the page title, for example `/upm install UltiEssentials`, in upper or lower case. Only UltiKits is different: use `/upm install ultikits.kits`.
+
+To update a module, use the name that `/upm check` shows, with the same upper and lower case. See [Module Management](/en/guide/essentials/module).
 
 ### Where are the configuration files?
 
 - Core config: `plugins/UltiTools/config.yml`
 - Module configs: `plugins/UltiTools/pluginConfig/ModuleName/`
+
+`ModuleName` is the name `/ul list` shows. The folders of UltiChat, UltiEconomy, UltiKits and UltiMenu are `UltiTools-Chat`, `UltiTools-Economy`, `UltiTools-Kits` and `UltiTools-Menu`. For the other modules it is the page title.
 
 See [Configuration](/en/guide/essentials/config).
 
@@ -25,12 +29,14 @@ If you choose MySQL, also set `mysql.enable: true` and follow the [database guid
 
 ::: warning
 Switching storage backends does not automatically migrate data. Back up your data first.
+
+If MySQL cannot be reached at startup, UltiTools uses local JSON storage and opens the server anyway. The data from that time is not merged back into MySQL later. **Stop the server first**, then repair the connection; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
 :::
 
 ### How do I connect my server to the web panel?
 
 1. Register at [panel.ultikits.com](https://panel.ultikits.com)
-2. Run `ulticloud login` in the **server console**, then open its magic link in your browser, sign in and approve the server link
+2. Run `ulticloud login` in the **server console**, then open the address it shows in your browser and enter the code, or open its direct link (valid for 10 minutes), sign in and approve the server link
 3. Check with `ulticloud status`; use `ulticloud logout` to remove the link
 
 Credentials are saved in `.ultikits/credentials.json` under the server root, not in `config.yml`. Do not edit or share the credential file.
@@ -45,17 +51,19 @@ See [Account Binding](/en/guide/essentials/account-bind).
 
 ### Module commands conflict with other plugins?
 
-You can disable conflicting features in the module's configuration file, or uninstall the conflicting module.
+To use the other plugin's command, put its plugin name in front: `/plugin:command`, for example `/essentials:heal`.
+
+Turning the feature off in the module's configuration usually does not solve the conflict: the module keeps the command and only answers that the feature is off. If the prefix is not enough, uninstalling the conflicting module is the last step.
 
 ### Why do some modules require Vault?
 
-Vault is a common economy and permissions API for Minecraft servers. Modules that involve economy features (like UltiEconomy and UltiKits) need Vault to provide the economy interface.
+Vault is a common economy and permissions API for Minecraft servers. Only UltiEconomy requires Vault and does not load without it. UltiKits loads without Vault and needs it only for paid kits.
 
 ## General
 
 ### Is UltiTools free?
 
-Yes, UltiTools and all official modules are free and open-source.
+Yes, UltiTools and all official modules are free and open-source. The web panel is also free to use with up to three active servers. It has a paid Pro plan for more active servers.
 
 ### How do I report bugs or suggest features?
 
