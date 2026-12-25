@@ -36,6 +36,7 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
 3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
 4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
+5. 从 4.0.2 或更早版本升级时，如果某个世界自身的出生点会伤人，玩家的落点会和以前不同，见[传送落点](#arrival)。
 
 已有的配置值和你自己写的注释不会被替换。
 
@@ -46,7 +47,7 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 3. 从 3.0.0 或更早版本升级时，检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
 4. 在所有服务器上更新 UltiTools 和 UltiWorlds，全部更新后再开放给玩家。
 5. 启动后打开 `worlds.yml`，确认每组前面都有 `group_0=` 这样的标识，并查看控制台有没有报错。
-6. 从 4.0.0 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4 步。
+6. 从 4.0.2 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4、5 步。
 
 转换前后的例子：
 
@@ -125,7 +126,7 @@ load_worlds_on_start:
 |------|------|------|--------|
 | `/world` | 打开世界列表 GUI 界面 | `ultiworlds.use` | 仅玩家 |
 | `/world list` | 以文字方式列出世界及玩家数，不含隐藏的世界 | `ultiworlds.use` | 仅玩家 |
-| `/world tp <世界>` | 传送到指定世界（冷却见[传送冷却](#传送冷却)） | `ultiworlds.use` | 仅玩家 |
+| `/world tp <世界>` | 传送到指定世界（见[传送冷却](#传送冷却)和[传送落点](#arrival)） | `ultiworlds.use` | 仅玩家 |
 | `/world info [世界]` | 查看当前所在世界或指定世界的详细信息，包括难度和全部开关 | `ultiworlds.use` | 仅玩家 |
 | `/world help` | 显示帮助信息；控制台仅显示删除用法 | `ultiworlds.use` | 玩家/服务器控制台 |
 
@@ -279,7 +280,7 @@ world_isolation:
 | `tp_to_world.permission_per_world` | boolean | `false` | 每个世界要求单独权限 |
 | `tp_to_world.cooldown` | number | `10` | 传送冷却时间（单位：秒，0-300），同时作用于命令和世界列表 |
 | `tp_to_world.show_description` | boolean | `true` | 传送时显示世界描述 |
-| `world_spawn.use_spawn_location` | boolean | `true` | `true` 使用 `/world setspawn` 保存的精确位置，`false` 使用世界自身的出生点 |
+| `world_spawn.use_spawn_location` | boolean | `true` | `true` 使用 `/world setspawn` 保存的精确位置，`false` 使用世界自身的出生点。见[传送落点](#arrival) |
 | `world_isolation.enabled` | boolean | `false` | 启用背包隔离（默认关闭） |
 | `world_isolation.separate_inventory` | boolean | `true` | 隔离背包 |
 | `world_isolation.separate_ender_chest` | boolean | `true` | 隔离末影箱 |
@@ -300,6 +301,26 @@ world_isolation:
 - `tp_to_world.cooldown` 默认 10 秒，同时作用于命令和点击世界列表。设为 `0` 后，命令仍有固定的 5 秒。
 
 如果传送被其他插件取消，玩家会看到「未能将你传送到世界 …。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令；`/world tp` 固定的 5 秒仍然有效。
+
+#### 传送落点 {#arrival}
+
+用 `/world tp` 或点击世界列表传送时，落点这样决定：
+
+- 用 `/world setspawn` 保存过出生点，并且 `use_spawn_location` 为 `true`：直接到保存的位置和朝向，不检查是否安全。
+- 其他情况：到世界自身的出生点。创造和旁观模式的玩家直接到达，不检查。这个点不伤人时照常使用。生存和冒险模式的玩家在那里会受伤时（例如岩浆、火、卡在实心方块里、会摔伤的高处或虚空），改到最近的安全位置：水平 16 格以内，高度不限。
+
+这在下界世界很常见。创建向导送玩家进入新世界时，同样按世界自身的出生点处理。
+
+**找不到安全位置时不会传送**，玩家会看到「世界 … 的出生点附近没有安全的落点，因此没有传送。管理员可以用创造或旁观模式进入该世界，再运行 /world setspawn。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令。创建向导遇到这种情况时，世界已经建好，只是玩家留在原地。
+
+解决办法：管理员切换到创造或旁观模式，用 `/world tp` 进入该世界，走到合适的位置执行 `/world setspawn`。
+
+`/world block`、`/world unload` 和 `/world delete` 把玩家移到默认世界时，也按默认世界自身的出生点处理，不使用 `/world setspawn` 保存的精确位置和朝向。这些玩家必须离开，所以**找不到安全位置时，仍会被送到默认世界的出生点**，可能受伤。请确认默认世界的出生点是安全的。
+
+::: warning 已知限制
+- 安全位置可能在封闭的小洞里。模块只选最近的安全位置，不检查能不能走出去，玩家可能要挖开方块或再传送一次。管理员可以用 `/world setspawn` 指定更合适的位置。
+- 需要查找安全位置、而周围的区块还没有生成过时，传送会多卡一下。
+:::
 
 #### 自动卸载空世界
 
@@ -339,6 +360,8 @@ world_isolation:
 每一步有 60 秒输入时限，超时自动取消。随时输入 `cancel` 可取消操作。
 
 如果提示未能完成创建，原因写在控制台，例如「无法创建世界 …：…」。用 `/world create` 创建失败时也一样。
+
+创建成功后，向导会把你传送到新世界。如果提示没有安全的落点，世界已经建好，处理方法见[传送落点](#arrival)。
 
 创建后，把世界加入 `load_worlds_on_start`，这样重启后会自动加载。
 
@@ -525,7 +548,7 @@ world_isolation:
 ```
 
 - 只有 `/world block` 会把已经在里面的玩家移出。`/world set … blocked true` 和 `locked true` 只阻止之后的进入。
-- `/world block`、`/world unload` 和 `/world delete` 移出玩家时，不检查玩家有没有默认世界的权限，默认世界被封禁或锁定时也能移过去。
+- `/world block`、`/world unload` 和 `/world delete` 移出玩家时，不检查玩家有没有默认世界的权限，默认世界被封禁或锁定时也能移过去。玩家到达默认世界的什么位置，见[传送落点](#arrival)。
 - 如果有玩家没能移出，例如传送被其他插件取消，管理员会看到「有 … 名玩家未能移到默认世界，仍在世界 … 中。」。这时卸载和移除会失败，世界保持加载；`/world block` 的封禁照样生效。
 - 要阻止玩家进入世界，请使用锁定、封禁或 `permission_per_world`。`tp_to_world.enabled: false` 只关闭 `/world tp` 命令，玩家仍可以点击世界列表传送。
 - 开启 `permission_per_world: true` 后，玩家自己前往默认世界也需要权限。请给玩家授予默认世界的权限，否则他们回不去：
@@ -643,6 +666,18 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v4.0.3 (2026-12-25)
+
+需要 UltiTools 7.8.0 或更高版本。从 4.0.1 或 4.0.2 升级时，替换 JAR 并重启即可，不用改配置和数据；从更早的版本升级，见[升级](#升级)。完整说明见[发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.3)。
+
+#### 修复
+
+- 世界自身的出生点会伤人（岩浆、火、实心方块里、高处等）时，生存和冒险模式的玩家现在到达水平 16 格内最近的安全位置，不再被直接送过去受伤。`/world tp`、世界列表、创建向导，以及 `/world block`、`/world unload`、`/world delete` 把玩家移到默认世界时都是如此。
+- 附近找不到安全位置时不传送，并提示管理员用 `/world setspawn` 设置出生点；不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令。因封禁、卸载或移除世界而必须离开的玩家，仍会送到默认世界的出生点。
+- 不会伤人的出生点、用 `/world setspawn` 保存的出生点，以及创造和旁观模式的玩家，都和以前一样。
+
+规则和已知限制见[传送落点](#arrival)。
 
 ### v4.0.2 (2026-12-25)
 

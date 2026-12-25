@@ -36,6 +36,7 @@ If the path of the server contains a symbolic link, creating and loading worlds 
 2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
 3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
 4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
+5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
 
 Existing configuration values and comments you wrote yourself are not replaced.
 
@@ -46,7 +47,7 @@ Existing configuration values and comments you wrote yourself are not replaced.
 3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
 4. Update UltiTools and UltiWorlds on all servers, and let players in only after all of them are updated.
 5. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors.
-6. When you come from 4.0.0 or earlier, also follow step 4 of [Without inventory isolation](#without-inventory-isolation) above.
+6. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above.
 
 An example before and after the conversion:
 
@@ -125,7 +126,7 @@ Command alias: `/worlds` (e.g., `/worlds list` is equivalent to `/world list`).
 |---------|-------------|------------|----------|
 | `/world` | Open world list GUI | `ultiworlds.use` | Player only |
 | `/world list` | List worlds with player counts, except hidden worlds | `ultiworlds.use` | Player only |
-| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown)) | `ultiworlds.use` | Player only |
+| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown) and [Where players arrive](#arrival)) | `ultiworlds.use` | Player only |
 | `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | `ultiworlds.use` | Player only |
 | `/world help` | Show help; console lists deletion only | `ultiworlds.use` | Player / server console |
 
@@ -279,7 +280,7 @@ Fix the file and restart. If you introduce the mistake while the server is runni
 | `tp_to_world.permission_per_world` | boolean | `false` | Require permission for each world |
 | `tp_to_world.cooldown` | number | `10` | Teleport cooldown (seconds, 0-300), covers both the command and the world list |
 | `tp_to_world.show_description` | boolean | `true` | Show world description on teleport |
-| `world_spawn.use_spawn_location` | boolean | `true` | `true` uses the exact position saved by `/world setspawn`, `false` uses the world's own spawn |
+| `world_spawn.use_spawn_location` | boolean | `true` | `true` uses the exact position saved by `/world setspawn`, `false` uses the world's own spawn. See [Where players arrive](#arrival) |
 | `world_isolation.enabled` | boolean | `false` | Enable inventory isolation (off by default) |
 | `world_isolation.separate_inventory` | boolean | `true` | Isolate inventories |
 | `world_isolation.separate_ender_chest` | boolean | `true` | Isolate ender chests |
@@ -300,6 +301,26 @@ Two cooldowns apply at the same time:
 - `tp_to_world.cooldown`, 10 seconds by default, covers both the command and clicks in the world list. With `0`, the command still has its fixed 5 seconds.
 
 If another plugin cancels a teleport, the player sees "You could not be teleported to world …." The cooldown of `tp_to_world.cooldown` does not start then, and the post-teleport commands do not run. The fixed 5 seconds of `/world tp` still apply.
+
+#### Where players arrive {#arrival}
+
+For `/world tp` and a click in the world list, the place is chosen like this:
+
+- A spawn was saved with `/world setspawn` and `use_spawn_location` is `true`: players go straight to the saved position and view direction. It is not checked for safety.
+- Otherwise: players go to the world's own spawn point. In creative or spectator mode they go straight there without a check. If it does not hurt, it is used unchanged. If a player in survival or adventure mode would be hurt there (for example by lava, fire, being stuck in solid blocks, a fall that causes damage, or the void), the player arrives at the nearest safe place instead: at most 16 blocks to the side, at any height.
+
+This is common in Nether worlds. The creation wizard treats the spawn point of the new world in the same way when it sends the player there.
+
+**Without a safe place, there is no teleport.** The player sees "World … has no safe place to arrive near its spawn point, so you were not teleported. An administrator can enter it in creative or spectator mode and run /world setspawn." The cooldown of `tp_to_world.cooldown` does not start, and the post-teleport commands do not run. When this happens in the creation wizard, the world has been created and the player just stays where they are.
+
+To fix it, an admin switches to creative or spectator mode, enters the world with `/world tp`, goes to a suitable place and runs `/world setspawn`.
+
+When `/world block`, `/world unload` and `/world delete` move players to the default world, its own spawn point is treated in the same way; the exact position and view direction saved by `/world setspawn` are not used. These players have to leave, so **without a safe place they are still sent to the spawn point of the default world** and may be hurt. Make sure that the spawn point of the default world is safe.
+
+::: warning Known limitations
+- The safe place may be in a small closed cave. The module picks the nearest safe place and does not check for a way out, so the player may have to dig or teleport again. An admin can choose a better place with `/world setspawn`.
+- When a safe place has to be found and the chunks around it have never been generated, the teleport causes a slightly longer lag spike.
+:::
 
 #### Unloading empty worlds
 
@@ -339,6 +360,8 @@ The wizard will ask you in sequence:
 Each step has a 60-second input limit and the wizard is cancelled when the time is up. Type `cancel` at any time to abort.
 
 If you are told that the creation could not be finished, the reason is in the console, for example "Cannot create world …: …". The same applies when `/world create` fails.
+
+After the creation, the wizard teleports you to the new world. If it says that there is no safe place to arrive, the world has been created; see [Where players arrive](#arrival) for what to do.
 
 After creating the world, add it to `load_worlds_on_start` so that it is loaded after a restart.
 
@@ -525,7 +548,7 @@ Post-teleport commands run as the server console. Two teleports within 30 second
 ```
 
 - Only `/world block` moves out players who are already inside. `/world set … blocked true` and `locked true` only stop later entries.
-- `/world block`, `/world unload` and `/world delete` move players out whether or not they have the permission for the default world, and also when the default world is blocked or locked.
+- `/world block`, `/world unload` and `/world delete` move players out whether or not they have the permission for the default world, and also when the default world is blocked or locked. For the place where they arrive, see [Where players arrive](#arrival).
 - If some players could not be moved, for example because another plugin cancelled the teleport, the admin sees "… player(s) could not be moved to the default world and are still in world …." Unloading or removing the world then fails and the world stays loaded; a block by `/world block` still applies.
 - To keep players out of a world, use lock, block or `permission_per_world`. `tp_to_world.enabled: false` only switches the `/world tp` command off; players can still teleport by clicking a world in the list.
 - With `permission_per_world: true` players who go to the default world on their own need its permission as well. Grant it to players, otherwise they cannot return there:
@@ -643,6 +666,18 @@ Do not edit the database by hand while the server is running.
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v4.0.3 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.1 or 4.0.2, replace the JAR and restart; no configuration or data has to be changed. From an earlier version, see [Upgrading](#upgrading). For the full notes, see the [release page](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.3).
+
+#### Fixed
+
+- When a world's own spawn point would hurt (lava, fire, inside solid blocks, high above the ground and so on), players in survival or adventure mode now arrive at the nearest safe place within 16 blocks to the side instead of being sent there and hurt. This covers `/world tp`, the world list, the creation wizard, and players moved to the default world by `/world block`, `/world unload` and `/world delete`.
+- Without a safe place nearby, the player is not teleported and is told that an administrator can set a spawn with `/world setspawn`; the cooldown of `tp_to_world.cooldown` does not start and the post-teleport commands do not run. Players who have to leave a world that is being blocked, unloaded or removed are still sent to the spawn point of the default world.
+- Nothing changes for a spawn point that does not hurt, for a spawn saved with `/world setspawn`, and for players in creative or spectator mode.
+
+The rules and the known limitations are under [Where players arrive](#arrival).
 
 ### v4.0.2 (2026-12-25)
 
