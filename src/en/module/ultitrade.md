@@ -168,16 +168,22 @@ These commands need **both** `ultitrade.use` and `ultitrade.admin`, and work for
 
 What to do:
 
-1. Run `/trade pending list` and note the ID of the entry. Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered, returned or voided.
-2. Keep the players concerned off the server while you work on it; for an interrupted settlement, that is both traders. If several servers share the database, stop them first and then start only the one you work on, so that nothing is handed over at the same time.
-3. Check the player's inventory and ender chest to find out whether the items arrived. For an interrupted settlement, check the inventories, balances and experience of **both** players **to find out whether the trade was paid**: the list shows the agreed amounts, which you can compare with the records of your economy plugin. Entries left by 4.0.0 do not have the amounts; use the console log for them.
-4. For an interrupted settlement, decide for each entry:
-   - **The payment went through**: use `redeliver` to give the items to the other trader, who has paid for them.
-   - **There was no payment, or the trade was cancelled**: use `return` to give the items back to the player who offered them.
-   - **One of the two already has the items**: use `void` to remove the entry.
+1. Run `/trade pending list` and note the ID of the entry and the server it names after "claimed … on". Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered, returned or voided.
+2. Keep the players concerned off the server while you work on it; for an interrupted settlement, that is both traders. If several servers share the database, stop them all first and then start only the one the entry names, so that nothing is handed over at the same time.
+3. On the server the entry names, check the player's inventory and ender chest to find out who has the items now. If the entry was not left by an interrupted settlement, use `redeliver` if the items did not arrive and `void` if they did (`return` refuses such an entry and does not change it), then go to step 6.
+4. For an interrupted settlement, also find out **whether the trade was paid**:
+   - Compare the agreed amounts in the list with the records of your economy plugin and the experience of both players. Entries left by 4.0.0 do not have the amounts; use the console log for them.
+   - As soon as one player has received items, money or experience from the other, the trade counts as paid. This also decides a trade of items for items.
+   - If a payment was taken but did not arrive, or only part of it did, first make it up by hand (the trade then counts as paid) or give all of it back (it then counts as not paid).
+5. Follow this table. If both offered items, the trade left two entries: whether it was paid is the same for both, but check for each entry who has the items.
 
-   If both offered items, the trade left two entries. Decide the same way for both, unless one player already has theirs.
-5. For any other entry, use `redeliver` if the items did not arrive, and `void` if they did. `return` refuses such an entry and does not change it.
+   | Who has the items now | Paid | Not paid, or the trade was cancelled |
+   |---|---|---|
+   | Neither player | `redeliver` gives them to the recipient | `return` gives them back to the player who offered them |
+   | The recipient | `void` | Counts as paid, see the column on the left |
+   | The player who offered them | Take them from that player first, then `redeliver` | `void` |
+   | Both players | Take them from the player who offered them first, then `void` | Counts as paid, see the column on the left |
+
 6. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
 
 ::: warning Do not use return on an entry you have used redeliver for
