@@ -31,7 +31,7 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 :::
 
 :::warning 先定好主货币，再开服
-主货币就是 `currencies.yml` 里写着 `primary: true` 的那一个，默认是 `coins`。第一次启动后它就不能再换了，即使还没有玩家进过服。想用别的主货币，请在第一次启动之前就放好自己的 `currencies.yml`，见[多货币文件与命令](#多货币文件与命令)。
+主货币就是 `currencies.yml` 里写着 `primary: true` 的那一个，默认是 `coins`。有玩家账户以后就不能再换了，而玩家第一次进服就会建立账户。想用别的主货币，请在开服之前改好 `currencies.yml`，见[多货币文件与命令](#多货币文件与命令)。
 :::
 
 ## 升级到最新版
@@ -48,6 +48,12 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 **不要在这次重启里更换主货币，也不要新增货币。** 需要新增货币的，等新版本正常启动过一次再加。
 
 升级后想退回旧版本，请还原整份备份，不要只还原数据库。
+
+:::warning 从 5.0.2 或更早版本升级：关着银行又开着利息的服务器请注意
+`config.yml` 里 `bank.enabled: false`、同时 `interest.enabled: true` 时，升级后主货币不再发利息。已经存在银行里的钱会保留。
+
+想继续发主货币的利息，请把 `bank.enabled` 改回 `true`，再执行 `/ul reload UltiTools-Economy`。这样玩家也能存款和取款了。
+:::
 
 ### 曾经运行过 2.0.0 的服务器
 
@@ -116,7 +122,7 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 命令别名：`/bal`（等同于 `/money`）、`/ck`（等同于 `/deposit`）、`/qk`（等同于 `/withdraw`）
 
 :::tip
-`/pay` 请输入完整的玩家名。现在只输入名字的开头也会被接受，钱可能转给另一个名字相近的在线玩家。
+`/pay` 要输入对方完整的名字，不分大小写，对方必须在线。只输入名字的一部分会提示 `玩家不存在`。
 :::
 
 ### 管理员命令
@@ -129,6 +135,10 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 | `/eco take <玩家> <金额>` | 扣除玩家现金 | `/eco take Steve 500` | `ultieconomy.admin` |
 | `/eco set <玩家> <金额>` | 设置玩家现金余额 | `/eco set Steve 5000` | `ultieconomy.admin` |
 | `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 | `/eco check Steve` | `ultieconomy.admin` |
+
+目标玩家不在线、服务器也没有缓存他的名字时，这四个命令会在后台查名字，稍后才回复。只显示即时输出的面板或 RCON 客户端可能看不到这条回复，请用 `/eco check` 或控制台日志核对，不要直接重复执行。
+
+查名字失败，或者查完之前执行命令的玩家离开、服务器停止时，命令不会执行，余额不变，控制台会记下整条命令。
 
 ## 权限
 
@@ -173,13 +183,13 @@ currency-symbol: "$"
 
 # 银行功能设置
 bank:
-  enabled: true          # 是否启用银行功能（关闭后 /bank、/deposit、/withdraw 不可用，但利息不会停）
+  enabled: true          # 是否启用主货币的银行（关闭后 /bank、/deposit、/withdraw 不可用，存款保留，但不发利息）
   min-deposit: 100.0     # 最低存款金额
   max-balance: -1        # 银行余额上限（-1 表示无限制）
 
 # 利息设置
 interest:
-  enabled: false         # 是否发放利息；升级旧文件的 true 不会被自动改为 false
+  enabled: false         # 是否发放利息；主货币还需要 bank.enabled 为 true。升级旧文件的 true 不会被自动改为 false
   rate: 0.03             # 每次利息发放的利率（0.03 = 3%）
   interval: 1800         # 利息发放间隔（单位：秒，1800 = 30分钟）
   max-interest: 10000.0  # 单次利息上限（防止超大存款产生过多利息）
@@ -216,10 +226,10 @@ wealth-tax:
 | `initial-cash` | 小数 | 1000.0 | 新玩家首次进入服务器时获得的初始现金 |
 | `currency-name` | 字符串 | "Coins" | 货币名称，出现在消息和 Vault 查询中；保持默认值时按玩家语言显示为 `Coins` 或 `金币`，改过后所有人看到同一个名字 |
 | `currency-symbol` | 字符串 | "$" | 货币符号，格式化金额时显示在数字前 |
-| `bank.enabled` | 布尔值 | true | 是否启用银行命令（查询、存款、取款）；不影响利息 |
+| `bank.enabled` | 布尔值 | true | 是否启用主货币的银行（查询、存款、取款）；关闭后存款保留，但主货币不发利息 |
 | `bank.min-deposit` | 小数 | 100.0 | 单次最低存款金额，低于此金额的存款会被拒绝 |
 | `bank.max-balance` | 小数 | -1 | 银行余额上限，-1 表示无限制 |
-| `interest.enabled` | 布尔值 | false | 是否发放利息；已有文件以其现值为准 |
+| `interest.enabled` | 布尔值 | false | 是否发放利息；主货币还需要 `bank.enabled: true`；已有文件以其现值为准 |
 | `interest.rate` | 小数 | 0.03 | 利率（每次发放时，利息 = 银行余额 × 利率） |
 | `interest.interval` | 整数 | 1800 | 利息发放间隔，单位秒（1800秒 = 30分钟） |
 | `interest.max-interest` | 小数 | 10000.0 | 仅正数限制单次利息；0 与 -1 均不设单次上限 |
@@ -236,7 +246,7 @@ wealth-tax:
 
 `interest.rate` 与转账税率范围 0-1，非法值警告并回退至 0.03 / 0.05。`interest.max-interest` 默认 10000，-1 或 0 都不设单次上限；其他负数和无穷值回退默认，禁用利息应使用开关而不是 0 上限。银行上限只接受 -1 或正数，0 不是禁用银行，而会警告并回退为无限。旧 `leaderboard.display-count` 与三个 `tax.wealth-tax.*` 键不再使用，可逐行删除；现在的财富税用的是顶层的 `wealth-tax`，不要写进旧键。前 N 名由各占位符自身的 N 指定。
 
-**关闭银行时，记得同时关闭利息。** `bank.enabled: false` 不会停掉主货币的利息；要停发，请再设 `interest.enabled: false`，然后执行 `/ul reload UltiTools-Economy`。
+**关闭银行后，主货币也不发利息。** `bank.enabled: false` 时，已存入的钱会保留。重新设为 `true` 并执行 `/ul reload UltiTools-Economy` 后，从下一次发放起恢复利息，关闭期间的不补发。其他货币的利息只看 `currencies.yml` 里各自的 `bank-enabled`。
 
 ### 多货币文件与命令
 
@@ -256,8 +266,9 @@ currencies:
 
 写这个文件时注意：
 
-- 必须有且只有一种货币写 `primary: true`，否则模块不启动。第一次启动后不能更换主货币；换了之后 UltiEconomy 会拒绝启动，并在控制台说明该改回哪一种。
-- 货币 ID 就是 `currencies:` 下面的键名，例如 `coins`。请只用小写字母和数字，不要带下划线，否则按货币查询的占位符用不了。
+- 必须有且只有一种货币写 `primary: true`，否则模块不启动。
+- 还没有任何玩家账户时可以换主货币：停服，把 `primary: true` 移到新的货币下面，再启动。几台服务器共用数据库时，全部停掉，每台都改成一样。已经有玩家账户时不能换，换了 UltiEconomy 会拒绝启动，并在控制台说明该改回哪一种。
+- 货币 ID 就是 `currencies:` 下面的键名，例如 `coins`。可以带下划线，也可以有大写字母，例如 `vip_points`。命令里要照原样写。
 - 金额直接写数字，不要加引号。`initial-cash: 25` 有效，`initial-cash: '25'` 不会生效，会改用默认值并在控制台警告。
 
 例如，在 `coins` 下面再加一种 `gems`：
@@ -281,7 +292,7 @@ currencies:
 | `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | 玩家或控制台 |
 | `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | 玩家或控制台 |
 
-纸币也可手持右键兑换；右键兑换不检查 `ultieconomy.note` 权限，任何拿到纸币的玩家都能兑换。背包满时 `/note` 会被拒绝，不扣钱。移除货币后其纸币不能兑换但会保留，加回货币后可再次兑换；旧纸币按存储数据识别，旧名称不妨碍兑换。转账税默认 5%，付款人有 `ultieconomy.tax.exempt` 时免税；没有免税权限的玩家执行 `/pay Steve 100`，收款人实际得 95，双方提示实际到账额。OP 默认免税，所以由 OP 执行时收款人得 100。国库取款只减少国库余额，不是自动存入执行者的钱包。
+纸币也可手持右键兑换；右键兑换不检查 `ultieconomy.note` 权限，任何拿到纸币的玩家都能兑换。背包满时 `/note` 会被拒绝，不扣钱。移除货币后其纸币不能兑换但会保留，加回货币后可再次兑换；纸币上写的是货币的显示名；旧纸币按存储数据识别，上面的旧名称不妨碍兑换。转账税默认 5%，付款人有 `ultieconomy.tax.exempt` 时免税；没有免税权限的玩家执行 `/pay Steve 100`，收款人实际得 95，双方提示实际到账额。OP 默认免税，所以由 OP 执行时收款人得 100。国库取款只减少国库余额，不是自动存入执行者的钱包。
 
 ### 财富税
 
@@ -326,7 +337,7 @@ currencies:
 | `%ultieconomy_gems_cash_formatted%` | 该货币的现金余额（带货币符号） |
 | `%ultieconomy_gems_rank%` | 该货币的财富排名 |
 
-货币 ID 必须全小写且不含下划线，这些占位符才能识别。
+货币 ID 请照 `currencies.yml` 里的原样写。带下划线或大写字母的也能用，例如 `%ultieconomy_vip_points_cash%`。
 
 ## 使用教程
 
@@ -359,6 +370,8 @@ interest:
   interval: 1800      # 发放间隔，1800秒=30分钟
   max-interest: 10000.0  # 单次利息上限
 ```
+
+主货币的利息还需要 `bank.enabled: true`（默认就是）。
 
 修改后执行 `/ul reload` 重载配置即可生效。
 
@@ -404,7 +417,10 @@ interest:
 
 没写的消息用模块自带的文字，并按每个玩家的语言显示。旧的 `lang/` 文件已经不读了；以前改过的，请按[迁移对照表](https://github.com/UltiKits/UltiEconomy/blob/master/docs/migration-6x-to-7x.md)把文字搬到上面的文件里。更多说明见[自定义语言与国际化](/guide/essentials/language)。
 
-已知限制：没有在 MariaDB 上验证过。使用 JSON 存储时，不要让几台服务器共用数据文件。服务器运行时不要手动改经济数据。
+已知限制：
+
+- 没有在 MariaDB 上验证过。使用 JSON 存储时，不要让几台服务器共用数据文件。服务器运行时不要手动改经济数据。
+- 服务器崩溃后，纸币和余额可能对不上：余额会立即保存，背包要等服务器保存玩家时才写入。崩溃后，请核对崩溃前不久用过纸币的玩家的余额。正常停服和重启不受影响。
 
 ## 常见问题
 
@@ -443,7 +459,11 @@ A: Vault API 只操作**现金余额**。银行存款是 UltiEconomy 的私有�
 
 **Q: 利息功能的细节是什么？**
 
-A: 只有 `interest.enabled: true` 才付息，新安装默认为 false。开启后按配置间隔（默认 30 分钟）发放给有正银行余额的账户（不需要在线），主货币只对账户钱包计一次，其他启用银行的货币分别计息。在线玩家会收到绿色提示消息。利息计算公式：银行余额 × 利率，仅在 `interest.max-interest` 为正数时限制单次金额；0 和 -1 均不设单次上限，银行余额上限仍然生效。关闭利息：在配置中设置 `interest.enabled: false`。
+A: 只有 `interest.enabled: true` 才付息，新安装默认为 false。主货币还要求 `bank.enabled: true`。开启后按配置间隔（默认 30 分钟）发放给有正银行余额的账户（不需要在线），主货币只对账户钱包计一次，其他启用银行的货币分别计息。在线玩家会收到绿色提示消息。利息计算公式：银行余额 × 利率，仅在 `interest.max-interest` 为正数时限制单次金额；0 和 -1 均不设单次上限，银行余额上限仍然生效。关闭利息：在配置中设置 `interest.enabled: false`。
+
+**Q: 存款为什么被拒绝？**
+
+A: 看提示就知道原因：`银行功能未启用` 表示这种货币的银行关着；也可能是金额低于最低存款、存入后会超过银行余额上限，或者现金不够。主货币的设置在 `config.yml` 的 `bank` 部分，其他货币的在 `currencies.yml`。
 
 **Q: 转账有什么限制？**
 
@@ -467,6 +487,26 @@ A: 玩家账户数据存储在 UltiTools-API 配置的数据库中（SQLite、My
 A: 执行 `/upm uninstall UltiTools-Economy`，下次重启时生效。重启之前模块继续工作。
 
 ## 更新日志
+
+### v5.0.3 (2026-12-25)
+
+完整说明见 [GitHub Release](https://github.com/UltiKits/UltiEconomy/releases/tag/v5.0.3)。
+
+- **`bank.enabled: false` 时，主货币不再发利息。** 已存的钱保留。想继续发利息，请把 `bank.enabled` 改回 `true`，见[升级到最新版](#升级到最新版)。
+- 利息不设上限（`interest.max-interest` 为 `-1` 或 `0`）时，启动时的利息警告会显示实际的值，不再显示 `<cap>`。
+
+### v5.0.2 (2026-12-25)
+
+完整说明见 [GitHub Release](https://github.com/UltiKits/UltiEconomy/releases/tag/v5.0.2)。
+
+- **`/pay` 只付给名字完全一致的在线玩家**，不分大小写。只输入名字的一部分会提示 `玩家不存在`。
+- `/eco give`、`take`、`set`、`check` 查玩家名字时不再卡住服务器。查没有缓存的名字时稍后才回复，面板或 RCON 可能看不到这条回复。
+- 带货币的 `/deposit` 会说明被拒绝的真实原因，不再一律提示余额不足。
+- 银行关闭时，`/bank` 和 `/withdraw` 写上主货币的 ID 也会提示 `银行功能未启用`。
+- `/eco treasury withdraw` 遇到不存在的货币会提示 `货币不存在`，金额为 0 时也有提示。
+- 新纸币显示货币的显示名，不再显示 ID。旧纸币的文字不变，仍可兑换。
+- 货币 ID 带下划线或大写字母时，占位符也能用。
+- 还没有任何玩家账户时，可以更换主货币。
 
 ### v5.0.1 (2026-12-24)
 

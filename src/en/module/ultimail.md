@@ -35,7 +35,9 @@ After installation, operators can use the mail commands right away; other player
 /sendmail Steve Hello
 ```
 
-The system will prompt you to enter the mail body content. Once you finish typing, the mail is sent automatically. Type `cancel` at any time to abort. The receiver must have joined this server before, otherwise the mail is refused. The send cooldown starts only after a mail was sent successfully.
+The system looks up the receiver first. The receiver must have joined this server before; if there is no such player, you are told at once and not asked for the text. If the lookup takes time, you see `Looking up player Steve...`.
+
+Once the receiver is found, the system will prompt you to enter the mail body content. Once you finish typing, the mail is sent automatically. Type `cancel` at any time to abort. The send cooldown starts only after a mail was sent successfully.
 
 **Send a mail with an item attachment:**
 
@@ -45,7 +47,7 @@ Hold the item you want to send in your main hand, then type:
 /sendmail Steve Here is a sword attach
 ```
 
-The system will take the item from your main hand and include it as an attachment. Administrators with the `ultimail.admin.multiattach` permission get a selection GUI instead and can attach several stacks at once: up to the smaller of `max-items` and 45, 27 by default.
+Once the receiver is found, the system will take the item from your main hand and include it as an attachment. Do not change the item in your hand before that, or the mail is not sent. Administrators with the `ultimail.admin.multiattach` permission get a selection GUI instead and can attach several stacks at once: up to the smaller of `max-items` and 45, 27 by default.
 
 **View your inbox:**
 
@@ -221,7 +223,7 @@ You want to give a diamond sword to Alex:
 
 1. Hold the diamond sword in your main hand
 2. Type `/sendmail Alex A sword for you attach`
-3. The system takes the sword from your hand and prompts you for the mail body
+3. Once Alex is found, the system takes the sword from your hand and prompts you for the mail body
 4. Type something like `Use this sword to slay the dragon!`
 5. The mail along with the item is sent successfully
 
@@ -302,12 +304,14 @@ A: No. Recall mail goes to every player the server knows and to the receivers of
 
 The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. On MySQL, one mail can hold up to 65,535 bytes of item data, which items such as full shulker boxes can exceed; the mail is then refused and the items come back.
 
-Attachments are returned in these cases, and what does not fit in your inventory drops at your feet:
+Attachments are returned in these cases:
 
 - You close the selector without confirming, or the module is unloaded
 - You cancel the content prompt (`cancel` in any case), take longer than 120 seconds, or quit the server
-- The mail is refused, for example because the receiver is unknown
+- The mail is refused, for example because its item data is too large
 - Items above the limit at confirmation
+
+Returned items go back into the inventory, and what does not fit drops at the player's feet. If it cannot be dropped (for example because another plugin prevents it), or the player has left or the server is stopping, the items that do not fit are kept in the player's own mailbox, in a mail named `Returned items`. A player who is online is told; `/mail inbox` shows the number, and `/mail claim <number>` claims the items.
 
 **In two cases attachments are not returned**: storage cannot confirm whether the mail was stored, or a broadcast stops part-way, because some of the mail may have arrived. Do not send again. Check the server log first; it records the mail and items concerned.
 
@@ -330,7 +334,13 @@ The final subject word `attach` and final broadcast-content word `items` are att
 
 ## Upgrading
 
-1. Stop the server and back up the `plugins/UltiTools/` directory, together with the database if you use MySQL
+:::warning Back up `plugins/UltiTools/`, not `plugins/UltiMail/`
+UltiMail's settings and custom messages are in `plugins/UltiTools/pluginConfig/UltiMail/`. With SQLite, the default storage, mail is in `plugins/UltiTools/sqliteDB/UltiMail.db`. UltiMail does not use `plugins/UltiMail/`. If you followed the migration guide of 3.0.0 or 4.0.0 and backed up only that folder, your backup does not contain these files, so make a new one.
+
+Stop the server before you copy. While it runs, the newest mail may not be in `UltiMail.db` yet.
+:::
+
+1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
 2. Upgrade UltiTools first, then replace the UltiMail JAR and move the old one away
 3. If several servers share one database, upgrade UltiMail on all of them together, because an older version can overwrite mail changes made by the new one
 4. Start the server and remove the settings that the console reports as no longer used
@@ -346,6 +356,15 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v4.0.1 (2026-12-25)
+
+Settings and stored mail need no change. Full notes: [GitHub Release](https://github.com/UltiKits/UltiMail/releases/tag/v4.0.1).
+
+- `/sendmail` looks up the receiver first and only then asks for the text and takes the attachment; an unknown player is refused at once
+- The server no longer freezes while a player name that is not cached is looked up. If the item in the main hand changes meanwhile, the mail is not sent
+- Returned items that neither fit in the inventory nor can be dropped are kept in the player's own mailbox instead of being lost
+- When a receiver deletes a recall mail, its record is removed from storage, also for recall mail sent by older versions. Records deleted before the update stay in storage but are not shown
 
 ### v4.0.0 (2026-12-23)
 

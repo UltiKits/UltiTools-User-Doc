@@ -40,6 +40,12 @@ If the module did not load, players are not asked to log in. Fix the errors in t
 3. Update UltiTools-API, then replace the UltiLogin JAR.
 4. Start the server and do the check above.
 
+:::warning Coming from 4.0.1 or earlier? Check these two files
+- **`allowed-commands` in `config/login.yml`**: entries now match in any letter case. An entry that had no effect because of a capital letter starts to allow its command after the update. Read through the list and remove commands you do not want players to run before logging in.
+- **`reward.commands` in `config/email.yml`**: commands in an existing file are not changed. If it still has `givemoney %player% 500`, change it yourself to `eco give %player% 500` (needs [UltiEconomy](./ultieconomy)) or to your economy plugin's command for giving money, then run `/ul reload UltiLogin`.
+- If the module did not start before because of an empty text or a number out of range in one of these files, it starts after the update and uses the built-in default for each wrong key. Correct the keys that the console lists.
+:::
+
 If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Quick Start
@@ -77,12 +83,13 @@ To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the c
 | `/logadmin reset <player> [password]` | Reset player password (random if omitted) | `/logadmin reset Steve abc123` |
 | `/logadmin forcelogin <player>` | Force-login an online player | `/logadmin forcelogin Steve` |
 | `/logadmin unregister <player>` | Delete a player's account | `/logadmin unregister Steve` |
+| `/logadmin unbindemail <player>` | Clear a player's bound email address and keep the account | `/logadmin unbindemail Steve` |
 | `/logadmin info <player>` | View player account details | `/logadmin info Steve` |
 
 Admin command alias: `/loginadmin`. All admin commands require `ultilogin.admin` permission and can be run from both in-game and the console.
 
 - `forcelogin` needs the full name of an online player; the start of a name is not enough.
-- `reset`, `info` and `unregister` look up the name saved with the account, so the player does not have to be online.
+- `reset`, `info`, `unregister` and `unbindemail` look up the name saved with the account, so the player does not have to be online.
 - `unregister` deletes the account for good, together with its bound email address. It cannot be undone.
 - In keypad mode, the new password given to `reset` must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
 
@@ -109,10 +116,13 @@ These permission nodes have no declared default grant and are operators-only by 
 
 File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
 
-:::warning A wrong value stops the module at the next start
-If a text is empty or a number is out of range, UltiLogin does not load at the next start, and players are not asked to log in. `/ul reload` refuses a file with such a value and the server keeps the old values, so the mistake shows only after a restart.
+:::warning A wrong value is not used
+If a text is empty or a number is out of range:
 
-After every change, run `/ul reload UltiLogin` and check the console for errors. After the next restart, log in once with a test account.
+- **On `/ul reload UltiLogin`** the file is refused and the server keeps the old values. The reply lists the wrong keys.
+- **At server start** the module loads as usual and players still have to log in. Each wrong key uses its built-in default, and the console names the file, the key, the value you wrote and the value used instead.
+
+The wrong value in your file is not changed. Correct it yourself, then run `/ul reload UltiLogin`. Look at the reply and the console after every change.
 :::
 
 The generated file contains Chinese text for the 3 titles and 21 messages, whatever the server language is. The block below shows their English versions. Players still see the built-in texts in their own language, so you do not have to translate the file.
@@ -297,7 +307,7 @@ messages:
 | `gui-mode.title-login` | text | `"&6Enter Password"` | Title of the GUI login screen |
 | `gui-mode.title-register` | text | `"&6Set Password"` | Title of the GUI register screen |
 | `gui-mode.title-confirm` | text | `"&6Confirm Password"` | Title of the GUI confirm-password screen |
-| `password.min-length` | number | `6` | Minimum password length in command mode; keep it no higher than `max-length`; Range: 4-32 |
+| `password.min-length` | number | `6` | Minimum password length in command mode; keep it no higher than `max-length`, or no password is accepted and nobody can register; the console warns at start and on every reload; Range: 4-32 |
 | `password.max-length` | number | `32` | Maximum password length in command mode; Range: 6-128 |
 | `security.max-login-attempts` | number | `5` | Maximum failed login attempts (0 = unlimited); Range: 0-20 |
 | `security.lockout-duration` | number | `900` | Lockout duration after too many failed logins, in seconds; Range: 60-86400 |
@@ -307,13 +317,13 @@ messages:
 | `spawn-location.x` | number | `0` | Spawn location X |
 | `spawn-location.y` | number | `64` | Spawn location Y; Range: -64 to 320 |
 | `spawn-location.z` | number | `0` | Spawn location Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in; write them in lowercase and without `/` |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in; letter case does not matter, leave out the `/` |
 | `blind-effect` | boolean | `true` | Give players who are not logged in the blindness effect |
 | `ulticloud.enabled` | boolean | `false` | Enable UltiCloud integration for web panel login |
 | `messages.register-prompt` | text | `"&ePlease use /register <password> <confirm> to register"` | Register prompt (command mode) |
 | `messages.register-prompt-gui` | text | `"&ePlease set your password in the popup"` | Register prompt (GUI mode) |
 | `messages.login-prompt` | text | `"&ePlease use /login <password> to login"` | Login prompt (command mode) |
-| `messages.login-prompt-gui` | text | `"&ePlease enter your password in the popup"` | Login prompt (GUI mode) |
+| `messages.login-prompt-gui` | text | `"&ePlease enter your password in the popup"` | Login prompt (GUI mode). While you have not changed it, the built-in prompt players see also says what to do when the keypad cannot enter their password; in your own text, `{LENGTH}` stands for the number of digits |
 | `messages.register-success` | text | `"&aRegistration successful! Welcome to the server!"` | Registration succeeded |
 | `messages.login-success` | text | `"&aLogin successful! Welcome back!"` | Login succeeded |
 | `messages.already-logged` | text | `"&eYou are already logged in!"` | Already logged in |
@@ -378,17 +388,14 @@ reward:
 
   # Commands to execute as reward (%player% is replaced with the player name)
   commands:
-    - "givemoney %player% 500"
-```
-
-The default reward command `givemoney` does not belong to any UltiKits module. Before you enable the reward, replace it with a command your server really has. With [UltiEconomy](./ultieconomy) you can use:
-
-```yaml
-reward:
-  enabled: true
-  commands:
     - "eco give %player% 500"
 ```
+
+The default reward command `eco give` needs [UltiEconomy](./ultieconomy). With another economy plugin, first replace it with that plugin's command for giving money, then set `reward.enabled` to `true`.
+
+A file generated by 4.0.1 or earlier has `givemoney %player% 500`, which does not belong to any UltiKits module, and an update does not change it. Change that line yourself, then run `/ul reload UltiLogin`.
+
+The reward is paid only the first time an account binds an email. If a reward command does not exist, the email is still bound, and the console warns which command it was and which player did not get the reward. A command that runs and only replies that it failed gives no such warning.
 
 #### Configuration reference (defaults for this language)
 
@@ -401,7 +408,7 @@ reward:
 | `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | Blocked email domains (disposable email services); only exact domains match, list subdomains separately |
 | `max-accounts-per-email` | number | `1` | Maximum accounts that can be bound to one email address; Range: 1-10 |
 | `reward.enabled` | boolean | `false` | Enable the reward for binding an email address |
-| `reward.commands` | list | `["givemoney %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); replace the default command first, see above |
+| `reward.commands` | list | `["eco give %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); the default command needs UltiEconomy, see above |
 
 
 ## Usage Tutorials
@@ -428,7 +435,11 @@ The keypad is off by default. When enabled, players see a numeric keypad interfa
 
 **How to enable:** Set `gui-mode.enabled: true` in `config/login.yml`, then run `/ul reload UltiLogin`.
 
-**Choose the mode before you open the server if you can.** The keypad only takes a fixed number of digits. A password registered in command mode that has letters or another length cannot be entered on it. `/login <password>` does still work then, but the game does not say so when the keypad opens. It appears in chat only after a click on the exit button, and the keypad quickly opens again, so do not expect players to find out. If players have already registered, switch in this order:
+**Choose the mode before you open the server if you can.** The keypad only takes a fixed number of digits. A password registered in command mode that has letters or another length cannot be entered on it. These players click Exit on the keypad, then type `/login <password>`. The chat prompt shown with the keypad, the Exit button and the reply to a wrong try all tell them so.
+
+Keep `login` in `allowed-commands`. Without it, players cannot run `/login` before logging in, the built-in texts no longer mention the command, and the keypad opens again after Exit. Keeping only `l` is not enough.
+
+If you want every player to be able to log in on the keypad, switch in this order:
 
 1. Switch to keypad mode and reload.
 2. Then reset the affected players one by one: `/logadmin reset <player>` creates a number with the right number of digits, which you pass on to the player.
@@ -440,7 +451,7 @@ Do not swap the steps: a reset checks and creates passwords for the mode that is
 - Password display: Paper icon at the top showing filled/unfilled digits (using filled circles and empty circles)
 - Confirm button (green): Manually submit password
 - Clear button (red): Clear entered digits
-- Exit button (orange): Close the GUI (you still need to log in to play)
+- Exit button (orange): Close the GUI, for example to use `/login <password>` (you still need to log in to play)
 
 **Registration flow:**
 1. The GUI opens with the title "Set Password"
@@ -454,7 +465,7 @@ Do not swap the steps: a reset checks and creates passwords for the mode that is
 2. Click number buttons to enter your password
 3. After entering all digits, it auto-submits for verification
 
-Closing the GUI will cause it to reopen automatically until login succeeds.
+Closing the login keypad with Esc makes it open again. After a click on Exit it stays closed until the player joins again or their password is reset. The player is still not logged in, the login countdown keeps running, and the player is kicked when it ends.
 
 ### Changing Your Password
 
@@ -470,10 +481,10 @@ After the change the player is logged out and has to log in again right away wit
 
 ### Binding an Email
 
-After logging in, you can bind an email for password recovery. **Once bound, the address cannot be changed or removed, so make sure it is the right one first.**
+After logging in, you can bind an email for password recovery. **Once bound, players cannot change or remove the address themselves, so make sure it is the right one first.** If it is wrong or no longer works, an admin can [clear the bound address](#admin-operations).
 
 1. Type `/regs your@email.com`
-2. Check your inbox for the verification code
+2. Wait until the game says that the code has been sent, then check your inbox
 3. Type `/regs 123456` (replace with your actual code)
 4. See the success confirmation
 
@@ -483,6 +494,8 @@ Notes:
 - Each email can only be bound to 1 account by default
 - There is a 60-second cooldown between code requests
 - A code is valid for 300 seconds and allows 3 tries
+- After `Your last verification email is still being sent. Wait for its result, then try again.`, wait for the result first; the same goes for password recovery
+- After `Your email address was not bound because your account record could not be updated. Please contact an administrator.`, no email is bound and no reward is paid; look for the error in the console
 
 ### Password Recovery
 
@@ -504,7 +517,7 @@ If you forgot your password but have a bound email:
 ```
 /logadmin reset Steve
 ```
-The system generates a random password and displays it to the admin. Run resets in game: passwords in the command are masked in the log, but a reset from the server console still shows the new password in its reply, which stays in the log.
+The system generates a random password and displays it to the admin. Run resets in game: passwords in the command are masked with asterisks in the log, but a reset from the server console still shows the new password in its reply, which stays in the log.
 
 In keypad mode the password you give must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
 
@@ -517,6 +530,12 @@ In keypad mode the password you give must be a number with the configured number
 ```
 /logadmin unregister Steve
 ```
+
+**Clear a player's bound email address (account and password stay):**
+```
+/logadmin unbindemail Steve
+```
+This works for online and offline players and from the console. Codes sent to the old address stop working. The player can bind a new address with `/regs`, but gets no second binding reward. The console records who cleared whose address.
 
 **View player account info:**
 ```
@@ -548,13 +567,12 @@ Check the following:
 - The server has been fully restarted (not just `/reload`)
 - There are no errors in the console
 - UltiTools-API is 7.8.0 or later, the server is Paper 26.3 build 258 and Java is 25
-- `login.yml` and `email.yml` have no empty texts or numbers out of range
 
 The module does not check `online-mode` in `server.properties`. Do not turn online mode off just to use it.
 
 ### Config changes not taking effect?
 
-After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or restart the server. Then look at the console: if the file has a wrong value, the reload is refused and the server keeps the old values, but the module will not start after the next restart. Correct the value and reload again.
+After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or restart the server. Then look at the reply and the console: if the file has a wrong value, the reload is refused and the server keeps the old values; at the next restart the wrong key uses its built-in default. Correct the value and reload again.
 
 ### How to set up permissions?
 
@@ -625,6 +643,7 @@ Messages players may see:
 | `Too many panel links were requested just now. Wait a minute, then run /panel again.` | Wait a minute and try again |
 | `The web panel cannot sign you in from here. If your account has a game password, log in with /login first, then run /panel again.` | This server cannot create a sign-in link for this player; log in with `/login` first |
 | `You cancelled the web panel sign-in. Run /panel again for a new link.` | Run `/panel` again |
+| `You are not logged in: updating your game account reported an error. Run /panel again to log in.` | Run `/panel` again; if it keeps happening, the owner has to fix the database error shown in the console first |
 
 ### Failed-Login Protection and Upgrade Values
 
@@ -655,12 +674,32 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 
 ### Logs, sessions and other notes
 
-- In the log, the arguments of the login, register, change-password, recovery and reset commands are shown as `******`. A `logadmin reset` run in the server console still has the new password in its reply, so reset passwords in game. If a start-up warning says the log filter could not be installed, do not assume that passwords are masked.
+- In the log, the arguments of the login, register, change-password, set-password, email-binding, recovery and reset commands are masked with asterisks, for example `/login ******`. From UltiTools 7.10.0 on, everything after `/logadmin` is shown as `***`, so the log does not say which subcommand was run. A `logadmin reset` run in the server console still has the new password in its reply, so reset passwords in game. If a start-up warning says the log filter could not be installed, do not assume that passwords are masked.
 - An automatic session login also counts as logged in in game. On a server whose players share public addresses, disable sessions (`session-enabled: false`) and ask players to link their names early.
 - When a database write fails, a `/login` or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
 - A new JAR needs a restart; `/ul reload UltiLogin` only re-reads the configuration and messages.
 
 ## Changelog
+
+### v4.0.2 (2026-12-25)
+
+For what to check after updating, see [Upgrading from an older version](#upgrading-from-an-older-version). Full notes: [GitHub Release](https://github.com/UltiKits/UltiLogin/releases/tag/v4.0.2).
+
+- New `/logadmin unbindemail <player>` clears a player's bound email address and leaves the rest of the account as it is.
+- The keypad tells players whose password it cannot enter how to log in: click Exit, then type `/login <password>`. After Exit the keypad stays closed until the player joins again or their password is reset; Esc still brings it back.
+- The binding reward in a newly generated `email.yml` is now `eco give %player% 500`. **`givemoney` in an existing file is not changed.**
+- When a binding reward command does not exist, the console warns which command it was and which player did not get the reward.
+- With an empty text or a number out of range in `login.yml` or `email.yml`, the module starts as usual, uses the built-in default for that key and lists it in the console. A reload still refuses such a file and lists the wrong keys.
+
+### v4.0.1 (2026-12-25)
+
+Full notes: [GitHub Release](https://github.com/UltiKits/UltiLogin/releases/tag/v4.0.1).
+
+- **Entries in `allowed-commands` match in any letter case**: `Login` allows `/login` too.
+- `/regs` and `/recover` no longer make the whole server wait while an email is sent. The player gets the result when the email is done; until then the game says that it is still being sent.
+- When the account record could not be updated, binding an email no longer reports success and pays no reward.
+- When saving the account fails during a web panel sign-in, the player stays logged out and is told to run `/panel` again.
+- When `password.min-length` is above `password.max-length`, the console warns at start and on every reload.
 
 ### v4.0.0 (2026-12-23)
 
