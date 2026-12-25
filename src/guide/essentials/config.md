@@ -163,7 +163,7 @@ ultipanel:
 
 ### 隐藏日志里的敏感命令 {#redact-sensitive-commands}
 
-7.10.0 起，玩家执行敏感命令时，服务器日志里 `issued server command` 那一行只留下命令名，后面的内容显示为 `***`，例如 `Steve issued server command: /login ***`。控制台和 `logs/latest.log` 都是如此。哪些命令算敏感命令由模块和插件登记，不用你设置。
+7.10.0 起，玩家执行敏感命令时，服务器日志里 `issued server command` 那一行只留下命令名，后面的内容显示为 `***`，例如装了 UltiLogin 时的 `Steve issued server command: /logadmin ***`。`/login` 等带密码的命令会由 UltiLogin 再遮一次，显示为 `/login ******`。控制台和 `logs/latest.log` 都是如此。哪些命令算敏感命令由模块和插件登记，不用你设置。
 
 要按玩家输入的原文记录，把 `config.yml` 里的开关改成 `false`，再执行 `/ul reload`：
 

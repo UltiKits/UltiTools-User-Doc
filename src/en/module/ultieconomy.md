@@ -138,7 +138,7 @@ These commands work from both in-game and the console, and support offline playe
 
 If the player is offline and the server has not cached the name, these four commands look it up in the background and reply a moment later. A panel or RCON client that only shows immediate output may not show that reply. Check with `/eco check` or the console log instead of simply repeating the command.
 
-If the lookup fails, or the player who ran the command leaves or the server stops before it ends, the command is not carried out, the balance stays the same, and the console records the whole command.
+If Mojang cannot be reached, the server treats the name as unknown: the reply is only `Player not found`, the balance stays the same, and the console records nothing. If the lookup ends in an error, or the player who ran the command leaves or the server stops before it ends, the command is not carried out either, the balance stays the same, and the console records the whole command.
 
 ## Permissions
 
@@ -370,6 +370,8 @@ interest:
   interval: 1800      # Seconds between payouts (1800 = 30 minutes)
   max-interest: 10000.0  # Cap per payout
 ```
+
+Interest on the primary currency also needs `bank.enabled: true` (the default).
 
 Run `/ul reload` after saving to apply the changes.
 

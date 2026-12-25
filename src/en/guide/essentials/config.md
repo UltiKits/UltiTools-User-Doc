@@ -163,7 +163,7 @@ A value outside its range is ignored: the previous value stays in use and the co
 
 ### Hiding Sensitive Commands in the Log {#redact-sensitive-commands}
 
-From 7.10.0, when a player runs a sensitive command, the `issued server command` line in the server log keeps only the command name and shows `***` for the rest, for example `Steve issued server command: /login ***`. This applies to the console and to `logs/latest.log`. Modules and plugins register which commands are sensitive; you do not have to set anything.
+From 7.10.0, when a player runs a sensitive command, the `issued server command` line in the server log keeps only the command name and shows `***` for the rest, for example `Steve issued server command: /logadmin ***` with UltiLogin installed. UltiLogin masks commands with a password, such as `/login`, once more, so they show as `/login ******`. This applies to the console and to `logs/latest.log`. Modules and plugins register which commands are sensitive; you do not have to set anything.
 
 To log these commands as typed, set the switch in `config.yml` to `false` and run `/ul reload`:
 
