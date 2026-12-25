@@ -16,7 +16,7 @@
 /* A wide table scrolls inside its own box. Shade the edge that has more columns behind it:
    the shadows stay in place, and the covers in the page colour move with the content. */
 .vp-doc table {
-    --table-shadow: rgba(0, 0, 0, .28);
+    --table-shadow: rgba(0, 0, 0, .18);
     background:
         linear-gradient(to right, var(--vp-c-bg) 50%, transparent) left / 40px 100% no-repeat local,
         linear-gradient(to left, var(--vp-c-bg) 50%, transparent) right / 40px 100% no-repeat local,
@@ -25,7 +25,7 @@
 }
 
 .dark .vp-doc table {
-    --table-shadow: rgba(255, 255, 255, .3);
+    --table-shadow: rgba(255, 255, 255, .2);
 }
 
 /* Solid cell colours would hide the shadows. */
