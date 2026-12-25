@@ -2,11 +2,11 @@
 
 UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
 
-The current module version is **2.0.0**, requiring **UltiTools-API 6.3.0 or later**. Upgrade the framework first, place `UltiLogin-2.0.0.jar` in `plugins/UltiTools/plugins/` and restart fully; `/ul reload` does not load a new JAR.
+It requires **UltiTools-API 7.8.0 or later**, Paper 26.3 build 258 and Java 25. UltiTools 7.x cannot load old UltiLogin versions built for 6.x, so update the framework first, then install the latest module.
 
 ## Feature Overview
 
-UltiLogin provides a complete account protection system for your server. Players must register or log in before they can do anything. Before logging in, all actions are blocked -- movement, chat, block breaking, interactions, and more. An optional blindness effect can be applied to unauthenticated players. The system supports two login modes: traditional command mode (`/login <password>`) and a visual GUI mode (numeric keypad interface). Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Version 1.0.0 also adds email binding, password recovery, and UltiCloud web panel login integration.
+UltiLogin provides a complete account protection system for your server. Players must register or log in before they can do anything. Before logging in, all actions are blocked -- movement, chat, block breaking, interactions, and more. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). A numeric keypad (GUI mode) is optional and off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
 
 ## Installation
 
@@ -18,11 +18,29 @@ Run in-game or from the console:
 /upm install ultilogin
 ```
 
+Restart the server afterwards; the module is only loaded at the next start.
+
 ### Method 2: Manual Installation
 
-1. Install UltiTools-API 6.3.0 or later, then download `UltiLogin-2.0.0.jar`
+1. Install UltiTools-API 7.8.0 or later first, then download the latest UltiLogin JAR from [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases)
 2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
+
+### Always check after installing
+
+1. Look for `UltiLogin has been enabled!` in the console (`UltiLogin 已启用！` in Chinese).
+2. Join with a test account and make sure it is asked to register.
+
+If the module did not load, players are not asked to log in. Fix the errors in the console before you open the server. Repeat this check whenever you update the module, or restart after changing its configuration.
+
+### Upgrading from an older version
+
+1. Stop the server.
+2. Back up the account database and the whole `plugins/UltiTools/pluginConfig/UltiLogin/` folder. Its `pending-returns/` folder holds the original positions of players who have not logged in yet, so keep it in the backup.
+3. Update UltiTools-API, then replace the UltiLogin JAR.
+4. Start the server and do the check above.
+
+If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Quick Start
 
@@ -34,7 +52,7 @@ After installation, UltiLogin activates automatically with default settings:
 4. **Next time joining** - Sees the prompt: `Please use /login <password> to login`
 5. **Login** - Type `/login mypassword`
 
-To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the config file and run `/ul reload UltiLogin`. The next credential prompt uses a keypad, except for web-created accounts without a game password.
+To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the config file and run `/ul reload UltiLogin`. The next credential prompt uses a keypad, except for web-created accounts without a game password. If players have already registered, read [the keypad section](#gui-numeric-keypad-mode-optional) before switching.
 
 ## Commands
 
@@ -63,6 +81,11 @@ To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the c
 
 Admin command alias: `/loginadmin`. All admin commands require `ultilogin.admin` permission and can be run from both in-game and the console.
 
+- `forcelogin` needs the full name of an online player; the start of a name is not enough.
+- `reset`, `info` and `unregister` look up the name saved with the account, so the player does not have to be online.
+- `unregister` deletes the account for good, together with its bound email address. It cannot be undone.
+- In keypad mode, the new password given to `reset` must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
+
 ## Permissions
 
 These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultilogin.changepassword`, `ultilogin.email`, `ultilogin.recover` as needed. For example, with LuckPerms:
@@ -85,6 +108,14 @@ These permission nodes have no declared default grant and are operators-only by 
 ### Main Login Configuration
 
 File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
+
+:::warning A wrong value stops the module at the next start
+If a text is empty or a number is out of range, UltiLogin does not load at the next start, and players are not asked to log in. `/ul reload` refuses a file with such a value and the server keeps the old values, so the mistake shows only after a restart.
+
+After every change, run `/ul reload UltiLogin` and check the console for errors. After the next restart, log in once with a test account.
+:::
+
+The generated file contains Chinese text for the 3 titles and 21 messages, whatever the server language is. The block below shows their English versions. Players still see the built-in texts in their own language, so you do not have to translate the file.
 
 ```yaml
 # ==================== Basic Settings ====================
@@ -110,7 +141,7 @@ gui-mode:
   # Enable GUI login mode (numeric keypad interface)
   enabled: false
 
-  # GUI mode password length (digits 1-9, recommended 4-6)
+  # GUI mode password length (4-6 digits recommended, each digit is 0-9)
   # Range: 1-9
   password-length: 4
 
@@ -262,21 +293,21 @@ messages:
 | `session-timeout` | number | `30` | Session expiry in minutes; Range: 1-1440 |
 | `max-register-per-ip` | number | `0` | Maximum accounts that can be registered from one IP (0 = unlimited, the default). Many players can share one public IP (carrier-grade NAT, common in mainland China and on mobile and campus networks), so a limit above 0 can stop legitimate players from registering. When set, it also applies to accounts created on the web through /panel; Range: 0-100 |
 | `gui-mode.enabled` | boolean | `false` | Enable the GUI login mode (number-pad interface) |
-| `gui-mode.password-length` | number | `4` | Password length in GUI mode (1-9 digits, 4-6 recommended); Range: 1-9 |
+| `gui-mode.password-length` | number | `4` | Password length in GUI mode (4-6 recommended; each digit is 0-9); Range: 1-9 |
 | `gui-mode.title-login` | text | `"&6Enter Password"` | Title of the GUI login screen |
 | `gui-mode.title-register` | text | `"&6Set Password"` | Title of the GUI register screen |
 | `gui-mode.title-confirm` | text | `"&6Confirm Password"` | Title of the GUI confirm-password screen |
-| `password.min-length` | number | `6` | Minimum password length in command mode; Range: 4-32 |
+| `password.min-length` | number | `6` | Minimum password length in command mode; keep it no higher than `max-length`; Range: 4-32 |
 | `password.max-length` | number | `32` | Maximum password length in command mode; Range: 6-128 |
 | `security.max-login-attempts` | number | `5` | Maximum failed login attempts (0 = unlimited); Range: 0-20 |
 | `security.lockout-duration` | number | `900` | Lockout duration after too many failed logins, in seconds; Range: 60-86400 |
 | `security.lockout-type` | text | `BOTH` | Lockout type: IP / UUID / BOTH (default: BOTH). IP counts and locks per address; a success does not clear its failures, which expire lockout-duration seconds after the latest failure. UUID counts and locks per account; success clears its own account count. BOTH locks one account at one address after max-login-attempts failures, and locks the whole address after max-login-attempts different accounts fail there; success clears only its own pair, not the address collection. Each distinct-account entry expires lockout-duration seconds after its latest failure. Unlocked pair and UUID counts do not expire with time; every lock keeps its unlock time and resets its count when it expires |
 | `spawn-location.enabled` | boolean | `false` | Teleport players who are not logged in to a fixed location |
-| `spawn-location.world` | text | `world` | World of the spawn location |
+| `spawn-location.world` | text | `world` | World of the spawn location; a wrong name gives no warning and nobody is teleported |
 | `spawn-location.x` | number | `0` | Spawn location X |
 | `spawn-location.y` | number | `64` | Spawn location Y; Range: -64 to 320 |
 | `spawn-location.z` | number | `0` | Spawn location Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in; write them in lowercase and without `/` |
 | `blind-effect` | boolean | `true` | Give players who are not logged in the blindness effect |
 | `ulticloud.enabled` | boolean | `false` | Enable UltiCloud integration for web panel login |
 | `messages.register-prompt` | text | `"&ePlease use /register <password> <confirm> to register"` | Register prompt (command mode) |
@@ -306,7 +337,7 @@ messages:
 
 File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
 
-The email feature requires UltiTools framework's EmailService to be configured and enabled.
+The email feature uses the mail settings in the UltiTools main configuration, `plugins/UltiTools/config.yml`. Set `email.enable: true` there, fill in `host`, `port`, `username`, `password` and the other keys under `email.smtp` and the sender under `email.from`, then restart the server. Leaving `host` at the example value `smtp.example.com` counts as not configured.
 
 ```yaml
 # ==================== Verification Code Settings ====================
@@ -350,6 +381,15 @@ reward:
     - "givemoney %player% 500"
 ```
 
+The default reward command `givemoney` does not belong to any UltiKits module. Before you enable the reward, replace it with a command your server really has. With [UltiEconomy](./ultieconomy) you can use:
+
+```yaml
+reward:
+  enabled: true
+  commands:
+    - "eco give %player% 500"
+```
+
 #### Configuration reference (defaults for this language)
 
 | Key | Type | Default | Description / range |
@@ -358,10 +398,10 @@ reward:
 | `verification.code-expiry-seconds` | number | `300` | Verification code validity in seconds; Range: 60-1800 |
 | `verification.max-attempts` | number | `3` | Maximum attempts per verification code; Range: 1-10 |
 | `verification.cooldown-seconds` | number | `60` | Cooldown before a verification code can be sent again, in seconds; Range: 30-600 |
-| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | Blocked email domains (disposable email services) |
+| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | Blocked email domains (disposable email services); only exact domains match, list subdomains separately |
 | `max-accounts-per-email` | number | `1` | Maximum accounts that can be bound to one email address; Range: 1-10 |
 | `reward.enabled` | boolean | `false` | Enable the reward for binding an email address |
-| `reward.commands` | list | `["givemoney %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name) |
+| `reward.commands` | list | `["givemoney %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); replace the default command first, see above |
 
 
 ## Usage Tutorials
@@ -380,14 +420,23 @@ The basic login flow where players type commands:
 2. Type `/login MyPass123`
 3. See `Login successful! Welcome back!` and you can play normally
 
-### GUI Numeric Keypad Mode
+Do not start a password with a double quote `"`. A leading double quote opens a quoted text and is not part of the password, and without a closing quote the command is refused. If an old password starts with a double quote and no longer works, an admin can run `/logadmin reset <player>`.
 
-When enabled, players see a numeric keypad interface on join:
+### GUI Numeric Keypad Mode (Optional)
 
-**How to enable:** Set `gui-mode.enabled: true` in `config/login.yml`
+The keypad is off by default. When enabled, players see a numeric keypad interface on join.
+
+**How to enable:** Set `gui-mode.enabled: true` in `config/login.yml`, then run `/ul reload UltiLogin`.
+
+**Choose the mode before you open the server if you can.** The keypad only takes a fixed number of digits. A password registered in command mode that has letters or another length cannot be entered on it. `/login <password>` does still work then, but the game does not say so and the keypad quickly opens again after closing, so do not expect players to find out. If players have already registered, switch in this order:
+
+1. Switch to keypad mode and reload.
+2. Then reset the affected players one by one: `/logadmin reset <player>` creates a number with the right number of digits, which you pass on to the player.
+
+Do not swap the steps: a reset checks and creates passwords for the mode that is active at that moment.
 
 **Interface layout:**
-- Number buttons 1-9: Colored wool blocks with quantity matching the number
+- Number buttons 0-9: Wool blocks; 1-9 have different colors and a quantity matching the number, 0 is black wool
 - Password display: Paper icon at the top showing filled/unfilled digits (using filled circles and empty circles)
 - Confirm button (green): Manually submit password
 - Clear button (red): Clear entered digits
@@ -417,9 +466,11 @@ Logged-in players can change their password:
 
 For example: `/cpw OldPass123 NewPass456 NewPass456`
 
+After the change the player is logged out and has to log in again right away with the new password.
+
 ### Binding an Email
 
-After logging in, you can bind an email for password recovery:
+After logging in, you can bind an email for password recovery. **Once bound, the address cannot be changed or removed, so make sure it is the right one first.**
 
 1. Type `/regs your@email.com`
 2. Check your inbox for the verification code
@@ -431,6 +482,7 @@ Notes:
 - Temporary email domains are blocked
 - Each email can only be bound to 1 account by default
 - There is a 60-second cooldown between code requests
+- A code is valid for 300 seconds and allows 3 tries
 
 ### Password Recovery
 
@@ -452,14 +504,16 @@ If you forgot your password but have a bound email:
 ```
 /logadmin reset Steve
 ```
-The system generates a random password and displays it to the admin. Run resets in game: console replies contain the password and enter logs; a panel remote reset also records the command in remote audit logs.
+The system generates a random password and displays it to the admin. Run resets in game: passwords in the command are masked in the log, but a reset from the server console still shows the new password in its reply, which stays in the log.
 
-**Force-login an online player:**
+In keypad mode the password you give must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
+
+**Force-login an online player (full name required):**
 ```
 /logadmin forcelogin Steve
 ```
 
-**Delete a player's account (allows re-registration):**
+**Delete a player's account (permanent, also removes the email; the player can register again):**
 ```
 /logadmin unregister Steve
 ```
@@ -493,12 +547,14 @@ Check the following:
 - The JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
 - The server has been fully restarted (not just `/reload`)
 - There are no errors in the console
-- UltiTools-API version is >= 6.3.0
-- The server is in offline mode (`online-mode=false` in `server.properties`)
+- UltiTools-API is 7.8.0 or later, the server is Paper 26.3 build 258 and Java is 25
+- `login.yml` and `email.yml` have no empty texts or numbers out of range
+
+The module does not check `online-mode` in `server.properties`. Do not turn online mode off just to use it.
 
 ### Config changes not taking effect?
 
-After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or restart the server.
+After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or restart the server. Then look at the console: if the file has a wrong value, the reload is refused and the server keeps the old values, but the module will not start after the next restart. Correct the value and reload again.
 
 ### How to set up permissions?
 
@@ -513,7 +569,7 @@ After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or re
 
 | Comparison | Command Mode (Default) | GUI Mode |
 |------------|----------------------|----------|
-| Password type | Any characters | Digits only (1-9) |
+| Password type | Any characters | Digits only (0-9) |
 | Password length | 6-32 characters (configurable) | Fixed length (default 4 digits) |
 | Interaction | Type commands | Click number buttons |
 | Security | Higher (complex passwords) | Lower (short numeric passwords) |
@@ -523,36 +579,56 @@ Command mode is recommended for servers prioritizing security. GUI mode is bette
 
 ### What does session persistence mean?
 
-When enabled, a player reconnecting from the same IP address within the session timeout (default 30 minutes) will be automatically logged in without entering a password. This is convenient for players who disconnect and quickly reconnect. You can adjust the timeout or disable this feature in the configuration.
+When enabled, a player who logged in with a password can rejoin from the same IP address for a while (30 minutes by default) without entering it again.
+
+- The time counts from the last password or web login, not from leaving the server.
+- Registering, recovering a password with `/recover` and an admin's `forcelogin` do not start it; the player still has to log in next time.
+- A restart clears all sessions. Changing or resetting a password, or deleting the account, ends that player's session.
+
+If players share a public IP address, or a proxy such as Velocity or BungeeCord does not forward their real addresses, we recommend `session-enabled: false`, followed by `/ul reload UltiLogin`.
 
 ### How to unlock a locked-out player?
 
 If a player gets locked out due to too many failed login attempts:
 - **Wait for the lockout to expire** - Default is 900 seconds (15 minutes)
 - **Admin force-login** - `/logadmin forcelogin <player>` lets the player play but does not remove or shorten existing locks; it does not clear an IP lock
-- **Restart the server** - Lockout data is stored in memory and cleared on restart
+- **Restart the server** - Lockout data is stored in memory and cleared on restart; all sessions are cleared too, so everyone has to log in again
 
 ### Email binding not available?
 
 The email feature depends on UltiTools framework's EmailService. If you see "Email service is not enabled":
-1. Make sure SMTP email service is configured in the UltiTools main configuration
-2. Confirm the email service is enabled and connected
+1. Open `plugins/UltiTools/config.yml` and make sure `email.enable` is `true`
+2. Make sure the server address, port, username and password under `email.smtp` are right, and restart the server after changing them
 3. Check the server console for email-related errors
 
 ### Web Panel Sign-In and the First Game Password
 
-`/panel` is usable before game login, but the owner must first run `ulticloud login` in the server console and set `ulticloud.enabled: true` in `config/login.yml`. Both link creation and polling use the server owner's UltiCloud credential. The old anonymous path is removed immediately, with no anonymous fallback or grace period. A signed-out server, a failed connection or a refused credential creates no link; follow the game and console messages rather than disabling authentication.
+Players can sign in on the web with `/panel`. The owner has to do two things first: run `ulticloud login` in the server console, and set `ulticloud.enabled: true` in `config/login.yml`. If the server is not signed in to UltiCloud, the connection fails or the credential is refused, no link is created; follow the messages in game and in the console.
 
-1. Run `/panel` and click the chat link (valid for five minutes). Opening it alone never logs anyone in.
-2. An already-linked game name needs the linked account's password or one click on a device that account previously remembered. A player already logged in in game can confirm linking with a signed-in website account. A name without an UltiLogin account on this server may create an account on the web.
-3. An existing game account that is neither logged in in game nor linked is refused: run `/login` first, then `/panel` again. Ordinary game `/login`, normal website account login, and browser verification, completion and cancellation using the link code all remain available.
-4. A web-created account is registered on this server without a game password and logged in, with a prompt to use `/setpassword <new> <confirm>`. For example, while logged in run `/setpassword MyPass123 MyPass123`. An account with a password uses `/changepassword`. Until a game password is set, `/login` always refuses without counting a wrong password; GUI mode does not show an impossible-to-satisfy number pad either.
+1. Run `/panel` and click the link in chat. It is valid for 10 minutes. Opening it alone logs nobody in.
+2. An already linked game name needs the linked account's password, or one click on a device that account remembered before. A player already logged in in game can confirm the link with a signed-in website account. A name without an UltiLogin account on this server may create an account on the web.
+3. If a game account exists but is neither logged in in game nor linked, the web page refuses. Run `/login` first, then `/panel` again.
+4. After an account is created on the web, this server creates an account without a game password and logs the player in, with a prompt to set one using `/setpassword <new> <confirm>`, for example `/setpassword MyPass123 MyPass123`. This is a backup password for when UltiCloud cannot be reached, and it should differ from the UltiKits account password. An account that already has a password uses `/changepassword`. Until a game password is set, `/login` always refuses without counting a wrong password, and keypad mode does not show the keypad either.
 
-A pending link pauses an unauthenticated player's login countdown, not the movement or chat restrictions. Cancellation, refusal or expiry resumes the time left, never a fresh timeout; failed creation restores it silently. A cancelled link can still complete in the browser before expiry. Quitting invalidates pending links, so completing one after leaving logs nobody in. Web outcomes and refusal reasons are shown in game; a refused server credential is also logged to the console. Running `/panel` again can keep the countdown paused for another five-minute link, but the other restrictions remain.
+Good to know:
+
+- After cancelling or declining on the web page, the link is finished. Run `/panel` again for a new one.
+- A web registration completed after the link ended still creates the account, but logs nobody in. Run `/panel` again.
+- When a player leaves the server, their link ends.
+- While a link is active the login countdown is paused, for 10 minutes at most; the movement, chat and other restrictions stay. When the link ends, the countdown continues with the time that was left.
+- With a `max-register-per-ip` limit, the number of accounts from the same IP is checked before a link is created.
+
+Messages players may see:
+
+| Message | What to do |
+|---------|------------|
+| `Too many panel links were requested just now. Wait a minute, then run /panel again.` | Wait a minute and try again |
+| `The web panel cannot sign you in from here. If your account has a game password, log in with /login first, then run /panel again.` | This server cannot create a sign-in link for this player; log in with `/login` first |
+| `You cancelled the web panel sign-in. Run /panel again for a new link.` | Run `/panel` again |
 
 ### Failed-Login Protection and Upgrade Values
 
-A new file uses `max-register-per-ip: 0` (unlimited), because players on campus or mobile networks may share a public address. Existing values such as `3` are not rewritten. An explicitly set limit also applies to web registration: the web can report registration while the game refuses to create the account because of that limit.
+A new file uses `max-register-per-ip: 0` (unlimited), because players on campus or mobile networks may share a public address. Existing values such as `3` are not rewritten. An explicitly set limit also applies to web registration: once it is reached, `/panel` creates no link for registering.
 
 The new `security.lockout-type` default is `BOTH`: failures at one address for one account form a pair; reaching the threshold locks that pair. Reaching the threshold of different failing accounts at an address separately locks the whole address. `UUID` counts per account; `IP` shares the address count. Success clears only its own UUID or pair count, never the IP count or BOTH address collection, and never shortens an existing lock. IP counts and each address-collection member expire `lockout-duration` seconds after their respective latest failure; unlocked UUID/pair counts do not time-expire and reset on their own success or corresponding lock expiry.
 
@@ -560,17 +636,67 @@ Upgrades keep existing modes, including `IP` and lowercase `uuid`; they do not o
 
 `allowed-commands: []` or `~` does not block every command: it warns and uses the shipped nonempty list at runtime, leaving the file as written. Edit individual entries to add or remove allowed commands.
 
-### Language, Reload and Known Limitations
+### Custom messages
 
-The three GUI titles and twenty-one messages in the configuration follow the server language at startup and `/ul reload` while they are still built-in text, including another language's or an old shipped default. Operator-edited text is kept. Change at least one character to keep a built-in text without having it follow language. Edit these texts in `config/login.yml`, not by editing the language file. Framework-written comments follow language; custom comments stay. Official JSON language files are restored at start and module reload, with edited copies kept as `.bak`. For custom text copy to `lang/en-myserver.json` and set `language: en-myserver` in the UltiTools main configuration. The unused `messages.wrong-password` is no longer written to new files; leftovers warn and can be deleted. The real wrong-password reply comes from `wrong_password` in the custom language file.
+There are two places to change texts; use one of them:
 
-While enabled, the module masks password arguments in Paper's player-command log lines, including aliases, case variants and namespaces. It does not mask every output: a password reset sent through the panel remote console still enters remote-command and audit logs; a reset run in the server console still replies with the password and mirrors it to the panel log stream. Run admin resets in game so the reply goes only to the operator. A filter-installation failure warns at startup; do not assume masking then.
+- **`messages/<locale>.yml` (recommended)**: open or create `plugins/UltiTools/pluginConfig/UltiLogin/messages/en.yml` (`zh.yml` for Chinese) and write only the messages you want to change, in MiniMessage format. For example, for the wrong-password reply:
 
-Session auto-login also counts as logged in in game. On an offline-mode server sharing public addresses, someone joining with a not-yet-linked name in that window could claim its web link; disable sessions (`session-enabled: false`) or link your name early. An account registered in game before pending web registration completes stays untouched. Failed account writes are logged, but login, panel login and email binding still follow their previous failure paths; notably a lost binding can still report success and give its reward, so the message is not proof of durable storage. New JARs require a restart; `/ul reload UltiLogin` only re-reads configuration and language. Unloading unregisters commands and listeners.
+  ```yaml
+  login.auth.wrong_password: "<red>That password is not right. Try again."
+  ```
+
+  Texts you do not change stay built-in and follow each player's language.
+- **`config/login.yml`**: its 3 titles and 21 messages can be edited directly, with `&` colour codes. An edited text is the same for every player, no longer follows their language, and wins over the file above.
+
+Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read; if you changed texts there, move them to `messages/` with the help of the [migration table](https://github.com/UltiKits/UltiLogin/blob/master/docs/migration-6x-to-7x.md). See also [Custom Language & i18n](/en/guide/essentials/language).
+
+`messages.wrong-password` in old files never did anything. While it is there, the module warns at start and on reload; just delete it.
+
+### Logs, sessions and other notes
+
+- In the log, the arguments of the login, register, change-password, recovery and reset commands are shown as `******`. A `logadmin reset` run in the server console still has the new password in its reply, so reset passwords in game. If a start-up warning says the log filter could not be installed, do not assume that passwords are masked.
+- An automatic session login also counts as logged in in game. On a server whose players share public addresses, disable sessions (`session-enabled: false`) and ask players to link their names early.
+- When a database write fails, the login or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
+- A new JAR needs a restart; `/ul reload UltiLogin` only re-reads the configuration and messages.
 
 ## Changelog
 
-### v2.0.0
+### v4.0.0 (2026-12-23)
+
+- Requires UltiTools-API 7.8.0 or later. Read [Upgrading from an older version](#upgrading-from-an-older-version) first.
+- `/logadmin forcelogin` now needs the full name of an online player.
+- With the login spawn point on, a player who quits before logging in, or whose server stops before that, still returns to the original position after the next login. The positions are kept in `pending-returns/`.
+- With the login spawn point off, logging in no longer pulls back a player who has been teleported in the meantime.
+- The keypad has a 0 key, and a fast double click no longer enters an extra digit.
+- After rejoining, players no longer see login prompts left over from the last visit.
+- A successful password recovery with `/recover` counts as a login.
+- The arguments of `/regs` are masked in the log too.
+- When creating an account from a web registration fails, the player is told to run `/panel` again.
+- On a database error, logging in or binding an email stops and tells the player about the error instead of showing success.
+
+### v3.0.0 (2026-12-06)
+
+- Requires Paper 26.3, Java 25 and UltiTools-API 7.1.0 or later.
+- Messages are shown in each player's own language, and built-in texts are no longer written back to `login.yml`. Old `lang/` edits are not imported; move them to `messages/<locale>.yml`.
+- A double quote at the start of a command argument now opens a quoted text. Old passwords that start with one have to be reset by an admin.
+- Every click counts when a player clicks quickly on the keypad.
+
+### v2.1.0 (2026-11-09)
+
+- Requires UltiTools-API 6.3.1 or later; servers older than Minecraft 1.21 need 6.4.0 or later.
+- `/panel` works again from this version on; the one in 2.0.0 does not work on UltiTools-API 6.3.1 and later.
+- Cancelling on the web page ends the link at once; run `/panel` again for a new one. There are messages for too many requests and for players who cannot sign in from here.
+- With a `max-register-per-ip` limit, the number is checked before a link is created.
+- The `/setpassword` prompt explains that it sets a backup password for when UltiCloud cannot be reached.
+- Password arguments are masked in the command records sent to UltiCloud.
+- Fixed players who are not logged in being able to fall off the edge of a block.
+
+### v2.0.0 (2026-10-22)
+
+:::tip
+These are the notes from that time. What they say about `lang/` files, and about built-in texts being written to `login.yml`, applies to UltiTools 6.x only; for the current way see [Custom messages](#custom-messages).
+:::
 
 #### Added
 
@@ -824,7 +950,8 @@ Session auto-login also counts as logged in in game. On an offline-mode server s
 
 ### v1.0.0 (2026-02-15)
 
-Added: Login authentication system core features
+Initial release with the core features of the login system.
+
 - Added: Player registration and login, supporting both command mode and GUI numeric keypad mode
 - Added: SHA-256 + salt password hashing
 - Added: IP session persistence (auto-login on quick reconnect from same IP)
