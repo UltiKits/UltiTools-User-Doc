@@ -327,6 +327,8 @@ The announcements, the join, quit and welcome texts, the display names of the sh
 
 When you upgrade from 4.0.2 or earlier, also look at `channels.default-channel` in `config/channels.yml`. If it names a channel that needs a permission, players without that permission are now placed in another channel they may use. To let them into the default channel, grant the permission or choose a default channel without one.
 
+Also when you upgrade from 4.0.2 or earlier, check `config/autoreply.yml`: if a `response` or `commands` list has an empty item (only a `-`), the replies and commands after it did not run before. They are now sent and run. Delete the ones you do not want before you upgrade.
+
 Do not overwrite your existing file with a complete example. The first start adds missing settings, such as `anti-spam.auto-mute` (off by default), and keeps your values. An existing `chat.format` is not changed either; edit it yourself to use `{world}`.
 
 When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry; history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor the auto-reply cooldown. The old `anti-spam.mute-duration` has no effect, and removing it silences its warning; automatic muting is controlled only by `anti-spam.auto-mute`.

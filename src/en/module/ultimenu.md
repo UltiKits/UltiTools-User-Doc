@@ -60,15 +60,19 @@ In every `.yml` file in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`, 
 |---|---|---|
 | `price: "500"`, `price: $500`, `price: 1,000` | The button disappears | Write a plain number: `price: 500`, `price: 1000` |
 | `console-commands: "give {player} diamond 1"` | A click runs this command | Make sure you want it to run; if not, delete the line |
+| The command on the line below `console-commands:`, without a `-` in front | A click runs this command | Make sure you want it to run; if not, delete the key and the command |
 | `- say Rules: be nice` (a command in the list with a colon and a space, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules: be nice"` |
+| `- say Rules:` (a command in the list that ends with a colon, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules:"` |
 | `- /give {player} diamond 1`, a misspelled command, wrong capital letters, or a plugin that is not installed | A paid button refuses clicks | Remove the `/` and write the command as it really is |
 
-On Linux and macOS you can run these two commands in the server folder. The first lists all prices and the commands written on one line. The second lists the list entries that contain a colon and a space without quotes; it also finds `lore` lines, which need quotes too:
+On Linux and macOS you can run these two commands in the server folder. The first lists all prices and the commands written on the same line as the key; `[]` is an empty list and needs no change. The second lists the list entries without quotes that contain a colon and a space or end with a colon; it also finds `lore` lines, which need quotes too:
 
 ```bash
-grep -nE '^ *(price|player-commands|console-commands): *[^ ]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
-grep -nE "^ *- *[^ \"'#].*: " plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE '^ *(price|player-commands|console-commands): *[^[:space:]]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
 ```
+
+Neither command finds a command written on the line below the key without a `-`, and there is no warning after the upgrade. In every file, look at the line below each `player-commands:` and `console-commands:`.
 
 After the upgrade and the first start, search the console log for `Skipping button` (`跳过` if the console is in Chinese). Every button that disappeared has a line with the file, the button and the reason. Correct the file and run `/menu reload`; when the warning no longer appears, the file is right. Finally, click every paid button once: if a command does not exist, the console names it.
 

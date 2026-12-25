@@ -60,15 +60,19 @@ UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存
 |---|---|---|
 | `price: "500"`、`price: $500`、`price: 1,000` | 按钮消失 | 写成纯数字：`price: 500`、`price: 1000` |
 | `console-commands: "give {player} diamond 1"` | 点击时执行这条命令 | 确认确实要执行；不要就删掉这一行 |
+| `console-commands:` 的下一行直接写命令，前面没有 `-` | 点击时执行这条命令 | 确认确实要执行；不要就把键名和命令一起删掉 |
 | `- say 规则: 友善待人`（列表里的命令含有冒号加空格，又没加引号） | 按钮消失 | 给整条命令加引号：`- "say 规则: 友善待人"` |
+| `- say 规则:`（列表里的命令以冒号结尾，又没加引号） | 按钮消失 | 给整条命令加引号：`- "say 规则:"` |
 | `- /give {player} diamond 1`、命令拼错、大小写不对，或对应的插件没装 | 收费按钮拒绝点击 | 去掉 `/`，按实际命令书写 |
 
-Linux 和 macOS 可以在服务器目录执行下面两条命令。第一条列出所有价格，以及写成一行的命令；第二条列出没加引号又含有冒号加空格的列表条目，描述文本（`lore`）里的也会列出，同样需要加引号：
+Linux 和 macOS 可以在服务器目录执行下面两条命令。第一条列出所有价格，以及和键名写在同一行的命令，其中 `[]` 是空列表，不用管；第二条列出没加引号，又含有冒号加空格或以冒号结尾的列表条目，描述文本（`lore`）里的也会列出，同样需要加引号：
 
 ```bash
-grep -nE '^ *(price|player-commands|console-commands): *[^ ]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
-grep -nE "^ *- *[^ \"'#].*: " plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE '^ *(price|player-commands|console-commands): *[^[:space:]]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
 ```
+
+命令写在键名下一行、前面又没有 `-` 的，这两条命令都列不出来，升级后也没有警告。请在每个文件里逐个查看 `player-commands:` 和 `console-commands:` 的下一行。
 
 升级并启动后，再在控制台日志里搜索 `跳过`（英文控制台是 `Skipping button`）。每个消失的按钮都有一行，写明文件、按钮和原因。改好文件后执行 `/menu reload`，警告不再出现就说明改对了。最后把每个收费按钮都点一遍：命令不存在时，控制台会写明缺哪一条。
 
