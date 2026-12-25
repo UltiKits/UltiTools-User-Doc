@@ -2,11 +2,11 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-The current module version is **2.0.0**, requiring **UltiTools-API 6.3.0 or later**. Upgrade the framework first, place `UltiMail-2.0.0.jar` in `plugins/UltiTools/plugins/` and restart fully; `/ul reload` does not load a new JAR.
+UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR. Coming from an older version, read [Upgrading](#upgrading) first.
 
 ## Feature Overview
 
-UltiMail provides a complete in-game mail system for your server. Players can send text messages to both online and offline players, and attach items from their inventory as mail attachments. When a recipient logs in, they receive a clickable notification about unread mail that opens the inbox directly. Mail content and attachments can be browsed and claimed through a paginated GUI. Administrators have the ability to broadcast mail with attachments to all players at once. The module also includes a player recall system that sends in-game mail to all registered players, and can optionally send real emails via SMTP to bring back players who have been away.
+UltiMail provides a complete in-game mail system for your server. Players can send text messages to both online and offline players, and attach items from their inventory as mail attachments. When a recipient logs in, they receive a clickable notification about unread mail that opens the inbox directly. Mail content and attachments can be browsed and claimed through a paginated GUI. Administrators can broadcast mail, with or without attachments, to every player who has joined the server. The recall feature sends in-game mail to the players who are currently offline, and they see it at their next login.
 
 ## Installation
 
@@ -18,14 +18,16 @@ UltiMail provides a complete in-game mail system for your server. Players can se
 
 **Method 2: Manual Installation**
 
-1. Make sure UltiTools-API 6.3.0 or higher is installed on your server
-2. Download `UltiMail-2.0.0.jar`
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). The server must run Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+2. Download the latest JAR file from the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases/latest)
 3. Place the JAR file in the `plugins/UltiTools/plugins/` directory
 4. Restart the server
 
+`/upm install` picks a version that your UltiTools can load; it needs a server restart as well.
+
 ## Quick Start
 
-After installation, players can start using the mail system immediately via commands. Here is a typical workflow:
+After installation, operators can use the mail commands right away; other players need the [permissions](#permissions) first. Here is a typical workflow:
 
 **Send a mail to Steve:**
 
@@ -33,17 +35,17 @@ After installation, players can start using the mail system immediately via comm
 /sendmail Steve Hello
 ```
 
-The system will prompt you to enter the mail body content. Once you finish typing, the mail is sent automatically. Type `cancel` at any time to abort.
+The system will prompt you to enter the mail body content. Once you finish typing, the mail is sent automatically. Type `cancel` at any time to abort. The receiver must have joined this server before, otherwise the mail is refused. The send cooldown starts only after a mail was sent successfully.
 
 **Send a mail with an item attachment:**
 
 Hold the item you want to send in your main hand, then type:
 
 ```
-/sendmail Steve HereIsASword attach
+/sendmail Steve Here is a sword attach
 ```
 
-The system will take the item from your main hand and include it as an attachment. Administrators see a multi-item selection GUI instead of taking from the main hand.
+The system will take the item from your main hand and include it as an attachment. Administrators with the `ultimail.admin.multiattach` permission get a selection GUI instead and can attach several stacks at once: up to the smaller of `max-items` and 45, 27 by default.
 
 **View your inbox:**
 
@@ -51,7 +53,9 @@ The system will take the item from your main hand and include it as an attachmen
 /mail inbox
 ```
 
-This displays a text list of all your mail, showing read/unread status and attachment indicators.
+This displays a text list of all your mail, showing read/unread status and attachment indicators. Use the numbers in the list with `/mail read`, `/mail claim` and `/mail delete`, for example `/mail claim 1`.
+
+A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox` before you use a number, and again after you log back in.
 
 **Browse inbox via GUI:**
 
@@ -59,7 +63,7 @@ This displays a text list of all your mail, showing read/unread status and attac
 /mail read
 ```
 
-This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read mail as a "Book" icon. Click any mail to read it and claim attachments.
+This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read mail as a "Book" icon. Click a mail to see its full text in chat and claim its attachments.
 
 ## Commands
 
@@ -70,11 +74,11 @@ This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read 
 | `/mail` | Show help information | `/mail` | Yes |
 | `/mail inbox` | View inbox as text list | `/mail inbox` | Yes |
 | `/mail read` | Open inbox GUI | `/mail read` | Yes |
-| `/mail read <number>` | Read a specific mail by number | `/mail read 3` | Yes |
-| `/mail sent` | View sentbox as text list | `/mail sent` | Yes |
+| `/mail read <number>` | Read a specific mail by number (run `/mail inbox` first) | `/mail read 3` | Yes |
+| `/mail sent` | View sentbox as text list; there is no command to delete mail from the sentbox | `/mail sent` | Yes |
 | `/mail sentgui` | Open sentbox GUI | `/mail sentgui` | Yes |
-| `/mail claim <number>` | Claim item attachments from a mail | `/mail claim 1` | Yes |
-| `/mail delete <number>` | Delete a mail (must claim attachments first) | `/mail delete 2` | Yes |
+| `/mail claim <number>` | Claim item attachments from a mail (run `/mail inbox` first) | `/mail claim 1` | Yes |
+| `/mail delete <number>` | Delete a mail (run `/mail inbox` first; must claim attachments first) | `/mail delete 2` | Yes |
 | `/mail delall` | Delete all mail (skips mail with unclaimed attachments) | `/mail delall` | Yes |
 | `/mail delread` | Delete all read mail (skips mail with unclaimed attachments) | `/mail delread` | Yes |
 | `/sendmail <player> <subject>` | Send a text mail (enters content input mode) | `/sendmail Steve Hello` | Yes |
@@ -86,12 +90,16 @@ Command aliases: `/mail` and `/inbox` are equivalent; `/sendmail` and `/sm` are 
 
 | Command | Description | Example | Player Only |
 |---------|-------------|---------|-------------|
-| `/mail sendall <content>` | Broadcast text mail to all players | `/mail sendall ServerMaintenanceTomorrow` | Yes |
-| `/mail sendall <content> items` | Broadcast mail with attachments (opens item selection GUI) | `/mail sendall HolidayGifts items` | Yes |
-| `/recall` | Send recall notifications to all registered players | `/recall` | No |
-| `/recall <message>` | Send recall with custom message | `/recall NewUpdateIsHere` | No |
+| `/mail sendall <content>` | Broadcast text mail to all other players who have joined the server | `/mail sendall Server maintenance tomorrow` | Yes |
+| `/mail sendall <content> items` | Broadcast mail with attachments (opens item selection GUI) | `/mail sendall Holiday gifts items` | Yes |
+| `/mail recall` | Send an in-game recall mail to the players who are offline | `/mail recall` | No |
+| `/mail recall <message>` | Send a recall mail with your own text | `/mail recall New update is here, come and see` | No |
 
-Command aliases: `/recall` and `/callback` are equivalent.
+`/callback` and `/callback <message>` do the same as `/mail recall`. `/recall` is not part of UltiMail: it is an UltiEssentials command that brings one online player to you.
+
+A broadcast is not sent to the player who runs the command, and neither `max-content-length` nor the send cooldown applies to it. Its subject is the message `mail.sendall.sent`, which you can [customize](#custom-messages); the notice you see when the broadcast is finished uses the same message.
+
+A custom recall message can contain `{SERVER}` (server name), `{SENDER}` (sender) and `{PLAYER}` (receiving player). It replaces only the body; the subject still comes from `recall.subject` in the configuration.
 
 ### Permissions
 
@@ -106,16 +114,17 @@ These permission nodes have no declared default grant and are operators-only by 
 |------------|-------------|---------|
 | `ultimail.use` | Use the mail system (inbox, sentbox, read, delete, etc.) | OP (grant explicitly to players) |
 | `ultimail.send` | Send mail | OP (grant explicitly to players) |
-| `ultimail.admin.sendall` | Broadcast mail to all players | OP |
+| `ultimail.admin.sendall` | Broadcast mail to all players; `ultimail.use` is needed as well | OP |
 | `ultimail.admin.multiattach` | Use multi-item attachment GUI when sending mail (regular players can only attach the main hand item) | OP |
-| `ultimail.recall` | Use the recall feature | OP |
+| `ultimail.recall` | Use the recall feature; `ultimail.recall.admin` or operator status is needed as well | OP |
+| `ultimail.recall.admin` | Lets admins who are not operators send recall mail; grant it together with `ultimail.recall` | OP |
 
 ## Configuration
 
 Configuration file path: `plugins/UltiTools/pluginConfig/UltiMail/config/mail.yml`
 
 ```yaml
-# Maximum number of items per mail attachment (range: 1-54)
+# Maximum number of items per mail attachment (range: 1-54; the selection GUI holds 45)
 max-items: 27
 
 # Notify players about unread mail on join
@@ -133,71 +142,65 @@ max-content-length: 500
 # Send cooldown (in seconds, range: 0-300)
 send-cooldown: 10
 
+# Mail expiry
+expiry:
+  # Days to keep read mail, counted from sending (range: 0-365, 0 = off)
+  retention-days: 0
+
 # New-mail notice for an online receiver
 messages:
   # New mail received notification ({SENDER}=sender name)
-  mail-received: "&e[Mail] &fYou received a new mail from &a{SENDER}&f!"
+  mail-received: "&e[邮件] &f你收到了来自 &a{SENDER} &f的新邮件！"
 
 # ========== Player Recall Configuration ==========
 
 recall:
   # Server name, used in recall mail display
-  server-name: "Minecraft Server"
+  server-name: "Minecraft服务器"
   # In-game recall mail subject ({SERVER}=server name)
-  subject: "[{SERVER}] Come back to us"
+  subject: "[{SERVER}] 回归召唤"
   # In-game recall mail content ({SERVER}=server name, {SENDER}=sender name)
-  content: "Dear player, {SERVER} misses you!\n\nCome back and take a look, we look forward to seeing you again!\n\nSender: {SENDER}"
-
-# ========== Real Email Configuration (Optional) ==========
-
-email:
-  # Enable real email sending (requires javax.mail library)
-  enabled: false
-  # SMTP server address
-  smtp-host: "smtp.example.com"
-  # SMTP port (range: 1-65535)
-  smtp-port: 587
-  # SMTP username
-  smtp-username: ""
-  # SMTP password
-  smtp-password: ""
-  # Sender email address
-  smtp-from-email: "noreply@example.com"
-  # Use SSL encryption
-  smtp-ssl: false
-  # Use STARTTLS encryption
-  smtp-starttls: true
-  # Recall email subject ({SERVER}=server name)
-  recall-subject: "[{SERVER}] We miss you!"
-  # Recall email content ({SERVER}=server name, {PLAYER}=player name, {SENDER}=sender name)
-  recall-content: "Dear {PLAYER},\n\nThe {SERVER} server misses you! Come back and take a look, we look forward to seeing you again!\n\nSender: {SENDER}"
+  content: "亲爱的玩家，{SERVER}想念你了！\n\n快回来看看吧，我们期待与你重逢！\n\n发送者: {SENDER}"
 ```
 
-#### Configuration reference (defaults for this language)
+In a new file, the four text settings (`messages.mail-received` and the three under `recall`) always hold the Chinese defaults, whatever the server language. As long as you leave them unchanged, they are translated when shown: the new-mail notice in the receiver's language, recall mail in the language set by `language` (or by `fallback-language` if that is `auto`). The file itself is not rewritten. Once you change a single character, your text is shown exactly as written.
+
+#### Configuration reference
 
 | Key | Type | Default | Description / range |
 |---|---|---|---|
-| `max-items` | number | `27` | Maximum number of items per mail attachment (range: 1-54) |
+| `max-items` | number | `27` | Maximum number of items per mail attachment (range: 1-54; the selection GUI has 45 slots, so a higher value still means 45 stacks) |
 | `notify-on-join` | boolean | `true` | Notify players about unread mail on join |
 | `notify-delay` | number | `3` | Join notification delay (in seconds, range: 0-60) |
 | `max-subject-length` | number | `50` | Maximum mail subject length (range: 10-200) |
 | `max-content-length` | number | `500` | Maximum mail content length (range: 50-5000) |
 | `send-cooldown` | number | `10` | Send cooldown (in seconds, range: 0-300) |
-| `messages.mail-received` | text | `"&e[Mail] &fYou received a new mail from &a{SENDER}&f!"` | New mail received notification ({SENDER}=sender name) |
-| `recall.server-name` | text | `"Minecraft Server"` | Server name, used in recall mail display |
-| `recall.subject` | text | `"[{SERVER}] Come back to us"` | In-game recall mail subject ({SERVER}=server name) |
-| `recall.content` | text | `"Dear player, {SERVER} misses you!\n\nCome back and take a look, we look forward to seeing you again!\n\nSender: {SENDER}"` | In-game recall mail content ({SERVER}=server name, {SENDER}=sender name) |
-| `email.enabled` | boolean | `false` | Enable real email sending (requires javax.mail library) |
-| `email.smtp-host` | text | `"smtp.example.com"` | SMTP server address |
-| `email.smtp-port` | number | `587` | SMTP port (range: 1-65535) |
-| `email.smtp-username` | text | `""` | SMTP username |
-| `email.smtp-password` | text | `""` | SMTP password |
-| `email.smtp-from-email` | text | `"noreply@example.com"` | Sender email address |
-| `email.smtp-ssl` | boolean | `false` | Use SSL encryption |
-| `email.smtp-starttls` | boolean | `true` | Use STARTTLS encryption |
-| `email.recall-subject` | text | `"[{SERVER}] We miss you!"` | Recall email subject ({SERVER}=server name) |
-| `email.recall-content` | text | `"Dear {PLAYER},\n\nThe {SERVER} server misses you! Come back and take a look, we look forward to seeing you again!\n\nSender: {SENDER}"` | Recall email content ({SERVER}=server name, {PLAYER}=player name, {SENDER}=sender name) |
+| `expiry.retention-days` | number | `0` | Days to keep read mail, counted from sending (range: 0-365, `0` = off), see [Cleaning up old mail](#cleaning-up-old-mail) |
+| `messages.mail-received` | text | `"&e[邮件] &f你收到了来自 &a{SENDER} &f的新邮件！"` | New mail received notification ({SENDER}=sender name) |
+| `recall.server-name` | text | `"Minecraft服务器"` | Server name, used in recall mail display |
+| `recall.subject` | text | `"[{SERVER}] 回归召唤"` | In-game recall mail subject ({SERVER}=server name) |
+| `recall.content` | text | `"亲爱的玩家，{SERVER}想念你了！\n\n快回来看看吧，我们期待与你重逢！\n\n发送者: {SENDER}"` | In-game recall mail content ({SERVER}=server name, {SENDER}=sender name) |
 
+### Cleaning up old mail
+
+By default, mail is kept until a player deletes it. To clean up automatically:
+
+1. Back up the database or the UltiTools data files first; removed mail cannot be restored
+2. Set `expiry.retention-days` to the number of days to keep, for example `90`
+3. Run `/ul reload UltiMail`
+
+From then on, read mail sent longer ago than that is permanently deleted from the inbox and the sentbox; the check runs about once a minute. Unread mail, mail with unclaimed attachments and mail whose attached commands have not run yet are always kept. Setting the value back to `0` stops the cleanup but does not bring deleted mail back.
+
+### Custom messages
+
+Texts such as the unread-mail notice at login and the confirmation after sending go into `plugins/UltiTools/pluginConfig/UltiMail/messages/en.yml` (`zh.yml` for Chinese). Write only the entries you want to change, in MiniMessage format, and keep the placeholders, for example:
+
+```yaml
+mail.notify.new_mail: "<yellow>You have <count> unread mail(s)!"
+mail.sent.confirmation: "<green>Mail sent to <receiver>!"
+```
+
+Save the file and run `/ul reload UltiMail`. See [Custom Language](/en/guide/essentials/language).
 
 ## Usage Tutorials
 
@@ -205,7 +208,7 @@ email:
 
 You want to tell your friend Alex about a mining trip tomorrow:
 
-1. Type `/sendmail Alex MiningTomorrow`
+1. Type `/sendmail Alex Mining tomorrow`
 2. The system prompts: *Please enter mail content (type 'cancel' to cancel):*
 3. Type: `Let's meet at the usual spot at 3 PM tomorrow. Bring your diamond pickaxe!`
 4. The mail is sent automatically and you see a confirmation message
@@ -217,34 +220,34 @@ Even if Alex is offline, they will receive a notification when they next log in.
 You want to give a diamond sword to Alex:
 
 1. Hold the diamond sword in your main hand
-2. Type `/sendmail Alex ASwordForYou attach`
+2. Type `/sendmail Alex A sword for you attach`
 3. The system takes the sword from your hand and prompts you for the mail body
 4. Type something like `Use this sword to slay the dragon!`
 5. The mail along with the item is sent successfully
 
-When Alex receives the mail, they can use `/mail claim 1` (assuming it is mail number 1) to receive the sword in their inventory.
+When Alex receives the mail, they run `/mail inbox` to see its number and then `/mail claim 1` (assuming it is number 1) to receive the sword. They can also run `/mail read` and click the mail.
 
 ### Scenario 3: Admin Broadcasting a Maintenance Notice
 
 As an admin, you want to notify everyone about tomorrow's maintenance:
 
 ```
-/mail sendall ServerMaintenanceTonightAt2AM
+/mail sendall Server maintenance tomorrow at 2 AM, expected to take two hours
 ```
 
 If you also want to include compensation items for everyone, use:
 
 ```
-/mail sendall MaintenanceCompensation items
+/mail sendall Maintenance compensation items
 ```
 
-A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast.
+A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. A broadcast with items takes a while. Stay online until it is finished: if it fails after you left, the items cannot be handed back to you and are only recorded in the server log.
 
 ### Scenario 4: Managing Mail via GUI
 
 1. `/mail read` opens the inbox GUI
 2. Unread mail shows as a "Writable Book" icon, read mail shows as a "Book" icon
-3. Click a mail entry: it is automatically marked as read; if it has attachments and you have inventory space, items are claimed automatically
+3. Click a mail entry: its full text appears in chat and it is marked as read; if it has attachments and you have inventory space, items are claimed automatically
 4. Use the pagination buttons at the bottom to browse pages, and the close button to exit
 5. `/mail sentgui` opens the sentbox GUI to check the status of mail you have sent
 
@@ -253,35 +256,35 @@ A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default
 Your server just had a major update and you want to bring back old players:
 
 ```
-/recall Server1.21MajorUpdate
+/mail recall Major server update with lots of new things to do, come back and see!
 ```
 
-The system automatically sends in-game mail to all registered players. If you have enabled SMTP email in the configuration, real emails will also be sent to players who have an email address on file.
+The players who are currently offline receive an in-game mail; online players are skipped. They get the unread-mail notice when they next log in. Without a message, the body is `recall.content` from the configuration.
 
 ## FAQ
 
 ### Q: What if the plugin doesn't work after installation?
 
 A: Check the following:
-- Confirm UltiTools-API version is 6.3.0 or higher
+- Confirm UltiTools is recent enough: UltiMail 4.x needs 7.8.0 or later
 - Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
-- Check the server log for a `UltiMail has been enabled!` message
+- Check the server log for a `UltiMail enabled!` message
 - If installed via `/upm install`, a server restart is required for it to take effect
 
 ### Q: Config changes not taking effect?
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiMail/config/mail.yml`, use `/ul reload` to reload the configuration. No server restart is needed. An out-of-range number refuses module loading at startup. During `/ul reload`, the entire change to this configuration file is refused and the old running values are kept, including other settings in the same file. The file is not automatically rewritten. Correct the invalid value, then reload again. A new JAR still requires a restart.
+A: After modifying `plugins/UltiTools/pluginConfig/UltiMail/config/mail.yml`, use `/ul reload UltiMail` to reload the configuration. No server restart is needed. An out-of-range number refuses module loading at startup. During a reload, the entire change to this configuration file is refused and the old running values are kept, including other settings in the same file. The file is not automatically rewritten. Correct the invalid value, then reload again. A new JAR still requires a restart.
 
 ### Q: How to set up permissions?
 
 A: UltiMail uses the standard Bukkit permission system. You can assign permissions with any permission plugin (such as LuckPerms). For example:
 - Allow all players to use mail: `ultimail.use` and `ultimail.send` (grant explicitly to players)
 - Prevent a player from sending mail: revoke the `ultimail.send` permission
-- Allow admins to broadcast mail: grant `ultimail.admin.sendall`
+- Allow admins to broadcast mail: grant `ultimail.use` and `ultimail.admin.sendall`
 
 ### Q: Can regular players attach multiple items?
 
-A: No. Regular players using the `attach` parameter can only attach the item in their main hand. The system automatically takes it from their hand. Admins with the `ultimail.admin.multiattach` permission get a multi-item selection GUI that accepts the smaller of `max-items` and 45 stacks (default 27).
+A: No. Regular players using the `attach` parameter can only attach the stack in their main hand. The system automatically takes it from their hand. Admins with the `ultimail.admin.multiattach` permission get a multi-item selection GUI that accepts the smaller of `max-items` and 45 stacks (default 27).
 
 ### Q: What happens if I delete mail with unclaimed attachments?
 
@@ -293,33 +296,88 @@ A: The system checks for sufficient inventory space before claiming. If there is
 
 ### Q: Does the recall feature require UltiLogin?
 
-A: No. The recall feature will try to get the registered player list from UltiLogin first (if installed), but even without UltiLogin, it falls back to mail records and the server's offline player data. Real email sending does require players to have bound their email in UltiLogin.
+A: No. Recall mail goes to every player the server knows and to the receivers of existing mail, except those who are online.
 
-### Q: Does SMTP email sending require additional setup?
+### Attachments and Attached Commands
 
-A: Recall uses the server's existing JavaMail (`javax.mail`) environment and the `email` settings in `config/mail.yml`. A missing library is reported as a real-email failure in the console; in-game mail is unaffected. This upgrade does not require changing the JAR, switching provider or rotating SMTP credentials.
+The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. On MySQL, one mail can hold up to 65,535 bytes of item data, which items such as full shulker boxes can exceed; the mail is then refused and the items come back.
 
-### Upgrade, Language and Attachments
+Attachments are returned in these cases, and what does not fit in your inventory drops at your feet:
 
-This page describes UltiMail 2.0.0. `mail-expire-days` never took effect: this module has no mail expiry and keeps mail until a player deletes it. `messages.new-mail` and `messages.mail-sent` were never read either. Existing files are not stripped of those keys; startup and every module reload warn, and you may delete the unused keys.
+- You close the selector without confirming, or the module is unloaded
+- You cancel the content prompt (`cancel` in any case), take longer than 120 seconds, or quit the server
+- The mail is refused, for example because the receiver is unknown
+- Items above the limit at confirmation
 
-The join notice and sent confirmation come from `notify_new_mail` (keep `{0}`) and `mail_sent_success` (keep `{RECEIVER}`) in `lang/<language>.yml` in the same module folder. To customize, copy the official file to `lang/en-myserver.yml`, edit the copy and set `language: en-myserver` in the UltiTools main configuration. Edits in official files are restored at start or module reload, with the edited file kept as `.bak`. Do not paste the old `{COUNT}` or `{PLAYER}` placeholders across.
+**In two cases attachments are not returned**: storage cannot confirm whether the mail was stored, or a broadcast stops part-way, because some of the mail may have arrived. Do not send again. Check the server log first; it records the mail and items concerned.
 
-The six text settings for `messages.mail-received`, recall titles/content and server name follow language at startup and `/ul reload` while they remain built-in text; operator-edited values stay. Change at least one character to keep a built-in text without having it follow language. Edit them in `config/mail.yml`; editing an extracted language file does not replace these configuration values. Framework-written comments also follow language, while custom comments stay.
+Until the mail is created, these items exist only in memory and cannot be recovered after a server crash.
 
-The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. Closing without confirming, cancelling, unloading, or ending the content prompt without sending (any case of `cancel`, the 120-second timeout, quitting and similar endings) returns attachments; overflow drops at your feet. A refused send and excess items at confirmation are returned the same way. Before mail creation these items exist only in memory, not as a promise of crash recovery.
+Other plugins can attach commands to a mail, which run when it is read:
 
-Attachment claims and attached commands record their state first. A failed claim record gives nothing; a failed command record runs nothing and asks you to read again. On a GUI click the attachment is claimed first and the commands run next tick, in written order. Failed or unknown commands are logged, do not stop later commands and are not individually retried. A mail left unfinished by an older version may run its commands once more on its next read. Direct `/mail read <number>` timing is unchanged. Failed deletion reports that it was not saved; batch deletion continues and reports successful and unsaved counts separately. This is not an exactly-once guarantee across servers or crashes.
+- On a click in the inbox GUI, the attachments are claimed first and the commands then run in order
+- A command that fails or does not exist is logged, does not stop the later ones and is not retried
+- The module records "claimed" or "executed" before it hands out items or runs commands. If that record fails, nothing is given or run; the player is told and can try again
+- If the player leaves before the commands run, they run the next time the mail is read
+
+A failed deletion says that the mail was not deleted. Batch deletion continues with the rest and reports the deleted and the not deleted mail separately.
 
 ### Known Limitations and Reload
 
-The final subject word `attach` and final broadcast-content word `items` are attachment switches. Reword text that needs to end with that word. A switch without content sends nothing and shows help. Explicitly writing `messages` as `{}`, `~` or `null` keeps that empty value and uses default text; non-Chinese servers may also log two extra save warnings without overwriting values. To allow default child keys, leave nothing after the colon in `messages:` or write `mail-received` explicitly.
+The final subject word `attach` and final broadcast-content word `items` are attachment switches. Reword text that needs to end with that word. A switch without content sends nothing and shows help. If `messages` is written as `{}`, `~` or `null`, the default text is used and one warning is logged. UltiTools then no longer writes to the file, so other missing settings, such as `expiry.retention-days`, are not added either. To fix this, leave nothing after the colon in `messages:` or write `mail-received` explicitly.
 
-Run `/ul reload UltiMail` (or global `/ul reload`) to re-read configuration and language for subsequent mail. Unusable values warn; conditional-component toggles need a restart when the framework reports drift, since reload does not create or remove components. New JARs always need a restart. Recall continues using your existing mail environment; this upgrade introduces no SMTP rotation or new provider prerequisite. Do not edit `plugin.yml` inside the module JAR to configure email.
+`/ul reload UltiMail` re-reads `config/mail.yml` and your custom messages; mail sent afterwards uses the new values. After changing `language` in UltiTools, run `/ul reload` without a name. A new JAR always needs a restart.
+
+## Upgrading
+
+1. Stop the server and back up the `plugins/UltiTools/` directory, together with the database if you use MySQL
+2. Upgrade UltiTools first, then replace the UltiMail JAR and move the old one away
+3. If several servers share one database, upgrade UltiMail on all of them together, because an older version can overwrite mail changes made by the new one
+4. Start the server and remove the settings that the console reports as no longer used
+
+Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Then check the points for your current version:
+
+- **From 3.0.0 or earlier**: change `/recall` to `/mail recall` or `/callback` in scripts, menus and command blocks. Recall no longer sends real e-mail; delete the whole `email:` section from `config/mail.yml`, including any password saved there
+- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read; they now go into the `messages/` folder, see [Custom messages](#custom-messages). The old files are in `plugins/UltiTools/pluginConfig/UltiMail/lang/`, and the [key table](https://github.com/UltiKits/UltiMail/blob/master/docs/migration-6x-to-7x.md) lists the new keys. You cannot simply put the old version back afterwards; to go back, restore the backup
+- **If the configuration still contains `mail-expire-days`, `messages.new-mail` or `messages.mail-sent`**: these three never had an effect and cause a warning at every start and reload. Just delete them. Mail expiry is now `expiry.retention-days`
+
+With SQLite, the default storage, a power loss or a crash of the operating system can lose the last few records, such as a mail just sent or the note that an attachment was claimed. To write every record to disk at once, set `sqlite.synchronous: FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Changelog
 
-### v2.0.0
+This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v4.0.0 (2026-12-23)
+
+- Requires UltiTools 7.8.0 or later. Servers sharing one database must upgrade UltiMail together
+- The recall commands are now `/mail recall [message]` and `/callback`; `/recall` is left to UltiEssentials
+- Recall sends in-game mail only, and the `email.*` settings are no longer read
+- The numbers in `/mail read`, `/mail claim` and `/mail delete` refer to the list you last saw with `/mail inbox`; numbers of 1000 and above are shown as plain digits
+- Clicking a mail in the inbox GUI shows its full text in chat
+- Confirming an empty attachment selector goes on with a text-only mail; clicking outside the window no longer drops the item on the cursor
+- On MySQL, a mail with more than 65,535 bytes of item data is refused before it is sent, and the items come back
+- System mail without a sender can be deleted by its receiver
+- When storage cannot confirm that a mail was stored, an attachment claimed or a command recorded, nothing more is handed out or returned, and the server log has the details
+- If a player leaves right after clicking a mail with attached commands, the commands run the next time it is read
+- SQLite, the default storage, no longer writes every change to disk at once; `sqlite.synchronous: FULL` restores that
+- On MySQL, waiting for a reply from the database times out after 30 seconds by default, or up to about 60 seconds on an encrypted connection; the server may freeze meanwhile
+
+### v3.0.0 (2026-12-06)
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25
+- Custom texts in the old `lang/` files are no longer read; they now go into the `messages/` folder
+- Text settings you never changed are translated when shown, and the configuration file is no longer rewritten
+- A broadcast without any receiver returns the attachments
+- The attachment limit of the selector can no longer be exceeded
+- The console can no longer run `/mail` and `/sendmail`; it gets the unknown-command reply
+- Back up before upgrading; you cannot simply put the old version back afterwards
+
+### v2.1.0 (2026-11-09)
+
+- New setting `expiry.retention-days` cleans up old read mail automatically; it is off by default
+- On Minecraft below 1.21 with UltiTools older than 6.4.0, the module refuses to load and asks you to update UltiTools
+
+### v2.0.0 (2026-10-21)
 
 #### Changed
 
@@ -456,9 +514,8 @@ Run `/ul reload UltiMail` (or global `/ul reload`) to re-read configuration and 
 
 - An item placed in the attachment selector is now given back when that GUI is closed without
   clicking Confirm — the selector reached by `/sendmail <player> <subject> attach` for a sender
-  holding `ultimail.admin.multiattach`, and by `/mail sendall <content> items`. Previously the item
-  was destroyed: the module recognised the closing page by the inventory's holder, which the GUI
-  library always leaves empty, so the code that gives items back could never run. The items come
+  holding `ultimail.admin.multiattach`, and by `/mail sendall <content> items`. Previously the items
+  put into it disappeared when the page was closed. The items come
   back exactly once, and any stack the sender's inventory no longer has room for is dropped at
   their feet instead of vanishing (UltiKits/UltiMail#27).
 
@@ -507,13 +564,13 @@ Run `/ul reload UltiMail` (or global `/ul reload`) to re-read configuration and 
   until a player deleted it, whatever the value. Mail behaviour is unchanged. Removing the setting
   is not a rejection of mail expiry: a real implementation, which among other things has to decide
   what happens to a mail whose attachment was never claimed, is tracked as a feature request in
-  UltiKits/UltiMail#34. A server upgraded from an earlier version keeps the key in its `mail.yml`,
+  UltiKits/UltiMail#34 (available since 2.1.0 as `expiry.retention-days`). A server upgraded from an earlier version keeps the key in its `mail.yml`,
   because the framework never deletes a key from an operator's file; while it is there, the module
   logs one warning at startup and on every reload of this module (`/ul reload` or
   `/ul reload UltiMail`), naming the file and the key, and the key can simply be deleted
   (UltiKits/UltiMail#23).
 
-- The `messages.new-mail` and `messages.mail-sent` settings in `config/mail.yml`. Neither ever took
+- (The `lang/` steps below apply to UltiTools 6.x only; for 7.x see [Custom Language](/en/guide/essentials/language).) The `messages.new-mail` and `messages.mail-sent` settings in `config/mail.yml`. Neither ever took
   effect: nothing read them, so editing them never changed what a player saw. The unread-mail
   notification on join and the confirmation a sender gets after sending already take their text
   from this module's language file, entries `notify_new_mail` and `mail_sent_success` in
