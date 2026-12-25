@@ -2,8 +2,40 @@
     margin-right: 0;
 }
 
-::-webkit-scrollbar {
-    width: 0;
+:root {
+    /* White text on the default button colour has less than 4.5:1 contrast. */
+    --vp-button-brand-bg: var(--vp-c-brand-2);
+    --vp-button-brand-hover-bg: var(--vp-c-brand-1);
+}
+
+.dark {
+    --vp-button-brand-bg: var(--vp-c-brand-3);
+    --vp-button-brand-hover-bg: var(--vp-c-brand-3);
+}
+
+/* A wide table scrolls inside its own box. Shade the edge that has more columns behind it:
+   the shadows stay in place, and the covers in the page colour move with the content. */
+.vp-doc table {
+    --table-shadow: rgba(0, 0, 0, .28);
+    background:
+        linear-gradient(to right, var(--vp-c-bg) 50%, transparent) left / 40px 100% no-repeat local,
+        linear-gradient(to left, var(--vp-c-bg) 50%, transparent) right / 40px 100% no-repeat local,
+        linear-gradient(to right, var(--table-shadow), transparent) left / 16px 100% no-repeat scroll,
+        linear-gradient(to left, var(--table-shadow), transparent) right / 16px 100% no-repeat scroll;
+}
+
+.dark .vp-doc table {
+    --table-shadow: rgba(255, 255, 255, .3);
+}
+
+/* Solid cell colours would hide the shadows. */
+.vp-doc tr {
+    background-color: transparent;
+}
+
+.vp-doc th,
+.vp-doc tr:nth-child(2n) {
+    background-color: rgba(128, 128, 140, .09);
 }
 
 .VPNavBar.has-sidebar .content{
@@ -11,7 +43,7 @@
 }
 
 #nprogress .bar {
-    box-shadow: 0 0 12px 1px var(--vp-c-brand);
+    box-shadow: 0 0 12px 1px var(--vp-c-brand-1);
 }
 
 .slide-fade-enter-active {
@@ -40,14 +72,6 @@
     justify-content: center;
     align-items: center;
     z-index: 999;
-}
-
-.go-to-top {
-    background: var(--vp-c-bg-soft)!important;
-}
-
-.icon-top {
-    margin-top: 11px;
 }
 
 @keyframes fadeIn1 {

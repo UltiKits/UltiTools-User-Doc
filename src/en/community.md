@@ -1,3 +1,7 @@
+---
+description: Ask questions in the QQ group or on Discord, and report reproducible bugs on GitHub Issues.
+---
+
 <script setup>
 import {supportLinks} from "../../.vitepress/config/community.mts"
 </script>

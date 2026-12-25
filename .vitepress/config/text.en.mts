@@ -9,7 +9,7 @@ const textEN: DefaultTheme.Config = {
         copyright: `Copyright © 2019-${new Date().getFullYear()} UltiKits Dev Team`
     },
     editLink: {
-        pattern: 'https://github.com/UltiKits/UltiTools-User-Doc/edit/zh_CN/src/:path',
+        pattern: 'https://github.com/UltiKits/UltiTools-User-Doc/edit/master/src/:path',
     },
 }
 

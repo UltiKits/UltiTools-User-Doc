@@ -1,20 +1,19 @@
-# UltiTools 新版用户文档
+# UltiTools 用户文档
 
-这里是焕然一新的 [ultitools.doc.ultikits.com](https://ultitools.doc.ultikits.com)。
+[doc.ultikits.com](https://doc.ultikits.com) 的源文件，面向使用 UltiTools 的服主。
 
 ## 如何在本地编辑和预览该网站
 
-本项目要求：
+需要 Node.js 24（见 `.node-version`）。
 
-- Node.js 为 `v14.0.0` 或更高版本
-- pnpm 为 `v7.4.0` 或更高版本
-
-本站基于 [VitePress](https://github.com/vuejs/vitepress) 和 [@vue/theme](https://github.com/vuejs/vue-theme) 建立。网站内容以 Markdown 格式书写，位于 `src` 文件夹中。
+本站基于 [VitePress](https://vitepress.dev) 建立。网站内容以 Markdown 格式书写，中文页在 `src`，英文页在 `src/en`；站点配置和主题在 `.vitepress`。
 
 ```sh
-pnpm i
-pnpm run dev
+npm ci
+npm run dev
 ```
+
+提交前运行 `npm run build`。页面里有指向不存在页面的链接时，构建会失败。
 
 ## 如何参与贡献
 
@@ -24,3 +23,7 @@ pnpm run dev
 - 修复错别字或错误的书写格式
 - 发 issue 讨论译法或书写格式
 - 发 issue 讨论部署或协作流程上的问题
+
+## 许可
+
+本仓库以 [MIT 许可](LICENSE)发布。

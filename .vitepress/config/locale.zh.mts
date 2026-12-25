@@ -6,7 +6,7 @@ import {socialZH} from "./social.zh.mjs"
 const localeZH = {
     root: {
         title: 'UltiTools 官方文档',
-        description: 'UltiTools - 新一代 Spigot 基础插件',
+        description: 'UltiTools - 新一代 Paper 基础插件',
         label: '简体中文',
         lang: 'zh-CN',
         themeConfig: {

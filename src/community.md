@@ -1,3 +1,7 @@
+---
+description: 加入 QQ 群或 Discord 提问和讨论，到 GitHub Issues 反馈可复现的问题。
+---
+
 <script setup>
 import {supportLinks} from "../.vitepress/config/community.mts"
 </script>

@@ -8,7 +8,7 @@ const textCN: DefaultTheme.Config = {
     },
 
     editLink: {
-        pattern: 'https://github.com/UltiKits/UltiTools-User-Doc/edit/zh_CN/src/:path',
+        pattern: 'https://github.com/UltiKits/UltiTools-User-Doc/edit/master/src/:path',
         text: '在 GitHub 上编辑此页面'
     },
 
@@ -26,6 +26,14 @@ const textCN: DefaultTheme.Config = {
         text: '最后更新于',
     },
 
+    notFound: {
+        title: '页面不存在',
+        quote: '地址可能写错了，或者页面已经移走。可以用上方的搜索查找。',
+        linkLabel: '返回首页',
+        linkText: '返回首页'
+    },
+
+    skipToContentLabel: '跳到正文',
     langMenuLabel: '多语言',
     returnToTopLabel: '回到顶部',
     sidebarMenuLabel: '菜单',
