@@ -267,6 +267,8 @@ buttons:
 
 Do not put quotes around the values of `size`, `close-on-click` and `custom-model-data` either. With a value of the wrong type the menu still loads, but that setting uses its default (27 for `size`), and the console names the file, the key and the value.
 
+The `title`, `permission`, `bind-name` and `bind-lore` of a menu and the `name`, `permission` and `open-menu` of a button must each be one line of text; if in doubt, put it in quotes. For a list, an indented block or a date without quotes, the console logs a warning with the file, the key and the value, and for a button also the button. The value is still used as text, so a menu or button with such a `permission` stays closed to players. Correct the file, then run `/menu reload`.
+
 ### A command for a menu
 
 Write `open-command: shop` at the top level of the menu file and run `/menu reload`; players can then open the menu with `/shop`. `/ultimenu:shop` does the same.
@@ -309,6 +311,10 @@ When the economy fails with an error, the money may still have arrived, so check
 |---|---|
 | `/menu reload` | The menu files in `menus/` and their own commands |
 | `/ul reload UltiTools-Menu` | `config.yml` and custom messages |
+
+After `/menu reload`, a menu that a player already had open no longer runs its buttons, even if its file did not change. A click charges nothing and runs no command; the menu closes and the player sees "The menus were reloaded. Please open the menu again." Opening it again is enough.
+
+If the menus are reloaded after a click was accepted, for example by one of the button's own commands, the commands still run and the price is kept, but the button's sub-menu does not open. The player sees the same message.
 
 ### Custom messages
 
@@ -588,6 +594,15 @@ Check that the `open-menu` value matches the target menu filename. For example, 
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
+
+### v4.0.3 (2026-12-25)
+
+- After `/menu reload`, a menu that a player already had open no longer runs its buttons: a click charges nothing, closes the menu and asks the player to open it again
+- If the menus are reloaded after a click was accepted, the commands still run and the price is kept, but the sub-menu does not open, see [Two kinds of reload](#two-kinds-of-reload)
+- When a setting that takes one line of text, such as `title`, `permission`, `name` or `open-menu`, is a list, an indented block or a date without quotes, the console logs a warning; the value is still used as text, as before
+- A value in one menu file that contains itself through a YAML alias no longer stops all menus from loading. If the file cannot be read because of it, only that file is skipped, with a warning
+
+Full notes: [4.0.3 release](https://github.com/UltiKits/UltiMenu/releases/tag/v4.0.3).
 
 ### v4.0.2 (2026-12-25)
 
