@@ -29,7 +29,7 @@ There are 15 official modules. All of them need UltiTools 7.8.0 or later.
 
 To view or edit the inventory and ender chest a player carries, use `/invsee` and `/endersee` from UltiEssentials, not UltiRemoteBag.
 
-UltiBot is discontinued. It gets no more updates and is no longer offered for download. Its [old documentation](./ultibot) is kept for reference only.
+UltiBot is discontinued. It gets no more updates and is no longer offered for download. If your server still has it, see the [discontinuation notice](./ultibot).
 
 ## Installation
 

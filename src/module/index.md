@@ -29,7 +29,7 @@ UltiTools 采用模块化架构，所有功能以独立模块的形式提供。�
 
 要查看或编辑玩家身上的背包和末影箱，请用 UltiEssentials 的 `/invsee` 和 `/endersee`，不是 UltiRemoteBag。
 
-UltiBot 已停止维护，不再更新，也不再提供下载。[旧文档](./ultibot)仅供查阅。
+UltiBot 已停止维护，不再更新，也不再提供下载。服务器上还装着它的，请看[停用说明](./ultibot)。
 
 ## 安装方式
 

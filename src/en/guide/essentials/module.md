@@ -75,7 +75,8 @@ This shows all currently loaded modules and their versions. A module that you in
 ## Updating Modules
 
 ::: danger Back up before you update
-- Read the [upgrade guide](/en/guide/upgrade) and the upgrade notes of every version in between. Stop the server, back up the server files and the database, then start it again and run the update commands.
+- Read the [upgrade guide](/en/guide/upgrade) and the upgrade notes of every version in between. We recommend following its steps: stop the server, back up, and replace all JARs by hand.
+- If you update with the commands below, **[keep players out](/en/guide/upgrade#keep-players-out) the whole time, from the backup until the checks after the restart pass**.
 - **If several servers share one database, do not run `/upm update all` on one server after another.** Stop all servers, replace UltiTools and the modules on all of them, then start them one at a time. See [Servers that share a database](/en/guide/upgrade#shared-database).
 - Update UltiTools first, then the modules.
 :::
@@ -95,11 +96,11 @@ Update all modules:
 /upm update all
 ```
 
-Restart the server after updating.
+Restart the server after updating. Then do the [startup checks](/en/guide/upgrade#check) before you let players in.
 
 - If `/upm update` answers “No updates available”, the name may be wrong, as in `/upm update UltiChat`. Compare it with the list from `/upm check` and try again.
 - `/upm check` only shows what was found at this start. To check again, restart the server.
-- If the version did not change after a restart, run `/upm pending`. When a new version fails to load, UltiTools puts the previous version back and says so here.
+- If the version did not change after a restart, run `/upm pending`. When a new version fails to load, UltiTools puts the old JAR back and says so here, but **the old version only loads after one more restart**. The module does not work during this run; if it is UltiLogin, players are not asked to log in. Stop the server at once, fix the cause given in the startup log and start it again. Do not let players in until `/ul list` shows the module.
 
 ## Viewing and Cancelling Waiting Changes
 
