@@ -246,6 +246,8 @@ channels:
 - 默认频道需要该玩家没有的权限时，改用他可以使用的 `global`，否则用文件中第一个他可以使用的频道。玩家进服时也按这个规则。
 - 一个可用频道都没有的玩家，不能收发频道消息。
 
+`permission` 还决定 DiscordSRV 是否转发这个频道的聊天：设了就不转发，留空则照常转发。规则和例外见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。如果为了继续转发而去掉 `permission`，所有玩家都能加入这个频道。
+
 ### announcements.yml - 定时广播配置
 
 ```yaml
@@ -313,7 +315,15 @@ emojis:
 3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md)。
 4. 如果使用 DiscordSRV 或其他聊天转发插件，按[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)检查设置。
 
-::: warning 从 4.0.3 或更早版本升级到 4.0.4：先检查两个文件
+::: warning 使用 DiscordSRV，从 4.0.4 或更早版本升级：先检查频道设置和 DiscordSRV 版本
+- **设了 `permission` 的频道（包括出厂的 `staff`）**：聊天不再转发到 Discord。想继续转发，请去掉该频道的 `permission`，但去掉后所有玩家都能加入；否则请改用 DiscordSRV 聊天转发以外的办法。
+- **DiscordSRV 低于 1.26.0**：`channels.enabled` 为 `true` 时，所有玩家聊天都不再转发。请把 DiscordSRV 升级到 1.26.0 或更高的 1.x 版本。
+- **没有 1.x API 的 DiscordSRV（例如 DiscordSRV 2）**：频道的 `permission` 对它不起作用，所有频道的聊天仍可能被转发，只会在日志里记录一条警告。请改用 1.26.0 或更高的 1.x 版本。
+- **`channels.enabled` 为 `true`，但玩家所在的频道没有定义（例如 `channels.channels` 是空的）**：聊天不再转发。请定义该频道，或把 `channels.enabled` 设为 `false`。
+- **以前已经转发的消息**：仍留在 Discord。不应公开的，请自己到 Discord 删除。
+:::
+
+::: warning 从 4.0.3 或更早版本升级：先检查两个文件
 **`config/emojis.yml`**
 
 - 映射里没写 `&r` 时，颜色不再延续到表情后面的文字。如果你以前靠它给后面的文字上色，升级后不再有这个效果。
@@ -380,7 +390,7 @@ channels:
       cross-world: true
 ```
 
-给管理员添加权限 `ultichat.channel.staff` 后执行 `/uchat reload`，他们就可以用 `/ch staff` 切换到员工频道，在这个频道里的消息只有同频道的人能看到。
+给管理员添加权限 `ultichat.channel.staff` 后执行 `/uchat reload`，他们就可以用 `/ch staff` 切换到员工频道，在这个频道里的消息只有同频道的人能看到。使用 DiscordSRV 时，它是否转发到 Discord 见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。
 
 ### 场景三：配置定时广播
 
@@ -467,6 +477,7 @@ emojis:
 | 插件 | 用途 |
 |------|------|
 | [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 或更高版本 | 在聊天格式、频道格式和进退服、欢迎文字中使用 `%xxx%` 变量 |
+| [DiscordSRV](https://github.com/DiscordSRV/DiscordSRV/releases) 1.26.0 或更高的 1.x 版本 | 把玩家聊天转发到 Discord，见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用) |
 
 各处能用的变量：
 
@@ -490,13 +501,46 @@ emojis:
 
 ## 与 DiscordSRV 等转发插件一起使用
 
-使用 DiscordSRV 时，请在它的配置文件中设置以下选项，然后重启服务器：
+使用 DiscordSRV 时：
 
-```yaml
-UseModernPaperChatEvent: true
-```
+1. 安装 1.26.0 或更高的 1.x 版本。
+2. 在它的配置文件中设置以下选项，让它不转发被防刷屏拦截的消息：
+
+   ```yaml
+   UseModernPaperChatEvent: true
+   ```
+
+3. 重启服务器。
 
 UltiChat 只处理 Paper 的新版聊天事件。转发插件如果只监听旧版聊天事件，就会在 UltiChat 检查之前读到消息，被防刷屏拦截的消息也可能转发出去。不支持新版聊天事件的转发插件与 UltiChat 不兼容。
+
+### 哪些频道会转发
+
+DiscordSRV 是否转发玩家聊天，由 `config/channels.yml` 里的频道设置控制，UltiChat 这边不需要另外设置。DiscordSRV 自己的 `DiscordChatChannelMinecraftToDiscord` 选项和玩家的 `discordsrv.chat` 权限也决定是否转发。`UseModernPaperChatEvent` 设为 `true` 或 `false`，下面的规则都有效。
+
+| 情况 | 是否转发到 Discord |
+|------|------|
+| 频道没有 `permission` 或留空，例如出厂的 `global`、`local` | 照常转发 |
+| 频道设了 `permission`，例如出厂的 `staff` | 不转发，不论谁发言 |
+| `channels.enabled: false` | 全部照常转发 |
+| `channels.enabled: true`，但频道没有定义，或无法确定消息属于哪个频道 | 不转发 |
+
+- 想继续转发设了 `permission` 的频道，请去掉它的 `permission`。去掉后所有玩家都能加入这个频道。
+- 玩家离开不转发的频道后约 1 秒内，在其他频道的发言也不转发；这期间每发一条，就从那一条起重新计算。游戏内的聊天不受影响。
+- 以玩家发言时所在的频道为准。已知限制：说完话在同一瞬间切换频道时，服务器可能先处理切换，这条消息就按新频道算，游戏内显示和转发都以新频道为准。
+
+DiscordSRV 的版本不合适时，日志里会有一条警告：
+
+- 低于 1.26.0：`channels.enabled` 为 `true` 时，不转发任何玩家聊天。
+- 没有 1.x API（例如 DiscordSRV 2）：频道的 `permission` 对它不起作用，所有频道的聊天仍可能被转发。
+
+### 不受频道设置控制的转发
+
+频道的 `permission` 只控制 DiscordSRV 转发的玩家聊天。以下几项不受它控制，请自行检查设置：
+
+- 其他转发插件。
+- DiscordSRV 的控制台频道：它同步服务器日志，日志里有所有频道的聊天。请只对可以阅读全部频道的人开放。
+- DiscordSRV 的 `alerts.yml` 里由聊天事件触发的提醒：它直接读取聊天，不看频道。DiscordSRV 默认没有启用这样的提醒。
 
 ## 常见问题
 
@@ -553,6 +597,18 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiChat/releases)。
+
+### v4.0.5 (2026-12-25)
+
+使用 DiscordSRV 的服务器，升级前请先看[从旧版本升级](#从旧版本升级)里的检查项。
+
+- 频道的 `permission` 对 DiscordSRV 也生效：设了 `permission` 的频道，聊天不再转发到 Discord。没有 `permission` 的频道照常转发，`channels.enabled` 为 `false` 时全部照常转发。
+- `channels.enabled` 为 `true` 时，频道没有定义或无法确定的消息不转发。
+- 玩家离开不转发的频道后约 1 秒内，在其他频道的发言也不转发。
+- DiscordSRV 需要 1.26.0 或更高的 1.x 版本。版本更低且 `channels.enabled` 为 `true` 时，不转发任何玩家聊天。
+- 其他转发插件、DiscordSRV 的控制台频道和 `alerts.yml` 里的聊天提醒不受频道设置控制，见[不受频道设置控制的转发](#不受频道设置控制的转发)。
+
+完整说明见 [4.0.5 发布页](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.5)。
 
 ### v4.0.4 (2026-12-25)
 
