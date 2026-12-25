@@ -1,49 +1,79 @@
 # UltiBackup - 背包备份
 
-UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供完整的玩家背包备份与恢复功能。它可以自动在玩家死亡、退出或按固定间隔时创建背包快照，包括主背包、装备栏（Armor）、副手、末影箱（Ender Chest）和经验值。每个备份都带有 SHA-256 校验和（Checksum），确保数据完整性。恢复时如果校验不通过，会弹出确认页面让你选择是否强制恢复。所有操作都可以通过 GUI 界面或命令完成，支持分页浏览、预览备份内容、管理员查看和操作其他玩家的备份。
+UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供玩家背包的备份与恢复。它可以在玩家死亡、退出或按固定间隔时自动创建背包快照，内容包括主背包、护甲、副手、末影箱和经验值。每个备份都带有 SHA-256 校验和，恢复前会先核对；校验不通过时会弹出确认页面，由你决定是否强制恢复。大部分操作既可以在菜单里完成，也可以用命令完成；管理员还可以查看和恢复其他玩家的备份。
 
 ## 安装
 
-有两种安装方式：
+需要 UltiTools 7.8.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
 
 **方式一：通过 UltiTools 插件管理器安装**
 
-在服务器控制台或游戏内输入：
+在服务器控制台或游戏内输入，然后重启服务器：
 
 ```
 /upm install UltiBackup
 ```
 
+`/upm` 会选择与当前 UltiTools 兼容的版本，重启后才生效。
+
 **方式二：手动安装**
 
-1. 先安装 UltiTools-API 6.3.0 或更高版本，再下载 `UltiBackup-2.0.0.jar`
-2. 将 JAR 文件放入 `plugins/UltiTools/plugins/` 目录
+1. 先把 UltiTools 更新到[最新版](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
+2. 从 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`。
 
+## 升级
+
+::: warning 多台服务器共用一个数据库时，必须一起升级
+先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
+:::
+
+1. 停止服务器。
+2. 把下面三样一起备份：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
+3. 先更新 UltiTools，再替换 UltiBackup 的 JAR 文件。
+4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
+
+从 6.x 升级时还要注意：
+
+- 在 6.x 上改过的 `lang/` 文件不再读取。请把改过的文字搬到 `plugins/UltiTools/pluginConfig/UltiBackup/messages/zh.yml`，写法见[自定义语言](/guide/essentials/language)，新旧键名对照见[迁移表](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md)。
+- 物品在 7.x 上保存之后，6.x 的服务器无法读取。
+
+如果多台服务器启动时，其中一台拒绝加载 UltiBackup，重启那一台即可，数据不受影响。
+
+**换回 3.0.0**：多台服务器共用数据库时，请停掉全部服务器，还原升级前的备份，再一起换回。只换 JAR 的话，3.0.0 会列出并清理其他服务器的备份。
+
 ## 快速开始
 
-安装后不需要任何额外配置就能直接使用。默认配置已经开启了自动备份功能：
+自动备份默认已经开启，但**只为拥有 `ultibackup.auto` 权限的玩家创建**。这个权限默认只有 OP 拥有，所以安装后先给普通玩家授权。以 LuckPerms 为例：
 
-1. 玩家死亡时自动备份
-2. 玩家退出时自动备份
-3. 每 30 分钟自动备份一次所有在线玩家
+```text
+/lp group default permission set ultibackup.auto true
+```
 
-玩家只需要输入 `/backup` 就能打开 GUI 管理界面，查看自己的所有备份。
+授权后，这些玩家会在以下时机自动备份：
 
-试一试：
+1. 玩家死亡时
+2. 玩家退出时
+3. 每 30 分钟一次（只备份在线玩家）
+
+普通玩家只需要这一个权限。查看和恢复备份由管理人员操作，见[权限](#权限)。
+
+用管理员账号试一试：
 
 ```
 /backup create     # 手动创建一个备份
 /backup list       # 查看最近的备份列表
-/backup            # 打开 GUI 管理界面
+/backup            # 打开备份菜单
 ```
 
-在 GUI 界面中：
-- 左键点击某个备份可以恢复
-- Shift+左键可以预览备份内容（不会恢复）
-- 右键点击可以删除备份
+在菜单中：
+- 左键点击某个备份会**立即恢复**，没有确认步骤，恢复前请先看[恢复与删除前要知道的事](#恢复与删除前要知道的事)
+- Shift+左键预览备份内容（不会恢复）
+- 右键点击会**立即删除**备份，没有确认步骤
+- 点击底部的绿宝石「创建新备份」，可以立即创建一个备份
+- 备份较多时，点击底部两侧的「上一页」「下一页」翻页
 
 ## 命令
 
@@ -51,50 +81,53 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 命令别名：`/backup`、`/invbackup`、`/bk`
 
-### 玩家命令
+### 基础命令
 
 | 命令 | 说明 | 示例 | 权限 | 冷却 |
 |------|------|------|------|------|
-| `/backup` | 打开备份管理 GUI | `/backup` | `ultibackup.use` | 无 |
+| `/backup` | 打开备份菜单 | `/backup` | `ultibackup.use` | 无 |
 | `/backup list` | 列出最近 5 个备份 | `/backup list` | `ultibackup.use` | 无 |
-| `/backup create` | 手动创建一个备份 | `/backup create` | `ultibackup.create` | 30 秒 |
+| `/backup create` | 手动创建一个备份 | `/backup create` | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
 | `/backup restore <编号>` | 恢复指定编号的备份 | `/backup restore 1` | `ultibackup.use` | 30 秒 |
-| `/backup restore <编号> force` | 强制恢复（跳过校验和验证） | `/backup restore 2 force` | `ultibackup.use` | 30 秒 |
+| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `/backup restore 2 force` | `ultibackup.use` | 30 秒 |
 | `/backup help` | 显示帮助信息 | `/backup help` | `ultibackup.use` | 无 |
+
+编号 1 是最新的备份。每多一个新备份，原来的编号就往后移一位，所以恢复之前请先执行一次 `/backup list`。
 
 ### 管理员命令
 
 | 命令 | 说明 | 示例 | 权限 | 冷却 |
 |------|------|------|------|------|
-| `/backup saveall` | 备份所有在线玩家 | `/backup saveall` | `ultibackup.admin` | 60 秒 |
-| `/backup admin <玩家>` | 打开指定玩家的备份 GUI | `/backup admin Steve` | `ultibackup.admin` | 无 |
-| `/backup admin create <玩家>` | 为指定玩家创建备份 | `/backup admin create Steve` | `ultibackup.admin` | 30 秒 |
+| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | `/backup saveall` | `ultibackup.use` 和 `ultibackup.admin` | 60 秒 |
+| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | `/backup admin Steve` | `ultibackup.use` 和 `ultibackup.admin` | 无 |
+| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | `/backup admin create Steve` | `ultibackup.use` 和 `ultibackup.admin` | 30 秒 |
+
+玩家离线时，管理员仍可以打开他的备份菜单，查看、预览和删除备份；创建和恢复都要等玩家上线。
 
 ## 权限
 
-### 玩家权限
+所有权限默认都只有 OP 拥有。推荐这样分配：
 
-这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultibackup.use`、`ultibackup.create`、`ultibackup.delete`、`ultibackup.auto`。例如用 LuckPerms 给默认玩家组授权：
+- **普通玩家**：只给 `ultibackup.auto`，让他们享受自动备份。
+- **管理人员**：给 `ultibackup.use` 和 `ultibackup.admin`，由他们负责恢复。两个都要给，只有 `ultibackup.admin` 时用不了任何 `/backup` 命令。
+
+以 LuckPerms 为例，假设管理人员所在的组叫 `admin`：
 
 ```text
-/lp group default permission set ultibackup.use true
-/lp group default permission set ultibackup.create true
-/lp group default permission set ultibackup.delete true
 /lp group default permission set ultibackup.auto true
+/lp group admin permission set ultibackup.auto true
+/lp group admin permission set ultibackup.use true
+/lp group admin permission set ultibackup.create true
+/lp group admin permission set ultibackup.admin true
 ```
 
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultibackup.use` | 使用备份基础功能（打开 GUI、查看列表、恢复备份） | OP（需显式授权普通玩家） |
-| `ultibackup.create` | 创建手动备份 | OP（需显式授权普通玩家） |
-| `ultibackup.delete` | 删除备份（在 GUI 中右键点击） | OP（需显式授权普通玩家） |
-| `ultibackup.auto` | 享受自动备份（死亡/退出/定时） | OP（需显式授权普通玩家） |
-
-### 管理员权限
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultibackup.admin` | 管理员权限（查看/创建他人备份、批量备份） | OP |
+| 权限节点 | 说明 | 默认 | 建议授予 |
+|----------|------|------|------|
+| `ultibackup.auto` | 享受自动备份（死亡、退出、定时），也决定 `/backup saveall` 是否包含该玩家 | OP | 所有玩家 |
+| `ultibackup.use` | 使用 `/backup` 的全部命令都需要它；可以打开菜单、查看列表、恢复自己的备份 | OP | 管理人员 |
+| `ultibackup.create` | 使用 `/backup create`。只限制命令，菜单里的「创建新备份」按钮不检查它 | OP | 管理人员 |
+| `ultibackup.delete` | 在菜单中右键删除备份。拥有 `ultibackup.admin` 时不需要它 | OP | 管理人员 |
+| `ultibackup.admin` | 查看、恢复、创建、删除他人的备份，以及批量备份 | OP | 管理人员 |
 
 ## 配置
 
@@ -103,8 +136,8 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 ```yaml
 # 自动备份设置
 auto_backup:
-  enabled: true        # 是否启用自动备份
-  interval_seconds: 1800  # 自动备份间隔（秒，1-107374182）；首次备份也等待此间隔
+  enabled: true        # 是否启用定时备份
+  interval_seconds: 1800  # 定时备份间隔（秒，1-107374182）；首次备份也等待此间隔
   interval: 30            # 旧分钟键，已弃用，不再控制间隔；仍需在 1-1440 内
   on_death: true       # 玩家死亡时自动备份
   on_quit: true        # 玩家退出时自动备份
@@ -114,12 +147,16 @@ auto_backup:
 max_backups_per_player: 10
 
 # 备份内容设置
-backup_armor: true       # 是否备份装备栏（头盔、胸甲、护腿、靴子、副手）
+backup_armor: true       # 是否备份护甲（头盔、胸甲、护腿、靴子）和副手
 backup_enderchest: true  # 是否备份末影箱
 backup_exp: true         # 是否备份经验等级和经验进度
 ```
 
-升级旧配置时，只在现有文件中设置 `auto_backup.interval_seconds`，不要用上面的整份示例覆盖自己的文件。旧的 `interval` 不会自动换算；非默认值会在加载与重载时警告，且它仍按 1-1440 校验，越界会拒绝加载或使模块重载失败。新秒数在 `/ul reload` 后生效，首个定时备份在启动后一个间隔执行；秒数越界时启动拒绝加载，重载保留运行间隔并报告部分完成。
+升级旧配置时，只在现有文件中设置 `auto_backup.interval_seconds`，不要用上面的整份示例覆盖自己的文件。
+
+- 修改 `interval_seconds` 后执行 `/ul reload` 生效。启动后的第一次定时备份，要等一个完整的间隔。
+- `interval_seconds` 超出范围时，启动会拒绝加载本模块；如果是在重载时改错，则保留原来的间隔，并报告部分完成。不确定该填多少时，删掉这一行再重启，模块会补回默认值 1800。
+- 旧的 `interval` 不会自动换算。它不是 30 时，加载和重载会给出警告；超出 1-1440 时，模块会拒绝加载，或重载失败。同样可以删掉这一行再重启，模块会补回 30。
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
@@ -130,44 +167,67 @@ backup_exp: true         # 是否备份经验等级和经验进度
 | `max_backups_per_player` | 整数 | `10` | 保留数量，1-1000 |
 | `backup_armor` / `backup_enderchest` / `backup_exp` | 布尔 | `true` | 护甲与副手 / 末影箱 / 经验 |
 
+::: tip 建议调高保留数量
+死亡、退出、定时、手动和管理员备份共用同一个上限。按默认的 10 个和 30 分钟间隔，玩家在线约 5 小时后，一份死亡备份就会被新的定时备份挤掉。想保留一整天，可以把 `max_backups_per_player` 设为 `50` 或更高。
+:::
+
 ## 使用教程
 
 ### 恢复与删除前要知道的事
 
-`force` 只跳过校验和，不跳过数据解析；损坏或无法读取的物品部分会拒绝恢复，保持背包原样。`backup_armor: false` 或备份本身未保存护甲时，不会覆盖当前护甲与副手；未保存经验的新备份也不会覆盖当前经验，预览显示未备份。旧备份仍恢复它实际保存的经验。删除先删数据库记录再删文件；若控制台报告文件删除失败，应检查该文件而不是以为记录还在。新备份已保存但旧备份清理失败时，新备份仍有效，错误会写入日志。
+::: warning 恢复是替换，不是合并
+恢复会用备份里的内容**替换**玩家现在的背包、护甲、副手、末影箱和经验。备份之后得到的物品，包括之后放进末影箱的物品，都会消失。没有确认步骤，也不会自动保留恢复前的内容。
 
-### 场景一：死亡后恢复背包
+恢复之前，请先给这名玩家做一份新的备份：自己用 `/backup create`，管理员对其他玩家用 `/backup admin create <玩家>`。
+:::
 
-小明在探险时不幸掉入岩浆，物品全部消失。幸好 UltiBackup 在死亡时自动创建了备份。
+以下情况不会被替换：
 
-1. 小明复活后输入 `/backup` 打开 GUI
-2. 在 GUI 中找到标记为「死亡备份」的最新备份
-3. 左键点击该备份，物品就恢复到死亡前的状态了
+- `backup_armor: false`，或备份里没有保存护甲时，现在的护甲与副手保持不变。
+- `backup_enderchest: false`，或备份里没有保存末影箱时，现在的末影箱保持不变。如果备份时末影箱是空的，恢复会清空现在的末影箱。
+- `backup_exp: false`，或备份里没有保存经验时，现在的经验保持不变，预览中等级显示为未备份。
 
-如果想先看看备份里有什么，可以 Shift+左键点击进入预览模式，预览界面有三个标签页：背包、护甲、末影箱。
+如果备份里有物品损坏、无法读取，恢复会被拒绝，背包保持原样；强制恢复也一样。
+
+删除时先删数据库记录，再删文件。如果控制台报告文件删除失败，说明记录已经删除，只剩那个文件需要处理。
+
+### 场景一：玩家死亡后恢复背包
+
+小明在探险时不幸掉入岩浆，物品全部消失。UltiBackup 在他死亡时自动创建了备份，由管理员帮他恢复：
+
+1. 确认小明已经复活并且在线
+2. 执行 `/backup admin create 小明`，先保存他现在的物品
+3. 执行 `/backup admin 小明`，找到原因为「死亡备份」的备份
+4. Shift+左键预览，确认内容无误
+5. 关闭预览，重新打开菜单，左键点击该备份恢复
+
+预览界面有三个标签页：背包、护甲、末影箱。副手物品在护甲页的最后一格。
 
 ### 场景二：管理员帮玩家恢复物品
 
-玩家小红反馈物品丢失，管理员需要帮她恢复。
+玩家小红反馈物品丢失，管理员需要帮她恢复到较早的时间点。
 
-1. 管理员输入 `/backup admin 小红` 打开小红的备份 GUI
-2. 浏览小红的备份列表，找到合适的时间点
-3. Shift+左键预览确认内容无误
-4. 左键点击恢复
+1. 请小红保持在线。她离线时，恢复和创建备份都会提示玩家不在线
+2. 输入 `/backup admin create 小红`，保存她现在的物品
+3. 输入 `/backup admin 小红`，打开她的备份菜单
+4. 浏览备份列表，找到合适的时间点
+5. Shift+左键预览确认内容无误
+6. 回到菜单，左键点击恢复
 
-注意：恢复操作会通知目标玩家「管理员 XXX 已恢复你的背包备份」。
+小红会看到提示「管理员 XXX 已恢复你的背包备份」。那个时间点之后她得到的物品会被替换掉，需要时可以再用第 2 步的备份换回来。
 
 ### 场景三：校验和验证失败
 
-恢复时如果看到红色警告「备份文件校验失败」，说明备份文件可能被手动修改过或损坏。
+恢复时如果看到红色警告「备份文件校验失败」，说明备份文件被修改过、已损坏，或者文件已经不在了。
 
-- 你可以使用命令 `/backup restore <编号> force` 强制恢复
-- 或者在 GUI 中操作时，系统会弹出一个确认页面，提示风险并让你选择是否继续
+- 在菜单中恢复时，会自动弹出确认页面，提示风险并让你选择是否继续
+- 用命令恢复时，执行 `/backup restore <编号> force`，会打开同样的确认页面，点击确认后才恢复
 - 强制恢复可能导致物品数据异常，请谨慎操作
+- 文件不在了，或内容已经无法读取时，强制恢复也会失败，背包不会改变。请从服务器备份中找回这个文件
 
 ### 场景四：批量备份所有在线玩家
 
-服务器即将进行大版本更新，管理员想先备份所有人的背包：
+服务器即将维护，管理员想先备份所有人的背包：
 
 ```
 /backup saveall
@@ -177,7 +237,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 
 ### 场景五：查看备份列表（命令方式）
 
-如果不想打开 GUI，可以用命令快速查看：
+如果不想打开菜单，可以用命令快速查看：
 
 ```
 /backup list
@@ -189,23 +249,51 @@ backup_exp: true         # 是否备份经验等级和经验进度
 1. 2026-02-13 14:30:22 手动备份
 2. 2026-02-13 14:00:00 自动备份
 3. 2026-02-13 13:45:10 死亡备份
+4. 2026-02-13 13:30:00 自动备份
+5. 2026-02-13 13:00:00 自动备份
 ... 还有 2 个备份
 ```
 
-然后用 `/backup restore 3` 恢复第 3 个备份。
+然后用 `/backup restore 3` 恢复第 3 个备份。列表只显示最近 5 个，更早的备份请在菜单中查看。
 
 ## 备份存储说明
 
-UltiBackup 采用冷热数据分离的存储方式：
+UltiBackup 把备份分成两部分保存：
 
-- **元数据**（备份时间、原因、位置、校验和等）存储在数据库中，由 UltiTools-API 的存储后端决定（SQLite/MySQL/JSON）
-- **备份内容**（物品数据）存储为 YAML 文件，路径为 `plugins/UltiTools/backups/{玩家UUID}_{时间戳}.yml`
+- **元数据**（备份时间、原因、位置、校验和等）存储在数据库中，由 UltiTools 的存储设置决定（SQLite/MySQL/JSON）
+- **备份内容**（物品数据）存储为 YAML 文件，路径为 `plugins/UltiTools/backups/{玩家UUID}_{时间戳}.yml`。两个备份重名时，后一个的文件名会加上 `-1`、`-2` 这样的后缀
+
+另外，`plugins/UltiTools/backup-server-id` 记录这台服务器的标识，由模块自动生成。每个备份都标有创建它的服务器，模块只列出标识相同的备份。
+
+### 备份与迁移
+
+制作整机备份、迁移或还原服务器时，下面三样必须**一起**保存、**一起**还原：
+
+1. 数据库
+2. `plugins/UltiTools/backups/` 目录
+3. `plugins/UltiTools/backup-server-id` 文件
+
+请先停服再复制，还原时在第一次启动之前就把三样都放好。
+
+如果少了 `backup-server-id`，模块会生成新的标识，旧备份就不再列出，但数据并没有丢。修复方法：
+
+1. 停止服务器
+2. 把原来的 `backup-server-id` 文件放回去；找不到文件时，在数据库 `backup_metadata` 表的 `server_id` 列中查出原来的值，写入 `plugins/UltiTools/backup-server-id`
+3. 启动服务器，用 `/backup list` 确认
 
 ::: warning
-UltiBackup 只通过 MySQL 共享备份元数据，物品数据仍保存在本地 YAML 文件中。各子服使用独立的插件数据目录时，无法恢复其他子服的备份，保留数量限制也可能清理其他子服的元数据，而对应的 YAML 文件仍留在原子服上。制作恢复副本时，请同时保留元数据和对应的 YAML 文件。
+不要把 `backup-server-id` 复制到另一台服务器。用一台服务器的目录复制出新的子服时，请在新子服第一次启动前删除其中的这个文件。
 :::
 
-每个备份文件的开头有一个 SHA-256 校验和，用来验证文件是否被篡改。备份文件头部会有如下警告：
+### 多台服务器共用 MySQL
+
+::: warning
+多台服务器共用 MySQL 时，每台服务器只列出、恢复、删除和清理自己创建的备份，互不影响。物品内容保存在各自的 `backups/` 目录里，因此不能在一台服务器上恢复另一台服务器的备份。每台服务器都要按上面的方法单独保存自己的 `backups/` 目录和 `backup-server-id`。
+:::
+
+### 备份文件格式
+
+每个备份文件的开头都有一段警告和一个 SHA-256 校验和，用来验证文件是否被修改过：
 
 ```
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -213,61 +301,98 @@ UltiBackup 只通过 MySQL 共享备份元数据，物品数据仍保存在本�
 # Any modification will cause checksum verification failure
 # 任何修改都会导致校验和验证失败，备份将无法恢复
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# Checksum: <64 位校验和>
 ```
 
-备份原因类型：
+### 备份原因
 
 | 原因 | 触发方式 |
 |------|----------|
-| MANUAL | 玩家手动执行 `/backup create` |
+| MANUAL | 执行 `/backup create`，或点击菜单中的「创建新备份」 |
 | AUTO | 定时自动备份（默认每 30 分钟） |
 | DEATH | 玩家死亡时自动触发 |
 | QUIT | 玩家退出服务器时自动触发 |
-| ADMIN | 管理员通过 `/backup admin create` 触发 |
+| ADMIN | 管理员执行 `/backup admin create` 或 `/backup saveall` |
 
 ## 常见问题
 
 **Q: 安装后不生效怎么办？**
 
 A: 检查以下几点：
-1. 确保 UltiTools-API 版本是 6.3.0 或更高
+1. 确保 UltiTools 版本是 7.8.0 或更高，服务端是 Paper 26.3 build 258，Java 版本是 25
 2. 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录，不是 `plugins/` 根目录
 3. 安装后需要重启服务器，`/ul reload` 只能重载配置，不能加载新的模块 JAR
 4. 查看服务器控制台是否有报错信息
 
+**Q: 为什么玩家没有自动备份？**
+
+A: 玩家没有 `ultibackup.auto` 权限时，死亡、退出和定时都不会备份，也不会有提示。请按[快速开始](#快速开始)授权。OP 默认拥有这个权限，所以用 OP 账号测试时看不出问题。
+
 **Q: 改了配置文件没效果？**
 
-A: 修改 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml` 后，执行 `/ul reload` 重载配置即可。注意不要修改 YAML 的缩进格式。
+A: 修改 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml` 后，执行 `/ul reload` 重载配置即可。注意不要破坏 YAML 的缩进格式。
 
 **Q: 权限怎么设置？**
 
-A: UltiBackup 的权限节点都以 `ultibackup.` 开头。推荐使用 LuckPerms 等权限插件来管理。基础权限 `ultibackup.use`、`ultibackup.create`、`ultibackup.delete`、`ultibackup.auto` 默认仅 OP 拥有，普通玩家需显式授权，管理员权限 `ultibackup.admin` 默认只有 OP 才有。
-
-示例（LuckPerms）：
-```
-/lp group default permission set ultibackup.use true
-/lp group admin permission set ultibackup.admin true
-```
+A: 普通玩家只给 `ultibackup.auto`；管理人员同时给 `ultibackup.use` 和 `ultibackup.admin`。完整示例见[权限](#权限)。
 
 **Q: 备份文件存在哪里？怎么手动备份数据？**
 
-A: 备份文件（YAML 格式）存储在 `plugins/UltiTools/backups/` 目录。元数据在数据库中。如果要手动备份整个系统，你需要同时备份 `backups/` 目录和存储后端中的对应元数据。
+A: 备份内容在 `plugins/UltiTools/backups/` 目录，元数据在数据库中，服务器标识在 `plugins/UltiTools/backup-server-id`。三样要一起保存、一起还原，步骤见[备份与迁移](#备份与迁移)。
+
+**Q: 迁移服务器后，旧备份不见了？**
+
+A: 多半是没有把 `backup-server-id` 一起搬过来。数据还在，按[备份与迁移](#备份与迁移)中的方法放回标识即可。
 
 **Q: 自动备份会影响服务器性能吗？**
 
-A: `/backup create`、`/backup saveall` 和 `/backup admin create <玩家>` 在命令执行时于主线程读取物品与经验，再在后台写文件和数据库；并非整个命令异步。死亡、退出和定时备份仍同步执行，备份量大或磁盘较慢时应观察服务器耗时，不能保证完全没有影响。
+A: 备份时只在主线程读取玩家的物品与经验，文件和数据库都在后台写入，死亡、退出和定时备份也是如此。如果磁盘或数据库很慢，到了下一次定时备份上一轮还没写完，会跳过这一轮，并在控制台记录警告。停服时会等待排队中的备份写完。
 
 **Q: 为什么有些备份恢复时提示校验失败？**
 
-A: 备份文件（`backups/` 目录下的 YAML 文件）被手动编辑或损坏了。每个备份文件头部都有 SHA-256 校验和，任何修改都会导致校验不通过。如果你确认内容没问题，可以使用 `force` 参数或在 GUI 确认页面中选择强制恢复。
+A: 备份文件（`backups/` 目录下的 YAML 文件）被手动编辑、已损坏或已被删除。如果文件还在，并且你确认内容没问题，可以在确认页面中选择强制恢复。如果文件不在了，强制恢复也没有用，请从服务器备份中找回它。
 
 **Q: 达到备份上限后会怎样？**
 
-A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（默认 10），系统会自动删除最旧的备份。清理时先删除元数据，再尝试删除本地的 YAML 文件。
+A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（默认 10），系统会自动删除最旧的备份，不区分备份原因，死亡备份也会被挤掉。需要保留更久时，请调高这个值。
 
 ## 更新日志
 
-### v2.0.0
+完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
+
+### v4.0.0 (2026-12-23)
+
+升级步骤见[升级](#升级)。
+
+#### 变更
+
+- 需要 UltiTools 7.8.0 或更高版本。
+- 共用数据库的服务器现在只列出、恢复、删除和清理自己的备份。模块会新建 `plugins/UltiTools/backup-server-id`，请随数据库和 `backups/` 目录一起保存。升级前创建的备份，只在仍保有完好文件的那台服务器上列出。
+- 所有备份都改为在后台写入，不再卡住服务器。上一轮定时备份还没写完时，跳过下一轮并记录警告；停服时会等待排队中的备份写完。
+- 使用 UltiTools 7.8.0 的新存储默认值：SQLite 在断电或系统崩溃时，可能丢失最近几次写入，最近的备份可能不再列出；要避免这一点，请在 `plugins/UltiTools/config.yml` 中把 `sqlite.synchronous` 设为 `FULL` 并重启。MySQL 语句 30 秒没有响应会报错。
+
+#### 修复
+
+- 恢复末影箱为空的备份时，现在会清空末影箱；此前，之后放进去的物品会留在里面。
+- 恢复时使用的就是通过校验的那份内容，即使文件在此期间被替换。
+- `/backup restore <编号> force` 只在校验失败时才警告备份损坏，结果提示和控制台会写明校验是否通过。
+- 保存备份时数据库连接中断，现在会保留备份文件，并在控制台写明文件位置。这次备份仍会提示失败。
+
+### v3.0.0 (2026-12-06)
+
+#### 变更
+
+- 需要 UltiTools 7.1.0 或更高版本、Paper 26.3 和 Java 25。升级前请备份 `backups/` 目录和数据库，6.x 无法恢复在新服务端上保存的物品。
+- 自定义文字改为写在 `messages/` 目录，旧的 `lang/` 文件不再读取。
+- 备份菜单打开时，可以整理自己的背包，但不能拿走菜单中的图标和预览物品。
+- 在控制台执行 `/backup` 时，现在提示命令不存在。
+
+#### 修复
+
+- 同一玩家在同一毫秒创建两份备份时，后一份不再覆盖前一份。
+- 强制恢复在点击确认时，会重新检查目标玩家是否在线。玩家已经离开时提示不在线，不再误报恢复成功。
+
+### v2.0.0 (2026-10-21)
 
 #### 变更
 
@@ -280,7 +405,7 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
   仍在模块启动后一个间隔时执行。旧的分钟键 `auto_backup.interval` 不再生效，也从不被改写或换算，因为把 `30` 当作秒读取
   将意味着每 30 秒备份一次。若它不是默认值 30，模块会在加载时以及每次 `/ul reload` 后按服务器语言警告一次，并指出
   `auto_backup.interval_seconds`。旧键仍按 1-1440 校验，超出范围的值仍会使模块被拒绝加载（见 README 的已知限制）。
-  服务器已有的配置文件会在首次启动时加入带默认值的新键，其中已有的内容不会改变。
+  服务器已有的配置文件会在首次启动时加入带默认值的新键。已有的配置值不变，但 `auto_backup.interval` 上方的旧默认注释会换成弃用说明。
 
 - 本版本需要 UltiTools 6.3.0 或更高版本，并在 `plugin.yml` 中声明 `api-version: 630`（已发布的 1.0.0 声明的是 `620`）。上述配置绑定调度
   只在 UltiTools 6.3.0 及以上存在：更早的框架会忽略它，只在加载时执行一次自动备份而不是按间隔执行，因此现在更早的框架会
@@ -303,7 +428,7 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
   （UltiKits/UltiBackup#27）。
 
 - `config/backup.yml` 中的自动备份间隔现在会生效。此前无论文件写多少，自动备份都每 30 分钟执行一次：没有任何代码读取
-  `auto_backup.interval`。间隔现在由 `auto_backup.interval_seconds` 设置（见上方"Changed"），第一次自动备份在模块启动后
+  `auto_backup.interval`。间隔现在由 `auto_backup.interval_seconds` 设置（见上方「变更」），第一次自动备份在模块启动后
   一个间隔时执行；此前模块启动时就会立即执行一次（UltiKits/UltiBackup#24）。
 
 - `/backup create`、`/backup saveall` 与 `/backup admin create <玩家>` 现在在命令执行时于服务器主线程读取玩家的背包、护甲、副手、
@@ -343,12 +468,12 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
   因此语言文件没有变化。UltiTools 6.3.0 会为每个模块输出一行重载日志（`Module 'UltiBackup' reloaded.`）（UltiKits/UltiBackup#14）。
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 初始版本发布。
 
 新增：
-- 新增：完整的背包备份功能，支持主背包、装备栏、副手、末影箱、经验值
+- 新增：完整的背包备份功能，支持主背包、护甲、副手、末影箱、经验值
 - 新增：自动备份功能（定时备份、死亡备份、退出备份）
 - 新增：GUI 管理界面，支持分页浏览、恢复、删除
 - 新增：备份预览功能，三个标签页（背包/护甲/末影箱）只读查看

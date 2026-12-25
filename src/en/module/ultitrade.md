@@ -1,111 +1,213 @@
 # UltiTrade - Player Trading System
 
-A secure player-to-player trading module supporting items, money, and experience exchange with dual confirmation, BossBar countdown, trade logging, player blacklists, and PlaceholderAPI integration.
+A player-to-player trading module for items, money and experience, with dual confirmation, BossBar countdown, trade logging, player blacklists and PlaceholderAPI integration.
 
 ## Feature Overview
 
-UltiTrade provides a complete player-to-player trading system for Minecraft servers. Two players initiate a trade via command or Shift+right-clicking each other. The recipient sees clickable [Accept]/[Deny] buttons in chat along with a BossBar countdown at the top of the screen. Once accepted, both players open a 54-slot trade GUI -- the left side holds items you're offering, while the right side displays items the other player has placed in real-time. Beyond item swapping, UltiTrade supports money trading (requires Vault) and experience trading: click the money or experience icon in the GUI and type the amount in chat. After both players confirm, the trade completes automatically, transferring items, money and experience in the checked settlement sequence; see upgrade notes for failure boundaries. If the trade involves large amounts of money or experience (exceeding a configurable threshold), an additional confirmation screen pops up to prevent accidental trades. With logging enabled, completed and cancelled trades are logged to the database, with expired logs cleaned up automatically. Each player can independently toggle their trade availability and maintain a blacklist of players they don't want to trade with.
+Two players start a trade with a command or by Shift+right-clicking each other. The recipient sees clickable [Accept]/[Deny] buttons in chat along with a BossBar countdown at the top of the screen. Once the request is accepted, both players open a trade window: the left side holds the items you offer, and the right side shows in real time what the other player has placed, with 16 slots each. Besides items, players can trade money (requires Vault and an economy plugin) and experience: click the money or experience icon in the window and enter the amount in the form that opens. The trade completes automatically after both players confirm. If the combined money or experience reaches a configurable threshold, an extra confirmation screen helps to prevent accidental trades. Each player can switch their own trading on or off and keep a blacklist of players they don't want to trade with.
 
 ## Installation
 
-There are two ways to install:
+You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
 
 **Method 1: Install via UPM**
+
+Run this command, then restart the server:
 
 ```
 /upm install UltiTrade
 ```
 
+`/upm` picks a version that works with your UltiTools version. It takes effect after the restart.
+
 **Method 2: Manual installation**
 
 1. Install prerequisites:
-   - UltiTools-API 6.3.0+ (required)
-   - Vault (required for money trading, optional)
-   - PlaceholderAPI (for trade statistics placeholders, optional)
-2. Place `UltiTrade-2.0.0.jar` in your server's `plugins/UltiTools/plugins/` directory
+   - [Latest UltiTools release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) (required)
+   - Vault and an economy plugin (optional, needed for money trading)
+   - PlaceholderAPI 2.12.3 or later (optional, needed for trade statistics placeholders)
+2. Download the latest JAR file from the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-After installation, the configuration file will be auto-generated at `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`.
+After installation, the configuration file is generated at `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`.
 
-## Upgrading to 2.0.0
+## Upgrading
 
-Back up configuration, trade logs and pending returns, install UltiTools-API 6.3.0 or later, replace `UltiTrade-2.0.0.jar` and restart fully. Catalogue identity `ultitrade` is used for framework update checks and `/upm update`; reload/uninstall uses `UltiTrade`. Vault and PlaceholderAPI are optional: absence no longer stops the whole module loading. Money still needs an actual Vault economy provider and placeholders still need PAPI.
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+:::
 
-Stop all servers sharing the database, upgrade them together, then restart. Old builds do not understand pending-return CLAIMED state and can redeliver held items. Existing operator values do not automatically become new defaults. Delete never-effective `trade-timeout` and six `messages.toggle-on/toggle-off/block-success/unblock-success/already-blocked/not-blocked` keys to silence per-key startup/reload warnings; the framework does not delete keys for you. Open trades have no automatic timeout; request-timeout controls only unaccepted requests.
+1. Ask players to finish all trades, then stop every server that shares the database.
+2. Back up these together: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+3. If you already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log and the statistics. New MySQL installations, SQLite and JSON do not need this step.
+4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
+5. Start the servers.
 
-### Location policy: checked on send and acceptance
+If you are upgrading from 6.x, texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
 
-`allow-cross-world: false` always refuses cross-world requests, even with `max-distance: 0`. Zero removes only the same-world distance limit. With true, cross-world requests compare no distance at either zero or positive limits; positive same-world distance limits still apply. Sending, clickable acceptance, `/trade accept` and reverse-request auto-accept use current locations and current configuration. Refused acceptance consumes the request and clears its BossBar without starting a trade. Reload preserves pending requests and their original timeout but acceptance uses the new policy. No continuing distance/world enforcement runs after a trade starts. To disable same-world distance limits without allowing cross-world trades:
+**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start 4.0.0 once more so that it can recover the items before you change the JAR.
+
+### Keeping Your Data Safe
+
+- `plugins/UltiTools/UltiTrade/server-id` holds an ID for this server. Back it up with the server and **never copy it to another server**. Without it, items from a trade cut short by a crash are not returned automatically.
+- When the server stops, the module returns the items of open trades and waits for the database to finish writing. Set the stop timeout of your panel, container or service to **at least two minutes**, and do not kill the server earlier.
+- With SQLite, a power loss or system crash can undo the last few writes. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
+- With JSON storage, changes are saved only at the next flush (`datasource.flushRate`). A crash before that loses the latest changes.
+
+## Quick Start
+
+Trading requires the `ultitrade.use` permission, which only operators have by default. Grant it to ordinary players first. With LuckPerms:
+
+```text
+/lp group default permission set ultitrade.use true
+```
+
+Players can then send trade requests:
+
+```
+/trade Steve        # Send a trade request to player Steve
+```
+
+Steve will see clickable [Accept]/[Deny] buttons in chat. After accepting, both players open the trade window:
+
+1. Place the items you want to give in the 16 empty slots on the left
+2. Click the gold nugget icon on the left to enter an amount of money
+3. Click the experience bottle icon on the left to enter an amount of experience
+4. The right side shows what the other player has offered (hover over an item to see its own tooltip)
+5. When satisfied, click the "Confirm Trade" button in the middle of the bottom row
+6. Once both players confirm, the trade completes automatically
+
+Shortcut: Hold Shift and right-click another player to directly send a trade request.
+
+## Trading Rules
+
+### Placing and Taking Items
+
+- Place items in the left slots with normal clicks, Shift-click, number keys or by dragging.
+- Clicking an item you placed takes it back onto your cursor; a right-click splits a stack.
+- Shift-clicking an item you placed moves it into your inventory. Whatever does not fit stays in the slot.
+- Double-click collecting, swapping an item into the offer with the off-hand key and dropping an offered item with the drop key have no effect.
+- The other player's 16 slots can only be viewed.
+
+### Entering Money and Experience
+
+Clicking an icon opens an input form. If you do not submit it within 10 seconds, it closes and you return to the trade window. Enter `0` to withdraw an amount you set earlier; closing the form keeps the earlier amount. Experience must be a whole number.
+
+### Confirming
+
+- Whenever either player changes an item, the money or the experience, both confirmations are cleared, and the confirm button is locked for 3 seconds and shows the time left.
+- If the combined money or the combined experience is **at or above** `confirm-threshold`, clicking confirm opens the large-trade confirmation screen. It confirms only what it shows; if the other player changes something meanwhile, you have to check again.
+- Pressing Esc in the normal trade window cancels the trade. Pressing Esc on the large-trade confirmation screen returns to the trade window without cancelling the trade.
+
+### Distance and Worlds
+
+- `max-distance` limits the distance within the same world. `0` means no distance limit.
+- `allow-cross-world: false` always refuses trades between worlds, whatever `max-distance` says. With `true`, trades between worlds do not compare distances.
+- Both are checked when a request is sent and again when it is accepted. If the check fails on accepting, the request is discarded and no trade starts. Nothing is checked after the trade has started.
+
+For example, no distance limit within a world, but no trades between worlds:
 
 ```yaml
 allow-cross-world: false
 max-distance: 0
 ```
 
-Save, then run `/ul reload UltiTrade`; this does not enable cross-world trading.
+### Trade Window Time Limit
 
-### Input, confirmation and reload
+By default an open trade window has no time limit. Use `window-timeout` to set one, for example `120` for two minutes. When the time is up, the trade is cancelled, both players get their own items back, and money and experience do not change.
 
-Enter 0 to withdraw money/experience; cancel cancels only the prompt, and a 10-second unanswered prompt returns to the trade window. NaN/Infinity are refused. Only an actual offer change clears both confirmations and redraws both windows; empty clicks, opening input and re-entering the same amount do not. A combined money total or experience total **at or above** confirm-threshold needs large-trade confirmation, not only one above it. That page confirms only the shown offer; a changed offer requires another review. Four or more items show three previews and a separate remaining count. Esc/Back on the confirmation page returns to trading; death, disconnect and an unrelated plugin closing/replacing it cancel the trade. Esc on the normal trade window cancels; module-owned prompt/page transitions do not. A refused window open falls back, cancelling/returning stakes if the trade window cannot be restored instead of holding stakes without a UI.
+- Both players see the duration when the trade opens and one reminder in the last 10 seconds. Changing the offer does not restart the clock.
+- After changing the setting, run `/ul reload UltiTrade`. It applies only to trades opened afterwards.
+- The old `trade-timeout` still has no effect, and its value is not copied to the new setting. The console warns about it; simply delete the line.
+- `request-timeout` controls only requests that have not been accepted yet.
 
-`/ul reload UltiTrade` re-reads configuration/language, looks up economy again, reschedules log cleanup, withdraws newly unavailable money/experience offers with messages, keeps other stakes, clears confirmations and redraws windows. Large-trade pages return to trading for reconfirmation. A failed step/player redraw reports a partial reload with reasons; an old window may show old terms: cancel/reopen and fix the error before confirming. Unavailable amount prompts still accept 0 to withdraw; completion cancels if an unavailable offer somehow remains.
+### Settlement
 
-### Items, settlement and persistence boundaries
+Before completing, the module checks the balances and experience of both players, then withdraws both players' money, then pays it out. If the economy plugin refuses a withdrawal or a payment, the trade is cancelled, money already taken is refunded, no items or experience move, and no tax is charged.
 
-Lift an item normally from your own inventory, then click a left-side slot. Clicking an occupied offer with a held item swaps them; panes themselves are valid offers. Rearranging your own inventory works, but shift-click, double-click collect and unknown actions stay refused. Previews, disabled icons and empty-slot placeholders cannot be taken, and third parties cannot operate the trade. Taking back items or completing/cancelling drops overflow at your feet. Logs retain actual stakes rather than quantities mutated by inventory merging.
+If a refund fails, the console records both UUIDs, the amount and the currency, and you have to correct it by hand. If the log says "Outcome unknown", check the actual balance in your economy plugin before deciding whether to compensate anyone; do not simply refund again.
 
-Completion checks both balances and experience first, withdraws both payers, then pays. Explicit refused withdrawals/payments cancel and attempt refunds, moving no items/experience or tax. A failed refund logs both UUIDs, amount and currency at SEVERE for operator correction: this is cross-plugin settlement, not an atomic database transaction. An economy call committing then throwing is treated as refused but its actual result is unknown, possibly creating/destroying money. Check actual provider records using the `Outcome unknown:` log; do not blindly refund twice. The absence of a definite refund-failure log does not mean no refund happened. Experience reads are exact through level 21,863; beyond 2,147,483,647 points experience cannot be offered and a pre-existing offer cancels before transfer. Experience tax floors exact decimals; NaN/nonpositive rates take none. Paper's own rebuilding above about 411,616 points can drift by a few to about 100 points.
+Players with more than 2,147,483,647 experience points cannot offer experience.
 
-A missing participant's cancelled stake is saved in trade_pending_returns. Next join delivers only what fits; the rest remains saved for a later join after freeing space, not dropped then. A failed storage write instead drops at the last location with logs. SQLite/MySQL claim once before delivery and remove after saving; CLAIMED entries left by crash/failed save are not automatically redelivered, and joins ask for admin checks. JSON can redeliver twice after a crash before datasource.flushRate reaches disk. Paper saveData may log failure and return normally, which the module cannot detect.
+### Where Returned Items Go
 
-### Operator checks for pending returns
+| Situation | What happens to the items |
+|---|---|
+| Trade cancelled, player online | Returned to the inventory; what does not fit drops at the player's feet |
+| Trade cancelled, player offline | Saved and returned at the next join; what does not fit stays saved until the player frees space and rejoins |
+| Death during a trade, `keepInventory` off | The dead player's offered items **drop** with their other items; the other player gets their own items back |
+| Death during a trade, `keepInventory` on | Both players get their own items back |
+| Server crash | Returned automatically when the player joins after the next start |
+| Saving an offline player's items fails | Dropped at that player's last location; if the location is not known either, given to the player who started the trade |
+| Database cannot be read at all | The module keeps the items and keeps trying; repair the database as soon as possible |
 
-These commands require both `ultitrade.use` and `ultitrade.admin` and work for players and console. Ordinary commands still require `ultitrade.use` and are player-only. List entries first, inspect the player's inventory and ender chest, then decide whether they actually received the items:
+### Reloading the Configuration
 
-| Command | Meaning | Example |
-|---|---|---|
-| `/trade pending list` | List held ID, player UUID, items, claim time and server | `/trade pending list` |
-| `/trade pending redeliver <id>` | Release a held entry; attempt now if online here, otherwise next join | Replace `<id>` with its real list ID |
-| `/trade pending void <id>` | Void/delete without delivery | Replace `<id>` with the verified already-delivered entry ID |
+`/ul reload UltiTrade` reads the configuration again and applies it to open trades: both confirmations are cleared and must be given again. If money or experience trading is switched off by the reload, amounts already entered are withdrawn automatically and both players are told. If the reply says that the reload was only partial, fix the reasons it lists; a window may still show old content, so cancel the trade and open it again.
 
-Do not repeatedly redeliver instead of checking, or hand-edit running internal tables. Noncanonical SQLite booleans/numbers can keep settings busy; use module-written forms or repair after stopping/backing up. Settings are cached only online; each toggle/block/unblock/statistics update re-reads and conditionally applies only its change, retrying at most three times. Quit/stop never flush whole settings caches. Retry busy later; not_saved is not success. MySQL commands take two to eight database round trips, joins one read, and offline placeholders query each time: keep latency low. The 50 ms bound is only for waiting on this player's in-flight write, not a total database-call deadline.
+## Handling Pending Returns
 
-### Custom text and unloading
+Normally items are returned automatically. Items are **held** for a check by an admin only if the server crashed while they were being handed over or while a trade was being paid, or if saving the player data failed. The console reports the number of held entries at startup, and players see a message when they join.
 
-While still built-in text, gui-title and seven active messages follow language on startup/reload; edited values remain. Change at least one character to freeze built-in text, and edit trade.yml directly. The six toggle/block/unblock replies instead use language files: copy module `lang/en.yml` to `lang/en-myserver.yml`, migrate ASCII keys, select language: en-myserver in framework config.yml, then run a full `/ul reload`. Official files restore at startup/module reload, retaining `.bak`; missing custom keys use the official prefix language, or English with a warning without that prefix. All 24 generated comments follow language on startup/bare reload; your own comments remain. `/upm uninstall UltiTrade` cancels/returns stakes and cleans services/PAPI before unregistering commands/listeners. When shutdown cannot schedule log writing, it writes directly.
+These commands need **both** `ultitrade.use` and `ultitrade.admin`, and work for players and in the console:
 
-## Quick Start
+| Command | Meaning |
+|---|---|
+| `/trade pending list` | List held entries: ID, player, UUID, items, time and server |
+| `/trade pending redeliver <id>` | Release the entry and hand it over: at once if the player is online on this server, otherwise at the next join |
+| `/trade pending void <id>` | Void and delete the entry without handing it over |
 
-After installation, any player with the `ultitrade.use` permission can trade. The simplest workflow:
+What to do:
 
+1. Run `/trade pending list` and note the ID of the entry. Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered or voided.
+2. Keep the player off every server that shares the database while you work on it, so that nothing is handed over at the same time.
+3. Check the player's inventory and ender chest, **and check whether the money and experience of that trade were already paid**, to find out whether the items arrived. The list does not show the other trader or the amount, so use the console log and the records of your economy plugin.
+4. Use `redeliver` if the items did not arrive, and `void` if they did.
+5. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
+
+Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise the items are handed out again.
+
+## Custom Text
+
+You can edit the trade window title and seven common messages directly in `trade.yml`, with `&` color codes. As long as you have not changed them, each player sees the built-in text in their own language. Once changed, all players see the same text.
+
+Other texts, such as the replies for toggling trades or blocking a player, are overridden in `plugins/UltiTools/pluginConfig/UltiTrade/messages/en.yml`. Write only the keys you want to change:
+
+```yaml
+trade.trade.toggle_on: "<green>You are open for trades!"
 ```
-/trade Steve        # Send a trade request to player Steve
-```
 
-Steve will see clickable [Accept]/[Deny] buttons in chat. After accepting, both players open the trade GUI:
+Save the file, then run `/ul reload UltiTrade`. See [Custom language](/en/guide/essentials/language) for the format.
 
-1. Place items you want to give in the green area on the left side
-2. Click the money icon (gold nugget) at the bottom-left to enter a money amount
-3. Click the experience bottle icon at the bottom-left to enter an experience amount
-4. The right side shows what the other player has offered (hover over items to see enchantments, durability, etc.)
-5. When satisfied, click the "Confirm Trade" button at the bottom
-6. Once both players confirm, the trade completes automatically
+If you are upgrading from 6.x, the old `lang/` files are no longer read. Use the [migration table](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#moving-customized-messages) to move your changed texts to the new keys.
 
-Shortcut: Hold Shift and right-click another player to directly send a trade request.
+::: tip Changing the message for incoming requests
+`messages.request-received` in `trade.yml` is used only with `enable-clickable-buttons: false`. With buttons on, which is the default, change `trade.request.received_clickable` in the `messages/en.yml` file above.
+:::
 
 ## Commands
 
-Player trade commands use aliases `/trade` and `/t` and require `ultitrade.use`, player-only. Pending-return administration above instead needs `ultitrade.admin` and supports console; both undeclared nodes default to OP.
+Aliases: `/trade` and `/t`. The commands below need `ultitrade.use` and are player-only. For the admin commands, see [Handling Pending Returns](#handling-pending-returns).
 
 | Command | Description | Example |
 |---------|-------------|---------|
+| `/trade` | Show the help and whether your own trading is on | `/trade` |
 | `/trade <player>` | Send a trade request to the specified player. If that player has already sent you a request, it auto-matches and starts the trade | `/trade Steve` |
 | `/trade accept` | Accept an incoming trade request | `/trade accept` |
 | `/trade deny` | Deny an incoming trade request | `/trade deny` |
 | `/trade cancel` | Cancel the current trade in progress; items are returned | `/trade cancel` |
-| `/trade toggle` | Toggle your own trade availability on/off. When disabled, other players cannot send you trade requests | `/trade toggle` |
-| `/trade block <player>` | Add a player to your trade blacklist; they won't be able to send you trade requests (player must be online) | `/trade block Griefer123` |
+| `/trade toggle` | Toggle your own trading on/off. When it is off, other players cannot send you requests, and you cannot send any either | `/trade toggle` |
+| `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request | `/trade block Griefer123` |
 | `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) | `/trade unblock Griefer123` |
+
+If a reply says that your trade settings are being saved, try again in a moment.
+
+## Permissions
+
+| Permission | Description | Default |
+|------|------|------|
+| `ultitrade.use` | Use trading, including Shift+right-click | OP |
+| `ultitrade.admin` | Handle pending returns; `ultitrade.use` is needed as well | OP |
 
 ## Configuration
 
@@ -114,11 +216,12 @@ Config file path: `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`
 ```yaml
 # ==================== Basic Settings ====================
 request-timeout: 30                          # Trade request timeout (seconds, range: 5-600)
-max-distance: 50                             # Maximum trade distance (blocks, range: 0-1000, 0 removes only same-world distance limit)
+window-timeout: 0                            # Trade window time limit (seconds, range: 0-600, 0 means no limit)
+max-distance: 50                             # Maximum trade distance (blocks, range: 0-1000, 0 removes only the same-world distance limit)
 allow-cross-world: false                     # Allow cross-world trading
 
 # ==================== Trade Features ====================
-enable-money-trade: true                     # Enable money trading (requires Vault)
+enable-money-trade: true                     # Enable money trading (requires Vault and an economy plugin)
 enable-exp-trade: true                       # Enable experience trading
 enable-shift-click: true                     # Enable Shift+right-click on players to initiate trades
 
@@ -127,12 +230,15 @@ trade-tax: 0.0                               # Money trade tax rate (range: 0-1,
 exp-tax-rate: 0.0                            # Experience trade tax rate (range: 0-1, 0 means no tax)
 
 # ==================== Confirmation Settings ====================
-confirm-threshold: 10000                     # Large trade confirmation threshold (combined money or combined exp at or above this needs a second confirmation)
+confirm-threshold: 10000                     # Large trade confirmation threshold (combined money or combined exp at or above this needs a second confirmation, 0 means every trade)
 
 # ==================== Log Settings ====================
-enable-trade-log: true                       # Enable trade logging
+enable-trade-log: true                       # Enable trade logging; turning it off also stops the trade statistics
 log-retention-days: 30                       # Log retention period (days, range: 1-365)
 cleanup-interval-hours: 24                   # Log cleanup interval (hours, range: 1-168)
+
+# ==================== Multi-Server Settings ====================
+server-name: ''                              # Name of this server in /trade pending list (empty uses the server folder name, at most 64 characters)
 
 # ==================== Effect Settings ====================
 enable-sounds: true                          # Enable trade sound effects (request, accept, complete, cancel, etc.)
@@ -141,48 +247,57 @@ enable-bossbar: true                         # Enable BossBar request countdown 
 enable-clickable-buttons: true               # Enable clickable chat buttons ([Accept]/[Deny] on request)
 
 # ==================== GUI Settings ====================
-gui-title: "&6Trade with {PLAYER}"         # Trade GUI title ({PLAYER} is replaced with the other player's name)
+gui-title: "&6与 {PLAYER} 交易"              # Trade window title ({PLAYER} is replaced with the other player's name)
 
 # ==================== Messages ====================
 messages:
-  request-sent: "&aTrade request sent to &f{PLAYER}&a!"
-  request-received: "&e{PLAYER} &fwants to trade with you! Type /trade accept to accept"
-  request-timeout: "&cTrading request has timed out!"
-  trade-complete: "&aTrade completed!"
-  trade-cancelled: "&cTrade cancelled!"
-  trade-disabled: "&cThat player has trading disabled!"
-  player-blocked: "&cThat player has blocked you!"
+  request-sent: "&a已向 &f{PLAYER} &a发送交易请求！"
+  request-received: "&e{PLAYER} &f请求与你交易！输入 /trade accept 接受"
+  request-timeout: "&c交易请求已超时！"
+  trade-complete: "&a交易完成！"
+  trade-cancelled: "&c交易已取消！"
+  trade-disabled: "&c对方已关闭交易功能！"
+  player-blocked: "&c对方已将你加入黑名单！"
 ```
 
+A new file contains the Chinese title and messages on every server, whatever its language. You can leave them as they are: players with an English client still see the built-in English text. Change a line only if you want your own wording.
+
+::: warning
+`enable-trade-log: false` does more than stop the logging: the statistics placeholders such as the number of trades and the amounts are no longer updated either, and old log entries are no longer cleaned up.
+:::
 
 ### Configuration reference
 
-| Key | Type | Default (this language) | Constraint |
+| Key | Type | Default | Constraint |
 |---|---|---|---|
 | `request-timeout` | number | `30` | 5–600 s |
-| `max-distance` | number | `50` | 0–1000 blocks; 0 = same-world only unlimited |
+| `window-timeout` | number | `0` | 0–600 s; 0 = no limit |
+| `max-distance` | number | `50` | 0–1000 blocks; 0 = no distance limit within the same world |
 | `allow-cross-world` | bool | `false` | on / off |
 | `enable-money-trade` | bool | `true` | on / off |
 | `enable-exp-trade` | bool | `true` | on / off |
 | `enable-shift-click` | bool | `true` | on / off |
 | `trade-tax` | number | `0.0` | 0–1 |
 | `exp-tax-rate` | number | `0.0` | 0–1 |
-| `confirm-threshold` | number | `10000` | 0–1000000000; >= |
-| `enable-trade-log` | bool | `true` | on / off |
+| `confirm-threshold` | number | `10000` | 0–1000000000; applies at or above the value, 0 = every trade |
+| `enable-trade-log` | bool | `true` | on / off; off also stops the statistics |
 | `log-retention-days` | number | `30` | 1–365 days |
 | `cleanup-interval-hours` | number | `24` | 1–168 hours |
+| `server-name` | text | `''` | at most 64 characters, may be empty |
 | `enable-sounds` | bool | `true` | on / off |
 | `enable-particles` | bool | `true` | on / off |
 | `enable-bossbar` | bool | `true` | on / off |
 | `enable-clickable-buttons` | bool | `true` | on / off |
-| `gui-title` | text | `"&6Trade with {PLAYER}"` | nonempty |
-| `messages.request-sent` | text | `"&aTrade request sent to &f{PLAYER}&a!"` | nonempty |
-| `messages.request-received` | text | `"&e{PLAYER} &fwants to trade with you! Type /trade accept to accept"` | nonempty |
-| `messages.request-timeout` | text | `"&cTrading request has timed out!"` | nonempty |
-| `messages.trade-complete` | text | `"&aTrade completed!"` | nonempty |
-| `messages.trade-cancelled` | text | `"&cTrade cancelled!"` | nonempty |
-| `messages.trade-disabled` | text | `"&cThat player has trading disabled!"` | nonempty |
-| `messages.player-blocked` | text | `"&cThat player has blocked you!"` | nonempty |
+| `gui-title` | text | `"&6与 {PLAYER} 交易"` | nonempty |
+| `messages.request-sent` | text | `"&a已向 &f{PLAYER} &a发送交易请求！"` | nonempty |
+| `messages.request-received` | text | `"&e{PLAYER} &f请求与你交易！输入 /trade accept 接受"` | nonempty; used only with clickable buttons off |
+| `messages.request-timeout` | text | `"&c交易请求已超时！"` | nonempty |
+| `messages.trade-complete` | text | `"&a交易完成！"` | nonempty |
+| `messages.trade-cancelled` | text | `"&c交易已取消！"` | nonempty |
+| `messages.trade-disabled` | text | `"&c对方已关闭交易功能！"` | nonempty |
+| `messages.player-blocked` | text | `"&c对方已将你加入黑名单！"` | nonempty |
+
+If several servers share a database and their server folders have the same name, give each one a different `server-name`, so that you can tell them apart in `/trade pending list`.
 
 ### Message Placeholders
 
@@ -198,37 +313,37 @@ Player A wants to trade 10 diamonds to Player B for an enchanted diamond sword:
 
 1. Player A types `/trade B` (or Shift+right-clicks Player B)
 2. Player B clicks the green [Accept] button in chat
-3. The trade GUI opens; Player A places 10 diamonds in the left green area
-4. Player B places the enchanted diamond sword in the left area
-5. Both players can see the other's items on the right side (hover for enchantment and durability details)
-6. Both click "Confirm Trade"
+3. The trade window opens; Player A places 10 diamonds on the left
+4. Player B places the enchanted diamond sword on the left of their own window
+5. Both players can see the other's items on the right side; hovering shows the item's own tooltip, such as its enchantments
+6. After the 3-second countdown on the confirm button, both click "Confirm Trade"
 7. Trade completes, items are swapped
 
 ### Scenario 2: Money Trading
 
 If your server has Vault and an economy plugin installed, you can trade money:
 
-1. Start a trade and open the trade GUI
-2. Click the money icon (gold nugget) at the bottom-left
-3. Type the amount in chat, e.g. `5000` (type `cancel` to cancel)
-4. The amount shows in the GUI
-5. If tax is configured, the GUI shows the tax amount and what the other player actually receives
+1. Start a trade and open the trade window
+2. Click the gold nugget icon on the left
+3. Enter the amount in the form that opens, e.g. `5000`, and submit it
+4. The amount shows in the window
+5. If tax is configured, the window shows the tax and the amount actually received
 
 ### Scenario 3: Experience Trading
 
-1. In the trade GUI, click the experience bottle icon at the bottom-left
-2. The system shows your current total experience
-3. Type the amount of experience to trade in chat
+1. In the trade window, click the experience bottle icon on the left
+2. The form shows your current total experience
+3. Enter the amount of experience to trade (a whole number) and submit it
 4. Confirm when ready
 
 ### Scenario 4: Large Trade Confirmation
 
 When the combined money or combined experience meets the `confirm-threshold` (default 10000):
 
-1. Clicking "Confirm Trade" opens a confirmation screen instead
+1. Clicking "Confirm Trade" opens a confirmation screen
 2. The confirmation screen shows a full trade summary: items, money, and experience you're giving and receiving, plus tax breakdown
-3. Click the green "Confirm Trade" button to proceed
-4. Click the red "Cancel" button to return to the trade GUI (this does not cancel the trade)
+3. Click the green confirm button to proceed
+4. Click the red "Cancel" button to return to the trade window (this does not cancel the trade)
 5. The trade only completes after both players confirm on the confirmation screen
 
 ### Scenario 5: Managing Your Blacklist
@@ -240,7 +355,7 @@ If a certain player keeps spamming you with trade requests:
 /trade unblock Griefer123  # Remove later if needed
 ```
 
-Blocked players will see a "The other player has blocked you" message when trying to trade with you.
+Blocked players see the message "That player has blocked you!" when trying to trade with you.
 
 To temporarily stop all trade requests:
 
@@ -258,7 +373,7 @@ trade-tax: 0.05        # 5% money tax
 exp-tax-rate: 0.03     # 3% experience tax
 ```
 
-Tax is automatically deducted when the trade completes. For example, if Player A offers 1000 coins, the tax is 50, and Player B receives 950.
+Tax is automatically deducted when the trade completes. For example, if Player A offers 1000 coins, the tax is 50, and Player B receives 950. The tax simply disappears; it is not paid into any account.
 
 ### Scenario 7: Restricting Trade Distance
 
@@ -271,19 +386,21 @@ max-distance: 50            # Maximum 50 blocks distance
 
 ## PlaceholderAPI Variables
 
-With PlaceholderAPI installed, the following placeholders are available (identifier prefix: `ultitrade`):
+With PlaceholderAPI 2.12.3 or later installed, the following placeholders are available (identifier prefix: `ultitrade`):
 
 | Placeholder | Description | Example Output |
 |-------------|-------------|----------------|
 | `%ultitrade_total_trades%` | Total number of completed trades | `42` |
-| `%ultitrade_total_money%` | Total money traded (given to others) | `15000.00` |
-| `%ultitrade_total_exp%` | Total experience traded (given to others) | `8500` |
-| `%ultitrade_trade_enabled%` | Whether trading is enabled for the player | `true` / `false` |
-| `%ultitrade_enabled_display%` | Trade status (localized display) | `开启` / `关闭` |
-| `%ultitrade_is_trading%` | Whether the player is currently in a trade | `true` / `false` |
-| `%ultitrade_last_trade_time%` | Time of the last trade | `2026-02-13 14:30` |
-| `%ultitrade_last_trade_ago%` | Time since last trade (relative) | `3天前` / `2小时前` / `刚刚` |
+| `%ultitrade_total_money%`<br>`%ultitrade_total_money_traded%` | Total money traded (given to others) | `15000.00` |
+| `%ultitrade_total_exp%`<br>`%ultitrade_total_exp_traded%` | Total experience traded (given to others) | `8500` |
+| `%ultitrade_trade_enabled%`<br>`%ultitrade_enabled%` | Whether trading is enabled for the player | `true` / `false` |
+| `%ultitrade_enabled_display%`<br>`%ultitrade_trade_enabled_display%` | Trade status, shown in the player's language | `Enabled` / `Disabled` |
+| `%ultitrade_is_trading%`<br>`%ultitrade_in_trade%` | Whether the player is currently in a trade | `true` / `false` |
+| `%ultitrade_last_trade_time%` | Time of the last trade | `2026-02-13 14:30`, or `Never traded` |
+| `%ultitrade_last_trade_ago%` | Time since last trade (relative) | `3 days ago` / `2 hours ago` / `just now`, or `Never` |
 | `%ultitrade_blocked_count%` | Number of players in the blacklist | `2` |
+
+Two placeholders in one cell do the same. The number of trades, the money, the experience and the times are not updated while `enable-trade-log` is `false`.
 
 ## FAQ
 
@@ -291,24 +408,24 @@ With PlaceholderAPI installed, the following placeholders are available (identif
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools-API 6.3.0 or higher is installed
+- Confirm that UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
-- Check the console for the "UltiTrade enabled!" log message
+- Check the console for the "UltiTrade enabled!" log message. If the console language is Chinese, it reads `UltiTrade 已启用！`
 - If money trading doesn't work, verify that Vault and an economy plugin (e.g. EssentialsX) are installed
 
 ### 2. Config changes not taking effect?
 
-After saving the config file, use `/ul reload` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs). Check the reload outcome: partial failures can keep old task state, and existing requests keep their old timeout; see the upgrade notes for window/confirmation handling.
+After saving the config file, use `/ul reload UltiTrade` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs), and check whether the reply lists steps that failed. Requests already sent keep their old timeout, and trades already open keep their old time limit.
 
 ### 3. How to set up permissions?
 
-Ordinary trades use `ultitrade.use`, including Shift+right-click; pending-return administration uses `ultitrade.admin`. Set it up with a permissions plugin like LuckPerms:
+Ordinary trades use `ultitrade.use`, including Shift+right-click. Set it up with a permissions plugin like LuckPerms:
 
 ```
 /lp group default permission set ultitrade.use true
 ```
 
-It's recommended to grant this permission to all players so everyone can trade.
+It's recommended to grant this permission to all players so everyone can trade. Admins who handle pending returns need both `ultitrade.use` and `ultitrade.admin`.
 
 ### 4. Money trading shows "not enabled"?
 
@@ -318,28 +435,91 @@ Money trading requires two prerequisites:
 
 Having only Vault without an economy provider won't work.
 
-### 5. What happens when I close the trade GUI?
+### 5. What happens when I close the trade window?
 
-Closing the trade GUI (pressing Esc or opening another inventory) automatically cancels the trade. Items you placed in the trade GUI are returned to your inventory. If your inventory is full, items drop at your feet.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
-### 6. What if one player goes offline during a trade?
+### 6. What if a player dies during a trade?
 
-If either player goes offline during an active trade, the trade is automatically cancelled. Both players' items are returned (the online player gets items in their inventory; a missing participant's items are saved for next join, dropping at the last location only if storage fails). Money and experience are only actually transferred when the trade completes successfully.
+The trade is cancelled. With `keepInventory` off, the dead player's offered items drop together with the rest of their inventory and are not returned. With `keepInventory` on, they are returned to that player. The other player always gets their own items back. No money or experience moves.
 
-### 7. Where are trade logs stored?
+### 7. What if one player goes offline during a trade?
 
-Trade logs are stored through UltiTools-API's DataOperator, which means the actual storage depends on your UltiTools storage configuration (SQLite database in `plugins/UltiTools/` by default). Logs are automatically cleaned up based on the `log-retention-days` setting.
+The trade is cancelled automatically. The online player's items go back to their inventory; the offline player's items are saved and returned at the next join. Money and experience are only actually transferred when the trade completes.
+
+### 8. Where are trade logs stored?
+
+Trade logs are stored in the database chosen in the UltiTools settings. The default SQLite file is `plugins/UltiTools/sqliteDB/UltiTrade.db`. Entries older than `log-retention-days` are cleaned up shortly after startup and then every `cleanup-interval-hours`.
+
+### 9. How do I uninstall it?
+
+Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading keeps working until then. Deal with all pending returns before you uninstall.
 
 ## Changelog
 
-### v2.0.0
+For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v4.0.0 (2026-12-23)
+
+See [Upgrading](#upgrading) for the steps.
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later.
+- Items in an open trade are now saved as they change. After a server crash, players get them back at their next join. The module creates `plugins/UltiTools/UltiTrade/server-id`; back it up with the server and never copy it to another one.
+- A player who dies during a trade with `keepInventory` off now drops the items they offered; before, the items were returned to them.
+- The trade window now shows the tax and the amount actually received.
+- When a death ends a trade, both players and the trade log are told who died.
+- A player without `ultitrade.admin` who runs `/trade pending list` is now told which permission is missing.
+
+#### Fixed
+
+- A slow or locked database no longer freezes the server when a player with pending returns joins, or when a trade is cancelled after a player who offered items went offline. The items are handed over once the database is back, without rejoining.
+- When storage fails while you handle a pending return or change trade settings, the messages no longer say that nothing was changed.
+- With a 100% trade tax, trades no longer fail because the economy plugin refuses a payment of zero.
+- The confirm button no longer turns green before it can be used, and players are told when the amount form cannot be shown or times out.
+- On MySQL, trades with emoji in item names or descriptions are now logged and counted.
+- Expired trade logs are also cleaned up shortly after startup, so servers that restart often no longer keep them forever.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25.
+- Custom texts now go into the `messages/` directory; old `lang/` files are no longer read. Startup and reload no longer rewrite the title and messages in `trade.yml`; unchanged ones are shown in each player's language.
+- The trade window now has 16 slots per side and supports Shift-placing, number keys, right-click splitting and dragging. Items you take back go to the cursor first.
+- Money and experience are entered in a form instead of chat.
+- After either player changes the offer, the confirm button is locked for 3 seconds.
+- The optional PlaceholderAPI integration requires 2.12.3 or later.
+
+#### Fixed
+
+- Repeated cancelling or timeouts no longer return items twice, and a failure after a successful payment no longer sends sold items back to the seller.
+
+### v2.1.0 (2026-11-09)
+
+#### Added
+
+- `window-timeout`: an optional time limit for the trade window, `0` (no limit) by default.
+- `server-name`: the name of this server in `/trade pending list`.
+
+#### Changed
+
+- If saving an offline player's items fails and their last location is not known, the items go to the player who started the trade instead of dropping at the world spawn.
+- Items that do not fit when a player joins stay saved instead of dropping.
+
+#### Fixed
+
+- Experience amounts with decimals (such as `1.5`) are now refused.
+
+### v2.0.0 (2026-10-21)
 
 #### Added
 
 - A console warning for each removed setting still in `config/trade.yml`. The seven settings this
   version removes (`trade-timeout`, and `messages.toggle-on`, `messages.toggle-off`,
   `messages.block-success`, `messages.unblock-success`, `messages.already-blocked`,
-  `messages.not-blocked`; see `### Removed`) stay in the file of a server upgraded from an earlier
+  `messages.not-blocked`; see "Removed") stay in the file of a server upgraded from an earlier
   version, because the framework never deletes a key from an operator's file. While any of them is
   there with a value, the module logs one warning per key when it is enabled and on every reload of it
   (`/ul reload` or `/ul reload UltiTrade`), naming the file and the key and saying where the setting
@@ -386,14 +566,14 @@ Trade logs are stored through UltiTools-API's DataOperator, which means the actu
   blacklist" and "not in the blacklist" instead of "in your trade blacklist"; and the unblock reply is
   reworded slightly ("removed from the trade blacklist"). Only the block-success reply reads exactly as
   before. In English the already-blocked and not-blocked refusals say "your blacklist". The rest of the
-  command's text follows `language` as well; see `### Fixed` (UltiKits/UltiTrade#17).
+  command's text follows `language` as well; see "Fixed" (UltiKits/UltiTrade#17).
 
 #### Fixed
 
 - Re-check the shared cross-world and distance policy at acceptance using current player locations
   and configuration, including clickable acceptance and reverse-request auto-accept. Refusal consumes
   the request and its BossBar and starts no trade; a policy reload applies at acceptance without
-  invalidating requests during reload (maintainer-approved extension of UltiKits/UltiTrade#79).
+  invalidating requests during reload (UltiKits/UltiTrade#79).
 
 - `allow-cross-world: false` now refuses trade requests between worlds even with `max-distance: 0`.
   The world policy is checked independently of the distance limit; zero removes only the same-world
@@ -617,9 +797,9 @@ Trade logs are stored through UltiTools-API's DataOperator, which means the actu
   was fixed Chinese text in every language, although the language files already held English text for
   much of it that no code read; the console lines were fixed English text and now follow
   `language: zh` too (UltiKits/UltiTrade#16). Language keys were renamed: the few lines that used a
-  Chinese sentence as their language key now use ASCII keys. If you customised this module's messages in your own language file -- a copy of an official file
-  whose name starts with that file's language code and a hyphen (for example `lang/zh-myserver.yml`),
-  selected with `language: zh-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
+  Chinese sentence as their language key now use ASCII keys. The rest of this entry applies to UltiTools 6.x only; for the current way see [Custom text](#custom-text). If you customised this module's messages in your own language file -- a copy of an official file
+  whose name starts with that file's language code and a hyphen (for example `lang/en-myserver.yml`),
+  selected with `language: en-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
   keys; until then each renamed line shows the text of the official language the name starts with. A copy
   whose name does not start with an official language code and a hyphen is still read, but every message
   it lacks then shows in English, with one warning. An edit made directly in an official language file (`lang/en.yml`, `lang/zh.yml`) is not
@@ -727,8 +907,8 @@ Trade logs are stored through UltiTools-API's DataOperator, which means the actu
 - This module now loads on a server without Vault installed. `TradeService`'s economy field and
   `getEconomy()`'s return type were typed directly as `net.milkbowl.vault.economy.Economy`, and this
   module never declared Vault as a dependency (not even a soft one) in `plugin.yml`, so nothing
-  guaranteed Vault's absence was handled — the same crash shape as #48, for a different soft
-  dependency, found by a sweep for the same defect class (UltiKits/UltiTrade#49).
+  guaranteed Vault's absence was handled. This is the same problem as the entry above, with Vault instead
+  (UltiKits/UltiTrade#49).
 
 - Dying while viewing the large-trade confirmation page now cancels the trade, as do other terminal
   closes described below. Pressing Esc or clicking the page's Cancel (back) button only returns to the
@@ -784,33 +964,32 @@ Trade logs are stored through UltiTools-API's DataOperator, which means the actu
   `messages.unblock-success`, `messages.already-blocked` and `messages.not-blocked` in
   `config/trade.yml`. None of them ever took effect in any version: the commands they describe sent
   fixed text of their own, so editing them never changed what a player saw. Those replies now come
-  from the language file (see `### Changed`). To customise them, copy the official language file to one
+  from the language file (see "Changed"). For UltiTools 6.x only (for the current way see [Custom text](#custom-text)): to customise them, copy the official language file to one
   whose name starts with its language code and a hyphen (for example `lang/en-myserver.yml`), edit the
   replies there and set `language: en-myserver` in `plugins/UltiTools/config.yml`; an edit made in the
   official file itself is restored at the next start or module reload (UltiKits/UltiTools-Reborn#616). The seven other `messages.*` settings are read and are unchanged
   (UltiKits/UltiTrade#17).
 
-
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-18)
 
 Initial release.
 
-Added: Secure dual-confirmation trading mechanism
-Added: GUI trade interface (54-slot chest layout, left side for placing items / right side for preview)
-Added: Money trading support (requires Vault) with configurable tax rate
-Added: Experience trading support with configurable tax rate
-Added: BossBar countdown showing trade request remaining time
-Added: Clickable [Accept]/[Deny] buttons in chat messages
-Added: Shift+right-click on players to quickly initiate trades
-Added: Large trade confirmation screen (when money or experience exceeds threshold)
-Added: Per-player trade toggle (/trade toggle)
-Added: Player blacklist system (/trade block, /trade unblock)
-Added: Trade logging (completed and cancelled trades) with automatic expired log cleanup
-Added: Trade statistics (total trades, total money, total experience, last trade time)
-Added: PlaceholderAPI integration (9 placeholders)
-Added: Sound effects for trade actions (request sent, accepted, item placed, completed, cancelled)
-Added: Particle effects (green particles on completion, smoke on cancellation)
-Added: Item detail hover preview (enchantments, durability, item flags shown on other player's items)
-Added: Trade distance limit and cross-world trading control
-Added: Auto-match when both players send requests to each other
-Added: Fully customizable messages with color code support
+- Secure dual-confirmation trading mechanism
+- GUI trade interface (54-slot chest layout, left side for placing items / right side for preview)
+- Money trading support (requires Vault) with configurable tax rate
+- Experience trading support with configurable tax rate
+- BossBar countdown showing trade request remaining time
+- Clickable [Accept]/[Deny] buttons in chat messages
+- Shift+right-click on players to quickly initiate trades
+- Large trade confirmation screen (when money or experience exceeds threshold)
+- Per-player trade toggle (/trade toggle)
+- Player blacklist system (/trade block, /trade unblock)
+- Trade logging (completed and cancelled trades) with automatic expired log cleanup
+- Trade statistics (total trades, total money, total experience, last trade time)
+- PlaceholderAPI integration (9 placeholders)
+- Sound effects for trade actions (request sent, accepted, item placed, completed, cancelled)
+- Particle effects (green particles on completion, smoke on cancellation)
+- Item detail hover preview (enchantments, durability, item flags shown on other player's items)
+- Trade distance limit and cross-world trading control
+- Auto-match when both players send requests to each other
+- Fully customizable messages with color code support

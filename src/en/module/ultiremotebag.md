@@ -1,70 +1,161 @@
 # UltiRemoteBag - Remote Bag
 
-UltiRemoteBag is a UltiTools framework module that provides virtual cloud storage (remote bag) functionality for Minecraft servers. Players can open their remote bags anytime to store and retrieve items. It supports multiple bag pages with exactly 45 storage slots each. The module includes Vault economy integration so players can purchase additional bag pages. Admins can view, create, delete, and clear any player's bags. The bag system has local locks and cross-server database claims that automatically puts admins into read-only mode when the owner is using a bag, preventing data conflicts. All operations have sound feedback.
+UltiRemoteBag is a UltiTools framework module that provides virtual cloud storage (remote bags) for Minecraft servers. Players can open their remote bags anytime to store and retrieve items. Each player can have several bag pages. A page has 45 storage slots by default, and the server owner can set it to anything from 9 to 54. The module supports Vault economies, so players can buy additional bag pages. Admins can view, create, delete, and clear any player's bags. Only one person can edit a bag page at a time: while the owner is using a page, admins automatically get a read-only view. Opening, saving, buying and errors have sound effects.
 
 ## Installation
 
-There are two ways to install:
+You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
 
 **Option 1: Via UltiTools Plugin Manager**
 
-Run in the server console or in-game:
+Run this command in the server console or in-game, then restart the server:
 
 ```
 /upm install UltiRemoteBag
 ```
 
+`/upm` picks a version that is compatible with your UltiTools. It takes effect after the restart.
+
 **Option 2: Manual Installation**
 
-1. Install UltiTools-API 6.3.0 or later and download `UltiRemoteBag-2.0.0.jar`
-2. Place the JAR file into the `plugins/UltiTools/plugins/` directory
+1. Install the [latest UltiTools release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
+2. Download the latest JAR file from the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-Optional dependency: To use the bag purchase feature, make sure [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin (e.g., EssentialsX) are installed.
+Optional dependency: To use the bag purchase feature, install [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin (e.g., EssentialsX).
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`.
 
-## Upgrading to 2.0.0
+## Upgrading
 
-Back up configuration and the bag database, install UltiTools-API 6.3.0 or later, replace `UltiRemoteBag-2.0.0.jar` and restart fully. Catalogue identity is `ultiremotebag`; framework reload/uninstall uses `UltiRemoteBag`. Update checks and `/upm update` use that identity. Upgrade servers sharing a database together rather than mixing old writers. Startup creates remote_bag_claims without migrating existing tables.
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+:::
 
-Each page has exactly **45 storage slots**; the bottom row is buttons, not collectible storage. Delete the never-effective, now-removed `rows_per_page`, `auto_save_interval`, `save_on_close`, `gui_title` and `messages.no_permission/page_locked/bag_saved` keys. Startup warns per leftover key; it does not delete keys from your file. Titles use language key bag_name and manual-save confirmation uses bag_saved_manually; access/occupancy messages also come from language files. Use the defaults below as a reference, not a replacement for existing operator values.
+1. Stop every server that shares the database.
+2. Back up:
+   - The whole bag database, including the tables `remote_bag_refunds` and `remote_bag_claims`
+   - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of every server. Its `pending-deposits/` folder can hold players' items
 
-### Saving, read-only mode and database outages
+   If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
+3. On each server, update UltiTools first, then replace the UltiRemoteBag JAR file.
+4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
 
-Closing an edit window always attempts a save. Its Save button and the owner's `/bag save` also save the open page. There is no fixed 300-second bulk-cache rewrite anymore. With no page open, quit/stop/manual save does not flush display caches; `/bag save` can acknowledge held cached pages or say `Nothing to save`, neither proving a fresh database write. Each window saves only its own page, refusing if stored contents changed. Items put in since the last read/save are returned, dropping leftovers at the player's feet and logging them. `last_updated` advances only on an actual write, not as a liveness signal.
+If you upgrade from 6.x, text you changed has to move to a new place. See [Custom Text](#custom-text).
 
-An unanswered database gives a clear not-saved-yet message, keeping contents and the claim in memory for background retries. The page is read-only, with the kept contents visible on this server if reopened. No items are returned while the write can still land; confirmed database refusal returns them, waiting for the next join here if the player is offline. Stop saves open pages and retries pending writes for five seconds, logging undecidable/unfinished saves with items instead of waiting forever or blindly refunding. See the limitations below: this is not a crash-proof losslessness guarantee.
+**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out.
 
-On one server, admins view an owner's open page read-only; an owner is refused while an admin is already editing, with no forced takeover of an active window. Local `lock.timeout_seconds` reclaims an ended, unreleased session, never an idle holder still online with that page open. Across servers the claim holder edits; even the owner elsewhere is read-only, and clear/delete refuse. Renewal runs in the background; another server takes over only after observing no renewal for a full timeout. Both lock timeout and read-only notifications follow `/ul reload UltiRemoteBag`; disabling notifications does not grant edit access. Reopening commands close/save/release the old window first, even if the requested page is then refused.
-
-Read-only refuses bag clicks, shift-clicks, number/off-hand swaps and drags; drags wholly inside your own inventory remain usable. Refresh clears emptied slots and tries edit access only after release. Toolbar items cannot be taken; double-click collection/shift-merge with a matching icon is refused, and cancellations set by other plugins are respected.
-
-### Page numbers, purchases and language
-
-Your own main menu always offers page 1, but admin list/see report only stored pages, including none; admin create starts at page 1. Targets resolve exact online names first, then players who joined before, accepting a first-session player but never partial or never-joined names. New pages use highest existing number plus one, not gaps: with 1 and 3, the next number, price and limit check all use 4. Economy disabled/unavailable offers a free `Create New Bag` button below the limit. A changed economy mode while the window is open refuses that click and redraws; a free icon never charges. The limit is the highest allowed page number, not stored-page count.
-
-After configuration edits run `/ul reload UltiRemoteBag`; new JARs still require a restart. Thirteen economy/sound/lock comments follow language at startup or bare `/ul reload`, preserving values and your own comments. For custom messages copy this module's `lang/en.yml` to `lang/en-myserver.yml`, edit the copy, select `language: en-myserver` in framework `plugins/UltiTools/config.yml`, then reload fully. Official files are restored at startup/module reload with edits retained as `.bak`. `/upm uninstall UltiRemoteBag` performs the bounded save and unregisters commands/listeners. Third-party plugins using its service must adapt removed bulk-cache save methods; do not assume old callers need no update.
-
-### Known limitations and operator actions
-
-Keep a shared database low-latency. Set MySQL connection socketTimeout and a moderate wait_timeout: the latter ends stale sessions; innodb_lock_wait_timeout only bounds each other session's wait and does not release the original lock. Upgrade all sharing servers together; do not hand-edit live bag tables or let another plugin write them. Foreign/old writers can duplicate taken-out items. A very slow open followed by a rapid reopen can lose a claim and duplicate taken-out items. A server frozen/cut off for a full timeout may lose its claim to another server; items taken out since the last save until read-only can duplicate (up to about half a timeout after the cut). Stop/crash during an outage can lose pending in-memory changes and duplicate taken-out items. Returns owed to offline players are also in memory and lost on restart: use the item logs for manual recovery. Stop may take about 16 seconds with a completely unresponsive database. MySQL comparisons use column collation; JSON belongs to one server and offers no cross-server transaction. Foreign/hand-written slots 45–53 are invisible and removed by the first save: repair before opening. Noncanonical +5/05, negative and out-of-range slot keys warn and are skipped. Do not read these features as an unconditional no-loss guarantee.
+**Do not go back to 2.0.0**: it shows and saves only the first 45 slots of a page. If a page has items in the sixth row, they are lost at the next save on 2.0.0.
 
 ## Quick Start
 
-After installation, each player starts with 1 bag page (45 slots) by default, with configured maximum page number 10; default permission-based limits still allow 1, so grant a higher page permission before expansion.
+Using bags needs the `ultibag.use` permission, which only operators have by default. Grant it to normal players first, for example with LuckPerms:
 
-1. Type `/bag` to open the bag main page GUI and see all your bags
+```
+/lp group default permission set ultibag.use true
+```
+
+By default, normal players can only use page 1. To let them buy more pages, also grant a page permission. See [Scenario 5](#scenario-5-controlling-bag-pages-with-permissions).
+
+1. Type `/bag` to open the bag main page and see all your bags
 2. Click a bag icon to open it, then store items as you would in a chest
-3. Items are saved automatically when you close the GUI
+3. Every item move is saved at once, so just close the window when you are done
 
-Below your page-number limit, an available economy shows "Purchase New Bag"; economy off/unavailable shows free "Create New Bag":
+Below your page limit, the main page shows "Buy New Bag". If the economy is off or unavailable, it shows the free "Create New Bag" instead.
 
 ```
 /bag           # Open the bag main page (view all bags)
 /bag 1         # Directly open bag page 1
-/bag save      # Manually save bag data
+/bag save      # Check whether all changes are saved
 ```
+
+## How Bags Work
+
+### Saving
+
+- Putting in, taking out or moving an item is written to the database at once. Closing the window, clicking "Save" and running `/bag save` only wait for the write and tell you the result.
+- If you see "This page is being written and is read-only for a moment; you can edit again once the write lands.", wait a moment and click again. This can happen when you move items quickly one after another.
+- "Nothing to save" as a reply to `/bag save` is normal. It means no change is waiting to be written.
+- If a message says that your last change to a page was refused, open that page again to see what it holds now.
+
+### When the Database Does Not Answer
+
+- If reading a bag takes too long, the module refuses to open it and says "The bag could not be loaded. Please try again later." This does not mean the bag is empty, so do not delete any data because of it.
+- If a save gets no answer, the message says that the page is not saved yet. The changes are kept in memory and written when the database is back. Until then the page is read-only.
+- If the database refuses the save, the items put in go back to the player. Items that do not fit drop at their feet.
+
+For what server owners should do about items that were not stored, see [Item Returns and Recovery](#item-returns-and-recovery).
+
+### Slots per Page
+
+- `content_rows` sets how many storage rows a page has, from 1 to 6. The default is 5 rows, which is 45 slots. The bottom row of the window holds buttons and cannot store items.
+- Six rows give 54 slots on two screens. Switch between them with "Previous content screen" and "Next content screen" in the bottom row.
+- Lowering the value loses no items: rows that hold items are kept, and the player gets a message. The page shrinks after the extra rows are emptied and the page is opened again.
+- After a change and a reload, only windows opened from then on use the new value.
+- Slots 45 to 53, which older versions could store but not show, are now shown and saved normally.
+
+### Limits on Moving Items
+
+- Double-click collecting and the off-hand swap do not move items, even on a page you can edit.
+- Clicking outside the window does not drop the item on your cursor. Put it back into your own inventory first, or close the page before you drop it.
+- On a read-only page you cannot put in or take out items, but you can still sort your own inventory.
+
+### Page Numbers and Purchases
+
+- Your own main page always shows page 1. A new page is always your highest page number plus one, and gaps are not filled: with pages 1 and 3, the next one is page 4, and the price and the limit are those of page 4.
+- With more than 45 pages, the main page is split into screens. Use the arrows to switch.
+- When you click to buy, the page number and the price are checked again. If they differ from the menu, you are not charged and the menu refreshes.
+- If another server creates the same page at the same moment, the purchase is cancelled and refunded. **If the refund fails**, the console names the player, the page and the amount, and the server owner has to repay it through the economy plugin.
+
+## Item Returns and Recovery
+
+The module returns items that were not stored:
+
+- **The player is online**: they are returned at once. Items that do not fit drop at the player's feet.
+- **The player is offline**: they are kept in the table `remote_bag_refunds`, also across restarts. The player gets them on joining any server that shares the database.
+- **The server stops before the result is known**: they are recorded on that server in `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/`. After the next start the module checks first and returns only what was not stored.
+
+**While the console says "Automatic recovery pending", do not give the items back by hand.** Keep the `pending-deposits/` folder and restart the **original server** with its **original database**.
+
+Only three cases need a check by hand:
+
+1. The log says "Could not save the recovery file for …".
+2. The log says "At shutdown, storage of this refund for … could not be confirmed".
+3. The server crashed while it was returning items ([UltiKits/UltiRemoteBag#119](https://github.com/UltiKits/UltiRemoteBag/issues/119)).
+
+Wait until automatic recovery has finished. Then look at the bag page, the entries in `remote_bag_refunds`, the return messages in the log and the player's inventory, in that order. Only replace items that are confirmed missing and have no automatic return waiting.
+
+### Damaged Slots on a Page
+
+If a page has a slot that cannot be read, the whole page opens read-only with the message "This page has a damaged slot: it can be viewed but not edited; ask an administrator to check the server log." What to do:
+
+1. Look in the console log for "Skipping unreadable slot in bag page …". Note the slot, and the owner's UUID and page number in brackets at the end of the line.
+2. Stop every server that shares the database and back up the database.
+3. Repair that row in the database, then start the servers.
+
+Do not use `/bag clear` for this. It also empties the good slots of the page.
+
+### Database Advice
+
+- **MySQL**: keep the database close to every server, with low latency. `mysql.socketTimeout` in `plugins/UltiTools/config.yml` is already 30000 milliseconds by default. You do not need to add it, and do not set it to `0`. Over TLS, a read without an answer ends after about 60 seconds.
+- **MySQL connection failures**: after two failed connection attempts in a row, new ones are refused for 5 seconds by default. `mysql.failFastMillis` (default 5000) controls this.
+- **`wait_timeout` in MySQL**: use a moderate value. After a lost connection, a bag page may stay unavailable for editing until MySQL ends the old session.
+- **SQLite** (default): a power loss or system crash can undo the last few saves. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
+- **JSON**: for a single server only.
+- If the database does not answer, stopping the server can take about 13 seconds. Let it finish and do not kill the process.
+- Do not edit the bag tables by hand while a server is running, and do not let other plugins write to them.
+
+## Custom Text
+
+Override the text you want to change in `plugins/UltiTools/pluginConfig/UltiRemoteBag/messages/en.yml`. Write only the keys you change:
+
+```yaml
+remotebag.bag_name: "<gold>My Storage #<page>"
+```
+
+Save the file and run `/ul reload UltiRemoteBag`. See [Custom Language](/en/guide/essentials/language) for the format.
+
+After an upgrade from 6.x, the old `lang/` files are no longer read. Use the [migration table](https://github.com/UltiKits/UltiRemoteBag/blob/master/docs/migration-6x-to-7x.md) to move your changes to the new keys.
 
 ## Commands
 
@@ -78,18 +169,24 @@ Command aliases: `/bag`, `/remotebag`, `/rb`, `/yunbag`
 |---------|-------------|---------|------------|
 | `/bag` | Open the bag main page GUI | `/bag` | `ultibag.use` |
 | `/bag <page>` | Directly open a specific bag page | `/bag 2` | `ultibag.use` |
-| `/bag save` | Manually save bag data | `/bag save` | `ultibag.use` |
+| `/bag save` | Wait for pending writes and report the result | `/bag save` | `ultibag.use` |
+| `/bag help` | Show the help | `/bag help` | `ultibag.use` |
 
 ### Admin Commands
 
+These commands need **both** `ultibag.use` and the permission in the table.
+
 | Command | Description | Example | Permission |
 |---------|-------------|---------|------------|
-| `/bag see <player>` | View a player's first bag page | `/bag see Steve` | `ultibag.admin.see` |
+| `/bag see <player>` | View the player's stored page with the lowest number | `/bag see Steve` | `ultibag.admin.see` |
 | `/bag see <player> <page>` | View a player's specific bag page | `/bag see Steve 3` | `ultibag.admin.see` |
-| `/bag create <player>` | Create a new bag page for a player | `/bag create Steve` | `ultibag.admin.create` |
+| `/bag create <player>` | Create the player's next bag page for free, regardless of the page limit | `/bag create Steve` | `ultibag.admin.create` |
 | `/bag delete <player> <page>` | Delete a player's bag page | `/bag delete Steve 3` | `ultibag.admin.delete` |
 | `/bag clear <player> <page>` | Clear a player's bag page contents | `/bag clear Steve 2` | `ultibag.admin.clear` |
 | `/bag list <player>` | List all of a player's bags | `/bag list Steve` | `ultibag.admin.list` |
+
+- Write the full player name. You can manage players who are online and players who have joined before.
+- If a page made with `/bag create` is above the player's page limit, the player can open it only from the `/bag` main page, not with `/bag <page>`.
 
 ## Permissions
 
@@ -97,13 +194,16 @@ Command aliases: `/bag`, `/remotebag`, `/rb`, `/yunbag`
 
 | Permission | Description | Default |
 |------------|-------------|---------|
-| `ultibag.use` | Basic remote bag functionality | OP (grant explicitly to players) |
-| `ultibag.pages.1` | Example page permission; without grants use default_pages | Undeclared |
-| `ultibag.pages.2` | Access to 2 bag pages | None |
-| `ultibag.pages.3` | Access to 3 bag pages | None |
-| `ultibag.pages.N` | Access to N bag pages (N is a positive integer, up to `max_pages`) | None |
+| `ultibag.use` | Basic remote bag functionality | OP |
+| `ultibag.pages.1` | Page limit of 1 | OP |
+| `ultibag.pages.2` | Page limit of 2 | OP |
+| `ultibag.pages.3` | Page limit of 3 | OP |
+| `ultibag.pages.N` | Page limit of N (a positive integer, up to `max_pages`) | OP |
 
-Page permissions are upward-compatible: a player with `ultibag.pages.5` can have up to 5 bag pages. The system checks downward from the configured `max_pages` value and uses the highest permission number the player has as their limit.
+- A page permission sets the **highest page a player may reach**. It does not hand out pages. Every player starts with page 1, and the others have to be bought or created.
+- If a player has several page permissions, the highest number counts. Without any, `default_pages` applies.
+- Operators have all page permissions by default, so their limit is `max_pages`.
+- A player with a page permission but without `ultibag.use` cannot use `/bag`.
 
 ### Admin Permissions
 
@@ -120,72 +220,76 @@ Page permissions are upward-compatible: a player with `ultibag.pages.5` can have
 Configuration file path: `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`
 
 ```yaml
-# Default number of bag pages for new players (range: 1-100)
+# Page limit for players without a page permission (range: 1-100)
 default_pages: 1
 
-# Maximum number of bag pages a player can have (range: 1-100)
+# Highest page limit for any player (range: 1-100)
 max_pages: 10
 
+# Storage rows per page, nine slots each (range: 1-6)
+content_rows: 5
+
 # Enable permission-based page limits
-# When enabled, a player's max pages is determined by ultibag.pages.N permission
-# When disabled, all players share the max_pages limit
+# When enabled, a player's page limit is determined by the ultibag.pages.N permission
+# When disabled, the page limit of all players is max_pages
 permission_based_pages: true
 
 # Permission prefix (used to calculate page limits)
-# For example, with prefix ultibag.pages., a player with ultibag.pages.5 has a limit of 5 pages
+# For example, with prefix ultibag.pages., a player with ultibag.pages.5 can reach page 5
 permission_prefix: "ultibag.pages."
 
 # Economy settings (requires Vault plugin)
 economy:
   enabled: true              # Enable bag purchasing
   base_price: 10000          # Base price for purchasing a bag (range: 0-1000000000)
-  price_increase_enabled: true  # Enable price increase per purchase
+  price_increase_enabled: true  # Enable price increase per page
   price_increase_rate: 0.1   # Price increase rate (range: 0.0-10.0)
-                             # Formula: basePrice * (1 + rate)^(n-1)
-                             # 0.1 means each additional bag costs 10% more
-                             # Example with base price 10000:
-                             #   Page 1 formula value = 10000 (normally already free)
-                             #   Page 2 = 11000
-                             #   Page 3 = 12100
+                             # Formula: base_price * (1 + rate)^(page-1), rounded up
+                             # 0.1 means each further page costs 10% more
 
 # Sound settings
 sound:
   enabled: true                     # Enable sound effects
   open: "BLOCK_CHEST_OPEN"          # Sound when opening a bag
-  close: "BLOCK_CHEST_CLOSE"        # Sound when closing a bag
+  close: "BLOCK_CHEST_CLOSE"        # Sound after a successful click on "Save"
   purchase: "ENTITY_PLAYER_LEVELUP" # Sound on successful purchase
   error: "ENTITY_VILLAGER_NO"       # Sound on error
   volume: 1.0                       # Volume (range: 0.0-1.0)
   pitch: 1.0                        # Pitch (range: 0.5-2.0)
 
-# Lock settings (concurrent access control)
+# Lock settings
 lock:
   timeout_seconds: 300       # Lock timeout (unit: seconds, range: 10-3600)
-                             # Only ended, unreleased local sessions are reclaimed
-                             # Active open windows keep their local lock
+                             # Only frees locks left behind by a session that ended abnormally; open pages are never taken away
   notify_readonly_viewers: true  # Notify read-only admins when the owner starts using the bag
 ```
 
-
 | Key | Default | Constraint / behavior |
 |---|---|---|
-| `default_pages` | `1` | 1–100; fallback limit without a page grant |
-| `max_pages` | `10` | 1–100; page-number limit and permission scan ceiling |
+| `default_pages` | `1` | 1–100; page limit without a page permission |
+| `max_pages` | `10` | 1–100; page permissions count up to this number; with page permissions off, it is the limit for everyone |
+| `content_rows` | `5` | 1–6; storage rows per page, nine slots each |
 | `permission_based_pages` | `true` | Use page permissions |
-| `permission_prefix` | `ultibag.pages.` | Nonempty page permission prefix |
-| `economy.enabled` | `true` | Paid when economy available, otherwise free creation |
-| `economy.base_price` | `10000` | 0–1000000000 base price |
-| `economy.price_increase_enabled` | `true` | Increase with actual page number |
-| `economy.price_increase_rate` | `0.1` | 0–10; round final price up |
+| `permission_prefix` | `ultibag.pages.` | Prefix of the page permissions; must not be empty |
+| `economy.enabled` | `true` | Paid when an economy is available, otherwise free creation |
+| `economy.base_price` | `10000` | 0–1000000000; base price |
+| `economy.price_increase_enabled` | `true` | Increase the price with the page number |
+| `economy.price_increase_rate` | `0.1` | 0–10; the final price is rounded up |
 | `sound.enabled` | `true` | Play sounds |
-| `sound.open` | `BLOCK_CHEST_OPEN` | Nonempty open sound |
-| `sound.close` | `BLOCK_CHEST_CLOSE` | Nonempty close sound |
-| `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | Nonempty purchase sound |
-| `sound.error` | `ENTITY_VILLAGER_NO` | Nonempty error sound |
-| `sound.volume` | `1.0` | 0–1 volume |
-| `sound.pitch` | `1.0` | 0.5–2 pitch |
-| `lock.timeout_seconds` | `300` | 10–3600 seconds; not an active local-window lease |
-| `lock.notify_readonly_viewers` | `true` | Notify read-only admins when owner starts |
+| `sound.open` | `BLOCK_CHEST_OPEN` | Sound when a bag opens; must not be empty |
+| `sound.close` | `BLOCK_CHEST_CLOSE` | Sound after a successful click on "Save"; must not be empty; not played when a window closes |
+| `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | Sound on a successful purchase; must not be empty |
+| `sound.error` | `ENTITY_VILLAGER_NO` | Sound on an error; must not be empty |
+| `sound.volume` | `1.0` | 0–1; volume |
+| `sound.pitch` | `1.0` | 0.5–2; pitch |
+| `lock.timeout_seconds` | `300` | 10–3600 seconds; how long until a lock left behind by an abnormal end can be freed |
+| `lock.notify_readonly_viewers` | `true` | Notify admins with a read-only view when the owner starts using the bag |
+
+- Run `/ul reload UltiRemoteBag` after a change.
+- With a value out of range, the module refuses to load at startup. A reload keeps the previous value instead. Check the console and correct the value.
+- For sounds, use full keys such as `minecraft:block.note_block.pling`. An unknown name gives no error, only silence. `/bag list`, `create`, `delete`, `clear` and `/bag save` have no sound.
+- Fourteen comments in the file follow the server language. They are updated at startup or after `/ul reload` without arguments. Your values and your own comments stay as they are.
+- `rows_per_page`, `auto_save_interval`, `save_on_close`, `require_manual_save`, `gui_title`, and `no_permission`, `page_locked` and `bag_saved` under `messages` no longer do anything in an old file. The module warns about each of them at startup. You can simply delete them.
 
 ## Usage Tutorials
 
@@ -195,8 +299,8 @@ You just joined the server and want to try the remote bag feature:
 
 1. Type `/bag` to open the bag main page
 2. You will see a chest icon representing your first bag
-3. Click the chest icon to open it, and store items just like a regular chest
-4. Items are saved automatically when you close the GUI
+3. Click the chest icon to open it, and store items just like in a regular chest
+4. Items are saved as soon as you put them in, so just close the window
 5. Next time, type `/bag` or `/bag 1` to reopen it
 
 ### Scenario 2: Purchasing More Bags
@@ -204,24 +308,25 @@ You just joined the server and want to try the remote bag feature:
 Your first bag is almost full and you want more storage space:
 
 1. Type `/bag` to open the main page
-2. At the end, you will see a "Purchase New Bag" button showing the price and your balance
-3. If you can afford it (green button), click to purchase
-4. If you cannot afford it (red button), you need to earn more money first
+2. At the end, you will see a "Buy New Bag" button showing the price and your balance
+3. If you can afford it (green text), click to purchase
+4. If you cannot afford it (red text), you need to earn more money first
 
-Price is rounded up and uses the actual page number (base 10000, increase 10%); page 1 is normally already offered free:
-- Page 1 formula value (normally already free): 10000
+If you do not see this button, read the [FAQ](#faq).
+
+The price rises with the page number and is rounded up. With the default settings (base price 10000, increase 10%):
 - Page 2: 11000
-- Page 3: 12100
-- Page 4: 13310
+- Page 3: 12101
+- Page 4: 13311
 
 ### Scenario 3: Admin Viewing a Player's Bag
 
 An admin suspects a player may have obtained items through cheating and wants to inspect their bags:
 
-1. Type `/bag see PlayerName` to view their first bag page
-2. Or `/bag see PlayerName 3` to view a specific page
+1. Type `/bag see PlayerName` to view the player's stored page with the lowest number
+2. Or `/bag see PlayerName 3` to view page 3
 3. If the player is currently using that bag, the admin will automatically enter read-only mode
-4. In read-only mode, items cannot be moved, and a refresh button appears in the toolbar
+4. In read-only mode, items cannot be moved, and a refresh button appears in the bottom row
 5. After the player closes their bag, click the refresh button to switch to edit mode
 
 ### Scenario 4: Admin Managing Bags
@@ -233,25 +338,25 @@ An admin suspects a player may have obtained items through cheating and wants to
 /bag delete Steve 3    # Completely delete Steve's bag page 3
 ```
 
-Note: If the target bag is currently in use (locked), delete and clear operations will be rejected.
+Note: If the target bag is currently in use, delete and clear operations are refused.
 
 ### Scenario 5: Controlling Bag Pages with Permissions
 
-You can use a permissions plugin like LuckPerms to precisely control how many bag pages different groups can have:
+You can use a permissions plugin like LuckPerms to control the highest page each group can reach:
 
 ```
 /lp group default permission set ultibag.use true
-/lp group default permission set ultibag.pages.1 true   # Default group: 1 page
-/lp group vip permission set ultibag.pages.3 true       # VIP group: 3 pages
-/lp group svip permission set ultibag.pages.5 true      # SVIP group: 5 pages
-/lp group admin permission set ultibag.pages.10 true    # Admin group: 10 pages
+/lp group default permission set ultibag.pages.1 true   # Default group: up to 1 page
+/lp group vip permission set ultibag.pages.3 true       # VIP group: up to 3 pages
+/lp group svip permission set ultibag.pages.5 true      # SVIP group: up to 5 pages
+/lp group admin permission set ultibag.pages.10 true    # Admin group: up to 10 pages
 ```
 
-Make sure `permission_based_pages` is set to `true` in the configuration file.
+Make sure `permission_based_pages` is set to `true` in the configuration file. VIP players still start with page 1. They buy pages 2 and 3 themselves, or an admin creates them with `/bag create`.
 
 ## Locking Mechanism
 
-UltiRemoteBag coordinates edits with local locks and database claims. The following rules are local; see the upgrade notes for cross-server and failure boundaries:
+Only one person can edit a bag page at a time.
 
 **Owner accessing their own bag:**
 - No one is using the bag -> Enter edit mode directly
@@ -262,35 +367,41 @@ UltiRemoteBag coordinates edits with local locks and database claims. The follow
 - The owner is using it -> Automatically enter read-only mode
 - Another admin is editing it -> Blocked, told to try again later
 
-**Lock timeout:** Default 300 seconds; only ended, unreleased local sessions are reclaimed, never active open pages. Cross-server claims use background renewal and a full observed timeout before takeover, as described above.
+**Several servers sharing a database:** While a page is being edited on one server, it opens read-only on the others, even for its owner, and `/bag clear` and `/bag delete` are refused. If the server that was editing it crashes, another server can take over only after a full `lock.timeout_seconds` (300 seconds by default).
 
-**Cleanup on quit:** When a player leaves the server, all locks they hold are automatically released, bag data is saved to the database, and the memory cache is cleared.
+**Lock timeout:** As long as a player is online with the page open, the timeout never takes it away, no matter how long they are idle.
+
+**Cleanup on quit:** When a player leaves the server, the bag pages they were using are released automatically.
 
 ## FAQ
 
 **Q: What if the plugin doesn't work after installation?**
 
 A: Check the following:
-1. Make sure UltiTools-API is version 6.3.0 or higher
+1. Make sure UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
 2. Confirm the JAR file is placed in `plugins/UltiTools/plugins/`, not the `plugins/` root directory
 3. A server restart is required after installation; `/ul reload` only reloads configuration, it cannot load new module JARs
-4. Check the server console for any error messages
+4. Check the server console for error messages, for example about a value out of range
 
 **Q: Config changes not taking effect?**
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`, run `/ul reload` to reload the configuration. Make sure you have not broken the YAML indentation format.
+A: After modifying `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`, run `/ul reload UltiRemoteBag` to reload the configuration. YAML indentation must use spaces. Also check whether the console reports a value out of range.
 
 **Q: How to set up permissions?**
 
-A: All UltiRemoteBag permissions start with `ultibag.`. We recommend using a permissions plugin like LuckPerms.
+A: Only operators have `ultibag.use` by default. Grant it to normal players with a permissions plugin like LuckPerms:
 
-To control bag page limits, enable `permission_based_pages` and assign `ultibag.pages.N` to different groups:
+```
+/lp group default permission set ultibag.use true
+```
+
+To raise the page limit, enable `permission_based_pages` and assign `ultibag.pages.N` to different groups:
 
 ```
 /lp group vip permission set ultibag.pages.5 true
 ```
 
-Admin permissions are separate and can be assigned as needed:
+Admin permissions can be assigned as needed. Admins also need `ultibag.use`:
 ```
 /lp group admin permission set ultibag.admin.see true
 /lp group admin permission set ultibag.admin.create true
@@ -299,32 +410,80 @@ Admin permissions are separate and can be assigned as needed:
 **Q: Why can't I see the purchase button?**
 
 A: There are several possible reasons:
-1. `economy.enabled: false` changes it to a free-create icon
-2. An unavailable economy also shows free-create, not no icon
-3. You have already reached the maximum bag page limit
+1. You have reached your page limit. **With the default settings the limit for normal players is 1 page, so they do not see the button.** It appears after you grant a permission such as `ultibag.pages.3` or raise `default_pages`
+2. With `economy.enabled: false`, the free "Create New Bag" is shown instead
+3. Without Vault or an economy plugin, "Create New Bag" is shown as well
 
 **Q: Why is the admin view read-only?**
 
-A: When the bag owner is currently using that bag, the admin automatically enters read-only mode to prevent data conflicts from two people editing simultaneously. After the owner closes the bag, the admin can click the "Refresh" button in the GUI toolbar to attempt switching to edit mode.
+A: When the bag owner is currently using that bag, the admin automatically enters read-only mode, so that two people do not edit it at the same time. After the owner closes the bag, the admin can click the "Refresh" button in the bottom row to switch to edit mode.
 
 **Q: Will bag data be lost when a player logs out?**
 
-A: Quit attempts to save the open edit window, then releases locks/caches. An unanswered database can leave changes only in memory, vulnerable to stop/crash. There is no 300-second bulk-cache save. Check replies/logs and follow Known limitations and operator actions.
+A: Normally not, because every change is saved at once. If the database does not answer when the player leaves, the module keeps retrying in the background. Items that could not be stored are returned at the player's next join. See [Item Returns and Recovery](#item-returns-and-recovery).
 
 **Q: Where is the data stored?**
 
-A: It depends on the UltiTools-API storage backend configuration (in config.yml):
-- **SQLite** (default): Data is stored in a database file under `plugins/UltiTools/`
-- **MySQL**: Data is stored in a remote MySQL database
-- **JSON**: Data is stored in JSON files under `plugins/UltiTools/`
+A: It depends on the storage settings in `plugins/UltiTools/config.yml`:
+- **SQLite** (default): `plugins/UltiTools/sqliteDB/UltiRemoteBag.db`
+- **MySQL**: a remote MySQL database
+- **JSON**: JSON files under `plugins/UltiTools/`
 
 **Q: What is the difference between delete and clear?**
 
 A: `/bag clear` empties the contents of a bag page (all items are removed) but keeps the page itself. `/bag delete` completely removes the bag page, including the database record.
 
+**Q: How do I uninstall it?**
+
+A: Run `/upm uninstall UltiRemoteBag`. It takes effect at the next restart, and bags keep working until then. If you also want to work on its tables, stop the server and make a backup first.
+
 ## Changelog
 
-### v2.0.0
+For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v4.0.0 (2026-12-23)
+
+For the upgrade steps, see [Upgrading](#upgrading).
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later.
+- Buying a bag page, or creating one for free, checks the page number and the price again. If they changed while the menu was open, nothing is charged and the menu shows the new offer.
+- Clicking outside a bag page opened for editing no longer drops the item on the cursor.
+- A MySQL read without an answer ends after 30 seconds by default, so you no longer need to add a `socketTimeout` yourself. After two failed connection attempts in a row, new ones are refused for 5 seconds by default.
+- With SQLite, a power loss can undo the last few saves unless `sqlite.synchronous` is set to `FULL`.
+
+#### Fixed
+
+- Items owed to an offline player now survive a restart. The player gets them on joining any server that shares the database.
+- If the server stops normally during a deposit and the result is unknown, the items are recorded and settled at the next start. Items that were already stored are no longer returned as well.
+- Two servers no longer create the same bag page twice, and the one that loses refunds the payment. Duplicates that already exist are kept, and the same one is always used.
+- With exactly 45 or 90 pages, the button to buy or create the next page is visible again.
+- `/bag save` names the page whose last change was refused instead of saying that it was saved.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25.
+- Every item move is saved at once, and closing the window or `/bag save` only reports the result. `require_manual_save` is therefore removed and can be deleted from the configuration file.
+- Custom text now goes into the `messages/` directory. The old `lang/` files are no longer read.
+
+### v2.1.0 (2026-11-09)
+
+After the sixth storage row has been used, do not go back to 2.0.0. It does not show the sixth row and drops the items in it at the next save.
+
+#### Added
+
+- `content_rows`: sets the storage rows per page, 1 to 6, default 5.
+- `require_manual_save`: optional manual saving, off by default (removed in 3.0.0).
+
+#### Fixed
+
+- A bag page whose contents cannot be read is no longer opened. The player is told to try again later.
+- If another server creates the same page first during a purchase, the payment is refunded and the player is told. If the refund fails, the console names the player, the page and the amount.
+
+### v2.0.0 (2026-10-21)
 
 #### Added
 
@@ -500,7 +659,7 @@ A: `/bag clear` empties the contents of a bag page (all items are removed) but k
   so only a hand-edited or foreign-written row can hold one, and such a row should be repaired
   before the page is opened. The GUI has always shown and saved 45 slots, and
   `rows_per_page` has since been removed entirely, so a page's capacity is now that fixed 45 and
-  nothing claims otherwise; see the `Changed` and `Removed` entries below
+  nothing claims otherwise; see the "Changed" and "Removed" entries below
   (UltiKits/UltiRemoteBag#24).
 
 - An administrator no longer takes an edit lock from an owner who has the page open, however long that
@@ -641,24 +800,22 @@ A: `/bag clear` empties the contents of a bag page (all items are removed) but k
   array a page is loaded with, the size of a newly created or cleared page, and the denominator of
   the `Slots Used` line — never a cap, and never the size of the window, which the code fixes at
   45 in both directions. Its only visible effect was that denominator, and it was wrong: see the
-  `Changed` entry above. Nothing an operator has stored is affected, because what a page holds does
+  "Changed" entry above. Nothing an operator has stored is affected, because what a page holds does
   not change. Making capacity genuinely configurable is wanted and is recorded as
   UltiKits/UltiRemoteBag#38 (UltiKits/UltiRemoteBag#24).
 
-
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Initial release.
 
-Added:
-- Added: Multi-page remote bag system with up to 54 slots per page
-- Added: GUI main page showing all bag thumbnails (item counts, slot usage)
-- Added: Edit mode and read-only mode with full concurrent access locking mechanism
-- Added: Vault economy integration for purchasing new bag pages with price increase formula
-- Added: Permission-based bag page limits (`ultibag.pages.N`)
-- Added: Admin commands (see, create, delete, clear, list player bags)
-- Added: Auto-save functionality (timed save, save on GUI close, save on quit)
-- Added: Configurable sound effects (open, close, purchase, error sounds)
-- Added: Lock timeout mechanism to prevent deadlocks from abnormal disconnects
-- Added: Automatic lock release and data save on player quit
-- Added: Chinese and English language support
+- Multi-page remote bag system with up to 54 slots per page
+- GUI main page showing all bag thumbnails (item counts, slot usage)
+- Edit mode and read-only mode with full concurrent access locking mechanism
+- Vault economy integration for purchasing new bag pages with price increase formula
+- Permission-based bag page limits (`ultibag.pages.N`)
+- Admin commands (see, create, delete, clear, list player bags)
+- Auto-save functionality (timed save, save on GUI close, save on quit)
+- Configurable sound effects (open, close, purchase, error sounds)
+- Lock timeout mechanism to prevent deadlocks from abnormal disconnects
+- Automatic lock release and data save on player quit
+- Chinese and English language support
