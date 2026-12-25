@@ -6,7 +6,7 @@ import {socialEN} from "./social.en.mjs"
 const localeEN = {
     en: {
         title: 'UltiTools Documentation',
-        description: 'UltiTools - Next-Gen Spigot Plugin Framework',
+        description: 'UltiTools - Next-Gen Paper Plugin Framework',
         label: 'English',
         lang: 'en-US',
         link: '/en/',

@@ -20,7 +20,6 @@ const sidebarModuleEN: DefaultTheme.SidebarItem[] = [
             {text: 'UltiCleaner — Auto Cleaner', link: '/en/module/ulticleaner'},
             {text: 'UltiRecipe — Custom Recipes', link: '/en/module/ultirecipe'},
             {text: 'UltiEconomy — Economy System', link: '/en/module/ultieconomy'},
-            {text: 'UltiBot (discontinued) — Fake Player Bots', link: '/en/module/ultibot'},
         ]
     }
 ]
@@ -31,7 +30,9 @@ const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
         items: [
             {text: 'Introduction', link: '/en/guide/introduction'},
             {text: 'Quick Start', link: '/en/guide/quick-start'},
+            {text: 'Paper Server Setup', link: '/en/guide/paper-server'},
             {text: 'Compatibility', link: '/en/guide/compatibility'},
+            {text: 'Upgrade from 6.x', link: '/en/guide/upgrade'},
             {text: 'Known Issues', link: '/en/guide/problem'},
             {text: 'FAQ', link: '/en/guide/q-a'},
             {text: 'Support UltiKits', link: '/en/guide/sponsor'},
@@ -52,6 +53,27 @@ const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
             {text: 'Troubleshooting', link: '/en/guide/essentials/troubleshoot'},
         ]
     },
+    {
+        text: 'Appendix',
+        items: [
+            {
+                text: 'Material Names',
+                link: 'https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html',
+            },
+            {
+                text: 'YAML Basics',
+                link: 'https://learnxinyminutes.com/yaml/'
+            },
+            {
+                text: 'Color Codes',
+                link: 'https://minecraft.wiki/w/Formatting_codes'
+            },
+            {
+                text: 'Community & Support',
+                link: '/en/community'
+            }
+        ]
+    }
 ]
 
 export {sidebarModuleEN, sidebarGuideEN}

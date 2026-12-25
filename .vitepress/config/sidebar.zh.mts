@@ -20,7 +20,6 @@ const sidebarModuleZH: DefaultTheme.SidebarItem[] = [
             {text: 'UltiCleaner — 智能清道夫', link: '/module/ulticleaner'},
             {text: 'UltiRecipe — 自定义合成', link: '/module/ultirecipe'},
             {text: 'UltiEconomy — 经济系统', link: '/module/ultieconomy'},
-            {text: 'UltiBot（已停止维护）— 假人机器人', link: '/module/ultibot'},
         ]
     }
 ]
@@ -31,7 +30,9 @@ const sidebarGuideZH: DefaultTheme.SidebarItem[] = [
         items: [
             {text: '简介', link: '/guide/introduction'},
             {text: '快速上手', link: '/guide/quick-start'},
+            {text: '搭建 Paper 服务器', link: '/guide/paper-server'},
             {text: '兼容性', link: '/guide/compatibility'},
+            {text: '从 6.x 升级', link: '/guide/upgrade'},
             {text: '已知问题', link: '/guide/problem'},
             {text: '常见问答', link: '/guide/q-a'},
             {text: '支持UltiKits', link: '/guide/sponsor'},

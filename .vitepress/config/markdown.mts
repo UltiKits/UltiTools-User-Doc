@@ -1,20 +1,17 @@
 import {MarkdownOptions} from "vitepress"
-import {tabsMarkdownPlugin} from "vitepress-plugin-tabs"
-import {BiDirectionalLinks} from "@nolebase/markdown-it-bi-directional-links"
 import {InlineLinkPreviewElementTransform} from "@nolebase/vitepress-plugin-inline-link-preview/markdown-it"
-import {groupIconMdPlugin} from "vitepress-plugin-group-icons"
 
 const markdownConfig: MarkdownOptions = {
+    // The VitePress defaults show comments with less than 4.5:1 contrast.
+    theme: {
+        light: 'github-light-high-contrast',
+        dark: 'github-dark-default'
+    },
     image: {
         lazyLoading: true
     },
     config(md) {
-        md.use(tabsMarkdownPlugin)
-        md.use(BiDirectionalLinks({
-            dir: process.cwd(),
-        }))
         md.use(InlineLinkPreviewElementTransform)
-        md.use(groupIconMdPlugin)
     }
 }
 
