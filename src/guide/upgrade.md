@@ -20,11 +20,11 @@
 
 7.10.0 起，`config.yml` 里配置的数据存储用不了时，UltiTools 不再改用 JSON 存储，而是拒绝启动。服务器会继续运行，但所有模块都不工作，包括登录保护。升级前请这样检查：
 
-1. 在最近一次启动的日志里（`logs/latest.log`）搜索 `数据存储降级` 和 `Data store downgraded`。
+1. 在最近一次启动的日志里（`logs/latest.log`）搜索 `数据存储降级` 和 `Data store downgraded`。`latest.log` 里找不到启动记录时（连 `数据存储方式` 或 `Data Storage Method` 那一行也没有），去 `logs/` 里看最近一次启动那天的压缩日志（`.log.gz`），或者重启一次再查。
 2. 两个都没有，也确认 `数据存储方式`（英文为 `Data Storage Method`）后面的类型和 `datasource.type` 一致，就不用处理。
 3. 找到了，说明服务器现在用的是 JSON，不是你配置的存储。停服并[备份](#backup)后，在换 UltiTools 之前选一种：
    - **保留现在的数据**：把 `datasource.type` 改成 `json`。
-   - **改用 MySQL**：修好 MySQL 的设置，见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。现在存在 JSON 里的数据不会出现在 MySQL 里。
+   - **改用原来配置的存储**：修好 MySQL 的设置，见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)；如果是 `datasource.type` 写错或大小写不对（例如 `SQLite`），改成正确的小写。现在的数据在 JSON 里，不会出现在改用的存储里。
 
 数据不会在两种存储之间搬动，也不会合并，请先想清楚要保留哪一份。
 

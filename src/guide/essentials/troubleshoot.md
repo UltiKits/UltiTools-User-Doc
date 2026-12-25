@@ -53,8 +53,9 @@ UltiTools 没有启动时，包括登录保护在内的模块功能都不生效�
 3. 检查 `config.yml` 中的 `datasource.type`、`mysql.enable`，以及 host、port、username、password
 4. 确认数据库已创建；没有的话执行 `CREATE DATABASE ultitools;`
 5. 测试是否能从服务器连接到 MySQL
-6. 启动服务器，确认控制台显示 `数据存储方式：mysql`（英文为 `Data Storage Method: mysql`），再让玩家进服
-7. 如果 UltiTools 没有启动的那次，正好应用了模块的更新或新安装，用 `/upm pending` 查看结果，重新执行 `/upm update` 或 `/upm install`，再重启一次
+6. 启动服务器，确认控制台显示 `数据存储方式：mysql`（英文为 `Data Storage Method: mysql`）。这时先不要让玩家进服
+7. 用 `/ul list` 核对该有的模块都已加载、版本正确，再用 `/upm pending` 查看模块变更的结果。UltiTools 没有启动的那次如果正好应用了模块的更新或新安装，它会在这次启动时被撤回：重新执行 `/upm update` 或 `/upm install`，重启后再核对一遍
+8. 全部核对通过后，再让玩家进服
 
 重试时间和 `allow-json-fallback` 开关见[配置的存储用不了时](/guide/essentials/database#store-unusable)。
 

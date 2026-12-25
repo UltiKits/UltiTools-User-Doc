@@ -85,7 +85,7 @@ fallback-language: "zh"
 ::: warning 改用 MySQL 后，先确认再开放服务器
 重启后，查看控制台里的「数据存储方式」（英文为 “Data Storage Method”），确认显示 `mysql`。
 
-连不上 MySQL，或没有设置 `mysql.enable: true` 时，UltiTools 会拒绝启动，控制台会有「UltiTools 没有启动」的报错并写明原因。这时服务器还在运行，但所有模块都不工作，包括登录保护。请不要让玩家进服，修好后重启服务器，详见[数据库指南](/guide/essentials/database#store-unusable)。7.9.0 及更早版本会改用本地 JSON 存储继续运行，看到显示的不是 `mysql`，请先停服再修复。
+连不上 MySQL，或没有设置 `mysql.enable: true` 时，UltiTools 会拒绝启动，控制台会有「UltiTools 没有启动」的报错并写明原因。这时服务器还在运行，但所有模块都不工作，包括登录保护。请不要让玩家进服，按[故障排除](/guide/essentials/troubleshoot#数据库连接失败)的步骤修好、重启并核对模块，之后再开放。7.9.0 及更早版本会改用本地 JSON 存储继续运行，看到显示的不是 `mysql`，请先停服再修复。
 :::
 
 ## 常用命令

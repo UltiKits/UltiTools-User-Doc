@@ -30,7 +30,7 @@ If you choose MySQL, also set `mysql.enable: true` and follow the [database guid
 ::: warning
 Switching storage backends does not automatically migrate data. Back up your data first.
 
-From 7.10.0, UltiTools refuses to start if the configured store cannot be used, for example when MySQL cannot be reached at startup. The server is running, but no module works, and that includes login protection. Do not let players in; fix the reason given in the console, then **restart the server**. See [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed). 7.9.0 and earlier use local JSON storage and keep running instead. The data from that time is not merged back into MySQL later, so stop the server first and then repair.
+From 7.10.0, UltiTools refuses to start if the configured store cannot be used, for example when MySQL cannot be reached at startup. The server is running, but no module works, and that includes login protection. Do not let players in until you have followed the steps in [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed): fix the cause, **restart the server** and check the modules. 7.9.0 and earlier use local JSON storage and keep running instead. The data from that time is not merged back into MySQL later, so stop the server first and then repair.
 :::
 
 ### How do I connect my server to the web panel?

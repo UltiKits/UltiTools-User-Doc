@@ -70,6 +70,7 @@ mysql:
 1. **不要让玩家进服**，停止服务器。
 2. 按控制台写的原因，修好数据库或 `config.yml`，步骤见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。
 3. **重新启动服务器**，确认控制台显示 `数据存储方式：mysql`。UltiTools 没有启动时没有 `/ul` 命令，不能靠重载恢复。
+4. 按[故障排除](/guide/essentials/troubleshoot#数据库连接失败)的最后几步核对模块都已加载，之后再让玩家进服。
 :::
 
 以下情况会触发：
@@ -80,9 +81,9 @@ mysql:
 
 使用默认的 `sqlite`，或使用 `json` 的服务器不受影响。
 
-请先启动 MySQL，再启动 Minecraft 服务器。UltiTools 会尝试连接三次，每次最多等 `mysql.connectionTimeout` 再加 2 秒，默认设置下约 17 秒后放弃。旧配置文件里的 `connectionTimeout` 可能还是 `30000`，那样三次加起来要一分半钟以上。
+请先启动 MySQL，再启动 Minecraft 服务器。UltiTools 会尝试连接三次，每次最多等 `mysql.connectionTimeout` 再加 2 秒，默认设置下三次合计最长约 17 秒。MySQL 还没启动、连接被直接拒绝时，几秒就会放弃。旧配置文件里的 `connectionTimeout` 可能还是 `30000`，那样最长可能超过一分半钟。
 
-那次没有启动成功时，如果正好应用了模块的更新或新安装，下次启动会把它撤回。请重新执行 `/upm update` 或 `/upm install`，再重启一次。
+那次没有启动成功时，如果正好应用了模块的更新或新安装，下次启动会把它撤回。请在让玩家进服之前，重新执行 `/upm update` 或 `/upm install`，再重启一次。
 
 #### 恢复以前的行为
 
@@ -94,7 +95,7 @@ datasource:
   allow-json-fallback: true  # 默认 false
 ```
 
-代价是：JSON 里没有 MySQL 中的数据，玩家的数据看起来像是不见了；这段时间写入 `plugins/UltiTools/data/` 的数据，之后**不会合并回** MySQL。
+代价是：JSON 里没有 MySQL 中的数据，玩家的数据看起来像是不见了，这包括所有模块的数据，例如账号、余额和背包；这段时间写入 `plugins/UltiTools/data/` 的数据，之后**不会合并回** MySQL。
 
 ::: warning 使用 7.9.0 或更早版本，或者打开了上面的开关
 这时 UltiTools 会改用 JSON 存储并照常运行，控制台出现以 `数据存储降级`（英文为 `Data store downgraded`）开头的一行。看到它时请**先停服**，不要让玩家继续游戏，再修好数据库或 `config.yml`，然后启动并确认显示 `数据存储方式：mysql`。如果服务器已经这样运行了一段时间，先决定要保留哪一份数据，见[升级前的检查](/guide/upgrade#check-datastore)。

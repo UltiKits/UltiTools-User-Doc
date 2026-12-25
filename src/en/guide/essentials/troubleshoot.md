@@ -53,8 +53,9 @@ While UltiTools is not running, nothing the modules provide is in effect, includ
 3. Check `datasource.type`, `mysql.enable`, host, port, username, and password in `config.yml`
 4. Confirm the database exists; if not, run `CREATE DATABASE ultitools;`
 5. Test connectivity from the server to MySQL
-6. Start the server and check that the console prints `Data Storage Method: mysql` (`数据存储方式：mysql` in Chinese) before you let players in
-7. If a module update or new install was applied at the start where UltiTools did not start, check the result with `/upm pending`, run `/upm update` or `/upm install` again, and restart once more
+6. Start the server and check that the console prints `Data Storage Method: mysql` (`数据存储方式：mysql` in Chinese). Do not let players in yet
+7. Check with `/ul list` that every module you expect is loaded with the right version, then check the results of module changes with `/upm pending`. If a module update or new install was applied at the start where UltiTools did not start, this start takes it back: run `/upm update` or `/upm install` again, restart, and repeat these checks
+8. Let players in only after everything checks out
 
 For the retry times and the `allow-json-fallback` switch, see [When the Configured Store Cannot Be Used](/en/guide/essentials/database#store-unusable).
 

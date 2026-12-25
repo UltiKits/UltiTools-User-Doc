@@ -70,6 +70,7 @@ If the store set in `config.yml` cannot be used, UltiTools does not start. **The
 1. **Do not let players in**, and stop the server.
 2. Fix the database or `config.yml` according to the reason in the console; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
 3. **Start the server again** and check that the console prints `Data Storage Method: mysql`. While UltiTools is not running there is no `/ul` command, so a reload cannot fix this.
+4. Follow the last steps in [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed) to check that every module is loaded, and only then let players in.
 :::
 
 It happens in these cases:
@@ -80,9 +81,9 @@ It happens in these cases:
 
 Servers on the default `sqlite`, or on `json`, are not affected.
 
-Start MySQL before you start the Minecraft server. UltiTools tries to connect three times. Each try takes at most `mysql.connectionTimeout` plus 2 seconds, so with the default settings it gives up after about 17 seconds. An older config file may still have a `connectionTimeout` of `30000`; the three tries then take more than a minute and a half.
+Start MySQL before you start the Minecraft server. UltiTools tries to connect three times. Each try takes at most `mysql.connectionTimeout` plus 2 seconds, so with the default settings the three tries take at most about 17 seconds. If MySQL has not started yet and the connection is refused outright, UltiTools gives up within a few seconds. An older config file may still have a `connectionTimeout` of `30000`; the longest wait can then be more than a minute and a half.
 
-If a module update or new install was applied at the start that failed, the next start takes it back. Run `/upm update` or `/upm install` again, then restart once more.
+If a module update or new install was applied at the start that failed, the next start takes it back. Before you let players in, run `/upm update` or `/upm install` again and restart once more.
 
 #### Restoring the Earlier Behavior
 
@@ -94,7 +95,7 @@ datasource:
   allow-json-fallback: true  # default: false
 ```
 
-The cost: JSON does not contain the data in MySQL, so your players' data seems to be gone. What is written to `plugins/UltiTools/data/` in the meantime is **not merged back** into MySQL later.
+The cost: JSON does not contain the data in MySQL, so your players' data seems to be gone. This includes the data of every module, such as accounts, balances and inventories. What is written to `plugins/UltiTools/data/` in the meantime is **not merged back** into MySQL later.
 
 ::: warning On 7.9.0 or earlier, or with the switch above turned on
 UltiTools then uses JSON storage and keeps running, and the console prints a line that starts with `Data store downgraded` (`数据存储降级` in Chinese). When you see it, **stop the server first**, so that nobody keeps playing. Then fix the database or `config.yml`, start the server and check that it prints `Data Storage Method: mysql`. If the server has been running like this for a while, first decide which data to keep; see [the check before upgrading](/en/guide/upgrade#check-datastore).

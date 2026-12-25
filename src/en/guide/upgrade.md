@@ -20,11 +20,11 @@ The order is the same in every case: **stop → back up → replace UltiTools �
 
 From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools no longer switches to JSON storage. It refuses to start. The server keeps running, but no module works, and that includes login protection. Check this before you upgrade:
 
-1. In the log of the latest start (`logs/latest.log`), search for `Data store downgraded` and `数据存储降级`.
+1. In the log of the latest start (`logs/latest.log`), search for `Data store downgraded` and `数据存储降级`. If `latest.log` does not contain the start (there is no `Data Storage Method` or `数据存储方式` line either), look in `logs/` for the compressed log (`.log.gz`) of the day of the latest start, or restart once and search again.
 2. If you find neither, and the type after `Data Storage Method` (`数据存储方式` in Chinese) is the same as `datasource.type`, there is nothing to do.
 3. If you find one, your server is using JSON now, not the store you configured. Stop the server and make a [backup](#backup). Then choose one of these before you replace UltiTools:
    - **Keep the current data**: set `datasource.type` to `json`.
-   - **Use MySQL**: correct the MySQL settings; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed). The data that is in JSON now will not be in MySQL.
+   - **Use the store you configured**: correct the MySQL settings; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed). If `datasource.type` is misspelled or has the wrong letter case (for example `SQLite`), change it to the correct lower-case name. Your current data is in JSON and will not be in that store.
 
 Data is not moved or merged between the two stores, so decide first which data you want to keep.
 
