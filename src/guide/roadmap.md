@@ -1,31 +1,24 @@
 # 路线图
 
-## 当前版本
+## 已发布的版本
 
-### v6.2.4（当前）
+当前系列是 **UltiTools 7.x**，面向 Paper 26.3 build 258 和 Java 25。每个版本的内容以 GitHub 为准，这里不再逐版抄录：
 
-- 代码清理：移除调试命令和未使用的导入
+- [UltiTools 的全部版本和发布说明](https://github.com/UltiKits/UltiTools-Reborn/releases)
+- 各模块的版本：`https://github.com/UltiKits/<模块名>/releases`，模块名见[模块总览](/module/)
 
-### v6.2.3
+更新前请看[升级指南](/guide/upgrade)。
 
-- 云端令牌自动刷新
-- 错误报告收集器（区分框架/模块错误）
-- ServerPropertiesManager 安全编辑 server.properties
-- 安全加固（路径注入、zip slip 修复）
-- 声明式 GUI 框架
-- 外部插件 API（`UltiToolsAPI.connect()`）
-- 模块间事件总线
-- MockBukkit 测试框架
-- 16 个官方模块
+目前有 15 个官方模块在维护。UltiTools 6.x 和 UltiBot 已停止更新。
 
-## 近期计划
+## 发展方向
 
-- 模块详情页（网页面板）
-- 更多模块功能更新
-- 文档持续完善
+以下是长期方向，不对应具体版本，也没有日期：
 
-## 长期愿景
+- 完善网页面板
+- 继续维护和改进现有模块
+- 让第三方开发者更容易编写和发布模块
+- 支持更多语言
+- 持续完善文档
 
-- 更丰富的网页面板功能
-- 更多社区模块生态
-- 国际化语言包扩展
+正在处理的工作见 GitHub 上的[里程碑](https://github.com/UltiKits/UltiTools-Reborn/milestones)。某项功能是否可用，以发布说明为准。

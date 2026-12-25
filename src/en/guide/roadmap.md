@@ -1,31 +1,24 @@
 # Roadmap
 
-## Current Version
+## Released versions
 
-### v6.2.4 (Current)
+The current series is **UltiTools 7.x**, for Paper 26.3 build 258 with Java 25. GitHub has the details of every version, so they are not repeated here:
 
-- Code cleanup: removed debug commands and unused imports
+- [All UltiTools versions and release notes](https://github.com/UltiKits/UltiTools-Reborn/releases)
+- Module versions: `https://github.com/UltiKits/<module>/releases`. See the [module overview](/en/module/) for the names
 
-### v6.2.3
+Read the [upgrade guide](/en/guide/upgrade) before you update.
 
-- Auto-refresh expired cloud tokens
-- Error report collector with framework/module distinction
-- ServerPropertiesManager for safe server.properties editing
-- Security hardening (path injection, zip slip fixes)
-- Declarative GUI framework
-- External Plugin API (`UltiToolsAPI.connect()`)
-- Module EventBus for inter-module communication
-- MockBukkit test framework
-- 16 official modules
+15 official modules are maintained. UltiTools 6.x and UltiBot get no more updates.
 
-## Near-Term Plans
+## Direction
 
-- Module detail page (web panel)
-- More module feature updates
-- Continued documentation improvements
+These are long-term directions. They are not tied to a version and have no dates:
 
-## Long-Term Vision
+- Improve the web panel
+- Keep maintaining and improving the existing modules
+- Make it easier for third-party developers to write and publish modules
+- Support more languages
+- Keep improving the documentation
 
-- Richer web panel functionality
-- Expanded community module ecosystem
-- Additional language packs
+Work in progress is listed under [milestones](https://github.com/UltiKits/UltiTools-Reborn/milestones) on GitHub. The release notes decide whether a feature is available.

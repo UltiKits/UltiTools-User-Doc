@@ -4,10 +4,12 @@
 
 | UltiTools | Paper | Java |
 |---|---|---|
-| [7.7.1](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1) | 26.3 build 258（指定版本） | 25 |
-| [6.3.0（历史版本）](https://github.com/UltiKits/UltiTools-Reborn/blob/v6.3.0/README.md#requirements) | 按 6.3.0 的要求为 1.19.2 build 163 或更新版本 | 按 6.3.0 发布时的要求，Paper 1.19.2–1.20.4 使用 17，从 1.20.5 起使用 21 |
+| [最新版（7.x）](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) | 26.3 build 258（指定构建） | 25 |
+| [6.5.0（6.x 的最后一版）](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v6.5.0) | 1.19.2 build 163 或更新版本 | Paper 1.19.2–1.20.4 使用 17，从 1.20.5 起使用 21 |
 
-如果你使用 Paper 1.21 和 Java 21，请查阅 6.3.0 的要求，并核对各模块的要求。切换版本系列前，请阅读[升级到 7.x](/guide/upgrade)。
+下载时请核对发布说明里写的 Paper 构建和 Java 版本，以发布说明为准。
+
+如果你使用 Paper 1.21 和 Java 21，请用 6.5.0，并核对各模块的要求：现行模块都需要 UltiTools 7.8.0 或更高版本，6.x 只能装为它发布的旧版模块（多数是 2.x，UltiEconomy 是 3.x）。6.x 不再更新。不要停在 6.3.0：它的 `/upm` 命令使用的下载地址已经失效，6.3.1 起的版本才能用。换到 7.x 之前，请阅读[升级指南](/guide/upgrade)。
 
 ## 服务端
 
@@ -17,7 +19,10 @@
 
 ### Paper 分支（Purpur、Folia 等）
 
-7.7.1 的目标仅为表中列出的 Paper 构建。
+UltiTools 只面向表中列出的 Paper 构建。
+
+- **Folia**：不支持。
+- **Purpur**：没有测试过，不保证可用。
 
 ### Spigot
 
@@ -38,8 +43,8 @@ Mod 端不在官方支持范围内。可能可以运行，但出现问题时不�
 
 | 插件 | 必需？ | 用途 |
 |------|--------|------|
-| Vault | 可选 | 经济 API 前置，UltiEconomy、UltiKits 等模块需要 |
-| PlaceholderAPI | 可选 | 变量占位符，UltiSideBar 等模块需要 |
+| Vault | 使用 UltiEconomy 时必需，其他情况可选 | 经济接口。没有 Vault 时 UltiEconomy 不会加载；UltiKits 只有收费礼包需要它 |
+| PlaceholderAPI | 可选 | 变量占位符。要安装就用 2.12.3 或更高版本，更旧的版本在 Paper 26.3 上无法加载。没有它时 UltiSideBar 仍可运行，只是不解析它的变量 |
 | LuckPerms | 可选 | 权限管理，推荐安装 |
 
 ## 与其他插件的兼容性
@@ -54,11 +59,18 @@ UltiTools 通过 Vault API 接入经济系统，所有支持 Vault 的经济插�
 
 ### LuckPerms
 
-UltiTools 对 LuckPerms 有官方支持，详见 [权限与LuckPerms](/guide/essentials/permission)。
+各模块使用标准的 Bukkit 权限，LuckPerms 和其他权限插件都可以管理。用法见[权限与 LuckPerms](/guide/essentials/permission)。
 
 ### BungeeCord/Velocity 群组服
 
-UltiTools 没有 BungeeCord/Velocity 插件。在群组服环境下，只需在每个子服安装 UltiTools，并配置 MySQL 共享数据库即可实现数据同步。
+UltiTools 没有 BungeeCord/Velocity 插件。在群组服环境下，请在每个子服安装 UltiTools，并连接同一个 MySQL 数据库。支持共享的模块（例如 [UltiEconomy](/module/ultieconomy)、[UltiMail](/module/ultimail)、[UltiRemoteBag](/module/ultiremotebag)）就能共用数据，具体共享什么请看各模块的页面。
+
+以下内容不会共享：
+
+- 每台服务器的配置文件、菜单和礼包文件，仍各自保存在本机；
+- [UltiBackup](/module/ultibackup) 的备份，每台服务器只列出和恢复自己的。
+
+升级共用数据库的服务器有顺序要求，见[升级指南](/guide/upgrade#shared-database)。
 
 详见 [数据库与多端同步](/guide/essentials/database)。
 

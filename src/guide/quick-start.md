@@ -8,14 +8,15 @@ footer: false
 
 ## 前置条件
 
-- [Paper 26.3 build 258](https://papermc.io/downloads/paper) 和 Java 25。这是 UltiTools 7.7.1 的指定组合。
+- [Paper 26.3 build 258](https://fill-data.papermc.io/v1/objects/c5df5fb9f6155e48380c67c6e2b2dc2581b7db1a4b665d2c3818057b7efb6692/paper-26.3-258.jar) 和 Java 25。这是最新版 UltiTools 的指定组合，下载时请和发布说明核对。Paper 下载首页默认提供更新的构建，请不要用它代替。
+- 首次启动时服务器需要能联网：Paper 要下载 UltiTools 使用的 5 个库。
 - 纯 Spigot 不受支持。较旧的 Paper 和 Java 版本请参阅[兼容性](/guide/compatibility)。
 
 还没有服务器？请参阅 [Paper 搭建指南](/guide/paper-server)。
 
 ::: tip 可选前置插件
-- [Vault](https://www.spigotmc.org/resources/vault.34315/) — 经济系统和权限前置（UltiEconomy、UltiKits 等模块需要）
-- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — 变量占位符（UltiSideBar 等模块需要）
+- [Vault](https://www.spigotmc.org/resources/vault.34315/) — 经济接口。UltiEconomy 必须有它才会加载；UltiKits 只有收费礼包需要它
+- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — 变量占位符。请使用 2.12.3 或更高版本，更旧的版本在 Paper 26.3 上无法加载。没有它时 UltiSideBar 仍可运行，只是不解析它的变量
 - [LuckPerms](https://luckperms.net/) — 权限管理（推荐）
 :::
 
@@ -23,15 +24,21 @@ footer: false
 
 ### 1. 下载 UltiTools
 
-从 [7.7.1 发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1)下载 UltiTools JAR 文件。
+打开[最新版发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)，在 Assets 里下载 `UltiTools-API-<版本>.jar`。
+
+同一页还有文件名带 `-sources`、`-javadoc` 或以 `ultitools-testkit-` 开头的 JAR，那些是给开发者的，不是插件，不要下载。
+
+已经装有旧版本的，请改看[升级指南](/guide/upgrade)。
 
 ### 2. 安装插件
 
 1. 关闭服务端
-2. 将 `UltiTools-x.x.x.jar` 放入服务器的 `plugins/` 文件夹
+2. 将 `UltiTools-API-<版本>.jar` 放入服务器的 `plugins/` 文件夹
 3. 启动服务端
 
-全新安装 UltiTools 7.7.1 后，首次启动且未安装模块时，可找到 `plugins/UltiTools/config.yml` 和空的 `plugins/UltiTools/plugins/` 目录。选用 SQLite 时，使用 SQLite 的模块在打开数据库后会将数据存储在 `plugins/UltiTools/sqliteDB/<模块名>.db` 中。其他路径的创建时机见[目录结构](/guide/essentials/directory-structure)。
+控制台只显示 `Error resolving libraries` 时，说明库没有下载成功，请检查网络后重新启动。
+
+首次启动且未安装模块时，可找到 `plugins/UltiTools/config.yml` 和空的 `plugins/UltiTools/plugins/` 目录。选用 SQLite 时，使用 SQLite 的模块在打开数据库后会将数据存储在 `plugins/UltiTools/sqliteDB/<模块名>.db` 中，这里的模块名是 `/ul list` 显示的名字，例如 UltiChat 是 `UltiTools-Chat`。其他路径的创建时机见[目录结构](/guide/essentials/directory-structure)。
 
 ### 3. 安装功能模块
 
@@ -45,11 +52,15 @@ UltiTools 核心只是一个框架，你需要安装模块来获得实际功能�
 /upm install UltiEssentials
 ```
 
-安装完成后需要重启服务器。
+模块在下次重启服务器时才安装，重启前可以用 `/upm pending` 查看等待中的变更。UPM 会自动选择你的 UltiTools 能用的最新版本。
+
+UltiKits 的安装名是 `ultikits.kits`，其他模块的安装名就是模块名，见[模块总览](/module/)。
 
 **方法二：手动安装**
 
-从 [UltiCloud](https://panel.ultikits.com) 下载模块 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录，然后重启服务器。
+从[模块总览](/module/)里各模块的发布页下载最新 JAR，放入 `plugins/UltiTools/plugins/` 目录，然后重启服务器。现行模块需要 UltiTools 7.8.0 或更高版本，模块要求的版本高于你安装的版本时会被拒绝加载。
+
+重启后执行 `/ul list`，确认模块已加载。
 
 ### 4. 基本配置
 
@@ -60,13 +71,22 @@ UltiTools 核心只是一个框架，你需要安装模块来获得实际功能�
 datasource:
   type: "sqlite"
 
-# 语言：zh 中文, en 英文
-language: "zh"
+# 语言：auto 跟随每个玩家的客户端；写 zh 或 en 则所有玩家都用这一种
+language: "auto"
+
+# 控制台语言，以及玩家的语言没有翻译时使用的语言
+fallback-language: "zh"
 ```
 
 修改语言设置后，执行 `/ul reload` 使其生效。修改 `datasource.type` 后，需要重启服务器才能切换存储方式。切换存储方式不会自动迁移已有数据。
 
 如果选择 MySQL，还需设置 `mysql.enable: true`，并按照[数据库指南](/guide/essentials/database)配置可用的数据库连接。
+
+::: warning 改用 MySQL 后，先确认再开放服务器
+重启后，查看控制台里的「数据存储方式」（英文为 “Data Storage Method”），确认显示 `mysql`。
+
+连不上 MySQL，或没有设置 `mysql.enable: true` 时，UltiTools 会改用本地 JSON 存储并照常运行，控制台会有「数据存储降级」的报错。这段时间产生的数据写在本地，MySQL 恢复后**不会合并回去**。看到显示的不是 `mysql`，请先停服，修好连接后再启动。
+:::
 
 ## 常用命令
 
@@ -74,12 +94,15 @@ language: "zh"
 |------|------|
 | `/ul list` | 查看已安装的模块 |
 | `/ul reload` | 重载所有配置文件 |
-| `/ul reload <模块名>` | 重载指定模块的配置 |
-| `/upm list` | 查看可用模块列表 |
-| `/upm install <模块名>` | 安装模块 |
-| `/upm update all` | 更新所有模块 |
+| `/ul reload <名字>` | 重载指定模块的配置，名字用 `/ul list` 显示的那个 |
+| `/upm list` | 查看可用模块列表，每页 10 个；第二页用 `/upm list 2` |
+| `/upm install <安装名>` | 安装模块，重启后生效 |
+| `/upm pending` | 查看等待重启的变更和上次启动的结果 |
+| `/upm update all` | 更新所有模块，重启后生效。执行前先看[升级指南](/guide/upgrade) |
 
 ::: warning 注意
+UltiChat、UltiEconomy、UltiKits、UltiMenu 在 `/ul list` 里显示为 `UltiTools-Chat`、`UltiTools-Economy`、`UltiTools-Kits`、`UltiTools-Menu`，所以要写 `/ul reload UltiTools-Chat`，`/ul reload UltiChat` 会提示找不到模块。
+
 以上命令均需要 OP 权限。`/ul reload` 只能重载配置文件，安装新模块或更新 JAR 后需要重启服务器。
 :::
 
