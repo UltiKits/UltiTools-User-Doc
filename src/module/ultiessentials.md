@@ -31,6 +31,12 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
 4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
 
+### 升级到 4.0.1 或 4.0.2
+
+- **数据库中断时谁都进不了服**（4.0.2 起，开启封禁功能时）：查不到封禁记录就先不让进，没有被封禁的玩家也一样。数据库恢复后玩家重新连接即可，见[重载与运行行为](#重载与运行行为)。
+- **OP 的家不再限制为 100 个**：同时拥有 `ultiessentials.home.unlimited` 和数字上限的玩家，现在按不限数量处理。想限制这类玩家，请收回 `ultiessentials.home.unlimited`；对 OP 则在权限插件里把它设为 `false`。
+- **改过家的提示文字时**：在 `messages/` 目录的文件里，把 `essentials.homes.layout` 中的 `<max:'0'>` 改成 `<max>`，把 `essentials.home.count` 中的 `<maximum:'0'>` 改成 `<maximum>`，再执行 `/ul reload UltiEssentials`。不改的话玩家看到的文字仍然正确，但控制台会警告 `Invalid format for ultiessentials:essentials.homes.layout`。
+
 ### 升级到 4.0.0
 
 - `/fly`、`/heal`、`/feed`、`/gm`、`/invsee`、`/endersee`、`/armorsee`、`/tpa`、`/tpahere` 必须填写在线玩家的完整名字（不分大小写）。请修改使用简写的脚本和菜单。
@@ -408,6 +414,8 @@ Tab 栏的头部和底部只在玩家进服时发送一次。之后有人进出�
 
 `features.ban.enabled: false` 不只停用封禁命令，登录时也不再检查封禁，已封禁的玩家可以进服；`/banlist`、`/unban`、`/unbanip` 仍可使用。
 
+`features.ban.enabled: true` 时，玩家进服前要先查到玩家和 IP 的封禁记录。查询失败时（例如运行期间数据库中断），谁都进不来，没有被封禁的玩家也一样。玩家看到“服务器暂时无法完成登录，请过几分钟再试。”，控制台为每次被拒绝的登录记录一行原因。数据库在查询途中停止响应时，玩家可能要等约 30 秒，看到的是服务器自己的超时提示。数据库恢复后玩家重新连接即可，不用重启服务器。
+
 `features.recall.enabled` 默认为 `true`，设为 `false` 可关闭 `/recall`。传送请求任一方离线即无提示地清除，之后 `/tpaccept`、`/tpdeny` 报告无待处理请求；隐身对后加入者也生效，不能看见隐身者的人无法用传送请求或封禁补全发现他们，已隐身者即使关闭功能也能解除隐身。
 
 `/setspawn`、`/setlobby` 只写所属 location 下的六个坐标项，其他行包括手改内容不变；写入被拒绝会提示未保存、记录原因并恢复命令前的运行坐标。移动家、删除地标、解封或拆锁失败会如实提示，不要把失败当作已删除；大箱子两半共同检查锁，解锁要么全部成功，要么仍保持锁定。
@@ -462,7 +470,7 @@ essentials.spawn.success: "<green>已回到出生点"
 /delhome mine            -- 删除 "mine"
 ```
 
-默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 的上限是 100，测试普通玩家的上限请用非 OP 账号。
+默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 默认不限数量，测试普通玩家的上限请用非 OP 账号。
 
 ### 教程三：使用 TPA 传送
 
@@ -528,6 +536,7 @@ features:
 ```
 
 - `exp` 只减少死亡处掉落的经验球，不会另外扣除玩家的经验。
+- 玩家收到的死亡惩罚提示只写实际扣掉的金币和经验。经济插件拒绝扣款，或死亡时没有掉落经验，就不写那一项；什么都没扣、也没有物品掉落时，不发提示。
 - `whitelist` 只在 `keep-other: true` 时保住物品。设为 `false` 后，所有物品都会掉落。
 - 拥有 `ultiessentials.deathpunish.bypass` 权限的玩家不受死亡惩罚影响。OP 默认拥有它，所以请用非 OP 账号测试。
 
@@ -581,8 +590,8 @@ features:
 | `ultiessentials.sethome` | 设置家 | OP（需显式授权普通玩家） |
 | `ultiessentials.delhome` | 删除家 | OP（需显式授权普通玩家） |
 | `ultiessentials.homes` | 列出所有家 | OP（需显式授权普通玩家） |
-| `ultiessentials.home.max.<number>` | 将家的数量上限设为 1 到 100 之间的数值。多个数值匹配时，取最大值。 | OP |
-| `ultiessentials.home.unlimited` | 没有匹配的数字上限时，允许设置不限数量的家。OP 会匹配到全部数字上限，因此实际上限是 100。 | OP |
+| `ultiessentials.home.max.<number>` | 将家的数量上限设为 1 到 100 之间的数值。多个数值匹配时，取最大值。同时拥有 `ultiessentials.home.unlimited` 时不起作用。 | OP |
+| `ultiessentials.home.unlimited` | 允许设置不限数量的家，优先于数字上限。`/homes` 和 `/sethome` 把上限显示为“无限”。 | OP |
 | `ultiessentials.home.nowarmup` | 跳过传送到家时的预热。 | OP |
 | `ultiessentials.tpa` | 发送 TPA 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpahere` | 发送 TPA-here 请求 | OP（需显式授权普通玩家） |
@@ -651,6 +660,20 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v4.0.2 (2026-12-25)
+
+- 开启封禁功能时，封禁记录查不到就拒绝登录，并提示玩家过几分钟再试。数据库中断期间，没有被封禁的玩家也进不来，见[重载与运行行为](#重载与运行行为)。
+
+完整说明见 [4.0.2 发布页](https://github.com/UltiKits/UltiEssentials/releases/tag/v4.0.2)。
+
+### v4.0.1 (2026-12-25)
+
+- 死亡惩罚提示只写实际扣掉的金币和经验，什么都没扣时不发提示。惩罚本身没有变化。
+- `ultiessentials.home.unlimited` 优先于数字上限。OP 的家不再限制为 100 个。
+- 家的数量不限时，`/homes` 和 `/sethome` 显示“无限”，不再显示 `2147483647`。
+
+完整说明见 [4.0.1 发布页](https://github.com/UltiKits/UltiEssentials/releases/tag/v4.0.1)。
 
 ### v4.0.0 (2026-12-23)
 

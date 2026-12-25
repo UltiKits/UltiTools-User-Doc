@@ -145,7 +145,7 @@ default-enabled: true
 | Key | Default | Accepted values | Description |
 |---|---|---|---|
 | `enabled` | `true` | `true` / `false` | `false` hides the sidebar from all players |
-| `title` | `null` | 1–32 characters | Title with `&` color codes and placeholders; `null` means the built-in title |
+| `title` | `null` | Up to 32 characters | Title with `&` color codes and placeholders; `null`, `''` or nothing after the colon means the built-in title |
 | `update-interval` | `20` | 1–1200 | Refresh interval in ticks, 20 ticks = 1 second |
 | `lines` | `null` | 1–15 lines | Rows with `&` color codes and placeholders, `""` is a blank row; `null` means the built-in rows |
 | `world-blacklist` | `world_event` | List of world names | Hides the sidebar in these worlds and shows it again afterwards. Must match the server's world name exactly, including case |
@@ -154,7 +154,7 @@ default-enabled: true
 ::: danger These values stop the module from starting
 With any of the following at startup, the whole module is not loaded and the console names the setting:
 
-- `title` is an empty string `''`, only spaces, or longer than 32 characters (for example `size 0 is out of bounds [1, 32]`). Write `title: null` for the built-in title
+- `title` is only spaces, or longer than 32 characters
 - `lines` has more than 15 rows
 - `update-interval` is below 1 or above 1200
 
@@ -163,7 +163,7 @@ Fix the file and restart. If you introduce the mistake while the server is runni
 
 ### Language of the title and rows
 
-- `title` or `lines` is `null`, missing, or identical to a factory text: the built-in text is shown. With `language: auto` in UltiTools, each player sees it in their own language.
+- `title` or `lines` is `null`, missing, or identical to a factory text, or `title` is an empty string `''`: the built-in text is shown. With `language: auto` in UltiTools, each player sees it in their own language.
 - `lines: []` or a value that is not a list also shows the built-in rows, with a console warning. Do not use an empty list to switch the sidebar off; use `enabled: false`.
 - You entered your own content: all players see the same text.
 
@@ -176,7 +176,7 @@ enabled: true
 
 # Sidebar title
 # Supports & color codes and PlaceholderAPI placeholders
-# Length limit: 1-32 characters
+# Length limit: up to 32 characters; empty means the built-in title
 title: "&6&lStar Survival"
 
 # Content refresh interval (unit: ticks, 20 ticks = 1 second)
@@ -348,7 +348,7 @@ Check the following:
 - Is your UltiTools version 7.8.0 or later?
 - Is the JAR file placed in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)?
 - Did you restart the server? (First installation requires a restart; `/ul reload` cannot load new JARs.)
-- Check the server console for error messages. An empty title, too many rows or an interval out of range stops the module from loading, see [Configuration](#configuration).
+- Check the server console for error messages. A title that is too long or only spaces, too many rows or an interval out of range stops the module from loading, see [Configuration](#configuration).
 
 ### 2. Config changes not taking effect?
 
@@ -400,6 +400,13 @@ Player sidebar toggle preferences are automatically saved to the data source con
 ## Changelog
 
 The full history is on the [UltiSideBar releases page](https://github.com/UltiKits/UltiSideBar/releases).
+
+### v4.0.1 (2026-12-25)
+
+- `title: ''` shows the built-in title, the same as `null` or nothing after the colon, and no longer stops the module from loading. The title can still have at most 32 characters, and a title of only spaces is still refused.
+- The generated comment above `title` names all three forms; an old comment you have not edited is updated automatically.
+
+Full notes: [4.0.1 release](https://github.com/UltiKits/UltiSideBar/releases/tag/v4.0.1).
 
 ### v4.0.0 (2026-12-23)
 

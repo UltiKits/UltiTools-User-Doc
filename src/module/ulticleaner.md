@@ -71,7 +71,7 @@ smart:
 | `/clean status` | 显示清理状态：下次物品/实体清理倒计时、当前是否正在清理、TPS 状态 | `/clean status` |
 
 - `/clean check` 的物品数和生物数包含受保护的目标，也包含黑名单世界，所以实际清理的数量可能少得多。
-- 关闭定时清理后，`/clean status` 仍会显示一个时间，但它不会变化，到点也不会清理。
+- 关闭定时清理后，`/clean status` 对应的一行显示「定时物品清理: 已关闭」或「定时实体清理: 已关闭」。
 - 通过 RCON 执行清理命令，只能收到「已开始清理」这一行。结果请看服务器控制台，或再执行 `/clean check`。
 
 ## 配置文件
@@ -172,7 +172,6 @@ messages:                                    # 留空表示使用内置文本，
 启动时遇到下面任何一种，整个模块都不会加载，所有清理都会停止，控制台会写明是哪一项：
 
 - 数字超出上面注释里的范围，例如 `item.interval: 5`
-- `messages` 下的任何一条写成空字符串 `""`，或只有空格。想用内置文本请留空（`warn:`）或写 `null`。目前不能用空字符串关闭某条广播（UltiKits/UltiCleaner#75）
 - `tps.sample-window` 写成空字符串 `""`
 
 改好文件后重启。如果是在运行中改错再重载，模块继续使用全部旧值；改好后再次重载即可。
@@ -180,7 +179,9 @@ messages:                                    # 留空表示使用内置文本，
 
 ### 在面板中修改列表
 
-在面板里改了 `item.whitelist`、`entity.types` 或 `worlds.blacklist` 后，还要执行一次 `/ul reload UltiCleaner`，否则清理仍按旧名单进行，刚加入白名单的物品也会被清掉（UltiKits/UltiCleaner#74）。
+在面板里改了 `item.whitelist`、`entity.types` 或 `worlds.blacklist` 后，不需要重载，下一次清理就按新名单进行，清理倒计时也不会重置。
+
+如果修改时正好有一次清理在进行：新加的保护对还没移除的物品和生物立即生效；取消的保护从下一次清理开始生效。这也适用于 `item.ignore-named`、`item.ignore-recent` 和 `entity` 下的各项 `whitelist-*` 设置。
 
 ### 关闭实体清理
 
@@ -203,7 +204,7 @@ smart:
 
 ### 广播消息
 
-`messages` 下的七条默认都是空的，玩家看到自己语言的内置文本（UltiTools 设为 `language: auto` 时）。
+`messages` 下的七条默认都是空的，玩家看到自己语言的内置文本（UltiTools 设为 `language: auto` 时）。留空、`null` 和空字符串 `''` 效果相同，都使用内置文本，所以不能用空字符串来关闭某条广播。
 
 - **全服统一文字**：直接在 `cleaner.yml` 中填写，支持 `&` 颜色代码。所有玩家看到同一份，不再区分语言。与出厂文本完全相同的内容仍算内置文本。
 
@@ -357,7 +358,7 @@ UltiCleaner 提供了三个自定义事件，其他插件可以监听并干预�
 - 确认服务器安装了 UltiTools 7.8.0 或更高版本
 - 重启服务器（不是 `/ul reload`，新模块需要完整重启）
 - 查看控制台是否有「UltiCleaner 已启用！」日志。文字跟随服务器语言，英文服务器显示 `UltiCleaner has been enabled!`
-- 检查控制台是否有配置错误。数字超出范围或消息写成空字符串都会让模块无法加载，见[配置文件](#配置文件)
+- 检查控制台是否有配置错误。例如数字超出范围会让模块无法加载，见[配置文件](#配置文件)
 
 ### 2. 改了配置文件没效果？
 
@@ -394,6 +395,15 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 ## 更新日志
 
 完整记录见 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases)。
+
+### v4.0.1 (2026-12-25)
+
+- 在面板中修改 `item.whitelist`、`entity.types` 和 `worlds.blacklist` 后，不用重载，下一次清理就生效。
+- 清理进行中新加的保护，对还没移除的物品和生物立即生效；取消的保护从下一次清理开始生效。
+- `messages` 下的消息写成空字符串时使用内置文本，不再让模块无法加载。
+- 定时清理关闭时，`/clean status` 显示「已关闭」，不再显示不会变化的倒计时。
+
+完整说明见 [4.0.1 发布页](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1)。
 
 ### v4.0.0 (2026-12-23)
 

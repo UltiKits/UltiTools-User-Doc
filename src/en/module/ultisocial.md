@@ -45,6 +45,7 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 3. Start the server. `/ul reload` cannot load a new JAR; a full restart is required.
 4. If you come from 6.x and edited texts in `lang/`, move them by hand to the new place. See [Custom messages](#custom-messages).
 5. If you customized the message `social.gui.click.remove.offline`, change its text: since 4.0.0 a right-click on an offline friend no longer removes the friend.
+6. If you come from 4.0.1 or earlier, players who changed their name before the update must join once more before their name in friend lists and blacklists is updated.
 
 To go back from 7.x to 6.x, restore the backup you made before upgrading.
 
@@ -67,7 +68,7 @@ UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by
 
 ### Menus and favorites
 
-The requests button is slot 47 (zero-based), not the center page-number book. Clicking it closes the menu and shows the result of `/friend requests` in chat. Without pending requests the slot shows a glass pane; a click on it still closes the menu and says that there are no requests. A repeated left-click on the same icon within 250 ms is ignored. Nicknames display existing data only: this module has no nickname-setting command or menu.
+The requests button is slot 47 (zero-based), not the center page-number book. Clicking it closes the menu and shows the result of `/friend requests` in chat. Without pending requests the slot shows a glass pane; a click on it does nothing. If the last request expires or is answered while the menu is open, a click on the button does not close the menu; the button turns into a glass pane. A repeated left-click on the same icon within 250 ms is ignored. Nicknames display existing data only: this module has no nickname-setting command or menu.
 
 If a favorite cannot be stored, or another server has removed the friendship, the console logs `Failed to update friend data` while the player may still see `Favorite status updated!`. Trust what you see after refreshing. Blocking a friend also replies `(Friend relationship has been automatically removed)`, for online and offline players alike.
 
@@ -112,7 +113,8 @@ All commands are player-only (cannot be used from console).
 
 `remove`, `tp`, `msg` and `unblock` look players up by the name **stored** in the friend list or blacklist:
 
-- After a player changes their name, the entry keeps the old name and the commands need the old name. The menus are not affected; click the head instead.
+- When a player has changed their name and joins again, the stored name is updated. The commands, tab completion, the menus and pending friend requests then use the new name. Until then the old name is shown, and the commands need the old name.
+- If several servers share one database, joining any of them updates the name. On the other servers, `/friend list`, tab completion and the menus may show the old name for a while; it is updated when you rejoin.
 - If two entries have the same name, the command does nothing and says that multiple players match. Pick the right player in the menu.
 
 Command aliases: `/friends`, `/f` (e.g., `/f add Steve` is equivalent to `/friend add Steve`)
@@ -270,7 +272,7 @@ Mouse actions:
 Navigation bar:
 - Bottom-left arrow: Previous page
 - Bottom-right arrow: Next page
-- Book in slot 47: pending request count; a click closes the menu and shows the requests in chat. Without requests it is a glass pane. Center slot 49 shows the page number
+- Book in slot 47: pending request count; a click closes the menu and shows the requests in chat. Without requests it is a glass pane that does nothing. Center slot 49 shows the page number
 
 ### Blacklist Management GUI
 
@@ -323,7 +325,7 @@ Friends can send private messages that only the recipient can see:
 
 If someone is bothering you, you can block them:
 
-1. Run `/friend block Griefer` (works for online players; an offline player must have joined this server before)
+1. Run `/friend block Griefer` (works for online players; an offline player must have joined this server before). If the server has not cached the name, it is looked up in the background and the reply comes a little later; if you leave before the lookup finishes, nobody is blocked
 2. If Griefer was your friend, the friendship is automatically removed; pending friend requests between you are cancelled too
 3. After blocking, Griefer cannot send you friend requests and you cannot send requests to Griefer (bidirectional block)
 4. Run `/friend blocklist` to open the blacklist GUI for viewing and management
@@ -401,6 +403,20 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v4.0.2 (2026-12-25)
+
+- When a player has changed their name and joins again, friend lists, blacklists, commands, tab completion and pending friend requests use the new name. Players who changed their name before the update must also join once more after it.
+- Blocking an online player by their former name stores their current name.
+
+Full notes: [4.0.2 release](https://github.com/UltiKits/UltiSocial/releases/tag/v4.0.2).
+
+### v4.0.1 (2026-12-25)
+
+- `/friend block` looks up a name that is not cached in the background instead of making the server wait, and replies afterwards.
+- Clicking the glass pane in the friend list no longer closes the menu when there are no pending requests.
+
+Full notes: [4.0.1 release](https://github.com/UltiKits/UltiSocial/releases/tag/v4.0.1).
 
 ### v4.0.0 (2026-12-23)
 
