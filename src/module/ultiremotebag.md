@@ -33,17 +33,23 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 :::
 
 1. 停止共用数据库的全部服务器。
-2. 备份：
-   - 整个背包数据库，其中 `remote_bag_refunds` 和 `remote_bag_claims` 两张表也要备份
-   - 每台服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/` 目录，其中的 `pending-deposits/` 可能存有玩家的物品
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份，并确认里面有：
+   - 数据库中的三张表：`remote_bags`（背包内容）、`remote_bag_refunds` 和 `remote_bag_claims`
+   - **每台**服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/` 目录。其中的 `pending-deposits/` 可能存有玩家的物品，它不在共用的数据库里
 
    从 3.0.0 或更早版本升级时，可能还没有退款表和 `pending-deposits/`。
 3. 在每台服务器上先更新 UltiTools，再替换 UltiRemoteBag 的 JAR 文件。
 4. 全部换好后，启动服务器。新的数据表会自动创建，已有的背包不需要手动迁移。
 
+::: warning 更新前请检查以前的 MySQL 备份
+如果你以前按模块 README 里的表名 `ulti_remote_bag` 单独备份过 MySQL，这张表并不存在，备份里可能没有背包数据。背包内容在 `remote_bags` 表中，请在更新前重新做一份备份。
+:::
+
+从 4.0.1 或更早版本升级后，玩家关闭背包页时会听到 `sound.close` 设置的音效。不想要声音时，可以用 `sound.enabled: false` 关闭本模块的全部音效。
+
 从 6.x 升级时，改过的文字需要搬到新的位置，见[自定义文字](#自定义文字)。
 
-**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。多台服务器共用数据库时，要全部停服、一起换回，不要只换其中一台。
+**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。多台服务器共用数据库时，要全部停服、一起换回，不要只换其中一台。要让整台服务器回到升级前，见升级指南的[退回旧版本](/guide/upgrade#rollback)。
 
 `remote_bag_refunds` 里有记录，不代表还有物品没还，请看 `delivery` 列，见[物品归还与恢复](#物品归还与恢复)。
 
@@ -123,17 +129,47 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 1. 日志提示「无法写入……的恢复文件」。
 2. 日志提示「模块停止时无法确认是否已保存应归还给……的物品」。
-3. 服务器在归还物品的过程中崩溃（[UltiKits/UltiRemoteBag#119](https://github.com/UltiKits/UltiRemoteBag/issues/119)）。
+3. 服务器在归还物品的过程中崩溃，处理步骤见[归还途中服务器崩溃](#unfinished-returns)。
 
-核对时，先等自动恢复完成，再依次查看背包页的内容、`remote_bag_refunds` 中的记录、归还日志和玩家的物品栏。只补发确认丢失、并且没有等待自动归还的物品。
+前两种情况核对时，先等自动恢复完成，再依次查看背包页的内容、`remote_bag_refunds` 中的记录、归还日志和玩家的物品栏。只补发确认丢失、并且没有等待自动归还的物品。
 
 `remote_bag_refunds` 表的 `delivery` 列说明每条记录的状态：
 
 - 以 `due` 开头：还在等待自动归还，不要手动补发。
 - `paid`：已经归还。
-- 以 `closed:` 开头：已经开始归还，但没有记录是否完成，不会再自动归还，请核对玩家的物品栏和日志。
+- 以 `closed:` 开头：已经开始归还，但没有记录是否完成，不会再自动归还，请按[归还途中服务器崩溃](#unfinished-returns)处理。
 
 不要删除 `paid` 和 `closed:` 的记录，它们用来防止同一份物品再次归还。
+
+### 归还途中服务器崩溃 {#unfinished-returns}
+
+归还一旦开始，模块就不会自动再试一次，以免玩家得到两份。没有完成的归还会留下一条记录，里面有完整的物品，需要服主核对后处理。记录有两种：
+
+- **文件**：`plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/` 中以 `.yml.delivering` 结尾的文件。处理之前，每次启动都会在日志中列出它：「向 … 归还 … 的物品时未能完成」。
+- **数据表中的行**：`remote_bag_refunds` 中 `delivery` 以 `closed:` 开头，并且 `contents` 仍有内容的行。
+
+先在日志中查找这次归还，看有没有「已将放入 … 归还给 …」，或只有英文的 `Delivered bag refund … once. Receipt cleanup failed`。如果有，并且服务器没有紧接着崩溃，说明物品已经发过，按下面第 1 种处理，即使玩家身上已经没有这些物品。
+
+否则，把玩家的物品栏和日志中列出的物品对照：
+
+1. **玩家已有这些物品**：删除这个文件；数据表中的行保持不变。
+2. **玩家一件也没有**：让模块重新归还。只做一次，不要再手动补发。
+   1. 停止共用数据库的全部服务器，备份 `pending-deposits/` 目录和数据库。
+   2. 如果是文件，去掉文件名末尾的 `.delivering`，让它以 `.yml` 结尾。如果是数据表中的行，把 `<id>` 换成这一行的 `id`，执行：
+
+      ```sql
+      UPDATE remote_bag_refunds SET delivery='due'
+      WHERE id='<id>' AND delivery LIKE 'closed:%';
+      ```
+
+   3. 启动服务器。玩家在线时，模块会归还物品。
+3. **玩家只有一部分**：手动补发缺少的物品，然后删除这个文件；数据表中的行保持不变。
+
+使用 JSON 存储时，请在崩溃后先启动一次服务器并正常停止，再修改文件。这时不执行 SQL，而是在 `plugins/UltiTools/data/UltiRemoteBag/remote_bag_refunds/<id>.json` 中，把 `"delivery"` 的值从 `"closed:…"` 改为 `"due"`。
+
+物品发放之后，记录中的物品会被清除。如果服务器在这之后、保存玩家物品栏之前崩溃，就没有记录可以恢复，只能根据日志手动补发，日志中写有每种物品的类型和数量。
+
+如果日志提示「已将 … 的物品归还给 …，但无法删除对应的记录」，说明物品已经发过，不要补发，手动删除日志中写的那个文件即可。
 
 ### 背包页有损坏的格子
 
@@ -294,7 +330,7 @@ economy:
 sound:
   enabled: true                     # 是否启用音效
   open: "BLOCK_CHEST_OPEN"          # 打开背包的音效
-  close: "BLOCK_CHEST_CLOSE"        # 点击「保存」成功后的音效
+  close: "BLOCK_CHEST_CLOSE"        # 玩家关闭背包页时的音效
   purchase: "ENTITY_PLAYER_LEVELUP" # 购买成功的音效
   error: "ENTITY_VILLAGER_NO"       # 错误提示的音效
   volume: 1.0                       # 音量（范围：0.0-1.0）
@@ -318,9 +354,9 @@ lock:
 | `economy.base_price` | `10000` | 0–1000000000；基础价格 |
 | `economy.price_increase_enabled` | `true` | 是否随页码递增 |
 | `economy.price_increase_rate` | `0.1` | 0–10；最后向上取整 |
-| `sound.enabled` | `true` | 播放音效 |
+| `sound.enabled` | `true` | 播放音效；设为 `false` 时关闭本模块的全部音效 |
 | `sound.open` | `BLOCK_CHEST_OPEN` | 打开背包时的音效，不能为空 |
-| `sound.close` | `BLOCK_CHEST_CLOSE` | 点击「保存」成功后的音效，不能为空；关闭窗口时不播放 |
+| `sound.close` | `BLOCK_CHEST_CLOSE` | 玩家按 Esc 或点击关闭按钮关闭背包页时播放一次，只读页面也一样；不能为空。点击「保存」、切换内容屏、返回背包列表和关闭列表时不播放 |
 | `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | 购买成功的音效，不能为空 |
 | `sound.error` | `ENTITY_VILLAGER_NO` | 出错时的音效，不能为空 |
 | `sound.volume` | `1.0` | 0–1；音量 |
@@ -330,8 +366,8 @@ lock:
 
 - 修改后执行 `/ul reload UltiRemoteBag` 生效。
 - 填了超出范围的值时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。请查看提示，改正后再重载一次。
-- 音效建议填写完整的键，例如 `minecraft:block.note_block.pling`。不认识的名字不会报错，只是没有声音。`/bag list`、`create`、`delete`、`clear` 和 `/bag save` 没有音效。
-- 配置文件里有十四条注释跟随服务器语言，会在启动或执行不带参数的 `/ul reload` 后更新。你填写的值和自己写的注释不受影响。
+- 音效可以填写完整的键，例如 `minecraft:block.note_block.pling`，也可以填写 `BLOCK_NOTE_BLOCK_PLING` 这样的旧名称。找不到的名称没有声音，控制台会警告一次。`/bag list`、`create`、`delete`、`clear` 和 `/bag save` 没有音效。
+- 配置文件里模块自带的部分注释跟随服务器语言，会在启动或执行不带参数的 `/ul reload` 后更新。你填写的值和自己写的注释不受影响。
 - 旧配置中的 `rows_per_page`、`auto_save_interval`、`save_on_close`、`require_manual_save`、`gui_title` 以及 `messages` 下的 `no_permission`、`page_locked`、`bag_saved` 都已经不起作用，启动时会逐个警告，直接删除即可。
 
 ## 使用教程
@@ -359,8 +395,9 @@ lock:
 
 价格按页码递增，向上取整。默认设置（基础价格 10000，递增率 10%）下：
 - 第 2 页：11000
-- 第 3 页：12101
-- 第 4 页：13311
+- 第 3 页：12100
+- 第 4 页：13310
+- 第 5 页：14641
 
 ### 场景三：管理员查看玩家背包
 
@@ -470,7 +507,7 @@ A: 正常情况下不会，每次改动都已经立即保存。如果退出时�
 A: 取决于 `plugins/UltiTools/config.yml` 中的存储设置：
 - **SQLite**（默认）：`plugins/UltiTools/sqliteDB/UltiRemoteBag.db`
 - **MySQL**：远程 MySQL 数据库
-- **JSON**：`plugins/UltiTools/` 目录下的 JSON 文件
+- **JSON**：`plugins/UltiTools/data/UltiRemoteBag/` 目录
 
 **Q: 删除和清空有什么区别？**
 
@@ -483,6 +520,31 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 ## 更新日志
 
 完整的更新内容见 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases)。
+
+### v4.0.2 (2026-12-25)
+
+需要 UltiTools 7.8.0 或更高版本。升级步骤见[升级](#升级)，完整说明见[发布页](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.2)。
+
+#### 修复
+
+- 玩家关闭背包页时重新播放 `sound.close` 设置的音效：按 Esc 或点击关闭按钮都会播放，每次关闭只响一次，只读页面也会播放。从 3.0.0 起，只有点击「保存」后才会播放。
+- 点击「保存」不再播放关闭音效，因为页面仍然开着。
+
+### v4.0.1 (2026-12-25)
+
+需要 UltiTools 7.8.0 或更高版本。升级步骤见[升级](#升级)，完整说明见[发布页](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.1)。
+
+#### 变更
+
+- 欠玩家的物品在发放完成前会一直保留记录。服务器在归还途中崩溃时，恢复文件会留在 `pending-deposits/`，文件名以 `.yml.delivering` 结尾，每次启动都会在日志中列出，不会自动再次发放。处理步骤见[归还途中服务器崩溃](#unfinished-returns)。
+- 发放物品之前，日志会先列出这些物品。
+
+#### 修复
+
+- 本应为整数的背包页价格不再多收 1。默认设置下，第 3、4、5 页现在是 12100、13310、14641，此前是 12101、13311、14642。
+- `BLOCK_NOTE_BLOCK_PLING` 这类旧音效名称恢复可用。找不到对应音效的名称会在控制台警告一次。
+- `default_pages` 上方的注释改为说明实际作用：没有页数权限的玩家最多可以使用到第几页，不是赠送的页数。已有配置文件中的旧注释会被替换，设置的值不变。
+- 更正 README 中的备份说明：写明先停服，并列出实际使用的数据表和目录。
 
 ### v4.0.0 (2026-12-23)
 

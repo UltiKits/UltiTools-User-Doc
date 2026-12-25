@@ -38,14 +38,16 @@ After installation, the configuration file is generated at `plugins/UltiTools/pl
 :::
 
 1. Ask players to finish all trades, then stop every server that shares the database.
-2. Back up these together: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
-3. If you already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log and the statistics. New MySQL installations, SQLite and JSON do not need this step.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
 4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
 5. Start the servers.
 
+When you update from 4.0.0 or 4.0.1, settings and saved data do not change, and you can skip step 3.
+
 If you are upgrading from 6.x, let players collect their pending item returns on the original server **before** the upgrade, see [Before upgrading](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#before-upgrading). Texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
 
-**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start 4.0.0 once more so that it can recover the items before you change the JAR. If several servers share a database, stop all of them and go back on all of them together, not on just one.
+**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start the newer version you are using once more so that it can recover the items before you change the JAR. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
 
 ### Keeping Your Data Safe
 
@@ -91,7 +93,7 @@ Shortcut: Hold Shift and right-click another player to directly send a trade req
 
 ### Entering Money and Experience
 
-Clicking an icon opens an input form. If you do not submit it within 10 seconds, it closes and you return to the trade window. Enter `0` to withdraw an amount you set earlier; closing the form keeps the earlier amount. Experience must be a whole number.
+Clicking an icon opens an input form where you type the amount. If you do not submit it within 10 seconds, it closes and you return to the trade window. Enter `0` to withdraw an amount you set earlier; closing the form keeps the earlier amount. Experience must be a whole number.
 
 ### Confirming
 
@@ -134,12 +136,14 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 | Situation | What happens to the items |
 |---|---|
 | Trade cancelled, player online | Returned to the inventory; what does not fit drops at the player's feet |
+| Trade ended, the inventory is full, and another plugin cancels the drop | Saved and returned at a later join, once there is room |
 | Trade cancelled, player offline | Saved and returned at the next join; what does not fit stays saved until the player frees space and rejoins |
 | Death during a trade, `keepInventory` off | The dead player's offered items **drop** with their other items; the other player gets their own items back |
 | Death during a trade, `keepInventory` on | Both players get their own items back |
+| The player is dead when the items are handed over, for example after dying between the confirmation and the end of the settlement | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
 | Server crash | Returned automatically when the player joins after the next start |
 | Saving an offline player's items fails | Dropped at that player's last location; if the location is not known either, given to the player who started the trade |
-| Database cannot be read at all | The module keeps the items and keeps trying; repair the database as soon as possible |
+| Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
 
 ### Reloading the Configuration
 
@@ -153,7 +157,7 @@ These commands need **both** `ultitrade.use` and `ultitrade.admin`, and work for
 
 | Command | Meaning |
 |---|---|
-| `/trade pending list` | List held entries: ID, player, UUID, items, time and server |
+| `/trade pending list` | List held entries: ID, player, UUID, items, time and server. An entry cut short while the trade was being paid has an extra line with the other trader and the money and experience each side agreed to pay, before tax |
 | `/trade pending redeliver <id>` | Release the entry and hand it over: at once if the player is online on this server, otherwise at the next join |
 | `/trade pending void <id>` | Void and delete the entry without handing it over |
 
@@ -161,7 +165,7 @@ What to do:
 
 1. Run `/trade pending list` and note the ID of the entry. Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered or voided.
 2. Keep the player off every server that shares the database while you work on it, so that nothing is handed over at the same time.
-3. Check the player's inventory and ender chest, **and check whether the money and experience of that trade were already paid**, to find out whether the items arrived. The list does not show the other trader or the amount, so use the console log and the records of your economy plugin.
+3. Check the player's inventory and ender chest, **and check whether the money and experience of that trade were already paid**, to find out whether the items arrived. For an entry cut short during the payment, the list names the other trader and the agreed amounts, which you can compare with the records of your economy plugin. Entries left by 4.0.0 or earlier do not have these details; use the console log for them.
 4. Use `redeliver` if the items did not arrive, and `void` if they did.
 5. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
 
@@ -200,7 +204,12 @@ Aliases: `/trade` and `/t`. The commands below need `ultitrade.use` and are play
 | `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request | `/trade block Griefer123` |
 | `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) | `/trade unblock Griefer123` |
 
-If a reply says that your trade settings are being saved, try again in a moment.
+When you turn trading on or off or change your blacklist, the reply comes only after the database has confirmed the change. Do not switch servers before you get it.
+
+- "Your trade settings are being saved" with a request to try again: 5 of your changes are still being saved. Wait until they are done.
+- "Trade settings are still being loaded. Please try again in a moment.": you or the other player just joined, and the settings have not been read yet. Wait a moment before you send the request. If this does not stop, check the database connection.
+
+When the server stops, the module waits up to 5 seconds for these changes. The console names every player whose change is still not confirmed; that change may not have been saved.
 
 ## Permissions
 
@@ -233,7 +242,7 @@ exp-tax-rate: 0.0                            # Experience trade tax rate (range:
 confirm-threshold: 10000                     # Large trade confirmation threshold (combined money or combined exp at or above this needs a second confirmation, 0 means every trade)
 
 # ==================== Log Settings ====================
-enable-trade-log: true                       # Enable trade logging; turning it off also stops the trade statistics
+enable-trade-log: true                       # Write trades to the trade log; statistics are counted even when this is off
 log-retention-days: 30                       # Log retention period (days, range: 1-365)
 cleanup-interval-hours: 24                   # Log cleanup interval (hours, range: 1-168)
 
@@ -263,7 +272,7 @@ messages:
 A new file contains the Chinese title and messages on every server, whatever its language. You can leave them as they are: players with an English client still see the built-in English text. Change a line only if you want your own wording.
 
 ::: warning
-`enable-trade-log: false` does more than stop the logging: the statistics placeholders such as the number of trades and the amounts are no longer updated either, and old log entries are no longer cleaned up.
+With `enable-trade-log: false`, old log entries are no longer cleaned up either. Statistics such as the number of trades and the amounts are not affected and are still updated. Trades made while the log is off are not added to it when you turn it on again.
 :::
 
 ### Configuration reference
@@ -280,7 +289,7 @@ A new file contains the Chinese title and messages on every server, whatever its
 | `trade-tax` | number | `0.0` | 0–1 |
 | `exp-tax-rate` | number | `0.0` | 0–1 |
 | `confirm-threshold` | number | `10000` | 0–1000000000; applies at or above the value, 0 = every trade |
-| `enable-trade-log` | bool | `true` | on / off; off also stops the statistics |
+| `enable-trade-log` | bool | `true` | on / off; affects only the trade log, not the statistics |
 | `log-retention-days` | number | `30` | 1–365 days |
 | `cleanup-interval-hours` | number | `24` | 1–168 hours |
 | `server-name` | text | `''` | at most 64 characters, may be empty |
@@ -400,7 +409,12 @@ With PlaceholderAPI 2.12.3 or later installed, the following placeholders are av
 | `%ultitrade_last_trade_ago%` | Time since last trade (relative) | `3 days ago` / `2 hours ago` / `just now`, or `Never` |
 | `%ultitrade_blocked_count%` | Number of players in the blacklist | `2` |
 
-Two placeholders in one cell do the same. The number of trades, the money, the experience and the times are not updated while `enable-trade-log` is `false`.
+Two placeholders in one cell do the same. The number of trades, the money, the experience and the times are always updated, whatever `enable-trade-log` says.
+
+A placeholder can be empty for a while:
+
+- Right after a player joins, until the settings have been read, all placeholders except `%ultitrade_is_trading%` and `%ultitrade_in_trade%` are empty.
+- For a player who is not on this server, the first query is empty. Once the values have been read they are shown, and they are updated at most every 30 seconds.
 
 ## FAQ
 
@@ -458,6 +472,36 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v4.0.2 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.2) for the full notes.
+
+#### Fixed
+
+- With `enable-trade-log: false`, completed trades now count in the players' statistics: the number of trades, the money, the experience and the last trade time. The setting only decides whether trades are written to the log. Statistics missed up to 4.0.1 are not added later.
+- A trade whose log entry cannot be written is no longer left out of the statistics.
+- Items kept for a player who was dead when a trade ended now always arrive after the respawn. Before, if the database saved them very quickly, they came only at the next join; none were missing.
+- In an existing `config/trade.yml`, the comments of `enable-trade-log` and `confirm-threshold` are updated at the first start. Your values and the comments you changed yourself are kept.
+
+### v4.0.1 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiTrade/releases/tag/v4.0.1) for the full notes.
+
+#### Changed
+
+- Trade settings are now read and saved in the background. Right after a player joins, until the settings have been read, a trade request to or from that player is answered with a request to try again, and the player's statistics placeholders are empty.
+- For a player who is not on this server, the first query of a placeholder returns empty text. Later queries return the values, which are read again at most every 30 seconds.
+
+#### Fixed
+
+- While the database does not answer, a player joining, `/trade toggle`, `/trade block`, `/trade unblock`, trade requests, `/trade help` and the placeholders no longer freeze the server.
+- If the items waiting for a player cannot be read at the join, the module tries again while the player is online and hands them over once the database is back, without rejoining.
+- Items are no longer lost when a trade ends, the inventory is full and another plugin cancels the drop. They are returned at a later join, once there is room.
+- A player who dies between the confirmation and the end of the settlement no longer loses the items they received; they arrive after the respawn.
+- For an entry left by a crash during the payment, `/trade pending list` now also shows the other trader and the money and experience both sides agreed to pay, before tax.
+- The large-trade texts now say that the second confirmation is needed at or above the threshold.
+- The Chinese amount form no longer tells players to type in chat.
 
 ### v4.0.0 (2026-12-23)
 
