@@ -16,13 +16,25 @@ There are two ways to install:
 /upm install UltiCleaner
 ```
 
+The installation completes at the next restart.
+
 **Method 2: Manual installation**
 
-1. Install UltiTools-API 6.3.0 or later first, then download `UltiCleaner-2.0.0.jar`
+1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first (this module needs 7.8.0 or later; see [Compatibility](/en/guide/compatibility) for the server and Java requirements), then download the latest JAR from the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases/latest)
 2. Place the JAR file in your server's `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
 After installation, the configuration file will be auto-generated at `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`.
+
+## Upgrading
+
+1. Stop the server and back up the server files and the database.
+2. Update UltiTools first, then replace the old UltiCleaner JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. Check the points below.
+
+- **Fewer mobs are removed**: 4.0.0 adds `entity.whitelist-persistent`, which is on by default, even if your existing file does not contain it. It spares mobs that carry the persistence mark, see [Which mobs are spared](#which-mobs-are-spared).
+- **Broadcast texts**: a broadcast that is identical to an old factory text counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
+- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Broadcast messages](#broadcast-messages). For the old 6.x key names see the [UltiCleaner key table](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md).
 
 ## Quick Start
 
@@ -44,7 +56,7 @@ smart:
   cooldown: 60           # At least 60 seconds between smart cleanups
 ```
 
-Save and run `/ul reload` to apply.
+Save and run `/ul reload UltiCleaner` to apply.
 
 ## Commands
 
@@ -52,15 +64,21 @@ All commands use the aliases `/clean`, `/cleaner`. The permission node for all c
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/clean items` | Immediately clean ground items in all worlds | `/clean items` |
-| `/clean entities` | Immediately clean configured entity types in all worlds | `/clean entities` |
-| `/clean all` | Clean both items and entities | `/clean all` |
+| `/clean items` | Immediately clean ground items, except in the worlds in `worlds.blacklist` | `/clean items` |
+| `/clean entities` | Immediately clean configured entity types, except in the worlds in `worlds.blacklist` | `/clean entities` |
+| `/clean all` | Clean both items and entities, except in the worlds in `worlds.blacklist` | `/clean all` |
 | `/clean check` | Show server entity stats: ground item count, cleanable mob count, total entities, loaded chunks, current TPS | `/clean check` |
 | `/clean status` | Show cleanup status: next item/entity cleanup countdown, whether cleaning is in progress, TPS status | `/clean status` |
+
+- The item and mob counts in `/clean check` include protected targets and blacklisted worlds, so the number actually removed can be much smaller.
+- With scheduled cleanup switched off, `/clean status` still shows a time, but it does not move and no cleanup follows.
+- A cleanup command sent through RCON only gets the "Started cleaning" line back. For the result, look at the server console or run `/clean check` again.
 
 ## Configuration
 
 Config file path: `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`
+
+The defaults, with explanations:
 
 ```yaml
 # ============ Item Cleanup ============
@@ -81,12 +99,12 @@ item:
     - NETHER_STAR
     - BEACON
     - ELYTRA
-  ignore-named: true                         # Ignore items with custom display names (anvil-renamed items)
+  ignore-named: true                         # Ignore items with a custom display name (e.g. renamed on an anvil)
   ignore-recent: 30                          # Ignore recently dropped items (seconds, range: 0-300, 0 to disable)
 
 # ============ Entity Cleanup ============
 entity:
-  enabled: true                              # Enable entity cleanup
+  enabled: true                              # Enable scheduled entity cleanup (does not affect smart and manual cleanup)
   interval: 600                              # Cleanup interval (seconds, range: 10-7200)
   warn-times:                                # Warning time points before entity cleanup (seconds)
     - 60
@@ -109,6 +127,7 @@ entity:
   whitelist-named: true                      # Don't clean entities with custom names (name-tagged entities)
   whitelist-leashed: true                    # Don't clean leashed entities
   whitelist-tamed: true                      # Don't clean tamed entities (e.g. tamed wolves/cats)
+  whitelist-persistent: true                 # Don't clean mobs with the persistence mark (e.g. name-tagged, or picked up gear)
 
 # ============ World Settings ============
 worlds:
@@ -118,8 +137,8 @@ worlds:
 # ============ Smart Cleanup ============
 smart:
   enabled: false                             # Enable smart cleanup (auto-trigger based on entity count thresholds)
-  item-threshold: 2000                       # Item count threshold (range: 100-10000, triggers cleanup when exceeded)
-  mob-threshold: 1000                        # Mob count threshold (range: 100-5000, triggers cleanup when exceeded)
+  item-threshold: 2000                       # Item count threshold (range: 100-10000, triggers when exceeded, protected items count too)
+  mob-threshold: 1000                        # Mob count threshold (range: 100-5000, triggers when exceeded, protected mobs count too)
   cooldown: 60                               # Smart cleanup cooldown (seconds, range: 30-600)
 
 # ============ Batch Processing ============
@@ -137,15 +156,79 @@ tps:
   critical-reduction: 50                     # Threshold reduction percentage when TPS is critical (range: 0-90)
 
 # ============ Messages ============
-messages:
-  warn: "&c[Cleaner] &fGround items will be cleaned in &e{TIME} &fseconds!"
-  entity-warn: "&c[Cleaner] &fEntities will be cleaned in &e{TIME} &fseconds!"
-  item-cleaned: "&a[Cleaner] &fCleaned &e{COUNT} &fground items!"
-  entity-cleaned: "&a[Cleaner] &fCleaned &e{COUNT} &fentities!"
-  smart-triggered: "&e[Cleaner] &fDetected too many entities, initiating smart cleanup..."
-  clean-progress: "&7[Cleaner] &fCleaning progress: &e{CURRENT}&f/&e{TOTAL}"
-  clean-cancelled: "&c[Cleaner] &fCleanup operation was cancelled by another plugin!"
+messages:                                    # Empty means built-in text in each player's language
+  warn:                                      # Item cleanup warning, can use {TIME}
+  entity-warn:                               # Entity cleanup warning, can use {TIME}
+  item-cleaned:                              # Item cleanup finished, can use {COUNT}
+  entity-cleaned:                            # Entity cleanup finished, can use {COUNT}
+  smart-triggered:                           # Smart cleanup triggered
+  clean-progress:                            # Cleanup progress, can use {CURRENT} and {TOTAL}
+  clean-cancelled:                           # Cleanup cancelled by another plugin
 ```
+
+Run `/ul reload UltiCleaner` after a change. The reload reads the file again and resets the cleanup countdowns.
+
+::: danger These values stop the module from starting
+With any of the following at startup, the whole module is not loaded, all cleanup stops, and the console names the setting:
+
+- A number outside the range given in the comments above, for example `item.interval: 5`
+- Any entry under `messages` set to an empty string `""` or only spaces. For the built-in text leave it empty (`warn:`) or write `null`. An empty string cannot currently be used to silence a broadcast (UltiKits/UltiCleaner#75)
+- `tps.sample-window` set to an empty string `""`
+
+Fix the file and restart. If you introduce the mistake while the server is running and reload, the module keeps all old values; fix it and reload again.
+:::
+
+### Editing lists in the panel
+
+After changing `item.whitelist`, `entity.types` or `worlds.blacklist` in the panel, also run `/ul reload UltiCleaner`. Otherwise cleanup keeps using the old lists, and items you just whitelisted are still removed (UltiKits/UltiCleaner#74).
+
+### Switching entity cleanup off
+
+`entity.enabled: false` only switches the scheduled cleanup off. Smart cleanup, `/clean entities` and `/clean all` still remove mobs. To stop all automatic entity cleanup, set both:
+
+```yaml
+entity:
+  enabled: false
+smart:
+  enabled: false       # This also stops the cleanup triggered by the item count
+```
+
+Do not use `entity.types: []` for this: an empty list uses the default mob types and logs a warning.
+
+### Which mobs are spared
+
+- `whitelist-persistent` spares mobs with the persistence mark, for example name-tagged mobs or mobs that picked up gear.
+- To have name-tagged mobs cleaned as well, set both `whitelist-named` and `whitelist-persistent` to `false`.
+- Villagers, cattle and other mobs without this mark are still removed when they are listed in `entity.types`.
+
+### Broadcast messages
+
+The seven entries under `messages` are empty by default, and players see the built-in text in their own language (with `language: auto` in UltiTools).
+
+- **One text for the whole server**: enter it directly in `cleaner.yml`; `&` color codes work. All players see the same text regardless of language. Text identical to a factory text still counts as built-in.
+
+  ```yaml
+  messages:
+    warn: "&c[Sweeper] &fGround items disappear in &e{TIME} &fseconds!"
+  ```
+
+- **Changing one language only**: leave the entry in `cleaner.yml` empty, write it in `plugins/UltiTools/pluginConfig/UltiCleaner/messages/en.yml` (`zh.yml` for Chinese), then run `/ul reload UltiCleaner`. This file uses MiniMessage tags and `<time>`, `<count>`, `<current>`, `<total>`:
+
+  ```yaml
+  cleaner.item.warn: "<red>[Sweeper] <white>Ground items disappear in <yellow><time> <white>seconds!"
+  ```
+
+The detailed steps are in [Custom language](/en/guide/essentials/language). How the keys match:
+
+| Key in `cleaner.yml` | Key in `messages/<locale>.yml` |
+|---|---|
+| `messages.warn` | `cleaner.item.warn` |
+| `messages.entity-warn` | `cleaner.entity.warn` |
+| `messages.item-cleaned` | `cleaner.item.cleaned` |
+| `messages.entity-cleaned` | `cleaner.entity.cleaned` |
+| `messages.smart-triggered` | `cleaner.smart.clean.triggered` |
+| `messages.clean-progress` | `cleaner.clean.progress` |
+| `messages.clean-cancelled` | `cleaner.clean.cancelled` |
 
 ### Message Placeholders
 
@@ -153,14 +236,17 @@ messages:
 |-------------|-------------|
 | `{TIME}` | Seconds remaining in cleanup countdown |
 | `{COUNT}` | Number of items/entities cleaned |
-| `{CURRENT}` | Current number cleaned so far |
-| `{TOTAL}` | Total number to be cleaned |
+| `{CURRENT}` | Number processed so far, including those that were skipped |
+| `{TOTAL}` | Total number to be processed |
 
-The messages above illustrate English built-in text; the other setting keys and values match the Chinese page. The seven broadcasts and framework-generated comments follow the server's `language`, keeping text and comments you edited. Apply a language change with a full `/ul reload` or restart. Edit broadcasts in this config, not extracted language files. Do not overwrite your file with this complete example.
+### Other rules
 
-Reload now rereads the file, refreshes language, rebuilds caches and resets countdowns. `warn-times` entries are whole seconds; invalid entries are named and skipped. An empty or entirely unreadable list uses `[60, 30, 10, 5, 3, 2, 1]`, rather than disabling warnings. To disable entity cleanup, use `entity.enabled: false`, not `entity.types: []`: an empty type list warns and uses the default mob types. A nonempty list containing only invalid types warns for each and cleans no entities. Item whitelists accept lower-case material names such as `diamond`; unknown materials warn and protect nothing.
-
-`messages.prefix` is no longer read; change the prefix inside each message instead. That leftover key and the four `chunk.*` keys each warn at startup and reload and may be deleted individually. Uninstalling UltiCleaner stops active batches without broadcasting completion. `/clean all` now runs both cleanup halves, while manual cleanup still refuses when either is already running. `/clean status` shows the actual configured TPS reductions.
+- `warn-times` entries are whole seconds; wrong entries are named in the console and skipped. An empty or entirely unreadable list uses `[60, 30, 10, 5, 3, 2, 1]` and does not switch the warnings off.
+- Misspelled names in `entity.types` are each warned about. If all of them are wrong, no entity is cleaned.
+- `item.whitelist` accepts lower-case names such as `diamond`. Unknown material names log a warning and protect nothing.
+- The old `messages.prefix` and the four `chunk.*` keys are no longer read, warn at every startup and reload, and can be deleted. To change the prefix, edit each message itself.
+- Manual cleanup commands are refused while any cleanup is running.
+- `/upm uninstall UltiCleaner` takes effect at the next restart; cleanup continues until then.
 
 ## Usage Tutorials
 
@@ -213,7 +299,7 @@ batch:
 
 ### Scenario 4: Protecting Specific Items
 
-If your server uses diamond blocks as landmarks or has custom items that shouldn't be cleaned:
+The whitelist protects items dropped on the ground, not blocks that have been placed. To keep valuable items such as diamond blocks and totems from being cleaned when they are dropped:
 
 ```yaml
 item:
@@ -225,7 +311,7 @@ item:
     - ELYTRA
     - DIAMOND_BLOCK      # Add diamond blocks
     - TOTEM_OF_UNDYING   # Add totems
-  ignore-named: true     # Protect all named items
+  ignore-named: true     # Protect items with a custom display name
 ```
 
 ### Scenario 5: Excluding Creative Worlds
@@ -256,9 +342,11 @@ UltiCleaner provides three custom events that other plugins can listen to and in
 |-------|-----------|-------------|
 | `PreItemCleanEvent` | Before item cleanup starts | Yes |
 | `PreEntityCleanEvent` | Before entity cleanup starts | Yes |
-| `CleanCompleteEvent` | After cleanup completes (async) | No |
+| `CleanCompleteEvent` | After cleanup completes (async), see below | No |
 
-The `getItemUuids()` / `getEntityUuids()` lists returned by `PreItemCleanEvent` and `PreEntityCleanEvent` are mutable -- you can remove specific entity UUIDs to prevent them from being cleaned.
+The `getItemUuids()` / `getEntityUuids()` lists returned by `PreItemCleanEvent` and `PreEntityCleanEvent` are mutable -- you can remove specific entity UUIDs to prevent them from being cleaned. `getWorld()` on these two events can be `null`: one cleanup covers all worlds together and does not belong to a single world, so check it before use.
+
+`CleanCompleteEvent` fires once a cleanup has been processed, with type `ITEMS` or `ENTITIES`. It does not fire when there was nothing to clean or the cleanup was cancelled. After both halves of `/clean all` have ended, one more event of type `ALL` fires with the combined count.
 
 ## FAQ
 
@@ -266,13 +354,14 @@ The `getItemUuids()` / `getEntityUuids()` lists returned by `PreItemCleanEvent` 
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools-API 6.3.0 or higher is installed
+- Confirm that UltiTools 7.8.0 or later is installed
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
-- Check the console for the "UltiCleaner has been enabled!" log message
+- Check the console for the `UltiCleaner has been enabled!` log message. The text follows the server language; a Chinese server shows `UltiCleaner 已启用！`
+- Check the console for configuration errors. A number out of range or an empty message string stops the module from loading, see [Configuration](#configuration)
 
 ### 2. Config changes not taking effect?
 
-After saving the config file, use `/ul reload` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs). If changes still don't apply, check the console for configuration validation errors.
+After saving the config file, use `/ul reload UltiCleaner` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs). If changes still don't apply, check the console for configuration errors: when one value is invalid, all old values are kept. Do not restart with a faulty configuration, because the module will then not load.
 
 ### 3. How to set up permissions?
 
@@ -294,7 +383,9 @@ Chunk unloading was removed entirely; the server manages idle chunks itself. `/c
 
 ### 6. What's the difference between smart cleanup and scheduled cleanup?
 
-Scheduled cleanup runs at fixed intervals regardless of entity count. Smart cleanup only triggers when entity counts exceed configured thresholds -- it acts as a safety net. Both can be enabled simultaneously.
+Scheduled cleanup runs at fixed intervals regardless of entity count. Smart cleanup only triggers when counts exceed configured thresholds -- it acts as a safety net. Both can be enabled simultaneously.
+
+The counts used by smart cleanup include protected items and mobs but skip blacklisted worlds. If the protected targets alone exceed a threshold, smart cleanup triggers again and again and removes little; raise the threshold in that case.
 
 ### 7. How can other plugins prevent a cleanup?
 
@@ -302,7 +393,34 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
 
 ## Changelog
 
-### v2.0.0
+The full history is on the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases).
+
+### v4.0.0 (2026-12-23)
+
+#### Added
+
+- `entity.whitelist-persistent`, on by default: spares mobs with the persistence mark, for example name-tagged mobs or mobs that picked up gear. Fewer mobs are removed after the upgrade.
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later; an older framework refuses to load it.
+- The comments in the configuration file follow `fallback-language`.
+
+#### Fixed
+
+- Every target is checked again just before it is removed. Mobs that were named, leashed or tamed after the cleanup started, and targets that entered a blacklisted world, are no longer removed.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25.
+- The seven broadcasts are empty by default. With `language: auto`, each player sees the built-in text in their own language; a text you enter is the same for everyone.
+- `lang/` files are no longer read. Custom texts go into `messages/<locale>.yml`.
+- `/upm uninstall UltiCleaner` takes effect at the next restart.
+- The console now also receives the completed and cancelled messages; when there are no ground items to clean, the console gets a count of 0.
+
+### v2.0.0 (2026-10-21)
 
 #### Added
 
@@ -327,7 +445,7 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
   declare it, so this module now takes part in both: a later published version carrying the same key
   is reported at startup and can be installed with `/upm update` (UltiKits/UltiTools-Reborn#474).
 
-- Message settings in `config/cleaner.yml` — the seven broadcast messages (`messages.warn`,
+- (Applies to 2.0.0 only; since 3.0.0 the entries are empty by default and the file is no longer rewritten.) Message settings in `config/cleaner.yml` — the seven broadcast messages (`messages.warn`,
   `messages.entity-warn`, `messages.item-cleaned`, `messages.entity-cleaned`, `messages.smart-triggered`,
   `messages.clean-progress`, `messages.clean-cancelled`) — are written in the server's language when the
   module starts, and the file is what the module broadcasts (for example `messages.item-cleaned:
@@ -446,8 +564,8 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
 - **Removed the chunk-unloading feature entirely.** The server engine already unloads idle chunks
   by itself, so this feature could only ever reach the chunks the server deliberately keeps
   resident. Measured with no players online, three worlds held 147 loaded chunks — exactly the
-  49-chunk spawn-keep area of each — and the module's own gate rejected all 147. The deprecated
-  platform check the gate was built on says the same thing in its own words: chunks "will not be
+  49-chunk spawn-keep area of each — and the module's own unload condition excluded all 147, so none would be unloaded. The deprecated
+  platform check behind that condition says the same thing in its own words: chunks "will not be
   loaded for more than 1 tick unless they are in use". Removing the feature is not a rejection of
   it; `UltiKits/UltiCleaner#27` records the measurements and the conditions for bringing it back
   (UltiKits/UltiCleaner#23, UltiKits/UltiCleaner#20). What went, item by item:
@@ -473,22 +591,23 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
   module logs one warning about it at startup (UltiKits/UltiCleaner#18).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Initial release.
 
-Added: Scheduled item cleanup with configurable interval and countdown warnings
-Added: Scheduled entity cleanup with per-entity-type configuration
-Added: Item whitelist to protect specified item types from cleanup
-Added: Ignore items and entities with custom display names
-Added: Ignore leashed entities and tamed entities
-Added: Ignore recently dropped items with configurable time window
-Added: World blacklist to exclude specific worlds from cleanup
-Added: Smart cleanup based on entity count thresholds
-Added: TPS-adaptive threshold adjustment with 1m/5m/15m sample windows
-Added: Batch processing to remove a fixed number of entities per tick, reducing lag
-Added: Cleanup progress display for OPs
-Added: Chunk unload feature to automatically unload idle chunks far from players
-Added: async chunk unloading and entity load detection
-Added: Four custom events (PreItemCleanEvent, PreEntityCleanEvent, PreChunkUnloadEvent, CleanCompleteEvent)
-Added: Fully customizable cleanup messages with color code support
+Added:
+- Scheduled item cleanup with configurable interval and countdown warnings
+- Scheduled entity cleanup with per-entity-type configuration
+- Item whitelist to protect specified item types from cleanup
+- Ignore items and entities with custom display names
+- Ignore leashed entities and tamed entities
+- Ignore recently dropped items with configurable time window
+- World blacklist to exclude specific worlds from cleanup
+- Smart cleanup based on entity count thresholds
+- TPS-adaptive threshold adjustment with 1m/5m/15m sample windows
+- Batch processing to remove a fixed number of entities per tick, reducing lag
+- Cleanup progress display for OPs
+- Chunk unload feature to automatically unload idle chunks far from players
+- Async chunk unloading and entity load detection
+- Four custom events (PreItemCleanEvent, PreEntityCleanEvent, PreChunkUnloadEvent, CleanCompleteEvent)
+- Fully customizable cleanup messages with color code support

@@ -4,7 +4,7 @@ UltiRecipe 是 UltiTools 生态的自定义配方模块，让服务器管理员�
 
 ## 功能概览
 
-UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定义合成配方。所有配方通过 YAML 文件配置，支持标准的 3x3 有序配方（Shaped Recipe），可以使用 Minecraft 所有原版材料作为原料和产出。产出物品支持自定义显示名称和描述（Lore），并且可以使用 `&` 颜色代码让物品更加个性化。配方支持热重载，修改配置后无需重启服务器，执行一条命令即可刷新。首次启动只生成空配方表，下面的示例需要自己写入。
+UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定义合成配方。所有配方通过 YAML 文件配置，支持标准的 3x3 有序配方（Shaped Recipe），原料和产出可以使用 Minecraft 的原版物品；空气，以及没有对应物品的方块（例如 `WATER`）不能使用。产出物品支持自定义显示名称和描述（Lore），并且可以使用 `&` 颜色代码让物品更加个性化。配方支持热重载，修改配置后无需重启服务器，执行一条命令即可刷新。首次启动不会启用任何配方，下面的示例需要自己写入。
 
 ## 安装
 
@@ -16,41 +16,84 @@ UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定
 
 **方式二：手动安装**
 
-1. 确保服务器已安装 UltiTools-API 6.3.0 或更高版本
-2. 下载 `UltiRecipe-2.0.0.jar`
+1. 先安装最新版 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。本模块需要 UltiTools 7.8.0 或更高版本，服务端和 Java 的要求见[兼容性](/guide/compatibility)
+2. 从 [UltiRecipe 发布页](https://github.com/UltiKits/UltiRecipe/releases/latest)下载最新版 JAR
 3. 将 JAR 文件放入 `plugins/UltiTools/plugins/` 目录
 4. 重启服务器
 5. 编辑 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` 添加你的配方
 
-> 新 JAR 需要完整重启；配方文件可热重载，但 enabled 改动也需要完整重启。
+> 两种方式都要完整重启后才会加载新模块。配方文件可热重载，但 `enabled` 改动也需要完整重启。
 
-## 升级到 2.0.0
+## 升级
 
-备份 `config/recipes.yml`，安装 UltiTools-API 6.3.0 或更高版本，替换 `UltiRecipe-2.0.0.jar` 后完整重启。目录身份 `ultirecipe` 用于框架更新检查和 `/upm update`，框架重载/卸载使用 `UltiRecipe`。旧框架拒绝 api-version 630；6.2.5 还可能先打印 ConfigConverter 缺类堆栈，版本过旧警告才是原因。配置值不会自动替换为新默认值。
+1. 停止服务器，备份服务器文件和数据库。
+2. 先升级 UltiTools，再把旧的 UltiRecipe JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. `config/recipes.yml` 不需要改动，已有的值不会被替换。
+4. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按下文「自定义消息」重新填写。
 
-首次生成的完整默认配置只有：
+如果用 UPM 更新，`/upm update` 按目录标识 `ultirecipe` 查找本模块；重载和卸载使用模块名 `UltiRecipe`。
+
+### 首次生成的配置文件
 
 ```yaml
-# 是否启用自定义配方；修改后完整重启
+# 是否启用自定义配方功能
 enabled: true
-# 默认没有配方；下文示例需要你自己添加
+# 自定义配方列表
 recipes: {}
+
+# 以下是附带的示例，默认是注释，不会生效（文件里另有英文说明）
+# recipes:
+#   example_egg:
+#     output:
+#       material: EGG
+#       amount: 1
+#     shape:
+#       - "AAA"
+#       - "AWA"
+#       - "W W"
+#     ingredients:
+#       A: APPLE
+#       W: DARK_OAK_WOOD
 ```
+
+想直接试用附带的 `example_egg`：删掉 `recipes: {}` 这一行，去掉示例块每行开头的 `# `，保存后执行 `/recipe reload`。升级不会给已有的文件补上这个示例。
 
 | 配置项 | 类型 | 默认值 | 如何生效 |
 |---|---|---|---|
 | `enabled` | 布尔值 | true | 决定启动时是否创建命令和配方服务；改变后重启 |
 | `recipes` | 映射 | {} | 写入配方后 `/recipe reload`，再用 list/count 核对 |
 
-不存在自动赠送的金苹果蛋配方；下面的文件是可以自行保存的完整示例，不是默认值。`/recipe` 有意接管原版同名命令；授予/收回原版配方请用 `/minecraft:recipe`。模块别名 `/ultirecipe` 不变。
+::: warning 整个文件只能有一个 `recipes:`
+- 添加第一个配方前，先把 `recipes: {}` 改成 `recipes:`（去掉 `{}`）。直接在 `recipes: {}` 下面加内容，文件就不是有效的 YAML，新配方不会加载。
+- 不要再粘贴第二个 `recipes:`。文件里有两个时，只有最后一个有效，前面的配方会全部消失，而且没有警告。
+:::
+
+`/recipe` 有意接管原版同名命令；授予/收回原版配方请用 `/minecraft:recipe`。模块别名 `/ultirecipe` 不变。
 
 ### 配方校验和重载失败
 
-`output.amount` 必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会拒绝该条配方，不截断或夹成范围内值。产出材料不能为空，未知材料、不是单字符的配料键、形状中没有对应材料的字母也会拒绝整个配方，绝不悄悄用更少原料注册。形状为三行、每行 1–3 个字符、三行等宽；本文示例用 3×3。配方结构错误或 `hollow:`、配料 `D:` 没有值会点名跳过，其他有效配方继续注册；用 `/recipe list` 和 `/recipe count` 核对结果，不只看重载成功提示。
+- `output.amount` 必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会让该条配方被拒绝，不会截断或自动改成范围内的值。
+- 产出材料不能为空。未知材料、空气、没有对应物品的方块、不是单字符的配料键、形状中没有对应材料的字母，都会让整个配方不注册。
+- 形状为三行、每行 1–3 个字符、三行等宽；本文示例用 3×3。
+- 配方结构错误，或 `hollow:`、配料 `D:` 没有值，控制台会点名并跳过这一条，其他有效配方继续注册。
 
-`/recipe reload` 先重新读文件，文件不可读或 YAML 错误时重新注册旧配方，回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 则由框架先读配置与语言：这个阶段失败会明确回复模块重载失败，旧配方仍有效；之后模块再次读取失败才报告部分重载。修好文件后再重载。`enabled` 是启动开关，两种重载都不会重新创建或删除相关命令/服务，需完整重启。卸载 `/upm uninstall UltiRecipe` 会先移除配方，再注销 `/recipe` 与 `/ultirecipe`。
+重载后请用 `/recipe list` 和 `/recipe count` 核对结果，不要只看重载成功提示。
 
-自定义消息从 `plugins/UltiTools/pluginConfig/UltiRecipe/lang/zh.json` 复制到同目录 `zh-myserver.json`，按 `recipe.help.header` 等 ASCII 键修改，在框架 `plugins/UltiTools/config.yml` 设置 `language: zh-myserver` 后执行不带参数的 `/ul reload`。不要直接编辑每次启动/模块重载都会恢复的官方文件，修改会保留为 `.bak`。副本缺键回退官方前缀语言，无对应前缀则回退英文并警告。框架生成的 enabled/recipes 注释随语言在启动或完整重载后更新，自写注释与配置值保留。单纯启动不会重写已有配方；若通过面板改写配方，条目中不认识的额外键会被丢弃，先备份。
+`/recipe reload` 先重新读文件。文件不可读或 YAML 有错时，之前加载的配方继续有效，并回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 遇到同样的错误会回复模块重载失败，旧配方仍有效。修好文件后再重载。
+
+::: warning 文件有错时不要直接重启
+重启后不会保留旧配方：模块会在没有任何自定义配方的情况下启动，直到你修好文件并再次重启。原文件不会被覆盖。
+:::
+
+`enabled` 是启动开关，两种重载都不会重新创建或删除相关命令和服务，需完整重启。`/upm uninstall UltiRecipe` 在下次重启时生效，重启前配方和命令照常可用；反悔时可用 `/upm revoke UltiRecipe` 撤销。
+
+服务端重新加载数据包后（例如执行 `/minecraft:reload`），自定义配方会自动恢复，不需要再执行 `/recipe reload`。
+
+### 自定义消息
+
+把要修改的键写进 `plugins/UltiTools/pluginConfig/UltiRecipe/messages/zh.yml`（英文写 `en.yml`），然后执行 `/ul reload UltiRecipe`。只写要改的条目即可，格式用 MiniMessage。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiRecipe 键名对照表](https://github.com/UltiKits/UltiRecipe/blob/master/docs/migration-6x-to-7x.md)。
+
+启动不会改写已有配方，你自己写的注释也会保留。若通过面板改写配方，条目中不认识的额外键会被丢弃，请先备份。
 
 ## 快速开始
 
@@ -71,8 +114,9 @@ recipes: {}
 **添加自己的配方：**
 
 1. 打开配置文件 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-2. 在 `recipes:` 下添加你的配方定义
-3. 执行 `/recipe reload` 即可生效
+2. 如果文件里还是 `recipes: {}`，先改成 `recipes:`
+3. 在这一个 `recipes:` 下添加你的配方定义
+4. 执行 `/recipe reload` 即可生效
 
 ## 命令
 
@@ -81,6 +125,7 @@ recipes: {}
 | `/recipe list` | 列出所有已注册的自定义配方 | `/recipe list` | 两者均可 |
 | `/recipe reload` | 重新加载配方配置（移除旧配方，注册新配方） | `/recipe reload` | 两者均可 |
 | `/recipe count` | 显示当前已注册的配方数量 | `/recipe count` | 两者均可 |
+| `/recipe help` | 显示命令帮助 | `/recipe help` | 两者均可 |
 
 命令别名：`/recipe` 和 `/ultirecipe` 等效。
 
@@ -116,7 +161,7 @@ recipes:
         - "&7由苹果和木头合成的神奇蛋"
 
     # 配方形状
-    # 由 3 行字符串组成，每行 3 个字符
+    # 由 3 行字符串组成，每行 1-3 个字符，三行等宽（这里用 3 个）
     # 空格表示该位置不放物品
     # 其他字符在下方 ingredients 中定义对应材料
     shape:
@@ -139,7 +184,7 @@ recipes:
   #     name: "&b&l神圣之剑"
   #     lore:
   #       - "&7传说中的神器"
-  #       - "&7攻击力 +100"
+  #       - "&7攻击力 +100"      # 只是显示的文字，不会真的增加攻击力
   #   shape:
   #     - "D  "
   #     - " D "
@@ -158,7 +203,7 @@ recipes:
 
 ### 材料名称参考
 
-材料名称使用 Minecraft 原版的大写英文名称，例如：
+材料名称使用 Minecraft 原版的英文名称，建议大写（小写和 `minecraft:` 前缀也能识别），例如：
 
 | 常用材料 | 材料名称 |
 |----------|----------|
@@ -174,7 +219,7 @@ recipes:
 | 皮革 | `LEATHER` |
 | 红石 | `REDSTONE` |
 
-完整材料名称列表请参考 [Spigot Material 文档](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html)。
+完整材料名称列表请参考 [Paper Material 文档](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html)。其中的空气和没有对应物品的方块不能用于配方。
 
 ## 使用教程
 
@@ -182,7 +227,7 @@ recipes:
 
 我们来创建一把名为「神圣之剑」的钻石剑，原料是钻石和木棍。
 
-在 `recipes.yml` 的 `recipes:` 下添加：
+在 `recipes.yml` 的 `recipes:` 下添加（如果还是 `recipes: {}`，先去掉 `{}`）：
 
 ```yaml
   holy_sword:
@@ -192,7 +237,7 @@ recipes:
       name: "&b&l神圣之剑"
       lore:
         - "&7传说中的神器"
-        - "&d攻击时有概率触发神圣光芒"
+        - "&d攻击时有概率触发神圣光芒"   # 只是显示的文字，不会真的触发效果
     shape:
       - "D  "
       - " D "
@@ -210,7 +255,7 @@ recipes:
 (空)  木棍  (空)
 ```
 
-即可合成「神圣之剑」。
+即可合成「神圣之剑」。`lore` 只是物品上的说明文字，不会带来属性或技能，请不要写会让玩家误解的效果。
 
 ### 教程二：拆解两个铁块
 
@@ -233,7 +278,7 @@ recipes:
 
 ### 教程三：创建不对称配方
 
-配方不需要对称。比如一个 L 形状的配方：
+配方不需要对称。比如一个锯齿形状的配方：
 
 ```yaml
   magic_stick:
@@ -251,44 +296,43 @@ recipes:
 
 ### 教程四：一次添加多个配方
 
-你可以在同一个配置文件中定义任意多个配方，每个配方用不同的名称即可：
+你可以在同一个配置文件中定义任意多个配方，每个配方用不同的名称即可。把下面的条目加到文件里已有的 `recipes:` 下，不要再写一个 `recipes:`：
 
 ```yaml
-recipes:
-  recipe_one:
+  leather_from_flesh:
     output:
-      material: GOLDEN_APPLE
+      material: LEATHER
       amount: 1
     shape:
-      - "GGG"
-      - "GAG"
-      - "GGG"
+      - "FFF"
+      - "FFF"
+      - "FFF"
     ingredients:
-      G: GOLD_INGOT
-      A: APPLE
+      F: ROTTEN_FLESH
 
-  recipe_two:
+  cobweb_from_string:
     output:
-      material: ENDER_PEARL
-      amount: 4
-      name: "&5末影珍珠包"
+      material: COBWEB
+      amount: 1
+      name: "&f手工蛛网"
     shape:
-      - "OOO"
-      - "OEO"
-      - "OOO"
+      - "S S"
+      - " S "
+      - "S S"
     ingredients:
-      O: OBSIDIAN
-      E: ENDER_EYE
+      S: STRING
 ```
 
 添加完毕后执行 `/recipe reload`，所有新配方立即生效。
+
+自己设计配方时，避开原版已有的图案，否则原版的结果会被替换。旧版本页的 `recipe_two`（末影珍珠包）就用了末影箱的图案，抄用后末影箱无法合成，请从文件中删除它并执行 `/recipe reload`。
 
 ## 常见问题
 
 ### Q: 安装后不生效怎么办？
 
 A: 检查以下几点：
-- 确认 UltiTools-API 版本为 6.3.0 或更高
+- 确认 UltiTools 版本为 7.8.0 或更高
 - 确认 JAR 文件放在 `plugins/UltiTools/plugins/` 目录下（不是 `plugins/` 根目录）
 - 新 JAR 安装后完整重启，不能只执行 `/ul reload`
 - 检查日志中的启用信息与配方注册数量，不只看一条启用日志
@@ -296,7 +340,7 @@ A: 检查以下几点：
 
 ### Q: 改了配置文件没效果？
 
-A: 修改 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` 后，需要执行 `/recipe reload` 来重新加载配方。这个命令先尝试读文件，再移除并重注册；文件无法读取时用旧配方并报告部分重载。你也可以使用 `/ul reload` 重载整个插件。
+A: 修改 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` 后，需要执行 `/recipe reload` 来重新加载配方。回复「配方只重载了一部分」说明文件没有读成功，用的还是旧配方，请按提示的原因修改。最常见的两个原因是没有去掉 `recipes: {}` 的 `{}`，以及缩进用了 Tab。你也可以使用 `/ul reload UltiRecipe` 重载整个模块。
 
 ### Q: 权限怎么设置？
 
@@ -312,37 +356,55 @@ A: 当前版本仅支持有序配方（Shaped Recipe）。材料的相对位置�
 
 ### Q: 配方名称有什么限制？
 
-A: 配方名称是 YAML 中的键名，会被用作 Minecraft 内部的 NamespacedKey（加上 `ultirecipe_` 前缀）。建议使用小写字母、数字和下划线，避免空格和特殊字符。每个配方名称必须唯一。
+A: 配方名称是 YAML 中的键名，会被用作 Minecraft 内部的 NamespacedKey（加上 `ultirecipe_` 前缀）。可用的字符是小写字母、数字、`_`、`-`、`.` 和 `/`。大写字母会转成小写，所以两个名称不能只差大小写。含空格或中文的名称无法注册，控制台会有警告。每个配方名称必须唯一。
 
 ### Q: 产出物品可以有自定义附魔吗？
 
-A: 当前版本的配置仅支持自定义名称（`name`）和描述（`lore`），不支持附魔和其他 NBT 属性。如果需要附魔物品，建议通过其他插件（如 UltiMail 的命令 API）提供；本模块不会因 lore 文字自动产生技能。
+A: 当前版本的配置仅支持自定义名称（`name`）和描述（`lore`），不支持附魔和其他 NBT 属性。如果需要附魔物品，请使用明确支持该功能的其他插件；`lore` 文字本身不会带来任何能力。
 
 ### Q: 把 enabled 设为 false 后会怎样？
 
-A: 设为 `false` 并完整重启后，`RecipeService` 和 `RecipeCommand` 都不会被注册到框架容器中，所有配方不会加载，`/recipe` 命令也不可用。这相当于完全禁用了整个模块的功能。
+A: 设为 `false` 并完整重启后，所有自定义配方都不会加载，本模块的命令也不会注册：`/ultirecipe` 不可用，`/recipe` 恢复为原版命令。
 
 ## 更新日志
 
-### v2.0.0
+完整记录见 [UltiRecipe 发布页](https://github.com/UltiKits/UltiRecipe/releases)。
+
+### v4.0.0 (2026-12-23)
 
 #### 变更
 
-- 本版本需要 UltiTools 6.3.0 或更高版本，并在 `plugin.yml` 中声明 `api-version: 630`（已发布的 1.0.0 声明为 `620`）。本模块此前就已需要
-  6.3.0：在 UltiTools 6.2.5 上，旧的声明会让模块自身的启动逻辑先运行（控制台打印 `UltiRecipe enabled!`），随后因缺少
-  6.3.0 的类而以 `NoClassDefFoundError` 加载失败。现在更早的框架会在模块的启动逻辑运行之前拒绝加载它，并给出警告
-  `[UltiTools-API] UltiRecipe load failed！UltiTools version is outdated！`。UltiTools 6.2.5 在这条警告之前仍会打印一段
-  `com/ultikits/ultitools/config/convert/ConfigConverter` 的 `NoClassDefFoundError` 堆栈，因为它在检查版本之前就读取
-  模块的配置类；指明原因的是那条警告（UltiKits/UltiRecipe#19）。
+- 需要 UltiTools 7.8.0 或更高版本，更早的框架会拒绝加载。`config/recipes.yml` 和自定义文案无需改动。
+
+#### 修复
+
+- 服务端重新加载数据包后（例如执行 `/minecraft:reload`），自定义配方会自动恢复。3.0.0 需要执行 `/recipe reload` 或重启。
+- 服务端拒绝注册的配方会记录警告，不再计入数量。
+
+### v3.0.0 (2026-12-06)
+
+#### 变更
+
+- 需要 UltiTools 7.1.0 或更高版本、Paper 26.3 和 Java 25。
+- 配方的原料和产物必须是物品，空气和没有对应物品的方块会被拒绝。
+- `language: auto` 时，命令回复跟随每位玩家的客户端语言；日志和配置注释使用 `fallback-language`。
+- 不再读取 `lang/` 文件，自定义文案改写到 `messages/<语言>.yml`。
+
+### v2.0.0 (2026-10-21)
+
+#### 变更
+
+- 本版本需要 UltiTools 6.3.0 或更高版本，更早的框架会拒绝加载它，并警告 UltiTools 版本过旧。UltiTools 6.2.5 在这条警告之前
+  还会打印一段 `ConfigConverter` 的 `NoClassDefFoundError` 堆栈，原因以那条警告为准（UltiKits/UltiRecipe#19）。
 
 - `plugin.yml` 现在声明 `identify-string: ultirecipe`，即本模块在 UltiCloud 模块目录中的条目键。框架的更新检查和
   `/upm update` 会跳过未声明该键的模块，因此本模块现在会参与两者：带有同一键的更高发布版本会在启动时提示，
   并可用 `/upm update` 安装（UltiKits/UltiTools-Reborn#474）。
 
-- `/recipe` 按维护者决定有意接管同名的原版 `/recipe` 命令，现已写入文档；原版命令仍可用 `minecraft:recipe` 调用
+- `/recipe` 会接管同名的原版 `/recipe` 命令；原版命令仍可用 `minecraft:recipe` 调用
   （UltiKits/UltiRecipe#27）。
 
-- 语言键已从中文句子改为 ASCII 键（例如 `recipe.help.header`）。如果你在自己的语言文件中自定义过本模块的消息——即把官方文件复制一份，文件名以该文件的语言代码加连字符开头
+- （以下自定义方法只适用于 UltiTools 6.x；7.x 见上文「自定义消息」）语言键已从中文句子改为 ASCII 键（例如 `recipe.help.header`）。如果你在自己的语言文件中自定义过本模块的消息——即把官方文件复制一份，文件名以该文件的语言代码加连字符开头
   （例如 `lang/zh-myserver.json`），并在 `plugins/UltiTools/config.yml` 中设置 `language: zh-myserver` 选择它——请把改动重新套到新键上；
   在此之前，改名的消息显示文件名开头那种官方语言的文本。文件名不以官方语言代码加连字符开头的副本仍会被读取，但其中缺少的消息
   都显示英文，并记录一条警告。
@@ -423,7 +485,7 @@ A: 设为 `false` 并完整重启后，`RecipeService` 和 `RecipeCommand` 都�
   （UltiKits/UltiRecipe#16）。
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 新增：
 - YAML 配置驱动的有序合成配方（Shaped Recipe）
@@ -435,5 +497,4 @@ A: 设为 `false` 并完整重启后，`RecipeService` 和 `RecipeCommand` 都�
 - 配方数量统计（`/recipe count`）
 - Tab 补全支持
 - `@ConditionalOnConfig` 条件注册，可通过配置完全禁用
-- 自动生成示例配方
 - 中英文语言包

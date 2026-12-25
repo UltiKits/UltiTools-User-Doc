@@ -4,7 +4,7 @@ UltiRecipe is the custom recipe module for the UltiTools ecosystem, allowing ser
 
 ## Feature Overview
 
-UltiRecipe provides a simple and intuitive way to add custom crafting recipes to your server. All recipes are defined in a YAML configuration file, supporting standard 3x3 shaped recipes using any vanilla Minecraft material as ingredients or output. Output items support custom display names and lore lines with `&` color codes for personalization. Recipes can be hot-reloaded after editing the config -- just run a single command instead of restarting the server. On first startup the recipe map is empty; add the examples below yourself.
+UltiRecipe provides a simple and intuitive way to add custom crafting recipes to your server. All recipes are defined in a YAML configuration file, supporting standard 3x3 shaped recipes that use vanilla Minecraft items as ingredients and output; air and blocks without an item (such as `WATER`) cannot be used. Output items support custom display names and lore lines with `&` color codes for personalization. Recipes can be hot-reloaded after editing the config -- just run a single command instead of restarting the server. No recipe is enabled on first startup; add the examples below yourself.
 
 ## Installation
 
@@ -16,41 +16,84 @@ UltiRecipe provides a simple and intuitive way to add custom crafting recipes to
 
 **Method 2: Manual Installation**
 
-1. Make sure UltiTools-API 6.3.0 or higher is installed on your server
-2. Download `UltiRecipe-2.0.0.jar`
+1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. This module needs UltiTools 7.8.0 or later; see [Compatibility](/en/guide/compatibility) for the server and Java requirements
+2. Download the latest JAR from the [UltiRecipe releases page](https://github.com/UltiKits/UltiRecipe/releases/latest)
 3. Place the JAR file in the `plugins/UltiTools/plugins/` directory
 4. Restart the server
 5. Edit `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` to add your recipes
 
-> A new JAR needs a full restart. Recipe files can reload live, but changing enabled also requires a full restart.
+> With either method, the new module loads only after a full restart. Recipe files can reload live, but changing `enabled` also requires a full restart.
 
-## Upgrading to 2.0.0
+## Upgrading
 
-Back up `config/recipes.yml`, install UltiTools-API 6.3.0 or later, replace `UltiRecipe-2.0.0.jar` and restart fully. Catalogue identity `ultirecipe` is used by framework update checks and `/upm update`; framework reload/uninstall uses `UltiRecipe`. Older frameworks refuse api-version 630; 6.2.5 may first print a missing ConfigConverter stack trace, but the outdated-version warning identifies the cause. Existing configuration values are not replaced with new defaults.
+1. Stop the server and back up the server files and the database.
+2. Update UltiTools first, then replace the old UltiRecipe JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. `config/recipes.yml` needs no changes, and existing values are not replaced.
+4. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described under "Custom messages" below.
 
-The complete freshly generated default file is only:
+When you update through UPM, `/upm update` finds this module by its catalogue identity `ultirecipe`; reloading and uninstalling use the module name `UltiRecipe`.
+
+### The generated configuration file
 
 ```yaml
-# Enable custom recipes; restart fully after changing this
+# Whether the custom recipe feature is enabled
 enabled: true
-# Empty by default; add the worked examples yourself
+# Custom recipe list
 recipes: {}
+
+# The bundled example is commented out and not active (the file has more notes)
+# recipes:
+#   example_egg:
+#     output:
+#       material: EGG
+#       amount: 1
+#     shape:
+#       - "AAA"
+#       - "AWA"
+#       - "W W"
+#     ingredients:
+#       A: APPLE
+#       W: DARK_OAK_WOOD
 ```
+
+To try the bundled `example_egg`, delete the line `recipes: {}`, remove the leading `# ` from every line of the example block, save and run `/recipe reload`. Upgrading does not add this example to an existing file.
 
 | Key | Type | Default | How it applies |
 |---|---|---|---|
 | `enabled` | Boolean | true | Creates commands and recipe service at startup; restart after changing |
 | `recipes` | Map | {} | Run `/recipe reload` after editing, then check list/count |
 
-There is no automatically supplied Golden Egg recipe. The file below is a complete worked example you can save yourself, not the shipped default. `/recipe` intentionally takes over the vanilla command; use `/minecraft:recipe` to grant/take vanilla recipes. `/ultirecipe` remains the module alias.
+::: warning The file may contain only one `recipes:`
+- Before you add the first recipe, change `recipes: {}` to `recipes:` (remove the `{}`). Lines added below `recipes: {}` make the file invalid YAML, and the new recipes are not loaded.
+- Do not paste a second `recipes:`. If the file has two, only the last one counts and all earlier recipes disappear without a warning.
+:::
+
+`/recipe` intentionally takes over the vanilla command; use `/minecraft:recipe` to grant/take vanilla recipes. `/ultirecipe` remains the module alias.
 
 ### Validation and reload failures
 
-`output.amount` must be an unquoted whole number from 1–64. 2.0 is accepted; 2.5, 0.5, 100 and the string "1" refuse that entry rather than truncate or clamp it. Output material must not be blank. Unknown materials, multi-character ingredient keys, and shape letters with no ingredient refuse the entire recipe, never register a cheaper pattern. Use three equal-width rows, 1–3 characters per row; the examples use 3×3. A malformed entry, a valueless `hollow:`, or a valueless ingredient `D:` is skipped by name while other valid entries register. Check `/recipe list` and `/recipe count`, not just a reload-success reply.
+- `output.amount` must be an unquoted whole number from 1–64. 2.0 is accepted; 2.5, 0.5, 100 and the string "1" refuse that entry rather than being truncated or clamped.
+- The output material must not be blank. An unknown material, air, a block without an item, an ingredient key longer than one character, or a shape letter with no ingredient keeps the whole recipe from being registered.
+- Use three equal-width rows, 1–3 characters per row; the examples use 3×3.
+- A malformed entry, a valueless `hollow:`, or a valueless ingredient `D:` is named in the console and skipped, while other valid recipes are still registered.
 
-`/recipe reload` re-reads the file first. Unreadable/invalid YAML re-registers the old recipes and replies `Recipes reloaded only in part, N recipes total: reason`. `/ul reload UltiRecipe` first runs framework configuration/language reload: failure there refuses the module reload and leaves old recipes active; a later failed module re-read is reported as partial. Fix the file, then reload again. `enabled` is a startup switch: neither reload recreates/removes its command or service; restart fully. `/upm uninstall UltiRecipe` removes recipes, then unregisters `/recipe` and `/ultirecipe`.
+After a reload, check `/recipe list` and `/recipe count`, not just the success reply.
 
-For custom messages copy `plugins/UltiTools/pluginConfig/UltiRecipe/lang/en.json` to `en-myserver.json` beside it, migrate edits to ASCII keys such as `recipe.help.header`, select `language: en-myserver` in framework `plugins/UltiTools/config.yml`, then run a bare `/ul reload`. Do not edit official files, restored at every start/module reload with edits kept as `.bak`. Missing custom keys fall back to the official prefix language; without a matching prefix they fall back to English with a warning. Generated enabled/recipes comments follow language on startup/full reload; your own comments and configuration values stay intact. Starting alone does not rewrite existing recipes; a panel rewrite drops unknown extra keys inside an entry, so back it up first.
+`/recipe reload` re-reads the file first. If the file is unreadable or has a YAML error, the recipes loaded before stay active and the reply is `Recipes reloaded only in part, N recipes total: reason`. On the same error `/ul reload UltiRecipe` replies that the module failed to reload, and the old recipes stay active. Fix the file, then reload again.
+
+::: warning Do not restart while the file has an error
+A restart does not keep the old recipes: the module starts without any custom recipe until you fix the file and restart again. The file itself is not overwritten.
+:::
+
+`enabled` is a startup switch: neither reload creates or removes the commands and the service, so restart fully. `/upm uninstall UltiRecipe` takes effect at the next restart; until then recipes and commands keep working, and `/upm revoke UltiRecipe` cancels the removal.
+
+After the server reloads its data packs (for example with `/minecraft:reload`), custom recipes come back on their own. You do not need `/recipe reload`.
+
+### Custom messages
+
+Put the keys you want to change into `plugins/UltiTools/pluginConfig/UltiRecipe/messages/en.yml` (`zh.yml` for Chinese), then run `/ul reload UltiRecipe`. Only include the entries you change, in MiniMessage format. The steps are in [Custom language](/en/guide/essentials/language); for the old 6.x key names see the [UltiRecipe key table](https://github.com/UltiKits/UltiRecipe/blob/master/docs/migration-6x-to-7x.md).
+
+Starting the server does not rewrite existing recipes, and comments you wrote are kept. A panel rewrite drops unknown extra keys inside an entry, so back up the file first.
 
 ## Quick Start
 
@@ -61,9 +104,9 @@ After installation, save the complete worked example from Configuration to recip
 Arrange materials in the crafting table as follows:
 
 ```
-Apple       Apple        Apple
-Apple       Dark Oak     Apple
-Dark Oak    (empty)      Dark Oak
+Apple          Apple          Apple
+Apple          Dark Oak Wood  Apple
+Dark Oak Wood  (empty)        Dark Oak Wood
 ```
 
 The result is an egg named "Golden Egg" with a custom lore description.
@@ -71,8 +114,9 @@ The result is an egg named "Golden Egg" with a custom lore description.
 **Adding your own recipes:**
 
 1. Open the config file `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-2. Add your recipe definitions under `recipes:`
-3. Run `/recipe reload` to apply changes
+2. If the file still says `recipes: {}`, change it to `recipes:`
+3. Add your recipe definitions under this one `recipes:`
+4. Run `/recipe reload` to apply changes
 
 ## Commands
 
@@ -81,6 +125,7 @@ The result is an egg named "Golden Egg" with a custom lore description.
 | `/recipe list` | List all registered custom recipes | `/recipe list` | Both |
 | `/recipe reload` | Reload recipe configuration (removes old recipes, registers new ones) | `/recipe reload` | Both |
 | `/recipe count` | Show the number of currently registered recipes | `/recipe count` | Both |
+| `/recipe help` | Show the command help | `/recipe help` | Both |
 
 Command aliases: `/recipe` and `/ultirecipe` are equivalent.
 
@@ -116,13 +161,13 @@ recipes:
         - "&7A magical egg made from apples and wood"
 
     # Recipe shape
-    # Exactly 3 rows of 3 characters each
+    # 3 rows of 1-3 characters each, all the same width (3 are used here)
     # Space means no item in that slot
     # Other characters map to materials defined in ingredients below
     shape:
       - "xxx"    # Row 1: Apple Apple Apple
-      - "xyx"    # Row 2: Apple DarkOak Apple
-      - "y y"    # Row 3: DarkOak (empty) DarkOak
+      - "xyx"    # Row 2: Apple DarkOakWood Apple
+      - "y y"    # Row 3: DarkOakWood (empty) DarkOakWood
 
     # Ingredient mappings
     # Maps characters used in shape to Minecraft materials
@@ -139,7 +184,7 @@ recipes:
   #     name: "&b&lHoly Sword"
   #     lore:
   #       - "&7A legendary weapon"
-  #       - "&7Attack +100"
+  #       - "&7Attack +100"      # Only displayed text; it does not raise the attack damage
   #   shape:
   #     - "D  "
   #     - " D "
@@ -158,7 +203,7 @@ recipes:
 
 ### Material Name Reference
 
-Material names use the standard uppercase Minecraft names, for example:
+Material names use the standard Minecraft names, preferably in uppercase (lowercase and the `minecraft:` prefix also work), for example:
 
 | Common Material | Material Name |
 |-----------------|---------------|
@@ -174,7 +219,7 @@ Material names use the standard uppercase Minecraft names, for example:
 | Leather | `LEATHER` |
 | Redstone | `REDSTONE` |
 
-For a complete list of material names, see the [Spigot Material documentation](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html).
+For a complete list of material names, see the [Paper Material documentation](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html). The air types and blocks without an item in that list cannot be used in recipes.
 
 ## Usage Tutorials
 
@@ -182,7 +227,7 @@ For a complete list of material names, see the [Spigot Material documentation](h
 
 Let's create a diamond sword named "Holy Sword" crafted from diamonds and a stick.
 
-Add the following under `recipes:` in `recipes.yml`:
+Add the following under `recipes:` in `recipes.yml` (if it still says `recipes: {}`, remove the `{}` first):
 
 ```yaml
   holy_sword:
@@ -192,7 +237,7 @@ Add the following under `recipes:` in `recipes.yml`:
       name: "&b&lHoly Sword"
       lore:
         - "&7A legendary weapon"
-        - "&dHas a chance to trigger holy light on attack"
+        - "&dHas a chance to trigger holy light on attack"   # Only displayed text; it triggers nothing
     shape:
       - "D  "
       - " D "
@@ -210,7 +255,7 @@ Diamond  (empty)  (empty)
 (empty)  Stick    (empty)
 ```
 
-This crafts the "Holy Sword".
+This crafts the "Holy Sword". `lore` is only text on the item and adds no attributes or skills, so avoid promising effects that players will not get.
 
 ### Tutorial 2: Unpacking Two Iron Blocks
 
@@ -233,7 +278,7 @@ On Paper, a custom recipe added at runtime takes precedence when the same crafti
 
 ### Tutorial 3: Creating an Asymmetric Recipe
 
-Recipes don't need to be symmetrical. Here is an L-shaped recipe:
+Recipes don't need to be symmetrical. Here is a zigzag recipe:
 
 ```yaml
   magic_stick:
@@ -251,44 +296,43 @@ Recipes don't need to be symmetrical. Here is an L-shaped recipe:
 
 ### Tutorial 4: Adding Multiple Recipes at Once
 
-You can define any number of recipes in the same configuration file, each with a unique name:
+You can define any number of recipes in the same configuration file, each with a unique name. Add these entries under the `recipes:` that is already in the file; do not write another `recipes:`:
 
 ```yaml
-recipes:
-  recipe_one:
+  leather_from_flesh:
     output:
-      material: GOLDEN_APPLE
+      material: LEATHER
       amount: 1
     shape:
-      - "GGG"
-      - "GAG"
-      - "GGG"
+      - "FFF"
+      - "FFF"
+      - "FFF"
     ingredients:
-      G: GOLD_INGOT
-      A: APPLE
+      F: ROTTEN_FLESH
 
-  recipe_two:
+  cobweb_from_string:
     output:
-      material: ENDER_PEARL
-      amount: 4
-      name: "&5Ender Pearl Pack"
+      material: COBWEB
+      amount: 1
+      name: "&fHandmade Cobweb"
     shape:
-      - "OOO"
-      - "OEO"
-      - "OOO"
+      - "S S"
+      - " S "
+      - "S S"
     ingredients:
-      O: OBSIDIAN
-      E: ENDER_EYE
+      S: STRING
 ```
 
 After adding, run `/recipe reload` and all new recipes take effect immediately.
+
+When you design your own recipes, avoid patterns that vanilla already has, otherwise the vanilla result is replaced. The `recipe_two` example (Ender Pearl Pack) on earlier versions of this page used the ender chest pattern, so ender chests can no longer be crafted where it was copied. Delete that entry and run `/recipe reload`.
 
 ## FAQ
 
 ### Q: What if the plugin doesn't work after installation?
 
 A: Check the following:
-- Confirm UltiTools-API version is 6.3.0 or higher
+- Confirm the UltiTools version is 7.8.0 or later
 - Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 - Restart fully after replacing the JAR; `/ul reload` alone cannot load it
 - Check the enabled message and registered recipe count, not an enabled line alone
@@ -296,7 +340,7 @@ A: Check the following:
 
 ### Q: Config changes not taking effect?
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`, you need to run `/recipe reload` to reload recipes. It reads the file before removal/re-registration; an unreadable file keeps the old recipes and reports a partial reload. You can also use `/ul reload` to reload the entire plugin.
+A: After modifying `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`, you need to run `/recipe reload` to reload recipes. The reply `Recipes reloaded only in part` means that the file could not be read and the old recipes are still in use; fix the reason it gives. The two most common causes are a leftover `{}` in `recipes: {}` and tabs in the indentation. You can also use `/ul reload UltiRecipe` to reload the whole module.
 
 ### Q: How to set up permissions?
 
@@ -312,45 +356,60 @@ A: The current version only supports shaped recipes. The ingredients must follow
 
 ### Q: Are there restrictions on recipe names?
 
-A: Recipe names are YAML keys that become part of the internal Minecraft NamespacedKey (prefixed with `ultirecipe_`). Use lowercase letters, numbers, and underscores. Avoid spaces and special characters. Each recipe name must be unique.
+A: Recipe names are YAML keys that become part of the internal Minecraft NamespacedKey (prefixed with `ultirecipe_`). Allowed characters are lowercase letters, digits, `_`, `-`, `.` and `/`. Capitals are converted to lowercase, so two names must not differ only in case. Names with spaces or Chinese characters cannot be registered, and the console shows a warning. Each recipe name must be unique.
 
 ### Q: Can the output item have custom enchantments?
 
-A: The current version's configuration supports custom names (`name`) and lore lines (`lore`) only. Enchantments and other NBT attributes are not supported. If you need enchanted output items, consider using another plugin that explicitly supports that feature; lore text alone grants no powers.
+A: The current version's configuration supports custom names (`name`) and lore lines (`lore`) only. Enchantments and other NBT attributes are not supported. If you need enchanted output items, use another plugin that explicitly supports that feature; `lore` text alone grants no powers.
 
 ### Q: What happens when I set enabled to false?
 
-A: After setting `false` and restarting fully, neither `RecipeService` nor `RecipeCommand` are registered in the framework container. No recipes are loaded and the `/recipe` command is unavailable. This effectively disables the entire module.
+A: After setting `false` and restarting fully, no custom recipe is loaded and the module's commands are not registered: `/ultirecipe` is unavailable, and `/recipe` is the vanilla command again.
 
 ## Changelog
 
-### v2.0.0
+The full history is on the [UltiRecipe releases page](https://github.com/UltiKits/UltiRecipe/releases).
+
+### v4.0.0 (2026-12-23)
 
 #### Changed
 
-- This version requires UltiTools 6.3.0 or later and declares `api-version: 630` in `plugin.yml`
-  (the released 1.0.0 declared `620`). The module already needed 6.3.0: on UltiTools 6.2.5 the old declaration let its own
-  start-up run (the console printed `UltiRecipe enabled!`) and the load then failed with a
-  `NoClassDefFoundError` for a 6.3.0 class. An older framework now refuses the module before its start-up
-  runs, with the warning `[UltiTools-API] UltiRecipe load failed！UltiTools version is outdated！`.
-  UltiTools 6.2.5 still prints a `NoClassDefFoundError` stack trace for
-  `com/ultikits/ultitools/config/convert/ConfigConverter` just before that warning, because it reads the
-  module's configuration classes before it checks the version; the warning is the line that names the
-  cause (UltiKits/UltiRecipe#19).
+- Requires UltiTools 7.8.0 or later; an older framework refuses to load it. `config/recipes.yml` and custom messages need no changes.
+
+#### Fixed
+
+- Custom recipes come back on their own after the server reloads its data packs, for example with `/minecraft:reload`. 3.0.0 needed `/recipe reload` or a restart.
+- A recipe that the server refuses to register logs a warning and is no longer counted.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25.
+- Ingredients and output must be items. Air and blocks without an item are refused.
+- With `language: auto`, command replies follow each player's client language; logs and configuration comments use `fallback-language`.
+- `lang/` files are no longer read. Custom texts go into `messages/<locale>.yml`.
+
+### v2.0.0 (2026-10-21)
+
+#### Changed
+
+- This version requires UltiTools 6.3.0 or later; an older framework refuses to load it and warns that the UltiTools
+  version is outdated. UltiTools 6.2.5 also prints a `NoClassDefFoundError` stack trace for `ConfigConverter` just
+  before that warning; the warning names the cause (UltiKits/UltiRecipe#19).
 
 - `plugin.yml` now declares `identify-string: ultirecipe`, the key of this module's entry in the
   UltiCloud catalogue. The framework's update check and `/upm update` skip a module that does not
   declare it, so this module now takes part in both: a later published version carrying the same key
   is reported at startup and can be installed with `/upm update` (UltiKits/UltiTools-Reborn#474).
 
-- `/recipe` deliberately takes over the vanilla `/recipe` command of the same name, as the maintainer
-  decided; this is now stated in the documentation. The vanilla command stays reachable as
+- `/recipe` takes over the vanilla `/recipe` command of the same name. The vanilla command stays reachable as
   `minecraft:recipe` (UltiKits/UltiRecipe#27).
 
-- Language keys were renamed from Chinese sentences to ASCII keys (for example `recipe.help.header`).
+- (The customisation steps in this entry apply to UltiTools 6.x only; for 7.x see "Custom messages" above.) Language keys were renamed from Chinese sentences to ASCII keys (for example `recipe.help.header`).
   If you customised this module's messages in your own language file -- a copy of an official file
-  whose name starts with that file's language code and a hyphen (for example `lang/zh-myserver.json`),
-  selected with `language: zh-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
+  whose name starts with that file's language code and a hyphen (for example `lang/en-myserver.json`),
+  selected with `language: en-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
   keys; until then each renamed message shows the text of the official language the name starts with. A copy
   whose name does not start with an official language code and a hyphen is still read, but every message
   it lacks then shows in English, with one warning. An edit made directly in an official
@@ -466,7 +525,7 @@ A: After setting `false` and restarting fully, neither `RecipeService` nor `Reci
   (UltiKits/UltiRecipe#16).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Added:
 - YAML-driven shaped crafting recipes
@@ -478,5 +537,4 @@ Added:
 - Recipe count display (`/recipe count`)
 - Tab completion support
 - `@ConditionalOnConfig` conditional registration, can be fully disabled via config
-- Auto-generated example recipe on first run
 - Chinese and English language packs

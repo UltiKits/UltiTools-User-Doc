@@ -16,13 +16,25 @@ UltiCleaner 为 Minecraft 服务器提供全面的自动清理能力。它能定
 /upm install UltiCleaner
 ```
 
+安装在下次重启时完成。
+
 **方式二：手动安装**
 
-1. 先安装 UltiTools-API 6.3.0 或更高版本，再下载 `UltiCleaner-2.0.0.jar`
+1. 先安装最新版 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)（本模块需要 7.8.0 或更高版本，服务端和 Java 的要求见[兼容性](/guide/compatibility)），再从 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases/latest)下载最新版 JAR
 2. 将 JAR 文件放入服务器的 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
+
+## 升级
+
+1. 停止服务器，备份服务器文件和数据库。
+2. 先升级 UltiTools，再把旧的 UltiCleaner JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. 检查下面几项。
+
+- **清理的怪物变少**：4.0.0 新增 `entity.whitelist-persistent`，默认开启，旧配置文件里没有这一项时也按开启处理。它会保留带持久化标记的怪物，见[哪些生物不会被清理](#哪些生物不会被清理)。
+- **广播文字**：与旧版出厂文本完全相同的广播算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
+- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[广播消息](#广播消息)重新填写。6.x 的旧键名见 [UltiCleaner 键名对照表](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md)。
 
 ## 快速开始
 
@@ -44,7 +56,7 @@ smart:
   cooldown: 60           # 两次智能清理之间至少间隔 60 秒
 ```
 
-保存后执行 `/ul reload` 使配置生效。
+保存后执行 `/ul reload UltiCleaner` 使配置生效。
 
 ## 命令
 
@@ -52,15 +64,21 @@ smart:
 
 | 命令 | 说明 | 示例 |
 |------|------|------|
-| `/clean items` | 立即清理所有世界的地面物品 | `/clean items` |
-| `/clean entities` | 立即清理所有世界中配置的实体类型 | `/clean entities` |
-| `/clean all` | 同时清理物品和实体 | `/clean all` |
+| `/clean items` | 立即清理地面物品，跳过 `worlds.blacklist` 中的世界 | `/clean items` |
+| `/clean entities` | 立即清理配置的实体类型，跳过 `worlds.blacklist` 中的世界 | `/clean entities` |
+| `/clean all` | 同时清理物品和实体，跳过 `worlds.blacklist` 中的世界 | `/clean all` |
 | `/clean check` | 显示服务器实体统计：地面物品数、可清理生物数、总实体数、已加载区块数、当前 TPS | `/clean check` |
 | `/clean status` | 显示清理状态：下次物品/实体清理倒计时、当前是否正在清理、TPS 状态 | `/clean status` |
+
+- `/clean check` 的物品数和生物数包含受保护的目标，也包含黑名单世界，所以实际清理的数量可能少得多。
+- 关闭定时清理后，`/clean status` 仍会显示一个时间，但它不会变化，到点也不会清理。
+- 通过 RCON 执行清理命令，只能收到「已开始清理」这一行。结果请看服务器控制台，或再执行 `/clean check`。
 
 ## 配置文件
 
 配置文件路径：`plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`
+
+下面是默认值和说明：
 
 ```yaml
 # ============ 物品清理 ============
@@ -81,12 +99,12 @@ item:
     - NETHER_STAR
     - BEACON
     - ELYTRA
-  ignore-named: true                         # 忽略有自定义名称的物品（通过铁砧命名的物品）
+  ignore-named: true                         # 忽略有自定义显示名称的物品（例如用铁砧改名的物品）
   ignore-recent: 30                          # 忽略最近掉落的物品（单位：秒，范围：0-300，0 表示不忽略）
 
 # ============ 实体清理 ============
 entity:
-  enabled: true                              # 是否启用实体清理
+  enabled: true                              # 是否启用定时实体清理（不影响智能清理和手动清理）
   interval: 600                              # 清理间隔（单位：秒，范围：10-7200）
   warn-times:                                # 实体清理前的警告时间点（单位：秒）
     - 60
@@ -109,6 +127,7 @@ entity:
   whitelist-named: true                      # 不清理有自定义名称的实体（如用命名牌命名的）
   whitelist-leashed: true                    # 不清理被拴绳栓住的实体
   whitelist-tamed: true                      # 不清理被驯服的实体（如驯服的狼/猫）
+  whitelist-persistent: true                 # 不清理带持久化标记的生物（例如用过命名牌或捡过装备的怪物）
 
 # ============ 世界设置 ============
 worlds:
@@ -118,8 +137,8 @@ worlds:
 # ============ 智能清理 ============
 smart:
   enabled: false                             # 是否启用智能清理（基于实体数量阈值自动触发）
-  item-threshold: 2000                       # 物品数量阈值（范围：100-10000，超过触发清理）
-  mob-threshold: 1000                        # 生物数量阈值（范围：100-5000，超过触发清理）
+  item-threshold: 2000                       # 物品数量阈值（范围：100-10000，超过触发清理，含受保护的物品）
+  mob-threshold: 1000                        # 生物数量阈值（范围：100-5000，超过触发清理，含受保护的生物）
   cooldown: 60                               # 智能清理冷却时间（单位：秒，范围：30-600）
 
 # ============ 分批处理 ============
@@ -137,15 +156,79 @@ tps:
   critical-reduction: 50                     # 严重低 TPS 时阈值降低百分比（范围：0-90）
 
 # ============ 消息设置 ============
-messages:
-  warn: "&c[清理] &f地面物品将在 &e{TIME} &f秒后清理！"
-  entity-warn: "&c[清理] &f实体将在 &e{TIME} &f秒后清理！"
-  item-cleaned: "&a[清理] &f已清理 &e{COUNT} &f个地面物品！"
-  entity-cleaned: "&a[清理] &f已清理 &e{COUNT} &f个实体！"
-  smart-triggered: "&e[清理] &f检测到实体数量过多，正在进行智能清理..."
-  clean-progress: "&7[清理] &f清理进度: &e{CURRENT}&f/&e{TOTAL}"
-  clean-cancelled: "&c[清理] &f清理操作被其他插件取消！"
+messages:                                    # 留空表示使用内置文本，按每位玩家的语言显示
+  warn:                                      # 物品清理警告，可用 {TIME}
+  entity-warn:                               # 实体清理警告，可用 {TIME}
+  item-cleaned:                              # 物品清理完成，可用 {COUNT}
+  entity-cleaned:                            # 实体清理完成，可用 {COUNT}
+  smart-triggered:                           # 触发智能清理
+  clean-progress:                            # 清理进度，可用 {CURRENT} 和 {TOTAL}
+  clean-cancelled:                           # 清理被其他插件取消
 ```
+
+修改后执行 `/ul reload UltiCleaner`。重载会重新读取文件，并重置清理倒计时。
+
+::: danger 这些值会让模块无法启动
+启动时遇到下面任何一种，整个模块都不会加载，所有清理都会停止，控制台会写明是哪一项：
+
+- 数字超出上面注释里的范围，例如 `item.interval: 5`
+- `messages` 下的任何一条写成空字符串 `""`，或只有空格。想用内置文本请留空（`warn:`）或写 `null`。目前不能用空字符串关闭某条广播（UltiKits/UltiCleaner#75）
+- `tps.sample-window` 写成空字符串 `""`
+
+改好文件后重启。如果是在运行中改错再重载，模块继续使用全部旧值；改好后再次重载即可。
+:::
+
+### 在面板中修改列表
+
+在面板里改了 `item.whitelist`、`entity.types` 或 `worlds.blacklist` 后，还要执行一次 `/ul reload UltiCleaner`，否则清理仍按旧名单进行，刚加入白名单的物品也会被清掉（UltiKits/UltiCleaner#74）。
+
+### 关闭实体清理
+
+`entity.enabled: false` 只关闭定时清理。智能清理、`/clean entities` 和 `/clean all` 仍会清理怪物。要完全停止自动清理实体，请同时设置：
+
+```yaml
+entity:
+  enabled: false
+smart:
+  enabled: false       # 同时也会关闭按物品数量触发的清理
+```
+
+不要用 `entity.types: []` 来关闭：空列表会使用默认的生物类型，并在控制台警告。
+
+### 哪些生物不会被清理
+
+- `whitelist-persistent` 保留带持久化标记的生物，例如用过命名牌的怪物，或捡过装备的怪物。
+- 要让命名牌命名的怪物也能被清理，`whitelist-named` 和 `whitelist-persistent` 都要设为 `false`。
+- 没有这个标记的村民、牛等生物，只要写进了 `entity.types`，仍会被清理。
+
+### 广播消息
+
+`messages` 下的七条默认都是空的，玩家看到自己语言的内置文本（UltiTools 设为 `language: auto` 时）。
+
+- **全服统一文字**：直接在 `cleaner.yml` 中填写，支持 `&` 颜色代码。所有玩家看到同一份，不再区分语言。与出厂文本完全相同的内容仍算内置文本。
+
+  ```yaml
+  messages:
+    warn: "&c[扫地] &f地面物品将在 &e{TIME} &f秒后消失！"
+  ```
+
+- **只改某一种语言**：保持 `cleaner.yml` 中为空，在 `plugins/UltiTools/pluginConfig/UltiCleaner/messages/zh.yml`（英文写 `en.yml`）中填写，再执行 `/ul reload UltiCleaner`。这里使用 MiniMessage 标签和 `<time>`、`<count>`、`<current>`、`<total>`：
+
+  ```yaml
+  cleaner.item.warn: "<red>[扫地] <white>地面物品将在 <yellow><time> <white>秒后消失！"
+  ```
+
+详细步骤见[自定义语言](/guide/essentials/language)。两处的对应关系：
+
+| `cleaner.yml` 中的键 | `messages/<语言>.yml` 中的键 |
+|---|---|
+| `messages.warn` | `cleaner.item.warn` |
+| `messages.entity-warn` | `cleaner.entity.warn` |
+| `messages.item-cleaned` | `cleaner.item.cleaned` |
+| `messages.entity-cleaned` | `cleaner.entity.cleaned` |
+| `messages.smart-triggered` | `cleaner.smart.clean.triggered` |
+| `messages.clean-progress` | `cleaner.clean.progress` |
+| `messages.clean-cancelled` | `cleaner.clean.cancelled` |
 
 ### 消息占位符说明
 
@@ -153,14 +236,17 @@ messages:
 |--------|------|
 | `{TIME}` | 清理倒计时剩余秒数 |
 | `{COUNT}` | 清理的物品/实体数量 |
-| `{CURRENT}` | 当前已清理数量 |
-| `{TOTAL}` | 需要清理的总数量 |
+| `{CURRENT}` | 到目前为止处理的数量，包括被跳过的 |
+| `{TOTAL}` | 需要处理的总数量 |
 
-上面的消息以中文内置文本为例；其他设置的键和值与英文页一致。七条广播文本及框架生成的注释会跟随服务器 `language`，你改过的文本和注释保留。更换语言后执行完整 `/ul reload` 或重启；公告内容请改配置文件，不是解压出的语言文件。不要拿整份示例覆盖自己的配置。
+### 其他规则
 
-重载现在会重新读文件、刷新语言、重建缓存并重置倒计时。`warn-times` 按整数秒读取，非法项会点名跳过；空列表或全部无法读取时改用 `[60, 30, 10, 5, 3, 2, 1]`，不是关闭警告。要关闭实体清理请用 `entity.enabled: false`，不要用 `entity.types: []`：空类型列表会警告并使用默认生物类型；非空但全部拼错时会逐项警告且没有实体被清理。物品白名单接受 `diamond` 等小写材料名，未知材料会警告且不受保护。
-
-旧 `messages.prefix` 不再读取，要改前缀应改每条消息本身；残留的该键和四个 `chunk.*` 键会在启动及重载时各警告一次，可逐行删除。卸载 UltiCleaner 会停止仍在执行的批处理且不广播完成。`/clean all` 的两类清理现在都能执行；任一清理正在运行时，手动清理命令仍会拒绝。`/clean status` 显示实际配置的 TPS 降幅。
+- `warn-times` 按整数秒读取，写错的项会在控制台点名并跳过。列表为空或全部无法读取时使用 `[60, 30, 10, 5, 3, 2, 1]`，不会关闭警告。
+- `entity.types` 里拼错的名称会逐项警告。如果全部拼错，就不会清理任何实体。
+- `item.whitelist` 接受 `diamond` 这样的小写名称。未知的材料名会警告，并且不起保护作用。
+- 旧的 `messages.prefix` 和四个 `chunk.*` 键不再读取，每次启动和重载都会警告，可以删除。要改前缀，请改每条消息本身。
+- 任一清理正在进行时，手动清理命令会被拒绝。
+- `/upm uninstall UltiCleaner` 在下次重启时生效，重启前清理照常进行。
 
 ## 使用教程
 
@@ -213,7 +299,7 @@ batch:
 
 ### 场景四：保护特定物品不被清理
 
-如果你的服务器有用钻石方块做地标的习惯，或者有些自定义物品需要保留：
+白名单保护的是掉落在地上的物品，不涉及已经放置的方块。如果你希望钻石方块、不死图腾这类贵重物品掉在地上时不被清理：
 
 ```yaml
 item:
@@ -225,7 +311,7 @@ item:
     - ELYTRA
     - DIAMOND_BLOCK      # 添加钻石方块
     - TOTEM_OF_UNDYING   # 添加不死图腾
-  ignore-named: true     # 保护所有命名物品
+  ignore-named: true     # 保护有自定义显示名称的物品
 ```
 
 ### 场景五：创造世界不清理
@@ -256,9 +342,11 @@ UltiCleaner 提供了三个自定义事件，其他插件可以监听并干预�
 |------|----------|-----------|
 | `PreItemCleanEvent` | 物品清理开始前 | 可取消 |
 | `PreEntityCleanEvent` | 实体清理开始前 | 可取消 |
-| `CleanCompleteEvent` | 清理完成后（异步） | 不可取消 |
+| `CleanCompleteEvent` | 清理完成后（异步），见下文 | 不可取消 |
 
-`PreItemCleanEvent` 和 `PreEntityCleanEvent` 的 `getItemUuids()` / `getEntityUuids()` 返回的列表是可修改的，你可以从中移除不想清理的实体。
+`PreItemCleanEvent` 和 `PreEntityCleanEvent` 的 `getItemUuids()` / `getEntityUuids()` 返回的列表是可修改的，你可以从中移除不想清理的实体。这两个事件的 `getWorld()` 可能为 `null`：一次清理会同时处理所有世界，不对应某一个世界，使用前请先判断。
+
+`CleanCompleteEvent` 在一次清理处理完后触发，类型为 `ITEMS` 或 `ENTITIES`。没有东西可清理或清理被取消时不触发。`/clean all` 在两类都结束后，还会额外触发一次类型为 `ALL` 的事件，数量是两类之和。
 
 ## 常见问题
 
@@ -266,13 +354,14 @@ UltiCleaner 提供了三个自定义事件，其他插件可以监听并干预�
 
 检查以下几点：
 - 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
-- 确认服务器安装了 UltiTools-API 6.3.0 或更高版本
+- 确认服务器安装了 UltiTools 7.8.0 或更高版本
 - 重启服务器（不是 `/ul reload`，新模块需要完整重启）
-- 查看控制台是否有 "UltiCleaner 已启用！" 日志
+- 查看控制台是否有「UltiCleaner 已启用！」日志。文字跟随服务器语言，英文服务器显示 `UltiCleaner has been enabled!`
+- 检查控制台是否有配置错误。数字超出范围或消息写成空字符串都会让模块无法加载，见[配置文件](#配置文件)
 
 ### 2. 改了配置文件没效果？
 
-保存配置文件后，使用 `/ul reload` 命令重载配置。注意检查 YAML 格式是否正确（缩进必须用空格，不能用 Tab）。如果重载后仍无效，检查控制台是否有配置验证错误信息。
+保存配置文件后，使用 `/ul reload UltiCleaner` 命令重载配置。注意检查 YAML 格式是否正确（缩进必须用空格，不能用 Tab）。如果重载后仍无效，检查控制台是否有配置错误：有一项不合格时，所有旧值都会保留。不要带着错误的配置重启，否则模块不会加载。
 
 ### 3. 权限怎么设置？
 
@@ -294,7 +383,9 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 
 ### 6. 智能清理和定时清理有什么区别？
 
-定时清理按固定间隔执行，不管实体数量多少。智能清理只在实体数量超过阈值时触发，相当于一个"保险机制"。两者可以同时启用。
+定时清理按固定间隔执行，不管实体数量多少。智能清理只在数量超过阈值时触发，相当于一个「保险机制」。两者可以同时启用。
+
+智能清理的计数包含受保护的物品和生物，但跳过黑名单世界。如果受保护的目标本身就超过阈值，智能清理会反复触发却清不掉多少东西，这时请调高阈值。
 
 ### 7. 如何让其他插件阻止某次清理？
 
@@ -302,7 +393,34 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 
 ## 更新日志
 
-### v2.0.0
+完整记录见 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases)。
+
+### v4.0.0 (2026-12-23)
+
+#### 新增
+
+- `entity.whitelist-persistent`，默认开启：保留带持久化标记的生物，例如用过命名牌或捡过装备的怪物。升级后清理的怪物会变少。
+
+#### 变更
+
+- 需要 UltiTools 7.8.0 或更高版本，更早的框架会拒绝加载。
+- 配置文件的注释跟随 `fallback-language`。
+
+#### 修复
+
+- 移除每个目标前会重新检查。清理开始后才被命名、拴住或驯服的生物，以及进入黑名单世界的目标，不再被清掉。
+
+### v3.0.0 (2026-12-06)
+
+#### 变更
+
+- 需要 UltiTools 7.1.0 或更高版本、Paper 26.3 和 Java 25。
+- 七条广播默认留空。`language: auto` 时，每位玩家看到自己语言的内置文本；填写了自己的文字则全服相同。
+- 不再读取 `lang/` 文件，自定义文案改写到 `messages/<语言>.yml`。
+- `/upm uninstall UltiCleaner` 在下次重启时生效。
+- 控制台现在也会收到清理完成和取消的消息；没有地面物品可清理时，控制台收到数量 0。
+
+### v2.0.0 (2026-10-21)
 
 #### 新增
 
@@ -322,7 +440,7 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
   `/upm update` 会跳过未声明该键的模块，因此本模块现在会参与两者：带有同一键的更高发布版本会在启动时提示，
   并可用 `/upm update` 安装（UltiKits/UltiTools-Reborn#474）。
 
-- `config/cleaner.yml` 中的消息设置——七条广播消息（`messages.warn`、`messages.entity-warn`、`messages.item-cleaned`、
+- （仅适用于 2.0.0；3.0.0 起默认留空，也不再改写文件）`config/cleaner.yml` 中的消息设置——七条广播消息（`messages.warn`、`messages.entity-warn`、`messages.item-cleaned`、
   `messages.entity-cleaned`、`messages.smart-triggered`、`messages.clean-progress`、`messages.clean-cancelled`）——
   在模块启动时按服务器语言写入，文件内容即模块广播的内容；此前它们是写死的中文，`language: en` 对任何清理广播都不起作用。
   仍为内置文本（任一语言的内置文本，或旧版本的出厂默认值）的设置会跟随 `language`：模块启动或执行 `/ul reload` 后改写为
@@ -401,7 +519,7 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 
 - **完整移除区块卸载功能。** 服务端引擎本身已经会卸载闲置区块，因此这个功能唯一够得着的，恰好是服务端
   刻意保留的那些区块。实测零玩家在线时三个世界共 147 个已加载区块，正好是每个世界 49 个出生点保留区块，
-  而本模块的判定门把这 147 个全部拒绝。该判定门所依赖的那个已弃用平台接口，其自身说明也是同一句话：
+  而本模块的卸载条件把这 147 个全部排除，一个也不会卸载。这个条件所用的平台接口已弃用，它自己的说明也是同一句话：
   「除非区块在被使用，否则不会被加载超过 1 tick」。**移除不等于否决该功能**：测量结果与「何时把它补回来」
   的条件记录在 `UltiKits/UltiCleaner#27`（UltiKits/UltiCleaner#23、UltiKits/UltiCleaner#20）。逐项如下：
   - 命令 `/clean chunks` 已不存在，现在会落到未知子命令的帮助输出；
@@ -416,27 +534,28 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 - 移除了 `config/cleaner.yml` 中的配置项 `messages.prefix`。此前没有任何代码读取它，因此从来没有任何消息
   用过它作前缀，删除它不会改变你看到的任何内容。清理广播里的前缀是那条广播自身文本的一部分——即同一文件中
   另外七个 `messages.*` 键，它们仍然从配置读取，也各自带着自己的标记（英文内置文本为 `[Cleaner]`，中文为 `[清理]`）
-  ——所以要改前缀，就去改它所属的那条消息。这些广播现在会跟随服务器的 `language` 设置，见上文「Changed」一节
+  ——所以要改前缀，就去改它所属的那条消息。这些广播现在会跟随服务器的 `language` 设置，见上文「变更」一节
   （UltiKits/UltiCleaner#17）。被删除的键仍留在你现有的配置文件里，但已不再生效；模块启动时会为它记一条警告
   （UltiKits/UltiCleaner#18）。
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 初始发布。
 
-新增：定时物品清理，支持可配置间隔和倒计时警告
-新增：定时实体清理，支持按实体类型配置
-新增：物品白名单，保护指定类型的物品不被清理
-新增：忽略有自定义名称的物品和实体
-新增：忽略被拴绳栓住的实体和被驯服的实体
-新增：忽略最近掉落的物品（可配置时间窗口）
-新增：世界黑名单，指定世界不参与清理
-新增：智能清理，基于实体数量阈值自动触发
-新增：TPS 自适应阈值调整，支持 1m/5m/15m 采样窗口
-新增：分批处理，每 tick 清理固定数量的实体，减少卡顿
-新增：清理进度显示（向 OP 发送进度消息）
-新增：区块卸载功能，自动卸载远离玩家的闲置区块
-新增：异步区块卸载与实体加载检测
-新增：四个自定义事件（PreItemCleanEvent、PreEntityCleanEvent、PreChunkUnloadEvent、CleanCompleteEvent）
-新增：所有清理消息可自定义，支持颜色代码
+新增：
+- 定时物品清理，支持可配置间隔和倒计时警告
+- 定时实体清理，支持按实体类型配置
+- 物品白名单，保护指定类型的物品不被清理
+- 忽略有自定义名称的物品和实体
+- 忽略被拴绳栓住的实体和被驯服的实体
+- 忽略最近掉落的物品（可配置时间窗口）
+- 世界黑名单，指定世界不参与清理
+- 智能清理，基于实体数量阈值自动触发
+- TPS 自适应阈值调整，支持 1m/5m/15m 采样窗口
+- 分批处理，每 tick 清理固定数量的实体，减少卡顿
+- 清理进度显示（向 OP 发送进度消息）
+- 区块卸载功能，自动卸载远离玩家的闲置区块
+- 异步区块卸载与实体加载检测
+- 四个自定义事件（PreItemCleanEvent、PreEntityCleanEvent、PreChunkUnloadEvent、CleanCompleteEvent）
+- 所有清理消息可自定义，支持颜色代码
