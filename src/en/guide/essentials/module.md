@@ -70,6 +70,7 @@ This shows all currently loaded modules and their versions. A module that you in
 |---------|-------------|
 | `/ul reload` | Reload the configuration of UltiTools and all modules |
 | `/ul reload <runtime name>` | Reload the configuration of one module, for example `/ul reload UltiTools-Chat` |
+| `/ul owed list` | List deliveries of owed items with an unknown result (from 7.10.0); see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
 | `/ul help` | List the `/ul` commands |
 
 ## Updating Modules

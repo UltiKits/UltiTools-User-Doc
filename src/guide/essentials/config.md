@@ -4,13 +4,14 @@
 
 UltiTools 的核心配置文件位于 `plugins/UltiTools/config.yml`。
 
-### 完整配置示例（7.9.0 自带默认值）
+### 完整配置示例（7.10.0 自带默认值）
 
 标有“改后要重启”的部分，包括它下面的所有键，修改后必须重启服务器。其余的执行不带模块名的 `/ul reload` 即可生效。
 
 ```yaml
 datasource:  # 改后要重启
   type: "sqlite"
+  allow-json-fallback: false
   flushRate: 10
 language: "auto"
 fallback-language: "auto"
@@ -49,6 +50,8 @@ email:
     address: "noreply@example.com"
     name: "UltiTools Server"
   debug: false  # 改后要重启
+logging:
+  redact-sensitive-commands: true
 ultipanel:
   logging:
     error-reporting:
@@ -98,6 +101,8 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 - `ultipanel.commands.blocklist`：现在还包含 `execute`、`return` 和 `function`，旧文件里没有就自己补上。
 - `mysql.connectionTimeout`：现在是 `3000`，旧文件里可能还是 `30000`。
 
+7.10.0 新增的 `datasource.allow-json-fallback` 和 `logging.redact-sensitive-commands` 不会自动写进旧文件，没有它们时按上面的默认值处理，要改时自己加上。
+
 旧文件里的 `ultipanel.logging.batch` 已经不起作用，可以删掉。
 :::
 
@@ -106,6 +111,7 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
 | `datasource.type` | 数据存储方式：`json`、`sqlite` 或 `mysql`，必须小写 | `sqlite` |
+| `datasource.allow-json-fallback` | 配置的存储用不了时怎么办（7.10.0 起）。`false` 时 UltiTools 拒绝启动；`true` 时改用 JSON 存储启动，期间的数据以后不会合并回去，见[数据库指南](/guide/essentials/database#store-unusable) | `false` |
 | `datasource.flushRate` | JSON 自动保存间隔（秒）。`0` 按 10 秒处理；负数会关闭定时保存，并在控制台给出警告 | `10` |
 | `language` | 界面语言。`auto` 跟随每位玩家的客户端语言，`zh` 或 `en` 对全服固定 | `auto` |
 | `fallback-language` | 控制台语言，也用于玩家语言没有翻译的情况，见[语言指南](/guide/essentials/language) | `auto` |
@@ -114,7 +120,8 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `mysql` 的其他键 | 连接信息、超时和连接池，见[数据库指南](/guide/essentials/database#mysql-配置) | 见上方示例 |
 | `email.enable` | 启用可选的 SMTP 邮件服务 | `false` |
 | `email.smtp` / `email.from` | SMTP 连接与发件人设置 | 见上方示例 |
-| `ultipanel.logging` | 错误报告与面板操作日志，见下一节 | 见上方示例 |
+| `logging.redact-sensitive-commands` | 服务器日志里隐藏敏感命令后面的内容（7.10.0 起），见[下文](#redact-sensitive-commands) | `true` |
+| `ultipanel.logging` | 错误报告与面板操作日志，见[日志设置](#日志设置) | 见上方示例 |
 | `ultipanel.commands.blocklist` | 面板不能执行的命令 | 见上方示例 |
 | `ultipanel.files.editable-roots` | 面板可以访问的目录，相对服务器根目录 | `plugins`、`logs` |
 | `ultipanel.capabilities` | 面板各项功能的开关，见[网页面板](/guide/essentials/restful-api#功能与开关) | 见上方示例 |
@@ -154,6 +161,21 @@ ultipanel:
 
 超出范围的值不会生效，继续使用原来的值，控制台会有提示。如果 `dedup-window-seconds` 超出范围，`error-reporting` 下这次的其他修改也都不会生效。
 
+### 隐藏日志里的敏感命令 {#redact-sensitive-commands}
+
+7.10.0 起，玩家执行敏感命令时，服务器日志里 `issued server command` 那一行只留下命令名，后面的内容显示为 `***`，例如 `Steve issued server command: /login ***`。控制台和 `logs/latest.log` 都是如此。哪些命令算敏感命令由模块和插件登记，不用你设置。
+
+要按玩家输入的原文记录，把 `config.yml` 里的开关改成 `false`，再执行 `/ul reload`：
+
+```yaml
+logging:
+  redact-sensitive-commands: false
+```
+
+- 这里的 `logging` 写在最外层，和 `ultipanel.logging` 不是同一个。
+- 发送到 UltiCloud 的内容始终隐藏，不受这个开关影响。UltiLogin 自己也会遮住日志里的密码，同样不受影响。
+- 只处理这一行。命令执行出错时服务器写的报错，以及其他插件写的日志，仍可能包含原文。
+
 ## 模块配置
 
 每个模块的配置文件存放在 `plugins/UltiTools/pluginConfig/模块名/` 目录下。“模块名”是 `/ul list` 显示的名称，其中四个模块与文档标题不同：UltiChat 是 `UltiTools-Chat`，UltiEconomy 是 `UltiTools-Economy`，UltiKits 是 `UltiTools-Kits`，UltiMenu 是 `UltiTools-Menu`。具体配置项请参考各模块的文档。
@@ -188,7 +210,10 @@ ultipanel:
 | `ultipanel.files.editable-roots` | 重启服务器 |
 | `language`、`fallback-language` | `/ul reload` 或重启 |
 | `email.enable`、`email.from` | `/ul reload` 或重启 |
+| `logging.redact-sensitive-commands` | `/ul reload` 或重启 |
 | `ultipanel.logging`、`ultipanel.capabilities` | `/ul reload` 或重启 |
+
+7.10.0 起，如果文件里有的设置用不了，被默认值代替或被跳过，`/ul reload <模块名>` 会提示 `只重载了一部分；未重载：`，后面写明文件、键名和原因；以前会提示重载成功。处理办法见[故障排除](/guide/essentials/troubleshoot#partial-reload)。
 
 ::: tip
 `/ul reload` 只重载配置文件，不会重新加载模块 JAR。如果你修改了模块的 JAR 文件，需要重启服务器。

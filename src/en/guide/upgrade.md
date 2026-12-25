@@ -8,9 +8,27 @@ Find your situation first:
 | Several servers share one database | Start with [Servers that share a database](#shared-database) |
 | You still run UltiTools 6.x | [Upgrading from 6.x](#from-6x) |
 
+::: danger Before you upgrade to 7.10.0 or later, check your log
+A server whose log contains `Data store downgraded` (`数据存储降级` in Chinese) is really using JSON storage now. **If you upgrade it as it is, UltiTools refuses to start.** Do [Check which data store is in use](#check-datastore) first.
+:::
+
 The order is the same in every case: **stop → back up → replace UltiTools → replace the modules → start and check → let players in**. Current modules all need UltiTools 7.8.0 or later. If you replace only the modules, the old UltiTools refuses to load them. Nothing a module does works while it is not loaded. If UltiLogin is not loaded, for example, players are not asked to log in. So keep players out until your checks are done.
 
 ## Before you upgrade {#prepare}
+
+### Check which data store is in use {#check-datastore}
+
+From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools no longer switches to JSON storage. It refuses to start. The server keeps running, but no module works, and that includes login protection. Check this before you upgrade:
+
+1. In the log of the latest start (`logs/latest.log`), search for `Data store downgraded` and `数据存储降级`.
+2. If you find neither, and the type after `Data Storage Method` (`数据存储方式` in Chinese) is the same as `datasource.type`, there is nothing to do.
+3. If you find one, your server is using JSON now, not the store you configured. Stop the server and make a [backup](#backup). Then choose one of these before you replace UltiTools:
+   - **Keep the current data**: set `datasource.type` to `json`.
+   - **Use MySQL**: correct the MySQL settings; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed). The data that is in JSON now will not be in MySQL.
+
+Data is not moved or merged between the two stores, so decide first which data you want to keep.
+
+If you use MySQL, also make sure that MySQL starts before the Minecraft server. For the cases in which UltiTools refuses to start, how long it waits, and how to restore the earlier behavior, see [When the Configured Store Cannot Be Used](/en/guide/essentials/database#store-unusable).
 
 ### Read the upgrade notes
 
@@ -67,6 +85,8 @@ We recommend replacing all JARs by hand during one stop:
 - `/upm pending` shows no module that failed or was put back to its previous version.
 - The “Data Storage Method” line in the console matches your setting, and there are no red errors.
 
+If the console says “UltiTools did not start”, or there is no `/ul` command, no module is working; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
+
 If anything is wrong, do not let players in. Stop the server, fix the cause given in the startup log, then start it and check again.
 
 ::: danger “Restored” does not mean that the old version is running
@@ -97,6 +117,15 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.8.0 | `mysql.socketTimeout` defaults to 30 seconds | MySQL may still finish a statement that timed out. Check the data before repeating it |
 | 7.9.0 | A module with two beans of the same name no longer loads (error `ULTI-2004`) | Ask the module's author for an update. If you run 7.8.0 now, search its log for `Duplicate @Bean name` before upgrading. Older versions give no such warning; search the startup log for `ULTI-2004` after upgrading |
 | 7.9.0 | A server linked to the panel keeps recent history in `.ultikits/history`: the latest 5,000 console lines, and 7 days of player joins, leaves and performance figures | Nothing. Unlinking deletes the files. To stop recording a kind of data, turn off `logs`, `player-events` or `monitoring` under `ultipanel.capabilities` |
+| 7.10.0 | If the configured data store cannot be used, UltiTools refuses to start instead of switching to JSON storage. The server keeps running, but no module works | **Before upgrading**, [check which data store is in use](#check-datastore). To restore the earlier behavior, set `datasource.allow-json-fallback: true`; the [database guide](/en/guide/essentials/database#store-unusable) explains the cost |
+| 7.10.0 | Permission defaults declared in a module's `plugin.yml` now apply, so players may have more or fewer permissions | After upgrading, check the permissions with an ordinary player account. Override what does not suit you with a permission plugin or `permissions.yml`; see [Permissions](/en/guide/essentials/permission#module-defaults) |
+| 7.10.0 | Option values in configuration files ignore upper and lower case. Before, `both` instead of `BOTH` was ignored and the default was used; now it takes effect | Before upgrading, search the log for `skipped or using the declared default`. If a value was ignored because of its letter case, make sure that it is the one you want |
+| 7.10.0 | The server log shows `***` for what follows a sensitive command | Nothing. To log these commands as typed, see [Hiding Sensitive Commands in the Log](/en/guide/essentials/config#redact-sensitive-commands) |
+| 7.10.0 | If `/ul reload <module>` finds settings it cannot use, it says that the module was reloaded partially and lists them. Before, it reported success | Correct the settings named in the reply and reload again |
+| 7.10.0 | The new `/ul owed` command deals with items whose delivery was cut off by a crash. When it is used, the data store gets one more table, `ultitools_owed_items` | Normally nothing. If the startup log mentions `/ul owed list`, see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
+| 7.10.0 | On MySQL, the console warns about an existing column that is narrower than the module needs, and gives an `ALTER TABLE` statement | UltiTools never runs it. If you want to, stop the server and back up first, compare it with the result of `SHOW CREATE TABLE`, and add the character set, default and other settings you want to keep |
+| 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
+| 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
 
 ## Servers that share a database {#shared-database}
 

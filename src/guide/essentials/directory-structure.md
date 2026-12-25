@@ -39,7 +39,7 @@ plugins/UltiTools/
 
 ### data/
 
-使用 JSON 存储时，各模块的数据在 `data/<模块名>/` 下。启动时连不上 MySQL 而改用本地存储时，数据也写在这里，见[数据库指南](/guide/essentials/database#mysql-配置)。
+使用 JSON 存储时，各模块的数据在 `data/<模块名>/` 下。配置的存储用不了而改用 JSON 存储时，数据也写在这里：7.9.0 及更早版本会自动改用，7.10.0 起只有打开 `datasource.allow-json-fallback` 才会，见[数据库指南](/guide/essentials/database#store-unusable)。
 
 ### bootstrap/
 

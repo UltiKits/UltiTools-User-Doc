@@ -4,13 +4,14 @@
 
 The core configuration file is located at `plugins/UltiTools/config.yml`.
 
-### Full Configuration Example (7.9.0 shipped defaults)
+### Full Configuration Example (7.10.0 shipped defaults)
 
 Parts marked "restart to apply", including every key below them, need a server restart after a change. For everything else, `/ul reload` without a module name is enough.
 
 ```yaml
 datasource:  # restart to apply
   type: "sqlite"
+  allow-json-fallback: false
   flushRate: 10
 language: "auto"
 fallback-language: "auto"
@@ -49,6 +50,8 @@ email:
     address: "noreply@example.com"
     name: "UltiTools Server"
   debug: false  # restart to apply
+logging:
+  redact-sensitive-commands: true
 ultipanel:
   logging:
     error-reporting:
@@ -98,6 +101,8 @@ UltiTools never replaces a key that is already in your file with a new default. 
 - `ultipanel.commands.blocklist` now also contains `execute`, `return` and `function`. Add them if your file does not have them.
 - `mysql.connectionTimeout` is now `3000`. An older file may still say `30000`.
 
+`datasource.allow-json-fallback` and `logging.redact-sensitive-commands`, new in 7.10.0, are not added to an older file. Without them, the defaults above apply. Add them yourself if you want to change them.
+
 `ultipanel.logging.batch` in an older file no longer does anything and can be deleted.
 :::
 
@@ -106,6 +111,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | Setting | Description | Default |
 |---------|-------------|---------|
 | `datasource.type` | Storage backend: `json`, `sqlite` or `mysql`, in lower case | `sqlite` |
+| `datasource.allow-json-fallback` | What to do when the configured store cannot be used (from 7.10.0). With `false`, UltiTools refuses to start; with `true`, it starts on JSON storage, and the data from that time is not merged back later. See the [database guide](/en/guide/essentials/database#store-unusable) | `false` |
 | `datasource.flushRate` | JSON auto-save interval (seconds). `0` means 10 seconds; a negative value turns the timed save off with a console warning | `10` |
 | `language` | Interface language. `auto` follows each player's client; `zh` or `en` applies to everyone | `auto` |
 | `fallback-language` | Console language, also used when a player's language has no translation; see the [language guide](/en/guide/essentials/language) | `auto` |
@@ -114,7 +120,8 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | Other `mysql` keys | Connection, timeouts and pool; see the [database guide](/en/guide/essentials/database#mysql-setup) | See example above |
 | `email.enable` | Enable the optional SMTP email service | `false` |
 | `email.smtp` / `email.from` | SMTP connection and sender settings | See example above |
-| `ultipanel.logging` | Error reports and the panel action log; see the next section | See example above |
+| `logging.redact-sensitive-commands` | Hide what follows a sensitive command in the server log (from 7.10.0); see [below](#redact-sensitive-commands) | `true` |
+| `ultipanel.logging` | Error reports and the panel action log; see [Logging Settings](#logging-settings) | See example above |
 | `ultipanel.commands.blocklist` | Commands the panel cannot run | See example above |
 | `ultipanel.files.editable-roots` | Directories the panel can access, relative to the server root | `plugins`, `logs` |
 | `ultipanel.capabilities` | Switches for the panel features; see [Web Panel](/en/guide/essentials/restful-api#features-and-switches) | See example above |
@@ -154,6 +161,21 @@ Allowed values of the other settings:
 
 A value outside its range is ignored: the previous value stays in use and the console says so. If `dedup-window-seconds` is outside its range, none of the other changes under `error-reporting` take effect either.
 
+### Hiding Sensitive Commands in the Log {#redact-sensitive-commands}
+
+From 7.10.0, when a player runs a sensitive command, the `issued server command` line in the server log keeps only the command name and shows `***` for the rest, for example `Steve issued server command: /login ***`. This applies to the console and to `logs/latest.log`. Modules and plugins register which commands are sensitive; you do not have to set anything.
+
+To log these commands as typed, set the switch in `config.yml` to `false` and run `/ul reload`:
+
+```yaml
+logging:
+  redact-sensitive-commands: false
+```
+
+- This `logging` is at the top level. It is not `ultipanel.logging`.
+- What is sent to UltiCloud always stays hidden, whatever this switch says. UltiLogin also masks passwords in the log on its own, and the switch does not change that.
+- Only this line is covered. Errors the server logs when a command fails, and lines from other plugins, can still contain the text.
+
 ## Module Configuration
 
 Each module's configuration files are in `plugins/UltiTools/pluginConfig/ModuleName/`. `ModuleName` is the name `/ul list` shows. For four modules it differs from the page title: `UltiTools-Chat` for UltiChat, `UltiTools-Economy` for UltiEconomy, `UltiTools-Kits` for UltiKits and `UltiTools-Menu` for UltiMenu. See individual module documentation for details.
@@ -188,7 +210,10 @@ Only `/ul reload` without a module name reads the core `plugins/UltiTools/config
 | `ultipanel.files.editable-roots` | Restart the server |
 | `language`, `fallback-language` | `/ul reload` or restart |
 | `email.enable`, `email.from` | `/ul reload` or restart |
+| `logging.redact-sensitive-commands` | `/ul reload` or restart |
 | `ultipanel.logging`, `ultipanel.capabilities` | `/ul reload` or restart |
+
+From 7.10.0, if a setting in a file cannot be used and is replaced by its default or skipped, `/ul reload ModuleName` replies `reloaded partially; not reloaded:`, followed by the file, the key and the reason. Earlier versions said that the reload had succeeded. See [Troubleshooting](/en/guide/essentials/troubleshoot#partial-reload).
 
 ::: tip
 `/ul reload` only reloads configuration files. It does not reload module JARs. If you modified a module's JAR file, restart the server.

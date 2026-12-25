@@ -62,16 +62,42 @@ mysql:
 你需要提前创建好数据库，UltiTools 会自动创建所需的表。
 :::
 
-::: danger 启动时连不上 MySQL，会改用本地 JSON 存储
-这时服务器照常开放，但读写的是 `plugins/UltiTools/data/` 里的本地数据，玩家在 MySQL 里的数据看起来像是不见了。之后 MySQL 恢复，这段时间写入本地的数据**不会合并回去**。
+### 配置的存储用不了时 {#store-unusable}
 
-控制台会出现以 `数据存储降级`（英文为 `Data store downgraded`）开头的一行，并写明原因。看到它时：
+::: danger UltiTools 7.10.0 起会拒绝启动
+`config.yml` 里配置的存储用不了时，UltiTools 不启动。**服务器仍会继续运行**，但依赖 UltiTools 的模块和插件都不工作，包括登录保护。控制台会出现以 `UltiTools 没有启动`（英文为 `UltiTools did not start`）开头的一行，并写明原因。看到它时：
 
-1. **先停服**，不要让玩家继续游戏。
-2. 修好连接或 `config.yml`，步骤见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。
-3. 启动服务器，确认控制台显示 `数据存储方式：mysql`。
+1. **不要让玩家进服**，停止服务器。
+2. 按控制台写的原因，修好数据库或 `config.yml`，步骤见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。
+3. **重新启动服务器**，确认控制台显示 `数据存储方式：mysql`。UltiTools 没有启动时没有 `/ul` 命令，不能靠重载恢复。
+:::
 
-`mysql.enable` 不是 `true`，或者 `datasource.type` 没有用小写（例如写成 `MySQL`），结果也一样。
+以下情况会触发：
+
+- `datasource.type` 是 `mysql`，但 MySQL 连不上，或者拒绝登录；
+- `datasource.type` 是 `mysql`，但 `mysql.enable` 是 `false`；
+- `datasource.type` 写了不认识的类型，或大小写不对，例如 `MySQL`。
+
+使用默认的 `sqlite`，或使用 `json` 的服务器不受影响。
+
+请先启动 MySQL，再启动 Minecraft 服务器。UltiTools 会尝试连接三次，每次最多等 `mysql.connectionTimeout` 再加 2 秒，默认设置下约 17 秒后放弃。旧配置文件里的 `connectionTimeout` 可能还是 `30000`，那样三次加起来要一分半钟以上。
+
+那次没有启动成功时，如果正好应用了模块的更新或新安装，下次启动会把它撤回。请重新执行 `/upm update` 或 `/upm install`，再重启一次。
+
+#### 恢复以前的行为
+
+7.10.0 之前，遇到上面的情况会改用本地 JSON 存储启动。确实需要这样时，在 `config.yml` 的 `datasource` 下加上这个开关，然后重启：
+
+```yaml
+datasource:
+  type: "mysql"
+  allow-json-fallback: true  # 默认 false
+```
+
+代价是：JSON 里没有 MySQL 中的数据，玩家的数据看起来像是不见了；这段时间写入 `plugins/UltiTools/data/` 的数据，之后**不会合并回** MySQL。
+
+::: warning 使用 7.9.0 或更早版本，或者打开了上面的开关
+这时 UltiTools 会改用 JSON 存储并照常运行，控制台出现以 `数据存储降级`（英文为 `Data store downgraded`）开头的一行。看到它时请**先停服**，不要让玩家继续游戏，再修好数据库或 `config.yml`，然后启动并确认显示 `数据存储方式：mysql`。如果服务器已经这样运行了一段时间，先决定要保留哪一份数据，见[升级前的检查](/guide/upgrade#check-datastore)。
 :::
 
 ### 连接池参数

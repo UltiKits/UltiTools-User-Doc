@@ -39,7 +39,7 @@ See the [language guide](/en/guide/essentials/language) for the format.
 
 ### data/
 
-With JSON storage, each module's data is in `data/<module-name>/`. It is also used when MySQL cannot be reached at startup and UltiTools uses local storage instead; see the [database guide](/en/guide/essentials/database#mysql-setup).
+With JSON storage, each module's data is in `data/<module-name>/`. It is also used when the configured store cannot be used and UltiTools uses JSON storage instead: 7.9.0 and earlier do so on their own, 7.10.0 and later only with `datasource.allow-json-fallback` turned on. See the [database guide](/en/guide/essentials/database#store-unusable).
 
 ### bootstrap/
 

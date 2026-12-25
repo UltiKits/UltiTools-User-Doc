@@ -8,9 +8,27 @@
 | 多台服务器共用一个数据库 | 先看[共用数据库的服务器](#shared-database) |
 | 还在用 UltiTools 6.x | [从 6.x 升级](#from-6x) |
 
+::: danger 升级到 7.10.0 或更新版本之前，先查一遍日志
+日志里有 `数据存储降级`（英文为 `Data store downgraded`）的服务器，现在实际用的是 JSON 存储，**原样升级后 UltiTools 会拒绝启动**。请先完成[检查正在使用的数据存储](#check-datastore)。
+:::
+
 三种情况都遵守同一个顺序：**停服 → 备份 → 换 UltiTools → 换模块 → 启动检查 → 放玩家进来**。现行模块都需要 UltiTools 7.8.0 或更高版本，只换模块会被旧的 UltiTools 拒绝加载。模块没有加载时，它的功能全部失效：例如 UltiLogin 没有加载，玩家就不会被要求登录。所以检查完成之前不要让玩家进服。
 
 ## 升级前的准备 {#prepare}
+
+### 检查正在使用的数据存储 {#check-datastore}
+
+7.10.0 起，`config.yml` 里配置的数据存储用不了时，UltiTools 不再改用 JSON 存储，而是拒绝启动。服务器会继续运行，但所有模块都不工作，包括登录保护。升级前请这样检查：
+
+1. 在最近一次启动的日志里（`logs/latest.log`）搜索 `数据存储降级` 和 `Data store downgraded`。
+2. 两个都没有，也确认 `数据存储方式`（英文为 `Data Storage Method`）后面的类型和 `datasource.type` 一致，就不用处理。
+3. 找到了，说明服务器现在用的是 JSON，不是你配置的存储。停服并[备份](#backup)后，在换 UltiTools 之前选一种：
+   - **保留现在的数据**：把 `datasource.type` 改成 `json`。
+   - **改用 MySQL**：修好 MySQL 的设置，见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。现在存在 JSON 里的数据不会出现在 MySQL 里。
+
+数据不会在两种存储之间搬动，也不会合并，请先想清楚要保留哪一份。
+
+使用 MySQL 的，还要保证 MySQL 比 Minecraft 服务器先启动。哪些情况会拒绝启动、要等多久、怎样恢复以前的行为，见[配置的存储用不了时](/guide/essentials/database#store-unusable)。
 
 ### 阅读升级说明
 
@@ -67,6 +85,8 @@
 - `/upm pending` 里没有失败或被恢复成旧版本的模块；
 - 控制台显示的「数据存储方式」和你的设置一致，没有红色报错。
 
+控制台出现「UltiTools 没有启动」，或者没有 `/ul` 命令时，模块都没有工作，处理办法见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。
+
 有任何一项不对，就不要放玩家进来。停服，按启动日志处理，再启动并重新检查。
 
 ::: danger 「已恢复旧版本」不等于旧版本在运行
@@ -97,6 +117,15 @@
 | 7.8.0 | `mysql.socketTimeout` 默认为 30 秒 | 超时的语句仍可能在 MySQL 里执行完成，重做之前先核对数据 |
 | 7.9.0 | 模块里有两个同名的 Bean 时不再加载（错误码 `ULTI-2004`） | 向模块作者要更新版本。正在用 7.8.0 的，可以在升级前搜索日志里的 `Duplicate @Bean name`；更旧的版本不会提示，升级后请在启动日志里搜索 `ULTI-2004` |
 | 7.9.0 | 已关联面板的服务器会在 `.ultikits/history` 保留近期记录：最近 5,000 行控制台日志，7 天内的玩家进出和运行指标 | 不用处理。解除关联会删除这些文件；关闭 `ultipanel.capabilities` 里的 `logs`、`player-events` 或 `monitoring` 可以不记录对应内容 |
+| 7.10.0 | 配置的数据存储用不了时，UltiTools 拒绝启动，不再改用 JSON 存储。服务器继续运行，但模块都不工作 | **升级前**先[检查正在使用的数据存储](#check-datastore)。要恢复以前的行为，设置 `datasource.allow-json-fallback: true`，代价见[数据库指南](/guide/essentials/database#store-unusable) |
+| 7.10.0 | 模块 `plugin.yml` 里声明的权限默认值开始生效，玩家的权限可能变多或变少 | 升级后用一个普通玩家账号核对权限。不合适的，用权限插件或 `permissions.yml` 覆盖，见[权限](/guide/essentials/permission#module-defaults) |
+| 7.10.0 | 配置文件里的选项值不再区分大小写。以前把 `BOTH` 写成 `both` 会被忽略并使用默认值，现在会生效 | 升级前在日志里搜索 `skipped or using the declared default`，看有没有因为大小写被忽略的值，确认它就是你想要的 |
+| 7.10.0 | 服务器日志里，敏感命令后面的内容显示为 `***` | 不用处理。要按原文记录，见[隐藏日志里的敏感命令](/guide/essentials/config#redact-sensitive-commands) |
+| 7.10.0 | `/ul reload <模块名>` 遇到用不了的设置时，提示只重载了一部分，并列出这些设置；以前提示成功 | 按提示改正设置后再重载 |
+| 7.10.0 | 新增 `/ul owed` 命令，处理发放途中因崩溃中断的物品。用到它时，数据存储里会多一张 `ultitools_owed_items` 表 | 平时不用处理。启动日志提到 `/ul owed list` 时，见[故障排除](/guide/essentials/troubleshoot#owed-items) |
+| 7.10.0 | 使用 MySQL 时，已有的列比模块需要的窄，控制台会给出警告和一条 `ALTER TABLE` 语句 | UltiTools 不会自己执行它。要执行的话，先停服备份，并和 `SHOW CREATE TABLE` 的结果对照，补上要保留的字符集、默认值等设置 |
+| 7.10.0 | `/upm uninstall` 的名字同时对应一个没有加载的模块和一个等待安装的模块时，不做任何改动 | 按提示里列出的命令，先撤销等待中的安装，再卸载 |
+| 7.10.0 | 从面板成功踢出玩家后，面板显示已完成；以前会误报踢出被取消 | 不用处理 |
 
 ## 共用数据库的服务器 {#shared-database}
 

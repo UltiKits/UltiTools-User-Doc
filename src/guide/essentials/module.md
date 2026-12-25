@@ -70,6 +70,7 @@ UltiTools 的所有功能以独立模块的形式提供。你可以通过 UPM（
 |------|------|
 | `/ul reload` | 重载 UltiTools 和所有模块的配置 |
 | `/ul reload <运行名>` | 只重载一个模块的配置，例如 `/ul reload UltiTools-Chat` |
+| `/ul owed list` | 查看结果不明的欠物品发放（7.10.0 起），见[故障排除](/guide/essentials/troubleshoot#owed-items) |
 | `/ul help` | 查看 `/ul` 的命令列表 |
 
 ## 更新模块
