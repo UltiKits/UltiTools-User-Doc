@@ -246,6 +246,8 @@ The `permission` of a channel is also checked when messages are sent and receive
 - If the default channel needs a permission the player lacks, `global` is used if they may use it, otherwise the first channel in the file they may use. The same rule applies when a player joins.
 - A player who may use no channel at all can neither send nor receive channel messages.
 
+The `permission` also decides whether DiscordSRV forwards the chat of the channel: with a `permission` it is not forwarded, with an empty one it is forwarded as usual. For the rules and exceptions, see [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders). If you remove the `permission` to keep forwarding a channel, every player can join it.
+
 ### announcements.yml - Scheduled Broadcast Configuration
 
 ```yaml
@@ -313,7 +315,15 @@ The announcements, the join, quit and welcome texts, the display names of the sh
 3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
 4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
 
-::: warning Upgrading from 4.0.3 or earlier to 4.0.4: check two files first
+::: warning Upgrading from 4.0.4 or earlier with DiscordSRV: check your channels and the DiscordSRV version first
+- **Channels with a `permission`, including the shipped `staff`**: their chat is no longer forwarded to Discord. To keep forwarding a channel, remove its `permission`, but every player can then join it. Otherwise use something other than DiscordSRV's chat forwarding for it.
+- **DiscordSRV before 1.26.0**: no player chat is forwarded any more while `channels.enabled` is `true`. Update DiscordSRV to 1.26.0 or a later 1.x version.
+- **A DiscordSRV without the 1.x API, such as DiscordSRV 2**: a channel's `permission` has no effect on it, and it may still forward the chat of every channel. Only one warning is logged. Use 1.26.0 or a later 1.x version.
+- **`channels.enabled` is `true`, but the channel players are in is not defined, for example because `channels.channels` is empty**: their chat is no longer forwarded. Define the channel, or set `channels.enabled` to `false`.
+- **Messages that were already forwarded**: they stay in Discord. Delete the ones that should not be read there yourself.
+:::
+
+::: warning Upgrading from 4.0.3 or earlier: check two files first
 **`config/emojis.yml`**
 
 - If a mapping has no `&r`, its color no longer carries on into the text after the emoji. If you used that to color the rest of the message, it stops working.
@@ -380,7 +390,7 @@ channels:
       cross-world: true
 ```
 
-Grant admins the `ultichat.channel.staff` permission and run `/uchat reload`. They can then use `/ch staff` to switch to the staff channel. Messages in this channel are only visible to others in the same channel.
+Grant admins the `ultichat.channel.staff` permission and run `/uchat reload`. They can then use `/ch staff` to switch to the staff channel. Messages in this channel are only visible to others in the same channel. If you use DiscordSRV, see [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders) for whether it forwards them to Discord.
 
 ### Scenario 3: Set Up Scheduled Broadcasts
 
@@ -468,6 +478,7 @@ To restrict `/ch`, explicitly deny the channel command permission for the defaul
 | Plugin | Purpose |
 |--------|---------|
 | [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 or later | Use `%xxx%` variables in the chat format, channel formats, and join, quit and welcome texts |
+| [DiscordSRV](https://github.com/DiscordSRV/DiscordSRV/releases) 1.26.0 or a later 1.x version | Forward player chat to Discord, see [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders) |
 
 Variables that work in each place:
 
@@ -491,14 +502,46 @@ Both are empty while the channel system is disabled. Restart the server after in
 
 ## Using DiscordSRV and other forwarders
 
-With DiscordSRV, set this option in its configuration file, then restart the server:
+With DiscordSRV:
 
-```yaml
-UseModernPaperChatEvent: true
-```
+1. Install 1.26.0 or a later 1.x version.
+2. Set this option in its configuration file, so that it does not forward messages refused by anti-spam:
+
+   ```yaml
+   UseModernPaperChatEvent: true
+   ```
+
+3. Restart the server.
 
 UltiChat only handles Paper's modern chat event. A forwarding plugin that only listens to the old chat event reads messages before UltiChat has checked them, so a message refused by anti-spam may still be forwarded. Forwarders without support for the modern event are not compatible with UltiChat.
 
+### Which channels are forwarded
+
+`config/channels.yml` decides whether DiscordSRV forwards player chat; there is nothing else to configure. The rules below apply with `UseModernPaperChatEvent` set to either `true` or `false`.
+
+| Case | Forwarded to Discord |
+|------|------|
+| The channel has no `permission` or an empty one, such as the shipped `global` and `local` | Yes, as usual |
+| The channel has a `permission`, such as the shipped `staff` | No, whoever speaks |
+| `channels.enabled: false` | Yes, everything as usual |
+| `channels.enabled: true`, but the channel is not defined, or the channel of the message cannot be determined | No |
+
+- To keep forwarding a channel that has a `permission`, remove the `permission`. Every player can then join the channel.
+- For about one second after a player leaves a channel that is not forwarded, what they say in another channel is not forwarded either. Each message sent in that time starts the second again. Chat in the game is not affected.
+- The channel is the one the player was in when they spoke. Known limitation: when a player switches channels in the same instant as they speak, the server may handle the switch first. The message then counts as spoken in the new channel, both in the game and for forwarding.
+
+If the DiscordSRV version is not suitable, one warning is logged:
+
+- Before 1.26.0: no player chat is forwarded while `channels.enabled` is `true`.
+- Without the 1.x API, such as DiscordSRV 2: a channel's `permission` has no effect on it, and it may still forward the chat of every channel.
+
+### Forwarding that channel settings do not control
+
+A channel's `permission` only controls the player chat that DiscordSRV forwards. It does not control the following, so check their settings yourself:
+
+- Other forwarding plugins.
+- The console channel of DiscordSRV: it copies the server log, which holds the chat of every channel. Open it only to people who may read them all.
+- Alerts in DiscordSRV's `alerts.yml` that a chat event triggers: they read the chat directly, whatever the channel. DiscordSRV enables no such alert by default.
 ## FAQ
 
 ### What if the plugin doesn't work after installation?
@@ -554,6 +597,18 @@ Test the result with an account that is **not an operator**; operators are not l
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiChat/releases) for the full notes.
+
+### v4.0.5 (2026-12-25)
+
+If you use DiscordSRV, go through the checks in [Upgrading an older installation](#upgrading-an-older-installation) before upgrading.
+
+- A channel's `permission` also applies to DiscordSRV: chat in a channel with a `permission` is no longer forwarded to Discord. Channels without one are forwarded as before, and so is all chat while `channels.enabled` is `false`.
+- While `channels.enabled` is `true`, a message whose channel is not defined or cannot be determined is not forwarded.
+- For about one second after a player leaves a channel that is not forwarded, what they say in another channel is not forwarded either.
+- DiscordSRV has to be 1.26.0 or a later 1.x version. An older one forwards no player chat while `channels.enabled` is `true`.
+- Other forwarding plugins, the console channel of DiscordSRV and chat alerts in its `alerts.yml` are not controlled by channel settings. See [Forwarding that channel settings do not control](#forwarding-that-channel-settings-do-not-control).
+
+Full notes: [4.0.5 release](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.5).
 
 ### v4.0.4 (2026-12-25)
 
