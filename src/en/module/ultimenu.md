@@ -25,15 +25,23 @@ Run in the server console or in-game:
 
 > Note: New module installations require a full server restart. `/ul reload` only reloads configuration files. `/upm install` picks a version that your UltiTools can load and needs a restart as well.
 
-The sample menu is only created when the `menus` folder does not exist; an existing folder is not changed. With `language` set to `zh` you get the Chinese sample, with any other value the English one, including `zh-CN` and `zh_CN`. With `auto`, `fallback-language` decides.
+The sample menu is only created when the `menus` folder does not exist; an existing folder is not changed. Its buttons work without any other plugin or menu file.
 
-The sample menu has a "Server Rules" button, but the `rules.yml` it opens is not included. Until you create `menus/rules.yml`, a click says that the menu does not exist.
+The language of the sample follows `fallback-language` in UltiTools: Chinese, including forms such as `zh-CN` and `zh_TW`, gives the Chinese sample, and any other language gives the English one. If it is `auto`, it follows `language`. If both are `auto`, the server's time zone decides; many cloud servers use UTC, which gives English. To choose, set `fallback-language` before the first start.
 
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory
 2. Upgrade UltiTools first, then replace the UltiMenu JAR and move the old one away
 3. Start the server and look for menu warnings in the console
+
+::: warning Upgrading from 4.0.1 or earlier: check every .yml file in menus/ first
+- **Commands that never ran will start to run.** 4.0.1 and earlier ignored `player-commands` or `console-commands` written as one line of text instead of a list. Now that command runs as soon as a player clicks the button, and `console-commands` run from the console. Delete the ones you do not want before you upgrade.
+- **Some buttons will disappear from the menu, free ones included.** If `price` is not a plain number, or the commands are written in a form that cannot be read, the whole button is skipped.
+- **A paid button may refuse clicks.** If the server does not have one of its commands, the click is refused: nothing is charged and no command runs.
+
+How to check: [Checking menu files before an upgrade](#checking-menu-files-before-an-upgrade).
+:::
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing configuration and menu files are not changed. After the upgrade, check the points for your previous version:
 
@@ -43,6 +51,26 @@ Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing conf
 - **If a menu file still has a top-level `command: servermenu`**: it never had an effect and causes a warning at every load. Just delete it. To give a menu its own command, use `open-command`
 
 The module has two names: installation and `/upm update` use `ultimenu`; reload and uninstall use `UltiTools-Menu`. `/upm uninstall UltiTools-Menu` takes effect at the next restart; until then `/menu` and bound items keep working.
+
+### Checking menu files before an upgrade
+
+In every `.yml` file in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`, search for `price:`, `player-commands:` and `console-commands:` and compare with this table:
+
+| In the file | After the upgrade | What to do |
+|---|---|---|
+| `price: "500"`, `price: $500`, `price: 1,000` | The button disappears | Write a plain number: `price: 500`, `price: 1000` |
+| `console-commands: "give {player} diamond 1"` | A click runs this command | Make sure you want it to run; if not, delete the line |
+| `- say Rules: be nice` (a command in the list with a colon and a space, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules: be nice"` |
+| `- /give {player} diamond 1`, a misspelled command, wrong capital letters, or a plugin that is not installed | A paid button refuses clicks | Remove the `/` and write the command as it really is |
+
+On Linux and macOS you can run these two commands in the server folder. The first lists all prices and the commands written on one line. The second lists the list entries that contain a colon and a space without quotes; it also finds `lore` lines, which need quotes too:
+
+```bash
+grep -nE '^ *(price|player-commands|console-commands): *[^ ]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE "^ *- *[^ \"'#].*: " plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+```
+
+After the upgrade and the first start, search the console log for `Skipping button` (`跳过` if the console is in Chinese). Every button that disappeared has a line with the file, the button and the reason. Correct the file and run `/menu reload`; when the warning no longer appears, the file is right. Finally, click every paid button once: if a command does not exist, the console names it.
 
 ## Quick Start
 
@@ -222,16 +250,18 @@ buttons:
 | `item` | Material name | Yes | - | Button icon item type |
 | `position` | Integer (0 to `size`-1) | No | 0 | Button position in the menu. Must be a whole number without quotes; a value outside the range, `"11"` or `11.0` skips the button with a warning |
 | `name` | String | No | empty | Button display name |
-| `lore` | String list | No | empty | Button description text |
-| `player-commands` | String list | No | empty | Commands executed as the player, without a leading `/` |
-| `console-commands` | String list | No | empty | Commands executed as console, without a leading `/` |
-| `price` | Decimal | No | 0 | Click cost amount. Must be a plain number; `"500"`, `$500` and `'1,000'` all become 0, so the button is free, without a warning |
+| `lore` | String list | No | empty | Button description text. Put quotes around a line that starts with `&` or contains a colon followed by a space; otherwise the line can be missing or incomplete |
+| `player-commands` | String list, or one line of text | No | empty | Commands executed as the player, without a leading `/`. A single command can be written as one line of text; any other type skips the button with a warning |
+| `console-commands` | String list, or one line of text | No | empty | Commands executed as console, written the same way as `player-commands` |
+| `price` | Decimal | No | 0 | Click cost amount. Must be a plain number; `"500"`, `$500` and `1,000` all skip the button with a warning. Without a price the button is free |
 | `open-menu` | String | No | null | Sub-menu to open on click |
 | `close-on-click` | Boolean | No | true | Close menu after click. Has no effect on a button with `open-menu`: the current menu always closes when the next one opens |
 | `permission` | String | No | null | Permission required to use button |
 | `custom-model-data` | Integer | No | 0 | Custom model data value |
 
-> `{player}` in commands is replaced with the name of the player who clicked the button. PlaceholderAPI variables (e.g., `%player_name%`) also work in commands. Write `give …`, not `/give …`: with the slash the server does not find the command, and a paid button still takes the money.
+> `{player}` in commands is replaced with the name of the player who clicked the button. PlaceholderAPI variables (e.g., `%player_name%`) also work in commands. Write `give …`, not `/give …`: with the slash the server does not find the command. Capital letters must match the real command. If a command contains a colon followed by a space, put quotes around the whole command, for example `- "say Rules: be nice"`.
+
+Do not put quotes around the values of `size`, `close-on-click` and `custom-model-data` either. With a value of the wrong type the menu still loads, but that setting uses its default (27 for `size`), and the console names the file, the key and the value.
 
 ### A command for a menu
 
@@ -243,13 +273,19 @@ Write `open-command: shop` at the top level of the menu file and run `/menu relo
 
 ### What happens on a click
 
-A click checks the cooldown, the button permission and the target sub-menu, in that order. If the sub-menu does not exist or the player may not enter it, nothing is charged, no command runs and the current menu stays open. Only then is the price taken, the menu closed (unless the button sets `close-on-click: false`), the commands run and the sub-menu opened.
+A click checks the cooldown, the button permission and the target sub-menu, in that order. If the sub-menu does not exist or the player may not enter it, nothing is charged, no command runs and the current menu stays open.
+
+For a paid button, the module also checks that the server has each of its commands. If one is missing, the click is refused: nothing is charged, no command runs, the sub-menu does not open and the current menu stays open. The player sees "This button is not available right now. You were not charged.", and the console names the missing command. Free buttons are not checked, and their other commands still run.
+
+Only then is the price taken, the menu closed (unless the button sets `close-on-click: false`), the commands run and the sub-menu opened.
 
 Whether a command that did not work is refunded depends on the case:
 
 - The command throws an error: the price is refunded once; the remaining commands and the sub-menu are skipped, and commands that already ran are not undone
 - The player leaves before the commands run: refunded, and the commands do not run
-- The command does not exist or only replies with a failure message: **no refund**. Test every paid button yourself first
+- The command exists, but its sender may not use it or it reports a failure: **no refund**. Test every paid button with an ordinary player account first
+
+When a command does not succeed, the console usually logs a warning with the menu, the button, the player and the command. If the command itself refuses its sender, such as a player-only command run from the console, there is no warning, so no warning does not mean that the command worked.
 
 If money cannot be returned safely while the module is unloaded or the server stops, the console logs `Manual refund required for <player> (<uuid>), menu <menu>, amount <price>. No deposit attempted.` Look for this line in the log after a shutdown and pay the player back by hand.
 
@@ -493,6 +529,14 @@ Follow these troubleshooting steps:
 
 Run `/menu reload` to reload all menu files. If changes still don't apply, check your YAML formatting -- indentation must use spaces (not tabs), and there must be a space after colons. The console will show which menus failed to load and why.
 
+### A button disappeared from the menu?
+
+Search the console log for `Skipping button` (`跳过` if the console is in Chinese); the line names the file, the button and the reason. Common causes are quotes around `price` or `position`, and a command that contains a colon and a space but has no quotes. The fixes are listed in [Checking menu files before an upgrade](#checking-menu-files-before-an-upgrade). Then run `/menu reload`.
+
+### A paid button says it is not available?
+
+The server does not have one of the button's commands. The console names it: check the spelling and capital letters, that the plugin is installed, and that there is no extra `/` in front.
+
 ### How to set up permissions?
 
 UltiMenu permissions are managed through your permission plugin. For example, with LuckPerms:
@@ -535,11 +579,33 @@ Ensure the following conditions are met:
 
 ### Sub-menu not opening?
 
-Check that the `open-menu` value matches the target menu filename. For example, `open-menu: rules` requires a `menus/rules.yml` file to exist; the sample menu has this button but the file is not included, so create it yourself. Menu names are case-insensitive.
+Check that the `open-menu` value matches the target menu filename. For example, `open-menu: rules` requires a `menus/rules.yml` file to exist; the sample menu created by 4.0.0 and earlier has this button but the file is not included, so create it yourself. Menu names are case-insensitive.
 
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
+
+### v4.0.2 (2026-12-25)
+
+[Check your menu files](#checking-menu-files-before-an-upgrade) before you upgrade.
+
+- A paid button checks that its commands exist before it takes the money. If one does not, the click is refused: nothing is charged, no command runs, and the console names the missing command
+- `player-commands` and `console-commands` can be one line of text, used as a single command. Such a line used to be ignored and starts to run after the upgrade
+- If the commands are written in a form that cannot be read, the whole button is skipped with a warning, free buttons included; before, only that command was dropped, without a message
+- Blank entries in a command list are ignored
+- When `size`, `close-on-click`, `custom-model-data`, `lore` and similar settings have a value of the wrong type, the console names the file, the key and the value; the defaults used are unchanged
+
+Full notes: [4.0.2 release](https://github.com/UltiKits/UltiMenu/releases/tag/v4.0.2).
+
+### v4.0.1 (2026-12-25)
+
+- A `price` that is not a plain number, such as `"500"`, `$500` or `1,000`, skips the button with a warning; before, the button became free
+- The console logs a warning when a command does not exist, its sender may not use it, or it reports a failure
+- The warning about an invalid `position` keeps the quotes of the value, so you can see that they are the problem
+- With a console language such as `zh-CN` or `zh_TW`, the first start creates the Chinese sample menu
+- The new sample menu needs no other plugin or menu file; existing menu files are not changed
+
+Full notes: [4.0.1 release](https://github.com/UltiKits/UltiMenu/releases/tag/v4.0.1).
 
 ### v4.0.0 (2026-12-23)
 

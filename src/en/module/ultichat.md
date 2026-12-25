@@ -207,6 +207,8 @@ autoreply:
         - "give {player} bread 5"
 ```
 
+Put quotes around every text in `response` and `commands`. Without quotes, YAML changes some values: `007` becomes `7`, `yes` becomes `true` and `12:30` becomes `750`. If a list contains an unquoted date such as `2026-12-25`, the whole list has no effect and the console logs a warning.
+
 `cooldown` is counted for each player but shared by all rules: after triggering any rule, a player has to wait before another one answers. A single rule cannot have its own cooldown.
 
 ### channels.yml - Channel Configuration
@@ -236,6 +238,13 @@ channels:
 ```
 
 Only players **in the same channel** as the sender can see a message; `range` and `cross-world` limit it further. With a `range` above 0, only players in the same world receive it, even if `cross-world` is `true`.
+
+The `permission` of a channel is also checked when messages are sent and received:
+
+- A player who loses the permission of their channel can no longer send or receive there. When they send a message, or would receive one, they are moved to the default channel and told once. The message they were sending is not delivered.
+- Getting the permission back does not move them back; they switch with `/ch <name>`.
+- If the default channel needs a permission the player lacks, `global` is used if they may use it, otherwise the first channel in the file they may use. The same rule applies when a player joins.
+- A player who may use no channel at all can neither send nor receive channel messages.
 
 ### announcements.yml - Scheduled Broadcast Configuration
 
@@ -286,7 +295,7 @@ emojis:
     ":sword:": "\u2694"
 ```
 
-You can add more custom mappings in the format `":shortcode:": "replacement text"`.
+You can add more custom mappings in the format `":shortcode:": "replacement text"`. The replacement text can contain `&` color codes, which color only the emoji; see [Add Custom Emojis](#scenario-5-add-custom-emojis).
 
 ### Built-in texts and languages
 
@@ -304,13 +313,27 @@ The announcements, the join, quit and welcome texts, the display names of the sh
 3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
 4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
 
+::: warning Upgrading from 4.0.3 or earlier to 4.0.4: check two files first
+**`config/emojis.yml`**
+
+- If a mapping has no `&r`, its color no longer carries on into the text after the emoji. If you used that to color the rest of the message, it stops working.
+- A plain `&` straight before `0`-`9`, `a`-`f`, `k`-`o` or `r` (upper or lower case) is read as a color code. In `R&D`, for example, the `&D` is no longer shown. There is no way to escape it; put a space after the `&`: `R & D`.
+
+**`config/autoreply.yml`**
+
+- An unquoted number or `yes`/`no` in a `response` or `commands` list used to stop the replies and commands after it. They are now sent and run. Read these rules one by one, above all the `commands`, which the console runs, and delete what you do not want to run.
+- A rule whose keyword holds the color code of a mapping, such as `&c❤`, no longer triggers. Change the `&` to `§` and use lower-case letters: `§c❤`.
+:::
+
+When you upgrade from 4.0.2 or earlier, also look at `channels.default-channel` in `config/channels.yml`. If it names a channel that needs a permission, players without that permission are now placed in another channel they may use. To let them into the default channel, grant the permission or choose a default channel without one.
+
 Do not overwrite your existing file with a complete example. The first start adds missing settings, such as `anti-spam.auto-mute` (off by default), and keeps your values. An existing `chat.format` is not changed either; edit it yourself to use `{world}`.
 
 When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry; history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor the auto-reply cooldown. The old `anti-spam.mute-duration` has no effect, and removing it silences its warning; automatic muting is controlled only by `anti-spam.auto-mute`.
 
 All three announcement intervals follow the configured values, in seconds, 1-107374182. Reload keeps their cycle position. An invalid interval stops the module from loading at startup; a reload ignores it and keeps the running interval. Other settings with a range, such as the anti-spam numbers, are different: a single value out of range makes the whole reload fail, so correct it and reload again. `/uchat reload` reports partial completion or the failure cause.
 
-Shipped channels set no `format`; their chat lines are the channel display name followed by the global chat format. A channel's own `format` applies only when both `channels.enabled` and `chat.format-enabled` are true. The three channel formats shipped by old versions are not used even if they are still in the file. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. Reloading after removing a player's channel moves and notifies them to this default target.
+Shipped channels set no `format`; their chat lines are the channel display name followed by the global chat format. A channel's own `format` applies only when both `channels.enabled` and `chat.format-enabled` are true. The three channel formats shipped by old versions are not used even if they are still in the file. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. If a reload removes a player's channel, the player is moved to a channel they may use, by the rules in [Channel Configuration](#channels-yml-channel-configuration), and told about it.
 
 A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands write only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. If the rules are written on one line, such as `rules: {one: {keyword: hi, ...}}`, the commands refuse to save: back up the file, put each rule name and each of its settings on its own indented line, then run `/uchat reload`. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
 
@@ -408,9 +431,11 @@ emojis:
     ":fire:": "&c&l🔥&r"
 ```
 
-When a player types `:heart:` in chat, it is automatically replaced with a red heart symbol. Using emojis requires the `ultichat.emoji` permission. If a mapping contains `&` color codes, the player also needs `ultichat.color`; otherwise the codes are shown as written, for example `&c❤&r`.
+When a player types `:heart:` in chat, it is automatically replaced with a red heart symbol. Using emojis requires the `ultichat.emoji` permission. The colors in a mapping apply for every player who may use emojis; `ultichat.color` is not needed. That permission only controls whether players can type color codes in chat themselves.
 
-`ultichat.color` also lets players use color codes in ordinary chat. If you do not want that, use the symbol alone in the mapping, without color codes.
+- The color and style apply only to the emoji. The text after it goes back to its previous color, with or without `&r`.
+- To show a plain `&` in the replacement text, put a space after it, as in `R & D`. In `R&D`, the `&D` is read as a color code.
+- To make an auto-reply match a colored emoji, write the color code in the keyword with `§` and a lower-case letter, for example `§c❤`. `❤` alone only works in `contains` or `regex` mode, and only if the keyword has no text before the emoji.
 
 ## Permissions
 
@@ -430,8 +455,8 @@ To restrict `/ch`, explicitly deny the channel command permission for the defaul
 |------------|-------------|---------|
 | `ultichat.admin` | Admin commands (`/uchat`) | OP |
 | `ultichat.channel` | Channel commands (`/ch`) | All players (registered by the module as granted by default) |
-| `ultichat.channel.<name>` | Join a specific channel (set via `permission` field in channel config) | Varies |
-| `ultichat.color` | Use `&` color codes in chat messages and colored emojis | OP |
+| `ultichat.channel.<name>` | Join and use a specific channel (set via `permission` field in channel config) | Varies |
+| `ultichat.color` | Type `&` color codes in chat; not needed for the colors of an emoji mapping | OP |
 | `ultichat.emoji` | Use emoji shortcodes in chat | OP (grant explicitly to players) |
 | `ultichat.spam.bypass` | Bypass anti-spam checks and automatic muting | OP |
 | `ultichat.autoreply.bypass` | Bypass auto-reply triggers | OP |
@@ -527,6 +552,27 @@ Test the result with an account that is **not an operator**; operators are not l
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiChat/releases) for the full notes.
+
+### v4.0.4 (2026-12-25)
+
+Before upgrading, go through the checks in [Upgrading an older installation](#upgrading-an-older-installation).
+
+- Color codes in an emoji mapping apply for every player who may use emojis; `ultichat.color` is no longer needed.
+- The color of an emoji ends with the emoji, also when the mapping has no `&r`.
+- In a mapping such as `R&D`, the `&D` is read as a color code. Write `R & D`.
+- `&c❤` in an auto-reply keyword no longer matches. Write `§c❤`.
+- An unquoted number or `yes`/`no` in the `response` and `commands` lists of an auto-reply is used as text and no longer stops the replies and commands after it.
+
+Full notes: [4.0.4 release](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.4).
+
+### v4.0.3 (2026-12-25)
+
+- A player who loses the permission of their channel can no longer send or receive there; they are moved to the default channel and told once.
+- If the default channel needs a permission the player lacks, a channel they may use is chosen instead of the default channel.
+- `/uchat autoreply list` marks a rule without content, such as `foo: ~`, as one that never replies, and lists the rules after it.
+- An empty item in a `response` or `commands` list is skipped and no longer stops what follows.
+
+Full notes: [4.0.3 release](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.3).
 
 ### v4.0.2 (2026-12-24)
 

@@ -71,7 +71,7 @@ All commands use the aliases `/clean`, `/cleaner`. The permission node for all c
 | `/clean status` | Show cleanup status: next item/entity cleanup countdown, whether cleaning is in progress, TPS status | `/clean status` |
 
 - The item and mob counts in `/clean check` include protected targets and blacklisted worlds, so the number actually removed can be much smaller.
-- With scheduled cleanup switched off, `/clean status` still shows a time, but it does not move and no cleanup follows.
+- With scheduled cleanup switched off, the line in `/clean status` reads `Scheduled item cleanup: Off` or `Scheduled entity cleanup: Off`.
 - A cleanup command sent through RCON only gets the "Started cleaning" line back. For the result, look at the server console or run `/clean check` again.
 
 ## Configuration
@@ -172,7 +172,6 @@ Run `/ul reload UltiCleaner` after a change. The reload reads the file again and
 With any of the following at startup, the whole module is not loaded, all cleanup stops, and the console names the setting:
 
 - A number outside the range given in the comments above, for example `item.interval: 5`
-- Any entry under `messages` set to an empty string `""` or only spaces. For the built-in text leave it empty (`warn:`) or write `null`. An empty string cannot currently be used to silence a broadcast (UltiKits/UltiCleaner#75)
 - `tps.sample-window` set to an empty string `""`
 
 Fix the file and restart. If you introduce the mistake while the server is running and reload, the module keeps all old values; fix it and reload again.
@@ -180,7 +179,9 @@ Fix the file and restart. If you introduce the mistake while the server is runni
 
 ### Editing lists in the panel
 
-After changing `item.whitelist`, `entity.types` or `worlds.blacklist` in the panel, also run `/ul reload UltiCleaner`. Otherwise cleanup keeps using the old lists, and items you just whitelisted are still removed (UltiKits/UltiCleaner#74).
+After you change `item.whitelist`, `entity.types` or `worlds.blacklist` in the panel, no reload is needed. The next cleanup uses the new lists, and the cleanup countdowns are not reset.
+
+If a cleanup is running while you make the change, added protection applies at once to the items and mobs it has not removed yet, and removed protection applies from the next cleanup. The same goes for `item.ignore-named`, `item.ignore-recent` and the `whitelist-*` settings under `entity`.
 
 ### Switching entity cleanup off
 
@@ -203,7 +204,7 @@ Do not use `entity.types: []` for this: an empty list uses the default mob types
 
 ### Broadcast messages
 
-The seven entries under `messages` are empty by default, and players see the built-in text in their own language (with `language: auto` in UltiTools).
+The seven entries under `messages` are empty by default, and players see the built-in text in their own language (with `language: auto` in UltiTools). Nothing after the colon, `null` and an empty string `''` all mean the built-in text, so an empty string cannot be used to silence a broadcast.
 
 - **One text for the whole server**: enter it directly in `cleaner.yml`; `&` color codes work. All players see the same text regardless of language. Text identical to a factory text still counts as built-in.
 
@@ -357,7 +358,7 @@ Check these points:
 - Confirm that UltiTools 7.8.0 or later is installed
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
 - Check the console for the `UltiCleaner has been enabled!` log message. The text follows the server language; a Chinese server shows `UltiCleaner 已启用！`
-- Check the console for configuration errors. A number out of range or an empty message string stops the module from loading, see [Configuration](#configuration)
+- Check the console for configuration errors. A number out of range, for example, stops the module from loading, see [Configuration](#configuration)
 
 ### 2. Config changes not taking effect?
 
@@ -394,6 +395,15 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
 ## Changelog
 
 The full history is on the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases).
+
+### v4.0.1 (2026-12-25)
+
+- Changes to `item.whitelist`, `entity.types` and `worlds.blacklist` in the panel apply from the next cleanup, without a reload.
+- Protection added while a cleanup is running applies at once to the items and mobs not removed yet; removed protection applies from the next cleanup.
+- An empty string under `messages` uses the built-in text and no longer stops the module from loading.
+- With scheduled cleanup switched off, `/clean status` shows "Off" instead of a countdown that never moves.
+
+Full notes: [4.0.1 release](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1).
 
 ### v4.0.0 (2026-12-23)
 

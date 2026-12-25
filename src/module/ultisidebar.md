@@ -145,7 +145,7 @@ default-enabled: true
 | 配置项 | 默认值 | 可用的值 | 说明 |
 |---|---|---|---|
 | `enabled` | `true` | `true` / `false` | 设为 `false` 时所有玩家都看不到侧边栏 |
-| `title` | `null` | 1–32 个字符 | 标题，支持 `&` 颜色代码和变量；`null` 表示内置标题 |
+| `title` | `null` | 最多 32 个字符 | 标题，支持 `&` 颜色代码和变量；`null`、`''` 或冒号后留空都表示内置标题 |
 | `update-interval` | `20` | 1–1200 | 刷新间隔，单位 tick，20 tick = 1 秒 |
 | `lines` | `null` | 1–15 行 | 内容行，支持 `&` 颜色代码和变量，`""` 是空行；`null` 表示内置内容 |
 | `world-blacklist` | `world_event` | 世界名列表 | 在这些世界中隐藏侧边栏，离开后恢复。要与服务端的世界名完全一致，区分大小写 |
@@ -154,7 +154,7 @@ default-enabled: true
 ::: danger 这些值会让模块无法启动
 启动时遇到下面任何一种，整个模块都不会加载，控制台会写明是哪一项：
 
-- `title` 写成空字符串 `''`、只有空格，或超过 32 个字符（例如 `size 0 is out of bounds [1, 32]`）。想用内置标题请写 `title: null`
+- `title` 只有空格，或超过 32 个字符
 - `lines` 超过 15 行
 - `update-interval` 小于 1 或大于 1200
 
@@ -163,7 +163,7 @@ default-enabled: true
 
 ### 标题和内容的语言
 
-- `title` 或 `lines` 是 `null`、没有写，或与出厂文本完全相同：显示内置文本。UltiTools 设为 `language: auto` 时，每位玩家看到自己语言的版本。
+- `title` 或 `lines` 是 `null`、没有写，或与出厂文本完全相同，或 `title` 是空字符串 `''`：显示内置文本。UltiTools 设为 `language: auto` 时，每位玩家看到自己语言的版本。
 - `lines: []` 或不是列表的值也显示内置内容，并在控制台警告。不要用空列表来关闭侧边栏，请用 `enabled: false`。
 - 填写了自己的内容：所有玩家看到同一份。
 
@@ -176,7 +176,7 @@ enabled: true
 
 # 侧边栏标题
 # 支持 & 颜色代码和 PlaceholderAPI 变量
-# 长度限制：1-32 个字符
+# 长度限制：最多 32 个字符，留空使用内置标题
 title: "&6&l星辰生存服"
 
 # 内容刷新间隔（单位：tick，20 tick = 1 秒）
@@ -348,7 +348,7 @@ lines:
 - UltiTools 版本是否为 7.8.0 或更高
 - JAR 文件是否放在 `plugins/UltiTools/plugins/` 目录下（注意不是 `plugins/` 根目录）
 - 是否重启了服务器（首次安装需要重启，`/ul reload` 不能加载新 JAR）
-- 检查控制台是否有报错信息。标题为空、行数过多或间隔超出范围都会让模块无法加载，见[配置文件](#配置文件)
+- 检查控制台是否有报错信息。标题过长或只有空格、行数过多、间隔超出范围都会让模块无法加载，见[配置文件](#配置文件)
 
 ### 2. 改了配置文件没效果？
 
@@ -400,6 +400,13 @@ Minecraft 每个玩家同时只能显示一个侧边栏。其他插件（如小�
 ## 更新日志
 
 完整记录见 [UltiSideBar 发布页](https://github.com/UltiKits/UltiSideBar/releases)。
+
+### v4.0.1 (2026-12-25)
+
+- `title: ''` 显示内置标题，与 `null` 或冒号后留空相同，不再让模块无法加载。标题仍然最多 32 个字符，只有空格的标题仍会被拒绝。
+- `title` 上方自动生成的注释写明了这三种写法，没有改过的旧注释会自动更新。
+
+完整说明见 [4.0.1 发布页](https://github.com/UltiKits/UltiSideBar/releases/tag/v4.0.1)。
 
 ### v4.0.0 (2026-12-23)
 

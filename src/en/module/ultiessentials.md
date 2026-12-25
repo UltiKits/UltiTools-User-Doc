@@ -31,6 +31,12 @@ PlaceholderAPI is optional. If you install it, it must be version 2.12.3 or late
 3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
 4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
 
+### Upgrading to 4.0.1 or 4.0.2
+
+- **Nobody can join while the database is down** (since 4.0.2, with the ban feature on): if the ban records cannot be read, the login is refused, also for players who are not banned. Once the database is back, players just reconnect. See [Reload and runtime behavior](#reload-and-runtime-behavior).
+- **Operators are no longer limited to 100 homes**: a player who holds both `ultiessentials.home.unlimited` and a numbered limit now has no limit. To limit such a player, take `ultiessentials.home.unlimited` away; for an operator, set it to `false` in your permissions plugin.
+- **If you edited the home texts**: in your files in the `messages/` folder, change `<max:'0'>` to `<max>` in `essentials.homes.layout` and `<maximum:'0'>` to `<maximum>` in `essentials.home.count`, then run `/ul reload UltiEssentials`. If you leave them, players still see the right text, but the console warns `Invalid format for ultiessentials:essentials.homes.layout`.
+
 ### Upgrading to 4.0.0
 
 - `/fly`, `/heal`, `/feed`, `/gm`, `/invsee`, `/endersee`, `/armorsee`, `/tpa` and `/tpahere` need the full name of an online player. Upper and lower case do not matter. Change scripts and menus that use shortened names.
@@ -408,6 +414,8 @@ At startup a single value outside the range in the comments above, or an empty s
 
 `features.ban.enabled: false` turns off more than the ban commands: logins are not checked either, so banned players can join. `/banlist`, `/unban` and `/unbanip` keep working.
 
+With `features.ban.enabled: true`, the ban records of the player and the IP address are read before a player joins. If that fails, for example because the database goes down while the server is running, nobody can join, including players who are not banned. They see "The server cannot complete your login right now. Please try again in a few minutes.", and the console logs one line with the reason for each refused login. If the database stops responding in the middle of a lookup, the player may wait about 30 seconds and see the server's own timeout message. Once the database is back, players just reconnect; no server restart is needed.
+
 `features.recall.enabled` defaults to `true`; set it to `false` to turn off `/recall`. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
 
 `/setspawn` and `/setlobby` write only the six coordinates under their location setting, preserving every other line including hand edits. A refused write says not saved, logs the reason and restores the running location from before the command. Failed home moves, warp deletions, unbans and lock removals report failure: do not mistake that for deletion. Either half of a double chest checks the shared lock; unlock removes all its records together or leaves it locked.
@@ -462,7 +470,7 @@ At shutdown the module reveals vanished players, stops scheduled commands and cl
 /delhome mine            -- delete "mine"
 ```
 
-By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators are limited to 100, so test the limit for normal players with an account that is not an operator.
+By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
 
 ### Tutorial 3: Using TPA Teleport
 
@@ -528,6 +536,7 @@ features:
 ```
 
 - `exp` only lowers the experience orbs dropped at the death location. It takes nothing else from the player.
+- The death penalty message names only the money and experience actually taken. A part is left out if the economy plugin refuses the withdrawal or the death drops no experience, and no message is sent if nothing was taken and no item dropped.
 - `whitelist` only protects items while `keep-other` is `true`. With `false`, every item drops.
 - Players with the `ultiessentials.deathpunish.bypass` permission are exempt from death penalties. Operators have it by default, so test with an account that is not an operator.
 
@@ -581,8 +590,8 @@ These permission nodes have no declared default grant and are operators-only by 
 | `ultiessentials.sethome` | Set a home | OP (grant explicitly to players) |
 | `ultiessentials.delhome` | Delete a home | OP (grant explicitly to players) |
 | `ultiessentials.homes` | List all homes | OP (grant explicitly to players) |
-| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. | OP |
-| `ultiessentials.home.unlimited` | Allow unlimited homes if no numbered home limit matches. Operators match every numbered limit, so their limit is 100. | OP |
+| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. Has no effect together with `ultiessentials.home.unlimited`. | OP |
+| `ultiessentials.home.unlimited` | Allow unlimited homes; takes precedence over a numbered limit. `/homes` and `/sethome` show the limit as "unlimited". | OP |
 | `ultiessentials.home.nowarmup` | Skip the home teleport warmup. | OP |
 | `ultiessentials.tpa` | Send TPA request | OP (grant explicitly to players) |
 | `ultiessentials.tpahere` | Send TPA-here request | OP (grant explicitly to players) |
@@ -651,6 +660,20 @@ A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiEssentials/releases) for the full notes.
+
+### v4.0.2 (2026-12-25)
+
+- With the ban feature on, a login is refused when the ban records cannot be read, and the player is asked to try again in a few minutes. While the database is down, players who are not banned cannot join either, see [Reload and runtime behavior](#reload-and-runtime-behavior).
+
+Full notes: [4.0.2 release](https://github.com/UltiKits/UltiEssentials/releases/tag/v4.0.2).
+
+### v4.0.1 (2026-12-25)
+
+- The death penalty message names only the money and experience actually taken, and is not sent when nothing was taken. The penalty itself is unchanged.
+- `ultiessentials.home.unlimited` takes precedence over a numbered limit. Operators are no longer limited to 100 homes.
+- With unlimited homes, `/homes` and `/sethome` show "unlimited" instead of `2147483647`.
+
+Full notes: [4.0.1 release](https://github.com/UltiKits/UltiEssentials/releases/tag/v4.0.1).
 
 ### v4.0.0 (2026-12-23)
 
