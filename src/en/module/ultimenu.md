@@ -4,7 +4,7 @@ UltiMenu is a custom GUI menu module for the UltiTools framework, allowing serve
 
 ## Feature Overview
 
-UltiMenu uses a "one menu, one file" design, with all menu definition files stored in the `menus/` directory. Each menu can be configured with 1-6 rows (9-54 slots), a custom title, permission controls, and item binding. Buttons offer rich functionality: you can set item icons (Material), display names, lore text, player commands and console commands, Vault economy costs, sub-menu navigation, independent permissions, and custom model data (CustomModelData for resource packs). All text content supports `&` color codes and PlaceholderAPI variables. The item binding feature lets players open menus by right-clicking specific items in their hand.
+UltiMenu uses a "one menu, one file" design, with all menu definition files stored in the `menus/` directory. Each menu can be configured with 1-6 rows (9-54 slots), a custom title, permission controls, and item binding. Buttons offer rich functionality: you can set item icons (Material), display names, lore text, player commands and console commands, Vault economy costs, sub-menu navigation, independent permissions, and custom model data (CustomModelData for resource packs). All text content supports `&` color codes and PlaceholderAPI variables. Players can open a menu with `/menu <name>`, with the menu's own command such as `/shop`, by right-clicking a bound item, or through a button in another menu.
 
 ## Installation
 
@@ -18,34 +18,31 @@ Run in the server console or in-game:
 
 ### Method 2: Manual Installation
 
-1. Ensure your server has UltiTools-API 6.3.0 or higher installed
-2. Place `UltiMenu-2.0.0.jar` in the `plugins/UltiTools/plugins/` directory
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu 4.x needs UltiTools 7.8.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+2. Download the latest JAR file from the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 4. On first launch, an `example.yml` sample menu will be generated in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`
 
-> Note: New module installations require a full server restart. `/ul reload` only reloads configuration files.
+> Note: New module installations require a full server restart. `/ul reload` only reloads configuration files. `/upm install` picks a version that your UltiTools can load and needs a restart as well.
 
-## Upgrading to 2.0.0
+The sample menu is only created when the `menus` folder does not exist; an existing folder is not changed. With `language` set to `zh` you get the Chinese sample, with any other value the English one, including `zh-CN` and `zh_CN`. With `auto`, `fallback-language` decides.
 
-Back up menus and configuration, install UltiTools-API 6.3.0 or later, replace `UltiMenu-2.0.0.jar` and restart fully. Its catalogue identity is `ultimenu`, used for framework update checks and `/upm update`; framework reload/uninstall uses `UltiTools-Menu`. Existing values and menus are not automatically replaced with new defaults.
+The sample menu has a "Server Rules" button, but the `rules.yml` it opens is not included. Until you create `menus/rules.yml`, a click says that the menu does not exist.
 
-Check `menus/*.yml` and delete old top-level `command: servermenu`: it never registered `/servermenu`, and now warns by filename at every start or `/menu reload`. Continue opening with `/menu shop`, `/menu open shop`, bound items or `open-menu` buttons. Only a missing menus folder receives a Chinese or English example at startup; other languages get English. An existing folder is untouched.
+## Upgrading
 
-Every open path requires `ultikits.menu.use`, then the target menu's own `permission`. An unset permission does not bypass the base node. The node is undeclared in plugin.yml and therefore OP-only by default; explicitly grant it to ordinary players:
+1. Stop the server and back up the whole `plugins/UltiTools/` directory
+2. Upgrade UltiTools first, then replace the UltiMenu JAR and move the old one away
+3. Start the server and look for menu warnings in the console
 
-```
-/lp group default permission set ultikits.menu.use true
-```
+Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing configuration and menu files are not changed. After the upgrade, check the points for your previous version:
 
-Players previously relying on permission-free bound items particularly need this: otherwise right-click is cancelled, including the item's ordinary use, and the refusal names ultikits.menu.use. A plain "You don't have permission to open this menu!" instead means you should check the target menu's custom node. `/menu reload` requires both use and admin.
+- **From 3.0.0 or earlier**: the `position` of a button must be a whole number without quotes. Before, `11.0` was rounded down and `"11"` put the button in slot 0; now both skip the button with a warning
+- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see [Custom messages](#custom-messages)
+- **From 1.0.0**: every way of opening a menu requires `ultikits.menu.use`, including bound items. For players without it, right-clicking a bound item is blocked; see [Letting ordinary players open menus](#letting-ordinary-players-open-menus)
+- **If a menu file still has a top-level `command: servermenu`**: it never had an effect and causes a warning at every load. Just delete it. To give a menu its own command, use `open-command`
 
-### Button execution, reload and language
-
-A click checks debounce, button permission, and target sub-menu existence/access before charging or scheduling commands. A missing or forbidden sub-menu costs nothing, runs nothing, and leaves the current menu open. Player commands, console commands and sub-menu navigation run next server tick; player commands keep list order, with `{player}` and PlaceholderAPI resolved at click time. The button's own close happens first, so it does not close another GUI a reward command opens. This is not a transaction guarantee or automatic refund for failed commands.
-
-`/menu reload` reads menu definitions again and replies `Reloaded N menus`. After changing global `click_cooldown_ms`, use `/ul reload UltiTools-Menu`, then reopen the menu. These reloads are different: framework reload does not re-read menus; menu reload does not refresh global configuration or language. All buttons in one open window share a debounce timer.
-
-For custom messages copy `plugins/UltiTools/pluginConfig/UltiTools-Menu/lang/en.json` to `en-myserver.json` in the same folder, migrate to ASCII keys such as `menu.list.header`, select `language: en-myserver` in `plugins/UltiTools/config.yml`, then run a bare `/ul reload`. Official files are restored at every start/module reload, keeping edits as `.bak`. A custom copy's missing keys fall back to its official prefix language; without an official prefix they fall back to English with a warning. Your menu titles and lore are not automatically translated on a language switch. `/upm uninstall UltiTools-Menu` unregisters `/menu` and its bound-item listener.
+The module has two names: installation and `/upm update` use `ultimenu`; reload and uninstall use `UltiTools-Menu`. `/upm uninstall UltiTools-Menu` takes effect at the next restart; until then `/menu` and bound items keep working.
 
 ## Quick Start
 
@@ -90,7 +87,17 @@ Run in-game:
 /menu shop
 ```
 
-Now you can see a menu with a diamond purchase button. Clicking the diamond button will deduct 500 coins and give the player one diamond.
+Now you can see a menu with a diamond purchase button. Clicking the diamond button will deduct 500 coins and give the player one diamond. The price needs Vault and an economy plugin.
+
+### Letting ordinary players open menus
+
+Opening any menu needs `ultikits.menu.use`, which only operators have by default. With LuckPerms, grant it to the default group:
+
+```
+/lp group default permission set ultikits.menu.use true
+```
+
+The `permission` of a menu is an extra requirement; without it, `ultikits.menu.use` is still needed. "You don't have permission to open this menu: you need ultikits.menu.use." means the base permission is missing; "You don't have permission to open this menu!" means the permission of the menu itself is missing.
 
 ## Commands
 
@@ -100,10 +107,11 @@ Base command: `/menu`. Requires permission `ultikits.menu.use`. List and reload 
 |---------|-------------|-------------|---------|
 | `/menu <name>` | Quick-open a menu | Player only | `/menu shop` |
 | `/menu open <name>` | Explicitly open a menu | Player only | `/menu open shop` |
+| `/<open-command>` | Open the menu that sets this `open-command`; takes no arguments | Player only | `/shop` |
 | `/menu list` | List all loaded menus | Player / Console | `/menu list` |
 | `/menu reload` | Reload all menu configs (requires use and `ultikits.menu.admin`) | Player / Console | `/menu reload` |
 
-> The menu name is the YAML filename without the `.yml` extension, case-insensitive. For example, `Shop.yml` has the menu name `shop`.
+> The menu name is the YAML filename without the `.yml` extension, case-insensitive. For example, `Shop.yml` has the menu name `shop`. A menu named `list`, `open`, `reload` or `help` can only be opened with `/menu open <name>`.
 
 ## Configuration
 
@@ -117,9 +125,13 @@ Located at `plugins/UltiTools/pluginConfig/UltiTools-Menu/config/config.yml`:
 click_cooldown_ms: 200
 ```
 
+All buttons in a menu share this cooldown. When a button opens another menu, the cooldown continues there; if you set it to several seconds, players also have to wait it out in the new menu before they can click. A menu that players open themselves, by command or bound item, starts without a cooldown.
+
+After a change, run `/ul reload UltiTools-Menu` and reopen the menu.
+
 ### Menu Files - menus/*.yml
 
-All menu files are located in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`. Each `.yml` file represents one menu.
+All menu files are located in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`. Each `.yml` file represents one menu. Only `.yml` files directly in this folder are loaded, not subfolders or `.yaml` files. After a change, run `/menu reload`.
 
 Below is a complete menu file structure reference:
 
@@ -134,6 +146,9 @@ size: 27
 # Permission required to open the menu (optional, null or empty = no extra menu node; ultikits.menu.use still required)
 permission: null
 
+# Own command (optional): players can open this menu with /servermenu
+open-command: servermenu
+
 # Item binding (optional) -- right-click matching item to auto-open this menu
 bind-item: COMPASS  # Bound item type (Material name)
 bind-name: "&6Server Menu"  # Optional: also require item display name match
@@ -143,14 +158,14 @@ bind-lore: "&eRight-click to open"  # Optional: require lore contains this text
 buttons:
   info:  # Button unique identifier
     item: BOOK  # Item type (Material name, required)
-    position: 10  # Position in menu, 0-53, left-to-right top-to-bottom starting from top-left
+    position: 10  # Position in menu, whole number from 0 to size-1 without quotes, left-to-right top-to-bottom starting from top-left
     name: "&b&lServer Info"  # Button display name, supports color codes and PlaceholderAPI
     lore:  # Button description text (list), supports color codes and PlaceholderAPI
       - "&7Welcome to the server!"
       - "&7Online: &a%server_online%"
     player-commands: []  # Commands executed as the player
     console-commands: []  # Commands executed as console
-    price: 0  # Click cost (requires Vault, 0 = free)
+    price: 0  # Click cost, a plain number (requires Vault, 0 = free)
     close-on-click: false  # Close menu after click (default: true)
 
   spawn:
@@ -160,8 +175,8 @@ buttons:
     lore:
       - "&7Teleport to spawn"
       - "&7Cost: &aFree"
-    player-commands:  # Player commands, {player} is replaced with the player's name
-      - "spawn"
+    player-commands:  # Player commands without a leading /, {player} is replaced with the player's name
+      - "spawn"  # Provided by UltiEssentials
     console-commands: []
     price: 0
 
@@ -173,7 +188,7 @@ buttons:
       - "&7Get starter items"
       - "&7Cost: &c$100"
     player-commands: []
-    console-commands:  # Console commands, {player} is replaced with the player's name
+    console-commands:  # Console commands without a leading /, {player} is replaced with the player's name
       - "give {player} iron_sword 1"
       - "give {player} iron_pickaxe 1"
       - "give {player} bread 16"
@@ -185,9 +200,8 @@ buttons:
     name: "&c&lServer Rules"
     lore:
       - "&7Click to view rules"
-    open-menu: rules  # Opens another menu on click (name corresponds to menus/rules.yml)
+    open-menu: rules  # Opens another menu on click (name corresponds to menus/rules.yml, which you have to create)
     price: 0
-    close-on-click: false
 
   vip-item:
     item: GOLD_INGOT
@@ -206,18 +220,59 @@ buttons:
 | Property | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
 | `item` | Material name | Yes | - | Button icon item type |
-| `position` | Integer (0-53) | No | 0 | Button position in the menu |
+| `position` | Integer (0 to `size`-1) | No | 0 | Button position in the menu. Must be a whole number without quotes; a value outside the range, `"11"` or `11.0` skips the button with a warning |
 | `name` | String | No | empty | Button display name |
 | `lore` | String list | No | empty | Button description text |
-| `player-commands` | String list | No | empty | Commands executed as the player |
-| `console-commands` | String list | No | empty | Commands executed as console |
-| `price` | Decimal | No | 0 | Click cost amount |
+| `player-commands` | String list | No | empty | Commands executed as the player, without a leading `/` |
+| `console-commands` | String list | No | empty | Commands executed as console, without a leading `/` |
+| `price` | Decimal | No | 0 | Click cost amount. Must be a plain number; `"500"`, `$500` and `'1,000'` all become 0, so the button is free, without a warning |
 | `open-menu` | String | No | null | Sub-menu to open on click |
-| `close-on-click` | Boolean | No | true | Close menu after click |
+| `close-on-click` | Boolean | No | true | Close menu after click. Has no effect on a button with `open-menu`: the current menu always closes when the next one opens |
 | `permission` | String | No | null | Permission required to use button |
 | `custom-model-data` | Integer | No | 0 | Custom model data value |
 
-> `{player}` in commands is replaced with the name of the player who clicked the button. PlaceholderAPI variables (e.g., `%player_name%`) also work in commands.
+> `{player}` in commands is replaced with the name of the player who clicked the button. PlaceholderAPI variables (e.g., `%player_name%`) also work in commands. Write `give …`, not `/give …`: with the slash the server does not find the command, and a paid button still takes the money.
+
+### A command for a menu
+
+Write `open-command: shop` at the top level of the menu file and run `/menu reload`; players can then open the menu with `/shop`. `/ultimenu:shop` does the same.
+
+- The name has no slash, starts with a letter and has up to 32 characters: letters, digits, `_` and `-`. `menu` is not allowed
+- The command is for players only and takes no arguments; it needs `ultikits.menu.use` and the menu's own `permission` as well
+- If another plugin or another menu already uses the name, the command is not registered and the console gives the reason; the menu can still be opened in the other ways
+
+### What happens on a click
+
+A click checks the cooldown, the button permission and the target sub-menu, in that order. If the sub-menu does not exist or the player may not enter it, nothing is charged, no command runs and the current menu stays open. Only then is the price taken, the menu closed (unless the button sets `close-on-click: false`), the commands run and the sub-menu opened.
+
+Whether a command that did not work is refunded depends on the case:
+
+- The command throws an error: the price is refunded once; the remaining commands and the sub-menu are skipped, and commands that already ran are not undone
+- The player leaves before the commands run: refunded, and the commands do not run
+- The command does not exist or only replies with a failure message: **no refund**. Test every paid button yourself first
+
+If money cannot be returned safely while the module is unloaded or the server stops, the console logs `Manual refund required for <player> (<uuid>), menu <menu>, amount <price>. No deposit attempted.` Look for this line in the log after a shutdown and pay the player back by hand.
+
+If the refund itself does not succeed, the console logs other messages. Search the log for these as well:
+
+| Search for | Chinese console | Meaning |
+|---|---|---|
+| `was not attempted` | `未尝试向` | No economy was available, so no refund was attempted |
+| `Could not refund` | `无法向` | The economy refused the deposit or failed; it is not retried |
+| `Could not confirm refund` | `无法确认退款` | A command threw an error and the refund could not be confirmed |
+
+When the economy fails with an error, the money may still have arrived, so check the player's balance before you pay by hand.
+
+### Two kinds of reload
+
+| Command | What it reads again |
+|---|---|
+| `/menu reload` | The menu files in `menus/` and their own commands |
+| `/ul reload UltiTools-Menu` | `config.yml` and custom messages |
+
+### Custom messages
+
+Put the entries you want to change into `plugins/UltiTools/pluginConfig/UltiTools-Menu/messages/en.yml` (`zh.yml` for Chinese), in MiniMessage format, then run `/ul reload UltiTools-Menu`. See [Custom Language](/en/guide/essentials/language). To move texts from 6.x, look up the new keys in the [key table](https://github.com/UltiKits/UltiMenu/blob/master/docs/migration-6x-to-7x.md). Titles and lore you write in menu files are not translated automatically.
 
 ## Usage Tutorials
 
@@ -286,7 +341,6 @@ buttons:
     lore:
       - "&7Open the shop menu"
     open-menu: shop
-    close-on-click: false
 
   teleport:
     item: ENDER_PEARL
@@ -295,7 +349,6 @@ buttons:
     lore:
       - "&7Open the teleport menu"
     open-menu: teleport
-    close-on-click: false
 
   info:
     item: BOOK
@@ -337,10 +390,11 @@ buttons:
     position: 22
     name: "&7Back to Main Menu"
     open-menu: main
-    close-on-click: false
 ```
 
 Now run `/menu main` to see the main menu, and click "Teleport" to open the teleport sub-menu.
+
+The `spawn` and `home` commands come from UltiEssentials, which you install separately. Players need the permissions `ultiessentials.spawn.teleport` and `ultiessentials.home`; an admin first sets the spawn with `/setspawn`, and players set their home with `/sethome` (permission `ultiessentials.sethome`).
 
 ### Scenario 3: Item-Bound Menu
 
@@ -360,9 +414,11 @@ Give a player a compass named "Navigator" (with `&6` color code), and right-clic
 
 > Binding match logic: first matches item type (`bind-item`), then if `bind-name` is set it also requires display name match (color codes are stripped for comparison), and if `bind-lore` is set it checks that the item's lore contains the specified text.
 
+The main hand is checked first, then the off hand, so a bound item in the off hand opens the menu on a right-click too. Do not give two menus the same binding: which one opens is then undefined. If `bind-item` is misspelled or not an item, the console reports it and the binding is ignored; the menu can still be opened in the other ways.
+
 ### Scenario 4: VIP Features Menu with Costs
 
-Commands are interpreted by their owning plugins. This example uses vanilla effects for ten minutes of slow falling rather than assuming a timed-flight plugin; `heal` requires a plugin that provides it.
+This example uses only the vanilla `effect` command and needs no other plugin. To use a command from another plugin instead, try it in the console first: many commands are for players only and do nothing when the console runs them, and a paid button does not refund that.
 
 ```yaml
 title: "&6&lVIP Privileges"
@@ -390,7 +446,7 @@ buttons:
       - "&7Cost: &e$100"
     price: 100
     console-commands:
-      - "heal {player}"
+      - "effect give {player} instant_health 1 10"
 
   night-vision:
     item: ENDER_EYE
@@ -417,7 +473,7 @@ Additionally, each menu and button can have custom permissions set via the `perm
 
 | Plugin | Purpose |
 |--------|---------|
-| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Use `%xxx%` variables in menu titles, button names, lore, and commands |
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | Use `%xxx%` variables in menu titles, button names, lore, and commands; version 2.12.3 or later |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | Button click cost feature (`price` field) |
 
 Without PlaceholderAPI, `%xxx%` variables display as-is, but the `{player}` placeholder always works. Without Vault, buttons with `price` set will show an "Economy system is not available" message on click.
@@ -427,7 +483,7 @@ Without PlaceholderAPI, `%xxx%` variables display as-is, but the `{player}` plac
 ### What if the plugin doesn't work after installation?
 
 Follow these troubleshooting steps:
-1. Confirm UltiTools-API version is 6.3.0 or higher
+1. Confirm UltiTools is recent enough: UltiMenu 4.x needs 7.8.0 or later
 2. Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 3. Restart the server completely (not `/ul reload` -- new module installations require a full restart)
 4. Check the console log for any UltiMenu-related error messages
@@ -468,22 +524,42 @@ Material names use Minecraft's Material enum names, all uppercase with underscor
 - `OAK_PLANKS` (Oak Planks)
 - `GOLDEN_APPLE` (Golden Apple)
 
-See the full list at [Spigot Material Documentation](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html). Invalid names will show an `invalid material` warning in the console.
+See the full list at [Paper Material Documentation](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html). For a misspelled name the console shows `has invalid material`; for a name that exists but is not an item it shows `uses a material that is not an item`.
 
 ### Economy costs not working?
 
 Ensure the following conditions are met:
 1. Vault plugin is installed
 2. A Vault-compatible economy plugin is installed (e.g., EssentialsX, UltiEconomy, etc.)
-3. The button's `price` value is greater than 0
+3. The button's `price` is a plain number greater than 0, without quotes, currency sign or thousands separator
 
 ### Sub-menu not opening?
 
-Check that the `open-menu` value matches the target menu filename. For example, `open-menu: rules` requires a `menus/rules.yml` file to exist. Menu names are case-insensitive.
+Check that the `open-menu` value matches the target menu filename. For example, `open-menu: rules` requires a `menus/rules.yml` file to exist; the sample menu has this button but the file is not included, so create it yourself. Menu names are case-insensitive.
 
 ## Changelog
 
-### v2.0.0
+This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
+
+### v4.0.0 (2026-12-23)
+
+- Requires UltiTools 7.8.0 or later
+- A `position` that is not a whole number or lies outside the menu skips only that button, with a warning; before, `11.0` was rounded down, `"11"` put the button in slot 0, and a value outside the range kept the whole menu from opening
+- When a command of a paid button throws an error, the price is refunded once and the player is told whether that worked
+- Money that cannot be returned safely while the module is unloaded or the server stops is reported in the console as `Manual refund required`
+- Paid buttons also work when the economy plugin cannot format an amount
+- The click cooldown is measured between the actual clicks and continues in a menu opened by a button
+
+### v3.0.0 (2026-12-06)
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25; PlaceholderAPI, if installed, must be 2.12.3 or later
+- New `open-command` gives a menu its own command, for example `/shop`
+- Custom texts in the old `lang/` files are no longer read; they now go into the `messages/` folder
+- A second left click on the same button within 250 ms is ignored, and a double-click no longer triggers a button; players can arrange their own inventory while a menu is open
+- If a player closes the menu before the button takes effect, nothing is charged and no command runs; if they leave the server after paying but before the commands run, they are refunded
+- A misspelled material and a material that is not an item are now reported separately
+
+### v2.0.0 (2026-10-21)
 
 #### Changed
 
@@ -517,10 +593,10 @@ Check that the `open-menu` value matches the target menu filename. For example, 
   its own example gets the English one. It was English whatever `language` said. An existing `menus/`
   folder is never touched, so existing installs keep the menus they have (UltiKits/UltiMenu#26).
 
-- Language keys were renamed from Chinese sentences to ASCII keys (for example `menu.list.header`).
+- (The `lang/` steps below apply to UltiTools 6.x only; for 7.x see [Custom Language](/en/guide/essentials/language).) Language keys were renamed from Chinese sentences to ASCII keys (for example `menu.list.header`).
   If you customised this module's messages in your own language file -- a copy of an official file
-  whose name starts with that file's language code and a hyphen (for example `lang/zh-myserver.json`),
-  selected with `language: zh-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
+  whose name starts with that file's language code and a hyphen (for example `lang/en-myserver.json`),
+  selected with `language: en-myserver` in `plugins/UltiTools/config.yml` -- re-apply those edits to the new
   keys; until then each renamed message shows the text of the official language the name starts with. A copy
   whose name does not start with an official language code and a hyphen is still read, but every message
   it lacks then shows in English, with one warning. An edit made directly in an official
@@ -536,7 +612,7 @@ Check that the `open-menu` value matches the target menu filename. For example, 
   `/servermenu` never existed. Menus open exactly as before: `/menu <name>`, `/menu open <name>`, a
   matching bound item, or another menu's `open-menu` button. The shipped example no longer sets the
   key. Removing the setting is not a rejection of the feature: a menu's own slash command is
-  requested as UltiKits/UltiMenu#23 (UltiKits/UltiMenu#12).
+  requested as UltiKits/UltiMenu#23 and available since 3.0.0 as `open-command` (UltiKits/UltiMenu#12).
 
 - A menu file that still sets `command` now logs one warning each time it is loaded — at every start
   and every `/menu reload` — naming the module, the file and the key. Removing a key from the code does
@@ -583,17 +659,17 @@ Check that the `open-menu` value matches the target menu filename. For example, 
   node is not declared in `plugin.yml`, so it defaults to operators only.
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-18)
 
-Added: Multi-file YAML menu system with one config file per menu
-Added: Configurable menu sizes (9/18/27/36/45/54 slots)
-Added: Button support for item icons, display names, and lore text
-Added: Button support for player commands and console commands
-Added: Vault economy integration for button click costs
-Added: Sub-menu navigation feature (open-menu)
-Added: Item binding to open menus, with item type, name, and lore matching
-Added: PlaceholderAPI variable support in titles, button names, lore, and commands
-Added: Independent permission controls for menus and buttons
-Added: Custom model data (custom-model-data) support for resource packs
-Added: Configurable global click debounce
-Added: Auto-generated example menu on first launch
+- Added: Multi-file YAML menu system with one config file per menu
+- Added: Configurable menu sizes (9/18/27/36/45/54 slots)
+- Added: Button support for item icons, display names, and lore text
+- Added: Button support for player commands and console commands
+- Added: Vault economy integration for button click costs
+- Added: Sub-menu navigation feature (open-menu)
+- Added: Item binding to open menus, with item type, name, and lore matching
+- Added: PlaceholderAPI variable support in titles, button names, lore, and commands
+- Added: Independent permission controls for menus and buttons
+- Added: Custom model data (custom-model-data) support for resource packs
+- Added: Configurable global click debounce
+- Added: Auto-generated example menu on first launch
