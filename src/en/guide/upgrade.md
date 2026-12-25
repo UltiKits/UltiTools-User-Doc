@@ -58,8 +58,8 @@ Then copy the whole server folder to a place outside the server directory, and m
 |---|---|
 | The JARs of Paper, UltiTools and other plugins | The server folder and `plugins/` |
 | Module JARs, settings, custom messages and files that modules keep | The whole `plugins/UltiTools/` folder |
-| SQLite data (the default) | `plugins/UltiTools/sqliteDB/<module>.db`. If `<module>.db-wal` or `<module>.db-shm` is still beside it after the stop, copy it together with the `.db` file |
-| JSON data | `plugins/UltiTools/data/` |
+| SQLite data (the default) | `plugins/UltiTools/sqliteDB/<module>.db`. If `<module>.db-wal` or `<module>.db-shm` is still beside it after the stop, copy it together with the `.db` file. For most modules the file has the name of the module. Four are different: UltiEconomy uses `UltiTools-Economy.db`, UltiKits `UltiTools-Kits.db`, UltiMenu `UltiTools-Menu.db` and UltiChat `UltiTools-Chat.db` |
+| JSON data | `plugins/UltiTools/data/`. The folders in it have the same names as the database files above, without `.db` |
 | Worlds and player data | All world folders. The player data is in the main world folder: `players/data` on Paper 26.3; `playerdata` in an older save that has not been started on 26.3 yet, which the first start on 26.3 moves to the new place |
 | Internal state of UltiTools | `.ultikits/` (a hidden folder) |
 
@@ -69,7 +69,11 @@ Then copy the whole server folder to a place outside the server directory, and m
 mysqldump -u root -p ultitools > ultitools-backup.sql
 ```
 
-Make sure that the export ended without an error. The last line of a complete file normally says `Dump completed`.
+- **Do not add `--databases` or `--all-databases`.** Such a file contains the original database name, and a restore writes straight into the database in use.
+- If GTIDs are on in MySQL (`gtid_mode=ON`; they are off by default), add `--set-gtid-purged=OFF`. Otherwise the file cannot be imported into the same MySQL server again.
+- Make sure that the export ended without an error. The last line of a complete file normally says `Dump completed`.
+
+Also note about the files and the database:
 
 - **Back up the files and the database during the same stop**, without starting a server in between. Otherwise, after a restore, the items players carry do not match the records in the database: some may appear twice and others may be missing.
 - **Make one copy per server** and label it. `plugins/UltiTools/` holds files that belong to that server only, so the copies cannot be swapped.
@@ -163,7 +167,7 @@ Mixed versions can hand out items twice, create the same bag page twice, or let 
 1. Do everything under [Before you upgrade](#prepare). If you use UltiTrade, finish all trades first.
 2. **Stop every server.**
 3. Back up the database and the files of every server. See [Back up](#backup). Then [keep players out](#keep-players-out).
-4. If you use UltiTrade with existing MySQL data, run `mysql-trade-log.sql` once now.
+4. If you come from UltiTrade 3.0.0 or earlier and have existing MySQL data, run `mysql-trade-log.sql` once now.
 5. Replace UltiTools and all module JARs on every server.
 6. When all of them are done, **start them one at a time**. Wait until one has finished loading (the console shows `Done`) before you start the next. The first server with UltiBackup changes a table; if two start together, one of them may refuse to load that module. Restart that server if this happens. No data is affected.
 7. Do the [startup checks](#check) on every server. Let players in only after all of them pass.
@@ -204,6 +208,33 @@ If you use UltiRemoteBag, `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-
 | The whole server as it was before the upgrade. Choose this if you are not sure | [Restoring everything](#restore-all) |
 | Only one module on its old version, with the data of all other modules as it is now | [Going back with one module only](#restore-one) |
 
+### Check a MySQL backup before you import it {#check-dump}
+
+Skip this section if you do not use MySQL.
+
+::: danger A backup file can write straight into the database in use
+If the file has lines that start with `CREATE DATABASE` or `USE`, the import uses the database name in the file and **ignores the database you chose in the command or menu**, without any message. Files exported with `--databases`, `--all-databases` or other tools can be like this. Check before every import.
+:::
+
+Replace `ultitools-backup.sql` with the name of your backup file and run:
+
+```bash
+grep -naiE '^[[:space:]]*(/\*![0-9]+ *)?((CREATE|DROP) +(DATABASE|SCHEMA)|USE)[ `]' ultitools-backup.sql
+```
+
+Without a command line, open the backup in a text editor that can handle large files, such as Notepad++, and search for `CREATE DATABASE`, `DROP DATABASE` and `USE`. Only matches at the start of a line count, including those after a marker such as `/*!40000`. Matches inside the data do not count.
+
+- **Nothing found**: you can import the file.
+- **The lines found name only one database**: remove these lines first, and do not import the file as it is. The command below saves the result as `ultitools-clean.sql` and leaves the original unchanged. You can also delete the lines in the editor and save a new file. Then check the new file again, make sure that nothing is found, and use the new file in all later steps.
+
+  ```bash
+  grep -vaiE '^[[:space:]]*(/\*![0-9]+ *)?((CREATE|DROP) +(DATABASE|SCHEMA)|USE)[ `]' ultitools-backup.sql > ultitools-clean.sql
+  ```
+
+- **Several database names, or lines you do not understand**: do not delete lines, and do not import the file into the MySQL server in use. Import it into another MySQL server that is not in use, then export the one database you need from there with the command in [Back up](#backup).
+
+If an import fails with an error that mentions `GTID_PURGED`, the export was made without `--set-gtid-purged=OFF`. No table or data has been changed at that point. In a copy of the backup file, delete the statement that starts with `SET @@GLOBAL.GTID_PURGED=` (up to the semicolon) and import again.
+
 ### Restoring everything {#restore-all}
 
 Everything that happened after the backup is lost: the data of all modules, the worlds and the items players carry. Servers that share a database must all be restored together. Use only files from the same [backup](#backup).
@@ -215,8 +246,9 @@ Everything that happened after the backup is lost: the data of all modules, the 
 3. **With SQLite**, make sure that the current `.db`, `.db-wal` and `.db-shm` files went away with the old folder. If you put back a single `.db` file, move these three files away first: an old `-wal` file left there can bring newer changes back into the restored database.
 4. **With MySQL**, restore the database that `mysql.database` in `config.yml` names:
    1. Export its current data to another file first. Go on only when the export ended without an error and the file is complete.
-   2. Empty that database, then import the backup. If you do not empty it, tables that are not in the backup stay. If other plugins or programs use the same database, their data goes back to the backup too.
-   3. You can also leave it as it is and import the backup into a new, empty database. Then set `mysql.database` in `config.yml` to the new name on **every** server, or the servers keep using the old one.
+   2. **[Check the backup file](#check-dump), and import it only if it passes.** Do this both before emptying the old database and before importing into a new one.
+   3. Empty that database, then import the backup. If you do not empty it, tables that are not in the backup stay. If other plugins or programs use the same database, their data goes back to the backup too.
+   4. You can also leave it as it is and import the backup into a new, empty database. Then set `mysql.database` in `config.yml` to the new name on **every** server, or the servers keep using the old one.
 5. With several servers, give each one its own copy back. Do not swap them.
 6. Start only when all of this is done, one server at a time. Do the [startup checks](#check) on each, and let players in after they pass.
 
@@ -240,12 +272,23 @@ To restore the data of one module, with UltiBackup as the example:
 3. Restore only its data:
    - **SQLite**: move the current `UltiBackup.db`, `UltiBackup.db-wal` and `UltiBackup.db-shm` out of `plugins/UltiTools/sqliteDB/`, then put back the files of the same name from the backup.
    - **JSON**: replace the whole folder `plugins/UltiTools/data/UltiBackup/`.
-   - **MySQL**: do not empty the database in use. Import the backup made before the upgrade into a temporary empty database, export only the tables of this module from it (`backup_metadata` for UltiBackup), and import them into the database in use, where they replace the tables of the same name:
+   - **MySQL**: do not empty the database in use. Import the backup made before the upgrade into a temporary empty database, export only the tables of this module from it (`backup_metadata` for UltiBackup), and import them into the database in use, where they replace the tables of the same name.
+
+     **[Check the backup file](#check-dump) first, and run the commands below only if it passes.** Otherwise the second command may skip the temporary database and overwrite the database in use.
+
+     Below, `temp_restore` is the temporary database. `ultitools` is the database in use; replace it with the name in `mysql.database`. Run the commands one at a time and stop at any error. If you are told that `temp_restore` already exists, choose a name that is not in use. If GTIDs are on in MySQL, add `--set-gtid-purged=OFF` to `mysqldump`.
 
      ```bash
+     mysql -u root -p -e "CREATE DATABASE temp_restore"
      mysql -u root -p temp_restore < ultitools-backup.sql
      mysqldump -u root -p temp_restore backup_metadata > backup_metadata.sql
      mysql -u root -p ultitools < backup_metadata.sql
+     ```
+
+     Delete the temporary database after everything is done and the startup checks have passed. **Delete `temp_restore`, not `ultitools`**, and check the name once more before you run this:
+
+     ```bash
+     mysql -u root -p -e "DROP DATABASE temp_restore"
      ```
 4. Replace the module's own folder as a whole. For UltiBackup this is each server's own `plugins/UltiTools/backups/`.
 5. When all servers are done, start them one at a time and do the [startup checks](#check).

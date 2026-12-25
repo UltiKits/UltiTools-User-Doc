@@ -58,8 +58,8 @@
 |---|---|
 | Paper、UltiTools 和其他插件的 JAR | 服务器文件夹和 `plugins/` |
 | 各模块的 JAR、设置、自定义文字，以及模块自己存的文件 | 整个 `plugins/UltiTools/` |
-| SQLite 数据（默认） | `plugins/UltiTools/sqliteDB/<模块名>.db`。停服后旁边如果还有 `<模块名>.db-wal`、`<模块名>.db-shm`，要和 `.db` 一起复制 |
-| JSON 数据 | `plugins/UltiTools/data/` |
+| SQLite 数据（默认） | `plugins/UltiTools/sqliteDB/<模块名>.db`。停服后旁边如果还有 `<模块名>.db-wal`、`<模块名>.db-shm`，要和 `.db` 一起复制。多数模块的文件名就是模块名，以下四个不同：UltiEconomy 是 `UltiTools-Economy.db`，UltiKits 是 `UltiTools-Kits.db`，UltiMenu 是 `UltiTools-Menu.db`，UltiChat 是 `UltiTools-Chat.db` |
+| JSON 数据 | `plugins/UltiTools/data/`，里面的文件夹名和上面的数据库文件名相同，只是没有 `.db` |
 | 世界和玩家数据 | 所有世界文件夹。玩家数据在主世界文件夹里：Paper 26.3 是 `players/data`；还没有用 26.3 启动过的旧存档是 `playerdata`，第一次用 26.3 启动时会移到新位置 |
 | UltiTools 的内部状态 | `.ultikits/`（隐藏文件夹） |
 
@@ -69,7 +69,11 @@
 mysqldump -u root -p ultitools > ultitools-backup.sql
 ```
 
-确认导出没有报错。完整的导出文件，最后一行通常写有 `Dump completed`。
+- **不要加 `--databases` 或 `--all-databases`。** 这样导出的文件写有原来的库名，还原时会直接写进正在使用的数据库。
+- 如果 MySQL 开启了 GTID（`gtid_mode=ON`，默认关闭），请加上 `--set-gtid-purged=OFF`，否则文件无法导入回同一台 MySQL。
+- 确认导出没有报错。完整的导出文件，最后一行通常写有 `Dump completed`。
+
+关于文件和数据库，还要注意：
 
 - **文件和数据库必须在同一次停服期间备份**，中间不能启动过服务器。否则还原后，玩家身上的物品会和数据库里的记录对不上，可能多出来，也可能少掉。
 - **每台服务器各备份一份**，标明是哪一台。`plugins/UltiTools/` 里有只属于这台服务器的文件，不能互换。
@@ -163,7 +167,7 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 1. 完成[升级前的准备](#prepare)。使用 UltiTrade 的，先结束所有交易。
 2. **停止全部服务器。**
 3. 备份数据库和每一台服务器的文件，见[备份](#backup)，并[挡住玩家](#keep-players-out)。
-4. 使用 UltiTrade 且已有 MySQL 数据的，此时执行一次 `mysql-trade-log.sql`。
+4. 从 UltiTrade 3.0.0 或更早版本升级、并且已有 MySQL 数据的，此时执行一次 `mysql-trade-log.sql`。
 5. 在每一台服务器上换好 UltiTools 和全部模块的 JAR。
 6. 全部换完后，**一台一台启动**：等前一台加载完成（控制台显示 `Done`），再启动下一台。UltiBackup 的第一台服务器会修改数据表，两台同时启动时其中一台可能拒绝加载该模块；遇到时重启那一台即可，数据不受影响。
 7. 在每一台服务器上做[启动检查](#check)，全部通过后再让玩家进入。
@@ -204,6 +208,33 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 | 整台服务器回到升级之前。拿不准时选这个 | [整体还原](#restore-all) |
 | 只把一个模块换回旧版，其他模块的数据保持现在的样子 | [只退回一个模块](#restore-one) |
 
+### 导入 MySQL 备份前先检查 {#check-dump}
+
+不使用 MySQL 时跳过这一节。
+
+::: danger 备份文件可能会直接写进正在使用的数据库
+如果备份文件里有 `CREATE DATABASE` 或 `USE` 开头的行，导入时会改用文件里写的库名，**忽略你在命令或菜单里选的数据库**，而且没有任何提示。用 `--databases`、`--all-databases` 或其他工具导出的文件都可能这样。每次导入之前都要检查。
+:::
+
+把 `ultitools-backup.sql` 换成你的备份文件名，执行：
+
+```bash
+grep -naiE '^[[:space:]]*(/\*![0-9]+ *)?((CREATE|DROP) +(DATABASE|SCHEMA)|USE)[ `]' ultitools-backup.sql
+```
+
+不使用命令行时，用能打开大文件的文本编辑器（例如 Notepad++）打开备份，搜索 `CREATE DATABASE`、`DROP DATABASE` 和 `USE`。只看写在行首的，包括前面有 `/*!40000` 这类标记的；数据内容里出现的不算。
+
+- **没有找到**：可以导入。
+- **找到的行里只有一个库名**：先去掉这些行，不要直接导入。下面的命令会另存为 `ultitools-clean.sql`，原文件不变；也可以在编辑器里删掉这些行，另存为新文件。然后对新文件再检查一次，确认什么都找不到，之后的步骤都用新文件。
+
+  ```bash
+  grep -vaiE '^[[:space:]]*(/\*![0-9]+ *)?((CREATE|DROP) +(DATABASE|SCHEMA)|USE)[ `]' ultitools-backup.sql > ultitools-clean.sql
+  ```
+
+- **找到多个库名，或看不懂找到的内容**：不要删行，也不要导入正在使用的 MySQL。请把文件导入另一台没有在用的 MySQL，再从那里按[备份](#backup)里的命令重新导出需要的那个数据库。
+
+如果导入时报错并提到 `GTID_PURGED`，说明导出时没有加 `--set-gtid-purged=OFF`。这时表和数据还没有改动。请在备份文件的副本里删掉 `SET @@GLOBAL.GTID_PURGED=` 开头的那条语句（到分号为止），再重新导入。
+
 ### 整体还原 {#restore-all}
 
 备份之后产生的变化会全部丢失，包括所有模块的数据、世界和玩家身上的物品。共用数据库的服务器要全部一起还原。只使用同一次[备份](#backup)里的文件。
@@ -215,8 +246,9 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 3. **使用 SQLite 时**，确认现有的 `.db`、`.db-wal`、`.db-shm` 都已经随旧文件夹移走。如果只是单独放回某个 `.db`，要先把现有的这三个文件移走：留下的旧 `-wal` 可能把较新的改动带回还原后的数据库。
 4. **使用 MySQL 时**，还原 `config.yml` 中 `mysql.database` 写的那个数据库：
    1. 先把现有数据另外导出一份，确认没有报错、文件完整，再继续。
-   2. 清空这个数据库，然后导入备份。不清空的话，备份里没有的表会留下来。其他插件或程序也用这个数据库时，它们的数据会一起回到备份时的样子。
-   3. 也可以不清空，改为导入一个新的空数据库。这时要把**每台**服务器 `config.yml` 中的 `mysql.database` 都改成新名字，否则服务器仍会使用原来的数据库。
+   2. **[检查备份文件](#check-dump)，通过后才能导入。** 清空旧库和导入新库都要先做这一步。
+   3. 清空这个数据库，然后导入备份。不清空的话，备份里没有的表会留下来。其他插件或程序也用这个数据库时，它们的数据会一起回到备份时的样子。
+   4. 也可以不清空，改为导入一个新的空数据库。这时要把**每台**服务器 `config.yml` 中的 `mysql.database` 都改成新名字，否则服务器仍会使用原来的数据库。
 5. 有多台服务器时，每台放回自己的那一份备份，不要互换。
 6. 全部完成后再启动，多台服务器一台一台来。每台都做[启动检查](#check)，通过后再放玩家进来。
 
@@ -240,12 +272,23 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 3. 只还原它的数据：
    - **SQLite**：先移走 `plugins/UltiTools/sqliteDB/` 里现有的 `UltiBackup.db`、`UltiBackup.db-wal` 和 `UltiBackup.db-shm`，再放回备份里的同名文件。
    - **JSON**：整个替换 `plugins/UltiTools/data/UltiBackup/`。
-   - **MySQL**：不要清空正在使用的数据库。把升级前的备份导入一个临时的空数据库，从里面只导出这个模块的表（UltiBackup 是 `backup_metadata`），再导入正在使用的数据库，替换同名的表：
+   - **MySQL**：不要清空正在使用的数据库。把升级前的备份导入一个临时的空数据库，从里面只导出这个模块的表（UltiBackup 是 `backup_metadata`），再导入正在使用的数据库，替换同名的表。
+
+     **先[检查备份文件](#check-dump)，通过后才能执行下面的命令。** 否则第二条命令可能不进临时库，而是直接覆盖正在使用的数据库。
+
+     下面的 `temp_restore` 是临时库，`ultitools` 是正在使用的库，请换成 `mysql.database` 写的名字。一条一条执行，有报错就停下；提示 `temp_restore` 已经存在时，请换一个没用过的名字。MySQL 开启了 GTID 时，`mysqldump` 要加 `--set-gtid-purged=OFF`。
 
      ```bash
+     mysql -u root -p -e "CREATE DATABASE temp_restore"
      mysql -u root -p temp_restore < ultitools-backup.sql
      mysqldump -u root -p temp_restore backup_metadata > backup_metadata.sql
      mysql -u root -p ultitools < backup_metadata.sql
+     ```
+
+     全部完成并通过启动检查后，再删掉临时库。**要删的是 `temp_restore`，不是 `ultitools`**，执行前请再核对一遍库名：
+
+     ```bash
+     mysql -u root -p -e "DROP DATABASE temp_restore"
      ```
 4. 整个替换这个模块自己的文件夹。UltiBackup 是每台服务器各自的 `plugins/UltiTools/backups/`。
 5. 全部服务器都换好后，再一台一台启动，并做[启动检查](#check)。
