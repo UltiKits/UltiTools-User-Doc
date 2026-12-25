@@ -19,7 +19,7 @@ All data (friendships, blacklist) is automatically persisted through UltiTools-A
 ### Prerequisites
 
 - The [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). UltiSocial 4.x needs 7.8.0 or later
-- Paper 26.3 (build 258 or later) and Java 25
+- Paper 26.3 build 258 and Java 25
 
 ### Method 1: Install via UPM
 
@@ -343,7 +343,7 @@ If you frequently play with certain friends, you can favorite them so they appea
 ### 1. What if the plugin doesn't work after installation?
 
 Check the following:
-- Is UltiTools 7.8.0 or later, and does the server run Paper 26.3 (build 258 or later) with Java 25?
+- Is UltiTools 7.8.0 or later, and does the server run Paper 26.3 build 258 with Java 25?
 - Is the JAR file placed in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)?
 - Did you restart the server? (First installation requires a restart.)
 - Check the server console for error messages. A value out of range or an empty message in `config/social.yml` also stops the module from loading.

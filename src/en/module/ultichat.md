@@ -20,7 +20,7 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 
 ### Method 2: Manual Installation
 
-1. Make sure the server runs Paper 26.3 (build 258 or later) and Java 25, with the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiChat 4.x needs UltiTools 7.8.0 or later
+1. Make sure the server runs Paper 26.3 build 258 and Java 25, with the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiChat 4.x needs UltiTools 7.8.0 or later
 2. Download the latest JAR from the [UltiChat releases page](https://github.com/UltiKits/UltiChat/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory. If an older UltiChat JAR is there, move it away first
 3. Restart the server
 
@@ -475,7 +475,7 @@ UltiChat only handles Paper's modern chat event. A forwarding plugin that only l
 ### What if the plugin doesn't work after installation?
 
 Follow these troubleshooting steps:
-1. Confirm that UltiTools is 7.8.0 or later and the server runs Paper 26.3 (build 258 or later) with Java 25
+1. Confirm that UltiTools is 7.8.0 or later and the server runs Paper 26.3 build 258 with Java 25
 2. Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 3. Restart the server completely (not `/ul reload` -- new module installations require a full restart)
 4. Check the console log for any UltiChat-related error messages

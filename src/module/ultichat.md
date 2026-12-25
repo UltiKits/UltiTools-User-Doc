@@ -20,7 +20,7 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 
 ### 方式二：手动安装
 
-1. 确认服务端是 Paper 26.3（build 258 或更高）和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiChat 4.x 需要 UltiTools 7.8.0 或更高版本
+1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiChat 4.x 需要 UltiTools 7.8.0 或更高版本
 2. 从 [UltiChat 发布页](https://github.com/UltiKits/UltiChat/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiChat 的 JAR，先把它移走
 3. 重启服务器
 
@@ -474,7 +474,7 @@ UltiChat 只处理 Paper 的新版聊天事件。转发插件如果只监听旧�
 ### 安装后不生效怎么办？
 
 请按以下步骤排查：
-1. 确认 UltiTools 版本为 7.8.0 或更高，服务端为 Paper 26.3（build 258 或更高）和 Java 25
+1. 确认 UltiTools 版本为 7.8.0 或更高，服务端为 Paper 26.3 build 258 和 Java 25
 2. 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
 3. 重启服务器（不是 `/ul reload`，新安装模块需要完整重启）
 4. 查看控制台日志是否有 UltiChat 相关的报错信息

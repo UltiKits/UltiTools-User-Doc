@@ -19,7 +19,7 @@ UltiSocial 为你的服务器添加一套完整的社交系统。玩家可以互
 ### 前置依赖
 
 - **UltiTools** [最新版](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiSocial 4.x 需要 7.8.0 或更高版本
-- Paper 26.3（build 258 或更高）和 Java 25
+- Paper 26.3 build 258 和 Java 25
 
 ### 安装方式一：通过 UPM 安装
 
@@ -343,7 +343,7 @@ messages:
 ### 1. 安装后不生效怎么办？
 
 确认以下几点：
-- UltiTools 版本是否为 7.8.0 或更高，服务端是否为 Paper 26.3（build 258 或更高）和 Java 25
+- UltiTools 版本是否为 7.8.0 或更高，服务端是否为 Paper 26.3 build 258 和 Java 25
 - JAR 文件是否放在 `plugins/UltiTools/plugins/` 目录下（注意不是 `plugins/` 根目录）
 - 是否重启了服务器（首次安装需要重启）
 - 检查控制台是否有报错信息。`config/social.yml` 中的值超出范围或留空也会让模块不加载

@@ -4,29 +4,52 @@
 
 ## 功能概述
 
-UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵盖了 Minecraft 服务器日常运营所需的绝大多数工具。传送方面支持出生点、主城、随机野外传送、回到上一次传送点、家系统（多个家）、地标系统（Warp）以及 TPA 玩家间传送请求；玩家状态方面提供飞行开关、生命值/饱食度恢复、移动速度调整、游戏模式切换及快捷命令、隐身模式；管理工具包括查看他人背包/末影箱/装备、白名单管理、封禁系统（永久封禁、临时封禁、解封、封禁列表）；服务器自定义则涵盖 MOTD 定制、Tab 栏自定义、头顶称号显示、命令别名、定时命令执行、箱子锁、死亡惩罚和计分板（Scoreboard）。所有功能均可在配置中独立开关。
+UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵盖了 Minecraft 服务器日常运营所需的绝大多数工具。传送方面支持出生点、主城、随机野外传送、管理员召回玩家（`/recall`）、回到上一次传送点、家系统（多个家）、地标系统（Warp）以及 TPA 玩家间传送请求；玩家状态方面提供飞行开关、生命值/饱食度恢复、移动速度调整、游戏模式切换及快捷命令、隐身模式；管理工具包括查看他人背包/末影箱/装备、白名单管理、封禁系统（永久封禁、临时封禁、IP 封禁、解封、封禁列表）；服务器自定义则涵盖 MOTD 定制、Tab 栏自定义、头顶称号显示、命令别名、定时命令执行、箱子锁、死亡惩罚和计分板（Scoreboard）。所有功能均可在配置中独立开关。
 
 ## 安装
 
-**方法一：通过 UPM（UltiTools Package Manager）安装**
+**方法一：通过 UPM（UltiTools Package Manager）安装（推荐）**
 
 ```
 /upm install UltiEssentials
 ```
 
+UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要重启服务器，模块才会加载。
+
 **方法二：手动安装**
 
-1. 确保服务器已安装 UltiTools-API 6.3.0 或更高版本
-2. 将 `UltiEssentials-2.0.0.jar` 放入 `plugins/UltiTools/plugins/` 目录
+1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 4.x 需要 UltiTools 7.8.0 或更高版本
+2. 从 [UltiEssentials 发布页](https://github.com/UltiKits/UltiEssentials/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiEssentials 的 JAR，先把它移走
 3. 重启服务器
 
-## 升级到 2.0.0
+PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更高。
 
-先备份配置与数据库，安装 UltiTools-API 6.3.0 或更高版本，再替换 `UltiEssentials-2.0.0.jar` 并完整重启。目录身份为 `ultiessentials`，启动更新检查和 `/upm update` 使用这个身份；不要用 `/ul reload` 加载新 JAR，也不要整份覆盖自己的配置。
+## 从旧版本升级
+
+1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
+2. 先更新 UltiTools，再更换 UltiEssentials 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
+4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
+
+### 升级到 4.0.0
+
+- `/fly`、`/heal`、`/feed`、`/gm`、`/invsee`、`/endersee`、`/armorsee`、`/tpa`、`/tpahere` 必须填写在线玩家的完整名字（不分大小写）。请修改使用简写的脚本和菜单。
+- `/ban` 和 `/tempban` 拒绝从未进过本服的玩家，不能再预先封禁某个名字。
+- `/tempban` 的时长每一段都要带单位，`1h30` 这样的写法会被拒绝。
+- 已有的 `config/spawn.yml` 保持原样。只有新安装才默认不指定出生点世界，见[出生点配置](#出生点配置-config-spawn-yml)。
+- 同时安装 UltiMail 时，请使用 UltiMail 4.0.0 或更高版本，旧版也会占用 `/recall`。
+
+### 从 2.0.0 或更早的版本升级
+
+- UltiTools 7.x 不再读取 `lang/` 文件夹。改过的文字需要手工搬到 `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<语言>.yml`，旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md)。
+- `/recall` 自 3.0.0 起可用，`features.recall.enabled` 默认为 `true`。不想开放时设为 `false`。
+- 旧定时命令里的 `broadcast` 会原样执行。没有提供该命令的插件时，请改用 `say`。
+
+### 从 1.0.0 升级
 
 给需要控制他人飞行的管理员单独授予 `ultiessentials.fly.other`，自己的 `ultiessentials.fly` 不再授予这项能力。请使用 `/warp`、`/unban`、`/lock`、`/unlock`、`/scoreboard`：旧别名 `/w`、`/pardon`、`/l`、`/ul`、`/sb` 已删除，分别避免抢占原版私聊、原版解封、UltiLogin 登录、框架管理、UltiSideBar 侧边栏。`/ban`、`/banlist`、`/scoreboard` 则有意接管同名原版命令；原版用 `minecraft:ban`、`minecraft:banlist`、`minecraft:scoreboard`。
 
-旧文件若含 `features.commandalias.aliases` 下的 `gmc`、`gms`、`gma`、`gmsp`，它们仍会把命令转发到原版 `/gamemode`，不受本模块的 `ultiessentials.gamemode.self` 控制。要使用模块快捷命令，逐行删掉这四条后执行 `/ul reload UltiEssentials`；已有配置不会自动删改。新的默认别名表只有 `day` 与 `night`。旧定时命令里的 `broadcast` 也会保留；没有提供该命令的插件时，请改用 `say`。
+旧文件若含 `features.commandalias.aliases` 下的 `gmc`、`gms`、`gma`、`gmsp`，它们仍会把命令转发到原版 `/gamemode`，不受本模块的 `ultiessentials.gamemode.self` 控制。要使用模块快捷命令，逐行删掉这四条后执行 `/ul reload UltiEssentials`；已有配置不会自动删改。新的默认别名表只有 `day` 与 `night`。
 
 启动会修复旧版缺少主键的家、地标、封禁和锁记录，让删除、移动家、解封和拆锁真正写入。JSON 存储可在首次启动前设置 `features.data-repair.enabled: false` 暂缓本模块修复，备份完成后再开启并重启；SQLite 由框架打开表时修复，不受此开关控制，MySQL 不会存有这种记录。没有试运行模式。检查逐类型汇总与逐条警告：无法安全修复的记录原样保留，仍可读但删除或更新可能继续失败；按警告定位，备份后由管理员处理。某次写入失败会使该类型全部保持原样，下次启动重试。
 
@@ -57,16 +80,19 @@ UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵
 
 ## 命令列表
 
+以在线玩家为目标的命令需要填写完整名字，不分大小写。例如 Steve 在线时，`/tpa Ste` 会提示玩家不在线。
+
 ### 传送类命令
 
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
 | `/back` | 返回上一个传送位置（仅记录命令触发的传送） | `ultiessentials.back` | 仅玩家 |
-| `/spawn` | 传送到出生点 | `ultiessentials.spawn.teleport` | 仅玩家 |
+| `/spawn` | 传送到出生点。新安装后要先用 `/setspawn` 设置，否则提示“出生点世界不存在” | `ultiessentials.spawn.teleport` | 仅玩家 |
 | `/setspawn` | 将当前位置设为出生点 | `ultiessentials.spawn.set` | 仅玩家 |
-| `/lobby` 或 `/hub` | 传送到主城 | `ultiessentials.lobby.teleport` | 仅玩家 |
+| `/lobby` 或 `/hub` | 传送到主城。使用 `/setlobby` 之前，会传送到 `world` 世界的 0, 64, 0 | `ultiessentials.lobby.teleport` | 仅玩家 |
 | `/setlobby` 或 `/sethub` | 将当前位置设为主城 | `ultiessentials.lobby.set` | 仅玩家 |
-| `/wild` 或 `/rtp` | 随机传送到野外安全位置（默认60秒冷却，可配置） | `ultiessentials.wild` | 仅玩家 |
+| `/wild` 或 `/rtp` | 以你当前的位置为圆心，随机传送到野外安全位置（默认 60 秒冷却，可配置）。最多尝试 10 个地点，都不合适时提示稍后再试 | `ultiessentials.wild` | 仅玩家 |
+| `/recall <玩家>` | 把一名在线玩家立即传送到你身边，不需要对方同意 | `ultiessentials.recall.other` | 仅玩家 |
 
 ### 家系统命令
 
@@ -75,9 +101,11 @@ UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵
 | `/home` 或 `/h` | 传送到默认的家（名为 "home"），若无则传送到第一个家 | `ultiessentials.home` | 仅玩家 |
 | `/home <名称>` | 传送到指定名称的家 | `ultiessentials.home` | 仅玩家 |
 | `/sethome` 或 `/sh` | 设置默认家（名为 "home"） | `ultiessentials.sethome` | 仅玩家 |
-| `/sethome <名称>` | 设置一个带名称的家 | `ultiessentials.sethome` | 仅玩家 |
+| `/sethome <名称>` | 设置一个带名称的家。已有同名的家时，把它移到当前位置 | `ultiessentials.sethome` | 仅玩家 |
 | `/delhome <名称>` | 删除一个家（别名：`/deletehome`、`/rmhome`） | `ultiessentials.delhome` | 仅玩家 |
 | `/homes` 或 `/homelist` | 列出所有家及坐标 | `ultiessentials.homes` | 仅玩家 |
+
+家的名称最长 32 个字符，不分大小写。
 
 ### TPA 传送请求命令
 
@@ -96,6 +124,8 @@ UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵
 | `/warps` | 列出所有可用的地标点（别名：`/warplist`、`/listwarp`） | `ultiessentials.warp.list` | 仅玩家 |
 | `/setwarp <名称> [权限]` | 在当前位置创建地标点，可选指定访问权限（别名：`/swarp`、`/addwarp`） | `ultiessentials.warp.set` | 仅玩家 |
 | `/delwarp <名称>` | 删除地标点（别名：`/deletewarp`、`/rmwarp`、`/removewarp`） | `ultiessentials.warp.delete` | 仅玩家 |
+
+地标点名称最长 32 个字符，不分大小写。已有同名地标点时，`/setwarp` 会拒绝；想移动它，先用 `/delwarp` 删除再重新创建。
 
 ### 玩家状态命令
 
@@ -117,6 +147,8 @@ UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵
 | `/gmsp` | 快捷切换到旁观模式 | `ultiessentials.gamemode.self` | 仅玩家 |
 | `/hide` 或 `/vanish` | 切换隐身模式（对其他玩家不可见） | `ultiessentials.hide` | 仅玩家 |
 
+`/speed` 的数字是默认速度的倍数。步行速度最高只到 5 倍，所以 `/speed 5` 到 `/speed 10` 走起来一样快，飞行速度可以到 10 倍。能填的最大数字由 `features.speed.max-speed` 决定。
+
 游戏模式参数说明：`0` / `s` / `survival` = 生存，`1` / `c` / `creative` = 创造，`2` / `a` / `adventure` = 冒险，`3` / `sp` / `spectator` = 旁观。
 
 ### 封禁系统命令
@@ -126,17 +158,22 @@ UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵
 | `/ban <玩家> [原因]` | 永久封禁玩家（别名：`/eban`） | `ultiessentials.ban` | 玩家 + 控制台 |
 | `/tempban <玩家> <时长> [原因]` | 临时封禁玩家（别名：`/tban`） | `ultiessentials.ban.temp` | 玩家 + 控制台 |
 | `/unban <玩家>` | 解除玩家封禁 | `ultiessentials.unban` | 玩家 + 控制台 |
+| `/banip <IP> [原因]` | 永久封禁一个 IP 地址，并踢出使用该地址的在线玩家 | `ultiessentials.banip` | 玩家 + 控制台 |
+| `/unbanip <IP>` | 解除 IP 封禁 | `ultiessentials.unbanip` | 玩家 + 控制台 |
 | `/banlist [页码]` | 查看封禁列表（别名：`/bans`） | `ultiessentials.banlist` | 玩家 + 控制台 |
 
-临时封禁时长格式：`1d` = 1天，`2h` = 2小时，`30m` = 30分钟，`1w` = 1周。可以组合使用，例如 `1d12h30m` = 1天12小时30分钟。
+- 只能封禁进过本服的玩家。从未进过服的名字会被拒绝。
+- 原因可以写多个词，不用加引号，例如 `/ban Steve 多次破坏 他人建筑`。不写原因时记为“无理由”。
+- 临时封禁时长的单位：`w` 周、`d` 天、`h` 小时、`m` 分钟、`s` 秒。可以组合使用，例如 `1d12h30m` = 1 天 12 小时 30 分钟。每个数字都要带单位：`1h30m` 有效，`1h30` 和 `30` 会被拒绝。
+- `/unban` 和 `/unbanip` 只解除本模块的封禁，`/unban` 不分名字大小写。如果同一玩家或 IP 还在服务器自带的封禁名单里，命令会提示你；那部分要用原版的 `/minecraft:pardon` 或 `/minecraft:pardon-ip` 解除。
 
 ### 管理工具命令
 
 | 命令 | 描述 | 权限 | 使用者 |
 |------|------|------|--------|
-| `/invsee <玩家>` | 打开并查看目标玩家的背包 | `ultiessentials.invsee` | 仅玩家 |
-| `/endersee <玩家>` 或 `/echest <玩家>` | 查看目标玩家的末影箱 | `ultiessentials.endersee` | 仅玩家 |
-| `/armorsee <玩家>` | 查看目标玩家的装备栏和副手 | `ultiessentials.armorsee` | 仅玩家 |
+| `/invsee <玩家>` | 打开目标玩家的背包，可以直接取放物品 | `ultiessentials.invsee` | 仅玩家 |
+| `/endersee <玩家>` 或 `/echest <玩家>` | 打开目标玩家的末影箱，可以直接取放物品 | `ultiessentials.endersee` | 仅玩家 |
+| `/armorsee <玩家>` | 查看目标玩家的装备栏和副手（只读） | `ultiessentials.armorsee` | 仅玩家 |
 | `/lock` | 锁定你正在看向的容器（箱子等） | `ultiessentials.lock` | 仅玩家 |
 | `/unlock` | 解锁你正在看向的容器 | `ultiessentials.lock` | 仅玩家 |
 | `/unlock info` | 查看容器的锁定信息 | `ultiessentials.lock` | 仅玩家 |
@@ -170,11 +207,13 @@ features:
     enabled: true                    # 启用 /spawn 出生点命令
   lobby:
     enabled: true                    # 启用 /lobby 主城命令
+  recall:
+    enabled: true                    # 启用 /recall 召回命令
   wild:
     enabled: true                    # 启用 /wild 随机传送
-    max-range: 10000                 # 随机传送最大范围（单位：方块）
-    min-range: 100                   # 随机传送最小范围（单位：方块）
-    cooldown: 60                     # 冷却时间（单位：秒）
+    max-range: 10000                 # 随机传送最大范围（单位：方块，100-100000）
+    min-range: 100                   # 随机传送最小范围（单位：方块，10-10000）
+    cooldown: 60                     # 冷却时间（单位：秒，0 为不冷却）
 
   # ===== 玩家状态功能 =====
   fly:
@@ -205,8 +244,8 @@ features:
   home:
     enabled: true                    # 启用 /home 系统
     default-max-homes: 3             # 默认最大家数量（1-100）
-    teleport-warmup: 3               # 传送预热时间（单位：秒，0 为立即传送）
-    cancel-on-move: true             # 移动时取消传送预热
+    teleport-warmup: 3               # 传送预热时间（单位：秒，0-60，0 为立即传送）
+    cancel-on-move: true             # 移动超过 1 格时取消传送预热，对地标同样有效
 
   # ===== TPA 传送请求 =====
   tpa:
@@ -218,11 +257,11 @@ features:
   # ===== 地标系统 =====
   warp:
     enabled: true                    # 启用 /warp 地标系统
-    teleport-warmup: 3               # 地标传送预热时间（单位：秒）
+    teleport-warmup: 3               # 地标传送预热时间（单位：秒，0-60）
 
   # ===== 封禁系统 =====
   ban:
-    enabled: true                    # 启用封禁系统
+    enabled: true                    # 启用封禁系统；关闭后登录时也不检查封禁
     broadcast-ban: true              # 封禁时广播消息
     broadcast-unban: true            # 解封时广播消息
 
@@ -231,7 +270,7 @@ features:
     enabled: true                    # 启用计分板功能
     auto-enable: true                # 玩家进入时自动启用计分板
     update-interval: 1               # 更新间隔（单位：秒，1-60）
-    title: "&6&l服务器信息"           # 计分板标题（支持 PlaceholderAPI）
+    title: "&6&l服务器信息"           # 计分板标题（支持 PlaceholderAPI，不能留空）
     lines:                           # 计分板内容行（支持 PlaceholderAPI）
       - "&7欢迎, &e%player_name%"
       - "&7"
@@ -248,8 +287,8 @@ features:
   scheduled-commands:
     enabled: false                   # 启用定时命令执行
     commands:                        # 格式: 间隔秒数:命令
-      - "300:say 服务器已上线!"
-      - "600:say 提醒: 请遵守服务器规则!"
+      - "300:say Server is online!"
+      - "600:say Reminder: follow server rules!"
 
   # ===== 箱子锁 =====
   chestlock:
@@ -261,21 +300,21 @@ features:
     enabled: false                   # 启用死亡惩罚（默认关闭）
     money:
       enabled: false                 # 启用金币惩罚（需要 Vault 经济插件）
-      percent: 10.0                  # 掉落金币百分比（0-100）
-      max: 1000.0                    # 最大掉落金币（0 为无限制）
+      percent: 10.0                  # 扣除余额的百分比（0-100）
+      max: 1000.0                    # 最多扣除的金币（0-1000000，0 为无限制）
     item:
       enabled: false                 # 启用物品掉落惩罚
       drop-chance: 50.0              # 物品掉落概率（百分比，0-100）
       keep-other: true               # 保留未掉落的物品
-      whitelist:                     # 不会掉落的物品类型
+      whitelist:                     # 不会掉落的物品类型，只在 keep-other 为 true 时有效
         - "DIAMOND_SWORD"
         - "DIAMOND_PICKAXE"
     exp:
-      enabled: false                 # 启用额外经验损失
-      percent: 20.0                  # 额外经验损失百分比（0-100）
+      enabled: false                 # 减少死亡处掉落的经验
+      percent: 20.0                  # 按玩家总经验的百分比减少掉落（0-100）
     command:
       enabled: false                 # 启用命令惩罚
-      commands:                      # 死亡时执行的命令（{PLAYER} 替换为玩家名）
+      commands:                      # 死亡时执行的命令（{PLAYER} 或 %player% 替换为玩家名）
         - "say {PLAYER} 死亡了!"
     world-whitelist:                 # 不进行惩罚的世界
       - "world_creative"
@@ -303,7 +342,7 @@ features:
 ```yaml
 spawn:
   location:
-    world: "world"                   # 出生点世界名称
+    world: ""                        # 出生点世界名称；留空时由服务器决定
     x: 0.0                          # X 坐标
     y: 64.0                         # Y 坐标
     z: 0.0                          # Z 坐标
@@ -312,6 +351,10 @@ spawn:
   teleport-on-first-join: true       # 首次加入时传送到出生点
   teleport-on-respawn: true          # 重生时传送到出生点
 ```
+
+新安装时 `world` 为空，玩家进服和重生的位置由服务器决定，床和重生锚可以正常使用。用 `/setspawn` 设置出生点以后，只要 `teleport-on-respawn` 是 `true`，玩家死亡后都会回到出生点，而不是自己的床。想保留床的作用，请把它设为 `false`。
+
+从旧版本升级时，原有的值保持不变。旧文件里的 `world: "world"` 就是设置了出生点。
 
 ### 主城配置 config/lobby.yml
 
@@ -330,10 +373,12 @@ lobby:
 
 ```yaml
 motd:
-  line1: "&6欢迎来到我们的服务器!"  # MOTD 第一行（支持颜色代码）
-  line2: "&7由 UltiTools 强力驱动"    # MOTD 第二行
+  line1: "&6Welcome to our server!"  # MOTD 第一行（支持颜色代码）
+  line2: "&7Powered by UltiTools"    # MOTD 第二行
   max-players: -1                    # 显示的最大玩家数（-1 使用服务器默认值）
 ```
+
+MOTD 不支持变量，`%online_players%` 这类写法会原样显示。
 
 ### Tab 栏配置 config/tabbar.yml
 
@@ -343,30 +388,65 @@ tabbar:
   footer: "&7在线: &e%online%&7/&e%max%"  # Tab 栏底部（支持 %online% 和 %max% 变量）
 ```
 
-### 重载、语言与运行行为
+Tab 栏的头部和底部只在玩家进服时发送一次。之后有人进出，已在线玩家看到的人数不会变；修改并重载后，也只有之后进服的玩家能看到新内容。
 
-`/ul reload UltiEssentials` 重新读取配置、刷新语言并分别重启定时命令、计分板、头顶称号；一个失败不阻止另外两个，回复会说明部分重载并点名原因。定时命令间隔从重载重新计时，频繁重载会推迟它。修改框架的 `language` 后用完整 `/ul reload` 或重启，而非只重载模块。
+### 取值范围
 
-`features.wild.cooldown` 默认 60 秒，范围 0-2147483647，0 不冷却；负数在启动时拒绝模块，重载时保留运行值并警告，其余重载继续。已开始的冷却保持原结束时间。`/wild` 异步加载候选区块，完成后安全检查与传送在主线程进行，提示高度是玩家脚的位置；离线或卸载后不会补传送。`/back` 只记录本模块的 `/home`、`/warp`、`/spawn`、`/lobby`、`/wild`、接受的传送请求及 `/back`；不记录原版 `/tp` 或其他插件传送，退出即清除。
+::: warning 超出范围的后果
+启动时，只要有一个值超出上面注释里的范围，或计分板标题留空，整个模块都不会加载，控制台会指出是哪个键。重载时则忽略不合法的值，保留原来的值。
+:::
 
-`features.ban.broadcast-ban: false` 将封禁原因只发给执行者，`broadcast-unban: false` 仍给执行者确认但不广播。在 UltiEssentials 2.0.0 中，无法使用 `/recall` 和 `/unbanip`，删除已废弃的 `features.recall.enabled` 配置项可消除启动和重载警告。在 3.0.0 中，这两个命令均可使用，且 `features.recall.enabled` 的默认值为 `true`。如果要在 3.0.0 中保持召回关闭，请将该设置保留为 `false`。传送请求任一方离线即无提示地清除，之后 `/tpaccept`、`/tpdeny` 报告无待处理请求；隐身对后加入者也生效，不能看见隐身者的人无法用传送请求或封禁补全发现他们，已隐身者即使关闭功能也能解除隐身。
+`features.wild.min-range` 必须小于 `max-range`。写反时模块仍会加载，但 `/wild` 会提示“随机传送范围配置无效”。
+
+### 重载与运行行为
+
+`/ul reload UltiEssentials` 重新读取配置、刷新语言并分别重启定时命令、计分板、头顶称号；一个失败不阻止另外两个，回复会说明部分重载并点名原因。定时命令间隔从重载重新计时，频繁重载会推迟它。Tab 栏是例外，只对之后进服的玩家生效。修改框架的 `language` 后用完整 `/ul reload` 或重启，而非只重载模块。
+
+`features.wild.cooldown` 默认 60 秒，范围 0-2147483647，0 不冷却；负数在启动时拒绝模块，重载时保留运行值并警告，其余重载继续。已开始的冷却保持原结束时间。`/wild` 异步加载候选区块，完成后安全检查与传送在主线程进行，提示高度是玩家脚的位置；离线或卸载后不会补传送。`/back` 只记录本模块的 `/home`、`/warp`、`/spawn`、`/lobby`、`/wild`、`/recall`、接受的传送请求及 `/back`；不记录原版 `/tp` 或其他插件传送，退出即清除。
+
+`features.ban.broadcast-ban: false` 将封禁原因只发给执行者，`broadcast-unban: false` 仍给执行者确认但不广播。
+
+`features.ban.enabled: false` 不只停用封禁命令，登录时也不再检查封禁，已封禁的玩家可以进服；`/banlist`、`/unban`、`/unbanip` 仍可使用。
+
+`features.recall.enabled` 默认为 `true`，设为 `false` 可关闭 `/recall`。传送请求任一方离线即无提示地清除，之后 `/tpaccept`、`/tpdeny` 报告无待处理请求；隐身对后加入者也生效，不能看见隐身者的人无法用传送请求或封禁补全发现他们，已隐身者即使关闭功能也能解除隐身。
 
 `/setspawn`、`/setlobby` 只写所属 location 下的六个坐标项，其他行包括手改内容不变；写入被拒绝会提示未保存、记录原因并恢复命令前的运行坐标。移动家、删除地标、解封或拆锁失败会如实提示，不要把失败当作已删除；大箱子两半共同检查锁，解锁要么全部成功，要么仍保持锁定。
 
+命令别名只对玩家输入的命令有效，控制台和定时命令要写原命令。
+
+头顶称号的默认格式使用 `%vault_prefix%`，需要 PlaceholderAPI 和它的 Vault 扩展（`/papi ecloud download Vault`，再执行 `/papi reload`）。没有它们时，变量会原样显示。前缀和后缀各自最多 64 个字符，超出部分会被截掉。
+
 侧边栏让先显示的插件保留位置；其他侧边栏关闭后才显示本模块侧边栏，`/scoreboard on` 会提示位置被占用，`off` 不移除别人的板。进服立刻 `off` 会保持到退出或 `on`。重载时若功能保持开启，个人显示选择不变；关功能会移除，重新开启按 auto-enable 对在线玩家应用。开启侧边栏时仍能看到主计分板队伍前缀；本模块逐次更新而非重建，40 字符后才不同的两行也不会互相覆盖。它使用的私有计分板不供其他插件写入；自己的目标、位置或行被改动会恢复。单个玩家刷新异常只影响该玩家，每次刷新重试且不刷屏。内置变量先替换，再由可选 PlaceholderAPI 替换第三方变量；未安装它不影响 `%online_players%` 等内置变量。
 
-五个配置文件共 78 项的模块自带注释会跟随服务器语言，手写注释保留，值不受注释切换影响。上面的文本默认值展示 `language: zh`；英文服的对应默认文字为英文。计分板、MOTD、Tab、定时命令和死亡命令中仍是自带文字的值会在启动或完整重载时随语言改写；自定义值保留，要固定自带文本也至少改一个字符。请直接在配置文件改这些文本，而不是语言文件。空计分板标题不合法；空内容行列表或空 Tab 头尾会保持为空。
+### 内置文字与语言
 
-自定义聊天及控制台消息使用 `plugins/UltiTools/pluginConfig/UltiEssentials/lang/zh-myserver.json`，从官方 `zh.json` 复制并按 `essentials.home.set` 等新键编辑，在框架 `plugins/UltiTools/config.yml` 设置 `language: zh-myserver`。副本缺键回退对应官方语言；官方 `zh.json`/`en.json` 被改后会在启动恢复并留备份，不要直接编辑。命令、踢出、封禁及日志现跟随语言；死亡惩罚汇总只在实际施加惩罚时发送。
+计分板、MOTD、Tab 栏、定时命令和死亡命令的默认值是内置文字。新文件里，MOTD 和定时命令是英文，其余是中文，与服务器语言无关。
 
-卸载 `/upm uninstall UltiEssentials` 会解除隐身、停止定时命令、侧边栏、前缀及传送预热，取消请求过期与延迟入服任务，并注销命令与监听器。预热取消无提示，玩家留在原地；侧边栏回主计分板，`up_` 队伍清空成员但队伍本身保留，可用原版 `team remove` 删除。清理失败会如实报告，其余服务仍清理，而不是报告干净卸载。
+- 没有改过的内置文字会在显示时翻译，配置文件的内容不会被改写。计分板和 Tab 栏按每位玩家的语言显示；MOTD、定时命令和死亡命令使用框架的 `fallback-language`。
+- 想换成自己的文字，直接修改配置文件。改过的文字对所有玩家都一样。
+- 空的计分板内容行列表、空的 Tab 头尾会保持为空。
+- 五个配置文件中 79 个设置上方的自带注释跟随服务器语言，你手写的注释和配置值保持不变。
+
+命令回复、踢出界面等其他消息不在这些配置文件里。要修改它们，创建 `plugins/UltiTools/pluginConfig/UltiEssentials/messages/zh.yml`，只写要改的条目，例如：
+
+```yaml
+essentials.spawn.success: "<green>已回到出生点"
+```
+
+保存后执行 `/ul reload UltiEssentials`。通用做法见[自定义语言与国际化](/guide/essentials/language)。UltiTools 7.x 不再读取 `lang/` 文件夹；也不要再设置 `language: zh-myserver`，它只会让所有玩家固定看到中文。
+
+### 卸载
+
+`/upm uninstall UltiEssentials` 在**下次重启时**才生效，重启前模块照常运行。重启前想撤销，执行 `/upm revoke UltiEssentials`。
+
+关服时模块会解除隐身、停止定时命令并清理侧边栏和头顶称号。`up_` 开头的队伍会清空成员，但队伍本身可能保留，可用原版 `team remove` 删除。
 
 ## 使用教程
 
 ### 教程一：设置出生点和主城
 
 1. 在游戏中走到你想设置为出生点的位置
-2. 输入 `/setspawn` -- 此后新玩家首次加入和死亡重生都会被传送到这里
+2. 输入 `/setspawn` -- 此后新玩家首次加入和死亡重生都会被传送到这里，重生时不再回到床边（可在[出生点配置](#出生点配置-config-spawn-yml)中关闭）
 3. 走到你想设置为主城的位置
 4. 输入 `/setlobby` -- 此后已获 `ultiessentials.lobby.teleport` 权限的玩家可以使用 `/lobby` 传送到这里
 
@@ -382,7 +462,7 @@ tabbar:
 /delhome mine            -- 删除 "mine"
 ```
 
-默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。
+默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 的上限是 100，测试普通玩家的上限请用非 OP 账号。
 
 ### 教程三：使用 TPA 传送
 
@@ -442,19 +522,25 @@ features:
         - "DIAMOND_SWORD"    # 钻石剑不掉落
     exp:
       enabled: true
-      percent: 20.0          # 额外损失 20% 经验
+      percent: 20.0          # 死亡处掉落的经验减少，减少量为总经验的 20%
     world-whitelist:
       - "world_creative"     # 创造世界不惩罚
 ```
 
-拥有 `ultiessentials.deathpunish.bypass` 权限的玩家不受死亡惩罚影响。
+- `exp` 只减少死亡处掉落的经验球，不会另外扣除玩家的经验。
+- `whitelist` 只在 `keep-other: true` 时保住物品。设为 `false` 后，所有物品都会掉落。
+- 拥有 `ultiessentials.deathpunish.bypass` 权限的玩家不受死亡惩罚影响。OP 默认拥有它，所以请用非 OP 账号测试。
 
 ### 教程七：使用箱子锁
 
-1. 看向你想要锁定的箱子（或其他容器）
+1. 在 5 格以内看向你想要锁定的箱子（或其他容器）
 2. 输入 `/lock`。放置容器本身不会创建锁，也不会让你成为锁的所有者。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
 3. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
 4. 要查看锁定信息，输入 `/unlock info`
+
+可以上锁的方块：箱子、陷阱箱、木桶、各种颜色的潜影盒、熔炉、高炉、烟熏炉、漏斗、投掷器、发射器和酿造台。
+
+上锁的容器不会被爆炸破坏，不能被活塞推动，漏斗也不能从里面抽走物品。
 
 要让管理员打开其他玩家锁定的容器，请将 `features.chestlock.admin-bypass` 设为 `true`，并授予该管理员 `ultiessentials.lock.admin` 权限。
 
@@ -496,13 +582,13 @@ features:
 | `ultiessentials.delhome` | 删除家 | OP（需显式授权普通玩家） |
 | `ultiessentials.homes` | 列出所有家 | OP（需显式授权普通玩家） |
 | `ultiessentials.home.max.<number>` | 将家的数量上限设为 1 到 100 之间的数值。多个数值匹配时，取最大值。 | OP |
-| `ultiessentials.home.unlimited` | 没有匹配的数字上限时，允许设置不限数量的家。 | OP |
+| `ultiessentials.home.unlimited` | 没有匹配的数字上限时，允许设置不限数量的家。OP 会匹配到全部数字上限，因此实际上限是 100。 | OP |
 | `ultiessentials.home.nowarmup` | 跳过传送到家时的预热。 | OP |
 | `ultiessentials.tpa` | 发送 TPA 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpahere` | 发送 TPA-here 请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpaccept` | 接受传送请求 | OP（需显式授权普通玩家） |
 | `ultiessentials.tpdeny` | 拒绝传送请求 | OP（需显式授权普通玩家） |
-| `ultiessentials.recall.other` | 使用 `/recall` 将另一名在线玩家传送到你的位置（3.0.0）。 | OP |
+| `ultiessentials.recall.other` | 使用 `/recall` 将另一名在线玩家传送到你的位置（自 3.0.0 起）。 | OP |
 | `ultiessentials.warp.use` | 使用地标传送 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.list` | 查看地标列表 | OP（需显式授权普通玩家） |
 | `ultiessentials.warp.set` | 创建地标 | OP |
@@ -520,11 +606,11 @@ features:
 | `ultiessentials.ban` | 永久封禁玩家 | OP |
 | `ultiessentials.ban.temp` | 临时封禁玩家 | OP |
 | `ultiessentials.unban` | 解除封禁 | OP |
-| `ultiessentials.banip` | 使用 `/banip` 在 UltiEssentials 中永久封禁 IP 地址（3.0.0）。 | OP |
-| `ultiessentials.unbanip` | 使用 `/unbanip` 解除 UltiEssentials 中的 IP 封禁（3.0.0）。 | OP |
+| `ultiessentials.banip` | 使用 `/banip` 在 UltiEssentials 中永久封禁 IP 地址（自 3.0.0 起）。 | OP |
+| `ultiessentials.unbanip` | 使用 `/unbanip` 解除 UltiEssentials 中的 IP 封禁（自 3.0.0 起）。 | OP |
 | `ultiessentials.banlist` | 查看封禁列表 | OP |
-| `ultiessentials.invsee` | 查看玩家背包 | OP |
-| `ultiessentials.endersee` | 查看玩家末影箱 | OP |
+| `ultiessentials.invsee` | 查看并修改玩家背包 | OP |
+| `ultiessentials.endersee` | 查看并修改玩家末影箱 | OP |
 | `ultiessentials.armorsee` | 查看玩家装备 | OP |
 | `ultiessentials.lock` | 使用箱子锁 | OP（需显式授权普通玩家） |
 | `ultiessentials.lock.admin` | 启用 `features.chestlock.admin-bypass` 时，可打开或破坏其他玩家锁定的容器。无论是否启用此设置，只要同时拥有 `ultiessentials.lock` 权限，就可以用 `/unlock` 解除这些锁。 | OP |
@@ -536,11 +622,11 @@ features:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools-API 版本为 6.3.0 或更高；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有 "UltiEssentials enabled" 字样。
+A: 请确认以下几点：(1) UltiTools 为 7.8.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
 
 **Q: 改了配置文件没效果？**
 
-A: 修改 `config/essentials.yml` 等配置文件后，执行 `/ul reload` 即可热加载。部分功能（如定时命令）重载后自动重新注册。如果仍然不生效，请完整重启服务器。
+A: 修改 `config/essentials.yml` 等配置文件后，执行 `/ul reload` 即可热加载。部分功能（如定时命令）重载后自动重新注册。Tab 栏的修改只对之后进服的玩家生效。如果仍然不生效，请完整重启服务器。
 
 **Q: 权限怎么设置？**
 
@@ -560,11 +646,47 @@ A: `%online_players%` 等内置变量无需 PlaceholderAPI；其他扩展变量�
 
 **Q: 定时命令不执行？**
 
-A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 `间隔秒数:命令`，冒号前是数字，冒号后是控制台命令（不需要加 `/`）。查看控制台日志是否有 "Scheduled command" 字样。
+A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 `间隔秒数:命令`，冒号前是数字，冒号后是控制台命令（不需要加 `/`）。查看控制台日志是否有“已安排定时命令”，控制台语言为英文时是 `Scheduled command`。
 
 ## 更新日志
 
-### v2.0.0
+完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v4.0.0 (2026-12-23)
+
+- 需要 UltiTools 7.8.0 或更高版本。请先升级 UltiTools，再更换模块 JAR。
+- 使用 JSON 存储时，数据目录中文件名与记录不符的文件会让模块无法加载，处理办法见[从旧版本升级](#从旧版本升级)。
+- `/fly`、`/heal`、`/feed`、`/gm`、`/invsee`、`/endersee`、`/armorsee`、`/tpa`、`/tpahere` 需要在线玩家的完整名字。
+- `/ban` 和 `/tempban` 拒绝从未进过本服的玩家。
+- `/tempban` 拒绝缺少单位（如 `1h30`）或过大的时长。
+- 封禁原因可以写多个词，不用加引号。
+- `/unban` 不再区分名字大小写。
+- 新安装默认不指定出生点世界，床和重生锚可以正常使用。已有的 `config/spawn.yml` 不变。
+- `/wild` 不再把玩家送到世界边界外或下界顶层上方。
+- 被其他插件取消的传送提示失败，不再提示成功；传送请求会保留，过期前可以再次接受。
+- `/tpaccept` 会再次检查是否允许跨世界传送。
+- 在 `/home` 或 `/warp` 倒计时中死亡会结束倒计时。
+- Tab 补全会给出可见的玩家、游戏模式和自己的家，含空格的地标点名会加上引号。
+- 头顶称号：两名玩家不会再共用同一个称号，重载或队伍被重建后称号保持正确。
+- 缺少某项操作的权限时（例如 `/fly <玩家>`），回复会指出缺少哪个权限。
+
+### v3.0.0 (2026-12-06)
+
+- 需要 Paper 26.3、Java 25 和 UltiTools 7.1.0 或更高版本。如果使用 PlaceholderAPI，需要 2.12.3 或更高版本。
+- 新增 `/recall <玩家>`，把在线玩家召到自己身边，由 `features.recall.enabled` 控制，默认开启。
+- 新增 `/banip <IP> [原因]` 和 `/unbanip <IP>`。
+- 不再读取 `lang/`。改过的文字需要手工搬到 `messages/<语言>.yml`。
+- 内置文字在显示时翻译，不再改写配置文件。
+- `/upm uninstall UltiEssentials` 改为下次重启时生效，重启前模块照常运行。
+- `/armorsee` 的装备窗口改为只读，`/invsee` 和 `/endersee` 仍可修改物品。
+- 死亡惩罚的 `keep-other: true` 生效时，没有掉落的物品和白名单物品会随玩家重生。
+- 其他插件取消破坏时，箱子锁保留；只破坏大箱子的一半时，只移除那一半的锁。
+- 在 `/home` 或 `/warp` 倒计时中下线会取消传送，重新进服后可以立即再次传送。
+- `/unban` 只补全当前被封禁的玩家。
+
+### v2.0.0 (2026-10-21)
+
+以下内容描述 2.0.0 发布时的行为，其中涉及 `lang/`、内置文字改写和立即卸载的部分只适用于 UltiTools 6.x。
 
 #### 变更
 
@@ -588,8 +710,8 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 - 本模块五个配置文件（`config/essentials.yml`、`config/lobby.yml`、`config/motd.yml`、`config/spawn.yml`、`config/tabbar.yml`）
   中 78 个配置项上方的注释现在取自模块的语言文件：`language: en` 的服务器全新安装时写入英文注释（此前所有语言下都是中文）。
   已有文件中这些配置项的注释会在下次启动时切换为服务器语言；配置值不变。只有本模块写入的注释会被切换——任一语言的语言文件文本，或 v1.0.0 在
-  `features.wild.cooldown` 上方写入的较短注释（UltiKits/UltiEssentials#73）；你手写的注释逐字节保留（UltiTools-API 6.3.0，
-  维护者 2026-10-04 决定）（UltiKits/UltiEssentials#67）。
+  `features.wild.cooldown` 上方写入的较短注释（UltiKits/UltiEssentials#73）；你手写的注释逐字节保留
+  （UltiKits/UltiEssentials#67）。
 
 - 在 UltiTools-API 6.3.0 上使用 JSON 存储（`datasource.type: json`）时，启动修复重新能为 #34 修复之前写入的记录补上主键。
   6.3.0 读取记录时返回副本，修复因此什么都没写入、每次启动都记录一条错误，`/delhome`、`/delwarp`、`/unban` 以及主人拆除上锁
@@ -684,14 +806,13 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
   （UltiKits/UltiEssentials#43）。
 
 - `/ul reload UltiEssentials` 现在会在控制台以警告形式指出重载时找不到的服务——此前它只重载能找到的服务
-  并一律报告成功，因此仍按旧配置运行的功能与已重载的功能在日志上无法区分。其余服务仍会正常重载。在未修改
-  源码的正式版本上，这条警告不可能出现，上面卸载时“找不到某个服务”的报错同样不可能出现：两者都是针对本模块
-  源码未来改动的防护，而不是可以通过配置文件进入的状态（UltiKits/UltiEssentials#43）。
+  并一律报告成功，因此仍按旧配置运行的功能与已重载的功能在日志上无法区分。其余服务仍会正常重载
+  （UltiKits/UltiEssentials#43）。
 
 - `/delhome <名称>`、`/delwarp <名称>`、`/unban <玩家>`、`/unlock`、对已存在的家再次执行
   `/sethome <名称>`，以及破坏自己上锁的容器，现在都会真正改变已保存的数据。本模块写入的每条记录——家、地标点、
   封禁和容器锁——此前保存时主键为空，之后的删除或更新语句匹配不到任何行，已保存的记录原样保留：被删除的家仍会
-  出现在 `/homes` 中，被解禁的玩家登录时仍会被本模块自己的封禁提示拒绝，被破坏容器的锁会在重启后回来，移动已存在
+  出现在 `/homes` 中，被解封的玩家登录时仍会被本模块自己的封禁提示拒绝，被破坏容器的锁会在重启后回来，移动已存在
   的家仍保留旧坐标。从本版本起写入的记录都带有该主键，更早版本写入的记录会在启动时修复一次
   （UltiKits/UltiEssentials#34、UltiKits/UltiEssentials#35、UltiKits/UltiEssentials#37）。
 
@@ -711,7 +832,7 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
   这些未修复 JSON 记录的删除与更新在重新开启前仍会失败。使用 SQLite 时，UltiTools-API 6.3.0 会在打开数据表时
   修复缺失的主键，与此设置无关；MySQL 不会存在这类记录。本项没有“试运行”模式（UltiKits/UltiEssentials#34）。
 
-- 删除、解禁或解锁未能改变已保存的数据时，现在会明确说明，而不再报告该记录不存在。`/delhome`、`/delwarp`、
+- 删除、解封或解锁未能改变已保存的数据时，现在会明确说明，而不再报告该记录不存在。`/delhome`、`/delwarp`、
   `/unban` 此前会把"记录仍然存在"与"记录从未存在"报告为同一种结果，导致管理员在 `/homes` 或 `/banlist`
   仍列出该记录时就不再排查。现在三者各有专门的提示，与 `/unlock` 原有的做法一致。对已存在的家再次执行
   `/sethome <名称>` 会在之后核对已保存的坐标，若新位置未写入存储则报告失败，而不再确认一次仍会把玩家传送到
@@ -724,12 +845,12 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
   继续显示为已锁定，并报告失败，而不会留下解锁了一半的容器（UltiKits/UltiEssentials#37）。
 
 - `config/essentials.yml` 中的 `features.ban.broadcast-ban` 与 `features.ban.broadcast-unban` 现在会生效。此前
-  `/ban`、`/tempban` 与 `/unban` 无论这两项如何设置，都会把每次成功的封禁或解禁广播给全服。两项默认均为 `true`，
+  `/ban`、`/tempban` 与 `/unban` 无论这两项如何设置，都会把每次成功的封禁或解封广播给全服。两项默认均为 `true`，
   与这些命令一直以来的行为相同，因此除非其中一项为 `false`，否则没有任何变化——若你的文件中已将其中一项设为
   `false`，从本版本起即会生效。设置
   `features.ban.broadcast-ban: false` 后，封禁通知及原因改为只发送给执行者，而不再发给所有人——该通知是执行者
   唯一的确认信息，因此是改发而不是丢弃——服务器其他人不再看到它。无论如何设置，
-  `/banlist` 都会列出该封禁。设置 `features.ban.broadcast-unban: false` 后，执行者仍会收到一直以来的解禁确认，
+  `/banlist` 都会列出该封禁。设置 `features.ban.broadcast-unban: false` 后，执行者仍会收到一直以来的解封确认，
   且不再进行任何广播（UltiKits/UltiEssentials#27）。
 
 - 待处理的 `/tpa` 或 `/tpahere` 请求现在会在其发送者或目标离开服务器时立即清除。此前该请求会一直保留到
@@ -745,7 +866,7 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 - `/upm uninstall UltiEssentials` 现在会让所有使用 `/hide` 隐身的玩家对所有人重新可见，并清空隐身状态。此前隐身
   效果会在模块卸载后继续存在——这些隐藏记录属于仍处于启用状态的 UltiTools 本身——因此隐身玩家仍对其隐身时在线的
   玩家不可见，却对之后加入的玩家可见，并且由于 `/hide` 已随模块一起卸载，只能重新登录才能解除隐身。隐身玩家不会
-  收到提示（在审查 UltiKits/UltiEssentials#32 时发现）。
+  收到提示（UltiKits/UltiEssentials#32）。
 
 - `config/essentials.yml` 中的 `features.wild.cooldown` 现在决定 `/wild` 的冷却时间（秒）。此前冷却时间固定为
   60 秒，该配置项从未被读取。默认值仍为 `60`，现有配置文件中除非你改过，本来就是这个值——改过的值从本版本起生效。
@@ -757,14 +878,14 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 
 #### 变更
 
-- `/ban`、`/banlist`、`/scoreboard` 按维护者决定有意接管同名原版命令，现已写入文档；原版命令仍可用 `minecraft:ban`、
+- `/ban`、`/banlist`、`/scoreboard` 有意接管同名原版命令，现已写入文档；原版命令仍可用 `minecraft:ban`、
   `minecraft:banlist`、`minecraft:scoreboard` 调用（UltiKits/UltiEssentials#61）。
 
 - 变更：`config/essentials.yml`（计分板标题与内容、定时命令文字、死亡惩罚命令文字）、`config/tabbar.yml`
   （Tab 栏头尾）与 `config/motd.yml`（两行 MOTD）中的消息与标题设置在模块启动时按服务器语言写入，文件内容即模块显示的内容。
   仍为内置文本（任一语言的内置文本，或旧版本的出厂默认值）的设置会跟随 `language`：模块启动或执行 `/ul reload` 后改写为
-  当前语言的文本。你改过的设置保持不变。若想保留内置文本又不让它跟随语言，请至少改动一个字符。改动运维已解压的语言文件
-  不再影响这些设置——请直接在配置文件中修改；已发布版本从未从语言文件读取过这些键，因此这不是回归。空的计分板标题会在
+  当前语言的文本。你改过的设置保持不变。若想保留内置文本又不让它跟随语言，请至少改动一个字符。改动已解压的语言文件
+  不影响这些设置，请直接在配置文件中修改。空的计分板标题会在
   启动时被拒绝，与历来发布的每个版本一致（`@NotEmpty`）；空的 `features.scoreboard.lines`、`tabbar.header` 或
   `tabbar.footer` 保持为空且不显示任何内容，与历来发布的每个版本一致。
 
@@ -791,43 +912,42 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
   本模块的封禁请用 `/unban` 解除（UltiKits/UltiEssentials#48）。
 
 - 删除两个没有任何命令调用的解封方法（按玩家 UUID 解封、按 IP 解封），以及 `/unban` 说明中指向不存在命令的
-  `/unbanip` 一行。`/unban <玩家>` 不变；IP 解封命令作为功能需求在 UltiKits/UltiEssentials#63 跟踪（UltiKits/UltiEssentials#47）。
+  `/unbanip` 一行。`/unban <玩家>` 不变（UltiKits/UltiEssentials#47）。IP 封禁和解封命令在 3.0.0 加入。
 
 - 移除本模块卸载时输出的"UltiEssentials 已禁用！"控制台行、`/ul reload UltiEssentials` 时输出的
   "UltiEssentials 配置已重载！"控制台行，以及 `lang/en.json` 与 `lang/zh.json` 中对应的
   `UltiEssentials 已禁用！`、`UltiEssentials 配置已重载！` 两个语言键。UltiTools 6.3.0 会为每个模块输出
   一行重载日志（UltiKits/UltiEssentials#23）。
 
-- 移除 `config/essentials.yml` 中的 `features.recall.enabled`。该设置从未生效：本模块没有 `/recall` 命令。
-  该命令已作为功能请求记录在 UltiKits/UltiEssentials#53——删除设置并不代表否决该功能（UltiKits/UltiEssentials#27）。
+- 移除 `config/essentials.yml` 中的 `features.recall.enabled`。该设置从未生效：本模块没有 `/recall` 命令
+  （UltiKits/UltiEssentials#27）。这一条只对 2.0.0 成立：3.0.0 起重新提供 `/recall` 和这项设置，请不要再删除它。
 
 - 若上述已删除的设置仍保留在你的 `config/essentials.yml` 中（运行过旧版本的服务器都会如此），启动时以及每次
   `/ul reload UltiEssentials` 都会输出一条警告，指明模块、文件和键，并说明该设置的去向。从文件中删除该键
   即可消除警告；保留它不会产生其他任何影响（UltiKits/UltiEssentials#27）。
 
+### v1.0.0 (2026-02-15)
 
-### v1.0.0 (2026-02-13)
-
-新增：/back 返回上一次传送位置命令
-新增：/spawn 和 /setspawn 出生点系统，支持首次加入传送和重生传送
-新增：/lobby 和 /setlobby 主城系统
-新增：/wild 随机传送，可配置范围、冷却时间，自动寻找安全位置
-新增：/home 家系统，支持多个家、传送预热、移动取消
-新增：/tpa、/tpahere、/tpaccept、/tpdeny TPA 传送请求系统，支持超时、冷却、跨世界控制
-新增：/warp 地标系统，支持带权限的地标、地标列表
-新增：/fly 飞行模式切换（支持为其他玩家切换）
-新增：/heal、/feed 生命值和饱食度恢复
-新增：/speed 移动速度调整（0-10 倍速）
-新增：/gm 游戏模式切换及 /gms /gmc /gmsp 快捷命令
-新增：/hide 隐身模式，支持 ultiessentials.hide.see 看穿权限
-新增：/ban /tempban /unban /banlist 完整封禁系统
-新增：/invsee /endersee /armorsee 远程查看玩家物品
-新增：/wl 白名单管理（添加/移除/列表/启用/禁用/状态）
-新增：/lock /unlock 箱子锁功能，管理员可配置绕过
-新增：/scoreboard 计分板显示，支持 PlaceholderAPI
-新增：MOTD 和 Tab 栏自定义
-新增：头顶称号显示（NamePrefix），支持 PlaceholderAPI 和 Vault
-新增：命令别名系统，可在配置中自定义
-新增：定时命令执行服务
-新增：死亡惩罚系统（金币/物品/经验/命令四种惩罚，世界白名单，绕过权限）
-新增：中文和英文语言支持
+- 新增：/back 返回上一次传送位置命令
+- 新增：/spawn 和 /setspawn 出生点系统，支持首次加入传送和重生传送
+- 新增：/lobby 和 /setlobby 主城系统
+- 新增：/wild 随机传送，可配置范围、冷却时间，自动寻找安全位置
+- 新增：/home 家系统，支持多个家、传送预热、移动取消
+- 新增：/tpa、/tpahere、/tpaccept、/tpdeny TPA 传送请求系统，支持超时、冷却、跨世界控制
+- 新增：/warp 地标系统，支持带权限的地标、地标列表
+- 新增：/fly 飞行模式切换（支持为其他玩家切换）
+- 新增：/heal、/feed 生命值和饱食度恢复
+- 新增：/speed 移动速度调整（0-10 倍速）
+- 新增：/gm 游戏模式切换及 /gms /gmc /gmsp 快捷命令
+- 新增：/hide 隐身模式，支持 ultiessentials.hide.see 看穿权限
+- 新增：/ban /tempban /unban /banlist 完整封禁系统
+- 新增：/invsee /endersee /armorsee 远程查看玩家物品
+- 新增：/wl 白名单管理（添加/移除/列表/启用/禁用/状态）
+- 新增：/lock /unlock 箱子锁功能，管理员可配置绕过
+- 新增：/scoreboard 计分板显示，支持 PlaceholderAPI
+- 新增：MOTD 和 Tab 栏自定义
+- 新增：头顶称号显示（NamePrefix），支持 PlaceholderAPI 和 Vault
+- 新增：命令别名系统，可在配置中自定义
+- 新增：定时命令执行服务
+- 新增：死亡惩罚系统（金币/物品/经验/命令四种惩罚，世界白名单，绕过权限）
+- 新增：中文和英文语言支持
