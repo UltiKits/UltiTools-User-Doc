@@ -8,14 +8,15 @@ This guide will help you install and configure UltiTools in 5 minutes.
 
 ## Prerequisites
 
-- [Paper 26.3 build 258](https://papermc.io/downloads/paper) and Java 25. UltiTools 7.7.1 targets this exact combination.
+- [Paper 26.3 build 258](https://fill-data.papermc.io/v1/objects/c5df5fb9f6155e48380c67c6e2b2dc2581b7db1a4b665d2c3818057b7efb6692/paper-26.3-258.jar) and Java 25. The latest UltiTools release targets this exact combination; check it against the release notes when you download. The main Paper download page offers newer builds; do not use those instead.
+- Internet access for the first start: Paper downloads five libraries that UltiTools uses.
 - Plain Spigot is unsupported. For older Paper and Java versions, see [Compatibility](/en/guide/compatibility).
 
 Need a server? Follow the [Paper setup guide](/en/guide/paper-server).
 
 ::: tip Optional Dependencies
-- [Vault](https://www.spigotmc.org/resources/vault.34315/) — Economy and permissions API (required by UltiEconomy, UltiKits, etc.)
-- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — Placeholder variables (required by UltiSideBar, etc.)
+- [Vault](https://www.spigotmc.org/resources/vault.34315/) — Economy API. UltiEconomy does not load without it; UltiKits needs it only for paid kits
+- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — Placeholder variables. Use 2.12.3 or later; older versions do not load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders
 - [LuckPerms](https://luckperms.net/) — Permission management (recommended)
 :::
 
@@ -23,15 +24,21 @@ Need a server? Follow the [Paper setup guide](/en/guide/paper-server).
 
 ### 1. Download UltiTools
 
-Download the UltiTools JAR from the [7.7.1 release](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1).
+Open the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) and download `UltiTools-API-<version>.jar` from its Assets.
+
+The same page has JARs with `-sources` or `-javadoc` in the name, or a name that starts with `ultitools-testkit-`. Those are for developers and are not plugins. Do not download them.
+
+If you already have an older version installed, follow the [upgrade guide](/en/guide/upgrade) instead.
 
 ### 2. Install the Plugin
 
 1. Stop your server
-2. Place `UltiTools-x.x.x.jar` in the server's `plugins/` folder
+2. Place `UltiTools-API-<version>.jar` in the server's `plugins/` folder
 3. Start the server
 
-On a clean first start with UltiTools 7.7.1 and no modules, look for `plugins/UltiTools/config.yml` and the empty `plugins/UltiTools/plugins/` directory. With SQLite selected, a module that uses SQLite stores its data in `plugins/UltiTools/sqliteDB/<module-name>.db` once it opens the database. See [Directory Structure](/en/guide/essentials/directory-structure) for when other paths appear.
+If the console only shows `Error resolving libraries`, the libraries were not downloaded. Check your network and start the server again.
+
+On a clean first start with no modules, look for `plugins/UltiTools/config.yml` and the empty `plugins/UltiTools/plugins/` directory. With SQLite selected, a module that uses SQLite stores its data in `plugins/UltiTools/sqliteDB/<module-name>.db` once it opens the database. The module name here is the one shown by `/ul list`, for example `UltiTools-Chat` for UltiChat. See [Directory Structure](/en/guide/essentials/directory-structure) for when other paths appear.
 
 ### 3. Install Modules
 
@@ -45,11 +52,15 @@ Run in the server console or in-game (requires OP):
 /upm install UltiEssentials
 ```
 
-Restart the server after installation.
+The module is only installed at the next server restart. Until then, `/upm pending` shows the waiting changes. UPM picks the newest version that your UltiTools can run.
+
+The install name of UltiKits is `ultikits.kits`. For every other module it is the module name; see the [module overview](/en/module/).
 
 **Method 2: Manual Installation**
 
-Download module JAR files from [UltiCloud](https://panel.ultikits.com), place them in `plugins/UltiTools/plugins/`, and restart the server.
+Download the latest JAR from the module's releases page, linked in the [module overview](/en/module/), place it in `plugins/UltiTools/plugins/`, and restart the server. Current modules need UltiTools 7.8.0 or later. A module that needs a newer UltiTools than the one you installed is refused.
+
+After the restart, run `/ul list` to check that the module loaded.
 
 ### 4. Basic Configuration
 
@@ -60,13 +71,22 @@ Edit `plugins/UltiTools/config.yml`:
 datasource:
   type: "sqlite"
 
-# Language: zh for Chinese, en for English
-language: "en"
+# Language: auto follows each player's client; zh or en sets one language for everyone
+language: "auto"
+
+# Language of the console, and of players whose language has no translation
+fallback-language: "en"
 ```
 
 Run `/ul reload` to apply a language change. After changing `datasource.type`, restart the server to apply the storage change. Switching storage backends does not automatically migrate existing data.
 
 If you choose MySQL, also set `mysql.enable: true` and follow the [database guide](/en/guide/essentials/database) to configure a working connection.
+
+::: warning After switching to MySQL, check before you open the server
+After the restart, find the “Data Storage Method” line in the console and make sure that it says `mysql`.
+
+If UltiTools cannot reach MySQL, or `mysql.enable: true` is missing, it uses local JSON storage instead and keeps running. The console then shows a “Data store downgraded” error. Data from that time is stored locally and is **not merged back** when MySQL works again. If the line does not say `mysql`, stop the server before you repair the connection.
+:::
 
 ## Common Commands
 
@@ -74,12 +94,15 @@ If you choose MySQL, also set `mysql.enable: true` and follow the [database guid
 |---------|-------------|
 | `/ul list` | List installed modules |
 | `/ul reload` | Reload all configuration files |
-| `/ul reload <module>` | Reload a specific module's config |
-| `/upm list` | List available modules |
-| `/upm install <module>` | Install a module |
-| `/upm update all` | Update all modules |
+| `/ul reload <name>` | Reload one module's config; use the name shown by `/ul list` |
+| `/upm list` | List available modules, 10 per page; `/upm list 2` shows the second page |
+| `/upm install <install name>` | Install a module at the next restart |
+| `/upm pending` | Show changes waiting for a restart and the result of the last start |
+| `/upm update all` | Update all modules at the next restart. Read the [upgrade guide](/en/guide/upgrade) first |
 
 ::: warning Note
+`/ul list` shows UltiChat, UltiEconomy, UltiKits and UltiMenu as `UltiTools-Chat`, `UltiTools-Economy`, `UltiTools-Kits` and `UltiTools-Menu`. Use `/ul reload UltiTools-Chat`; `/ul reload UltiChat` finds no module.
+
 All commands above require OP permission. `/ul reload` only reloads configuration files — installing new modules or updating JARs requires a server restart.
 :::
 

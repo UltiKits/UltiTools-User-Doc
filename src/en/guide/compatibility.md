@@ -4,10 +4,12 @@
 
 | UltiTools | Paper | Java |
 |---|---|---|
-| [7.7.1](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.7.1) | 26.3 build 258 (exact target) | 25 |
-| [6.3.0 (historical)](https://github.com/UltiKits/UltiTools-Reborn/blob/v6.3.0/README.md#requirements) | 1.19.2 build 163 or later per the 6.3.0 requirements | 17 for Paper 1.19.2–1.20.4, 21 from Paper 1.20.5 in the 6.3.0 release requirements |
+| [Latest release (7.x)](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) | 26.3 build 258 (exact target) | 25 |
+| [6.5.0 (last 6.x release)](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v6.5.0) | 1.19.2 build 163 or later | 17 for Paper 1.19.2–1.20.4, 21 from Paper 1.20.5 |
 
-If you run Paper 1.21 with Java 21, consult the 6.3.0 requirements and check your modules' own requirements. See [Upgrading to 7.x](/en/guide/upgrade) before switching release lines.
+When you download a release, check the Paper build and Java version in its release notes. The release notes take precedence.
+
+If you run Paper 1.21 with Java 21, use 6.5.0 and check your modules' own requirements: current modules all need UltiTools 7.8.0 or later, and 6.x can only run the older module releases made for it (mostly 2.x; 3.x for UltiEconomy). 6.x gets no more updates. Do not stay on 6.3.0: the download addresses its `/upm` commands use are gone, and only 6.3.1 and later still work. Read the [upgrade guide](/en/guide/upgrade) before moving to 7.x.
 
 ## Server Software
 
@@ -17,7 +19,10 @@ Use the Paper build listed for your UltiTools release.
 
 ### Paper Forks (Purpur, Folia, etc.)
 
-Only the listed Paper build is the target for 7.7.1.
+UltiTools targets only the Paper build listed in the table.
+
+- **Folia**: unsupported.
+- **Purpur**: untested, with no guarantee that it works.
 
 ### Spigot
 
@@ -37,8 +42,8 @@ Not officially supported. May work, but issues won't be investigated.
 
 | Plugin | Required? | Purpose |
 |--------|-----------|---------|
-| Vault | Optional | Economy API, required by UltiEconomy, UltiKits, etc. |
-| PlaceholderAPI | Optional | Placeholder variables, required by UltiSideBar, etc. |
+| Vault | Required for UltiEconomy, otherwise optional | Economy API. UltiEconomy does not load without Vault; UltiKits needs it only for paid kits |
+| PlaceholderAPI | Optional | Placeholder variables. If you install it, use 2.12.3 or later; older versions do not load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders |
 | LuckPerms | Optional | Permission management, recommended |
 
 ## Compatibility with Other Plugins
@@ -53,11 +58,18 @@ If you use another login plugin, do not enable the UltiLogin module to avoid com
 
 ### LuckPerms
 
-UltiTools has official LuckPerms support. See [Permissions](/en/guide/essentials/permission).
+Modules use standard Bukkit permissions, so LuckPerms and any other permission plugin can manage them. See [Permissions](/en/guide/essentials/permission).
 
 ### BungeeCord/Velocity Proxy Networks
 
-UltiTools does not have a BungeeCord/Velocity plugin. Install UltiTools on each sub-server and configure a shared MySQL database for data synchronization.
+UltiTools does not have a BungeeCord/Velocity plugin. Install UltiTools on each sub-server and connect them all to the same MySQL database. Modules that support it, such as [UltiEconomy](/en/module/ultieconomy), [UltiMail](/en/module/ultimail) and [UltiRemoteBag](/en/module/ultiremotebag), then share their data. Each module page says what is shared.
+
+The following is not shared:
+
+- Configuration, menu and kit files, which stay on each server.
+- [UltiBackup](/en/module/ultibackup) backups. Each server lists and restores only its own.
+
+Servers that share a database must be upgraded in a certain order. See the [upgrade guide](/en/guide/upgrade#shared-database).
 
 See [Database & Sync](/en/guide/essentials/database).
 
