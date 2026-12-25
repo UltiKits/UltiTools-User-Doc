@@ -31,7 +31,7 @@ After installation, the configuration files `config.yml` and `currencies.yml` ar
 :::
 
 :::warning Choose the primary currency before you open the server
-The primary currency is the one marked `primary: true` in `currencies.yml`, `coins` by default. It cannot be changed after the first start, even if no player has joined yet. If you want a different one, put your own `currencies.yml` in place before the first start. See [Currency file and commands](#currency-file-and-commands).
+The primary currency is the one marked `primary: true` in `currencies.yml`, `coins` by default. It cannot be changed once there is a player account, and every player gets one on the first join. If you want a different one, edit `currencies.yml` before you open the server. See [Currency file and commands](#currency-file-and-commands).
 :::
 
 ## Upgrading to the latest version
@@ -48,6 +48,12 @@ Whatever version you run now, go straight to the latest one; you do not need to 
 **Do not change the primary currency or add a currency in this same restart.** Add new currencies after the new version has started normally once.
 
 To go back to the old version, restore the whole backup, not only the database.
+
+:::warning Coming from 5.0.2 or earlier with the bank off and interest on?
+If `config.yml` has `bank.enabled: false` together with `interest.enabled: true`, the primary currency stops earning interest after the update. Money already in the bank is kept.
+
+To keep paying interest on the primary currency, set `bank.enabled` back to `true` and run `/ul reload UltiTools-Economy`. Players can then also deposit and withdraw.
+:::
 
 ### Servers that once ran 2.0.0
 
@@ -116,7 +122,7 @@ All commands are player-only unless noted as "console-compatible".
 Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (same as `/withdraw`)
 
 :::tip
-Type the full player name in `/pay`. The start of a name is currently accepted too, so the money may go to another online player with a similar name.
+`/pay` needs the full name of an online player; upper and lower case do not matter. Part of a name is answered with `Player not found`.
 :::
 
 ### Admin Commands
@@ -129,6 +135,10 @@ These commands work from both in-game and the console, and support offline playe
 | `/eco take <player> <amount>` | Take cash from a player | `/eco take Steve 500` | `ultieconomy.admin` |
 | `/eco set <player> <amount>` | Set a player's cash balance | `/eco set Steve 5000` | `ultieconomy.admin` |
 | `/eco check <player>` | View a player's cash, bank, and total wealth | `/eco check Steve` | `ultieconomy.admin` |
+
+If the player is offline and the server has not cached the name, these four commands look it up in the background and reply a moment later. A panel or RCON client that only shows immediate output may not show that reply. Check with `/eco check` or the console log instead of simply repeating the command.
+
+If Mojang cannot be reached, the server treats the name as unknown: the reply is only `Player not found`, the balance stays the same, and the console records nothing. If the lookup ends in an error, or the player who ran the command leaves or the server stops before it ends, the command is not carried out either, the balance stays the same, and the console records the whole command.
 
 ## Permissions
 
@@ -173,13 +183,13 @@ currency-symbol: "$"
 
 # Bank feature settings
 bank:
-  enabled: true          # Enable bank feature (when false, /bank, /deposit and /withdraw are refused; interest is not stopped)
+  enabled: true          # Enable the primary currency's bank (when false, /bank, /deposit and /withdraw are refused; balances are kept but earn no interest)
   min-deposit: 100.0     # Minimum deposit amount
   max-balance: -1        # Maximum bank balance (-1 = unlimited)
 
 # Interest settings
 interest:
-  enabled: false         # Pay interest; an existing true is not automatically changed to false
+  enabled: false         # Pay interest; the primary currency also needs bank.enabled: true. An existing true is not automatically changed to false
   rate: 0.03             # Interest rate per distribution (0.03 = 3%)
   interval: 1800         # Distribution interval in seconds (1800 = 30 minutes)
   max-interest: 10000.0  # Maximum interest per distribution (prevents excessive payouts)
@@ -216,10 +226,10 @@ wealth-tax:
 | `initial-cash` | decimal | 1000.0 | Starting cash given to new players on first join |
 | `currency-name` | string | "Coins" | Currency name displayed in messages and Vault queries; while it is the default, players see `Coins` or `金币` depending on their language, and a changed name is the same for everyone |
 | `currency-symbol` | string | "$" | Symbol shown before formatted amounts |
-| `bank.enabled` | boolean | true | Whether the bank commands (view, deposit, withdraw) work; does not affect interest |
+| `bank.enabled` | boolean | true | Whether the primary currency's bank (view, deposit, withdraw) works; when it is off, balances are kept but the primary currency earns no interest |
 | `bank.min-deposit` | decimal | 100.0 | Minimum amount for a single deposit; smaller amounts are rejected |
 | `bank.max-balance` | decimal | -1 | Maximum bank balance; -1 means unlimited |
-| `interest.enabled` | boolean | false | Pay interest; an existing file keeps its own value |
+| `interest.enabled` | boolean | false | Pay interest; the primary currency also needs `bank.enabled: true`; an existing file keeps its own value |
 | `interest.rate` | decimal | 0.03 | Interest rate (interest = bank balance x rate) |
 | `interest.interval` | integer | 1800 | Seconds between each interest distribution |
 | `interest.max-interest` | decimal | 10000.0 | Only positive values cap each payment; 0 and -1 mean no per-payment cap |
@@ -236,7 +246,7 @@ wealth-tax:
 
 `interest.rate` and the transfer tax rate must be 0-1; invalid values warn and fall back to 0.03 / 0.05. `interest.max-interest` defaults to 10000; -1 or 0 both mean no per-payment cap. Other negatives and infinity fall back to the default. Disable interest with its switch, not a zero cap. Bank caps accept only -1 or a positive number: 0 does not disable banking and instead warns and falls back to unlimited. Old `leaderboard.display-count` and the three `tax.wealth-tax.*` keys are unused and may be deleted individually; the current wealth tax uses the top-level `wealth-tax` section, not those old keys. Each top-N placeholder specifies its own N.
 
-**When you turn the bank off, turn interest off too.** `bank.enabled: false` does not stop interest on the primary currency. To stop it, also set `interest.enabled: false` and run `/ul reload UltiTools-Economy`.
+**With the bank off, the primary currency earns no interest.** With `bank.enabled: false`, money already deposited is kept. After you set it back to `true` and run `/ul reload UltiTools-Economy`, interest resumes with the next payment; the time the bank was off is not paid. Interest on other currencies depends only on their own `bank-enabled` in `currencies.yml`.
 
 ### Currency file and commands
 
@@ -256,8 +266,9 @@ currencies:
 
 When you write this file:
 
-- Exactly one currency must have `primary: true`, otherwise the module does not start. The primary currency cannot be changed after the first start; if you change it, UltiEconomy refuses to start and the console says which one to set back.
-- The currency id is the key under `currencies:`, for example `coins`. Use only lowercase letters and digits, and no underscore, or the placeholders for that currency do not work.
+- Exactly one currency must have `primary: true`, otherwise the module does not start.
+- While there is no player account yet, you can change the primary currency: stop the server, move `primary: true` to the new currency, and start again. If several servers share the database, stop all of them and make the same change on each. Once there are player accounts it cannot be changed; if you do, UltiEconomy refuses to start and the console says which one to set back.
+- The currency id is the key under `currencies:`, for example `coins`. It may contain underscores and capital letters, for example `vip_points`. Write it exactly like that in commands.
 - Write amounts as plain numbers, without quotes. `initial-cash: 25` works; `initial-cash: '25'` is not used, the default applies instead and the console warns.
 
 For example, to add a second currency `gems` below `coins`:
@@ -281,7 +292,7 @@ For example, to add a second currency `gems` below `coins`:
 | `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | Player or console |
 | `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | Player or console |
 
-Notes can also be redeemed by right-clicking while holding them. The right click does not check `ultieconomy.note`, so any player who holds a note can redeem it. `/note` is refused, without taking money, when the inventory is full. A note for a removed currency is refused but kept; restoring the currency makes it redeemable again. Stored data identifies old notes, so an old display name does not prevent redemption. Transfer tax defaults to 5%; a payer with `ultieconomy.tax.exempt` is exempt. With defaults, `/pay Steve 100` from a player without the exemption credits 95, and both players see the actual credited amount. Operators are exempt by default, so the same command from an operator credits 100. A treasury withdrawal only reduces treasury funds; it does not automatically credit the sender's wallet.
+Notes can also be redeemed by right-clicking while holding them. The right click does not check `ultieconomy.note`, so any player who holds a note can redeem it. `/note` is refused, without taking money, when the inventory is full. A note for a removed currency is refused but kept; restoring the currency makes it redeemable again. A note shows the currency's display name; stored data identifies old notes, so an old name on them does not prevent redemption. Transfer tax defaults to 5%; a payer with `ultieconomy.tax.exempt` is exempt. With defaults, `/pay Steve 100` from a player without the exemption credits 95, and both players see the actual credited amount. Operators are exempt by default, so the same command from an operator credits 100. A treasury withdrawal only reduces treasury funds; it does not automatically credit the sender's wallet.
 
 ### Wealth tax
 
@@ -326,7 +337,7 @@ To show one particular currency, put its id into the placeholder. This table use
 | `%ultieconomy_gems_cash_formatted%` | Cash balance in that currency with its symbol |
 | `%ultieconomy_gems_rank%` | Wealth rank in that currency |
 
-These placeholders only work when the currency id is all lowercase and has no underscore.
+Write the currency id exactly as in `currencies.yml`. Ids with underscores or capital letters work too, for example `%ultieconomy_vip_points_cash%`.
 
 ## Usage Tutorials
 
@@ -359,6 +370,8 @@ interest:
   interval: 1800      # Seconds between payouts (1800 = 30 minutes)
   max-interest: 10000.0  # Cap per payout
 ```
+
+Interest on the primary currency also needs `bank.enabled: true` (the default).
 
 Run `/ul reload` after saving to apply the changes.
 
@@ -404,7 +417,10 @@ To change the module's messages:
 
 Messages you leave out keep the built-in text, shown in each player's own language. The old `lang/` files are no longer read; if you changed texts there, move them to the file above with the help of the [migration table](https://github.com/UltiKits/UltiEconomy/blob/master/docs/migration-6x-to-7x.md). See also [Custom Language & i18n](/en/guide/essentials/language).
 
-Known limitations: the module has not been tested with MariaDB. With JSON storage, do not let several servers share the data files. Do not edit economy data by hand while the server is running.
+Known limitations:
+
+- The module has not been tested with MariaDB. With JSON storage, do not let several servers share the data files. Do not edit economy data by hand while the server is running.
+- After a server crash, money notes and balances can disagree: a balance is stored at once, an inventory only when the server saves the player. After a crash, check the balances of players who used notes shortly before it. A normal stop or restart is not affected.
 
 ## FAQ
 
@@ -443,7 +459,11 @@ A: The Vault API only operates on the **cash balance**. The bank is a private Ul
 
 **Q: How does interest work?**
 
-A: Only `interest.enabled: true` pays interest; new installations default to false. When enabled, configured intervals (30 minutes by default) pay positive bank balances, including offline players. The primary account wallet is paid once; other bank-enabled currencies are paid separately. Online players receive a green notification message. Formula: bank balance x rate, capped per payment only when `interest.max-interest` is positive. Both 0 and -1 mean no per-payment cap; the bank balance maximum still applies. To disable: set `interest.enabled: false` in the config.
+A: Only `interest.enabled: true` pays interest; new installations default to false. The primary currency also needs `bank.enabled: true`. When enabled, configured intervals (30 minutes by default) pay positive bank balances, including offline players. The primary account wallet is paid once; other bank-enabled currencies are paid separately. Online players receive a green notification message. Formula: bank balance x rate, capped per payment only when `interest.max-interest` is positive. Both 0 and -1 mean no per-payment cap; the bank balance maximum still applies. To disable: set `interest.enabled: false` in the config.
+
+**Q: Why is a deposit refused?**
+
+A: The message gives the reason: `Bank feature is not enabled` means that this currency's bank is off. Otherwise the amount is below the minimum deposit, would exceed the maximum bank balance, or is more than the cash you have. For the primary currency these settings are in the `bank` section of `config.yml`, for other currencies in `currencies.yml`.
 
 **Q: Are transfers safe?**
 
@@ -467,6 +487,26 @@ Back up the whole database, not just one of these tables.
 A: Run `/upm uninstall UltiTools-Economy`. It takes effect at the next restart; the module keeps working until then.
 
 ## Changelog
+
+### v5.0.3 (2026-12-25)
+
+Full notes: [GitHub Release](https://github.com/UltiKits/UltiEconomy/releases/tag/v5.0.3).
+
+- **With `bank.enabled: false`, the primary currency no longer earns interest.** Money already deposited is kept. To keep paying interest, set `bank.enabled` back to `true`, see [Upgrading to the latest version](#upgrading-to-the-latest-version).
+- Without an interest cap (`interest.max-interest` at `-1` or `0`), the interest warning at start shows the actual value instead of `<cap>`.
+
+### v5.0.2 (2026-12-25)
+
+Full notes: [GitHub Release](https://github.com/UltiKits/UltiEconomy/releases/tag/v5.0.2).
+
+- **`/pay` only pays an online player whose name matches exactly**, in any letter case. Part of a name is answered with `Player not found`.
+- `/eco give`, `take`, `set` and `check` no longer hold up the server while a name is looked up. For a name that is not cached the reply comes a moment later, and a panel or RCON may not show it.
+- `/deposit` with a currency says why it was really refused instead of always reporting an insufficient balance.
+- With the bank off, `/bank` and `/withdraw` answer `Bank feature is not enabled` for the primary currency's id too.
+- `/eco treasury withdraw` answers `Currency not found` for a currency that does not exist, and also replies to an amount of 0.
+- New money notes show the currency's display name instead of its id. Existing notes keep their text and can still be redeemed.
+- Placeholders also work for currency ids with underscores or capital letters.
+- The primary currency can be changed while there is no player account yet.
 
 ### v5.0.1 (2026-12-24)
 

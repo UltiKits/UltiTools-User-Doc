@@ -40,6 +40,12 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 3. 更新 UltiTools-API，再替换 UltiLogin 的 JAR。
 4. 启动服务器，按上面的方法检查。
 
+:::warning 从 4.0.1 或更早版本升级，请检查这两个文件
+- **`config/login.yml` 的 `allowed-commands`**：条目不再区分大小写。以前因为写了大写字母而没有生效的条目，升级后会开始放行。请看一遍列表，删掉不想在登录前放行的命令。
+- **`config/email.yml` 的 `reward.commands`**：已有文件里的命令不会自动修改。如果里面还是 `givemoney %player% 500`，请自己改成 `eco give %player% 500`（需要 [UltiEconomy](./ultieconomy)），或改成你的经济插件的发钱命令，再执行 `/ul reload UltiLogin`。
+- 如果以前因为这两个文件里有留空的文字或超出范围的数字，模块没有启动，升级后它会启动，写错的键改用内置默认值。请按控制台列出的键改正文件。
+:::
+
 如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
 
 ## 快速开始
@@ -77,12 +83,13 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 | `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） | `/logadmin reset Steve abc123` |
 | `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 | `/logadmin forcelogin Steve` |
 | `/logadmin unregister <玩家>` | 删除玩家账号 | `/logadmin unregister Steve` |
+| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 | `/logadmin unbindemail Steve` |
 | `/logadmin info <玩家>` | 查看玩家账号详细信息 | `/logadmin info Steve` |
 
 管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
 
 - `forcelogin` 要填在线玩家的完整名字，只写开头不行。
-- `reset`、`info`、`unregister` 按账号里保存的名字查找，玩家不在线也可以。
+- `reset`、`info`、`unregister`、`unbindemail` 按账号里保存的名字查找，玩家不在线也可以。
 - `unregister` 会永久删除账号，绑定的邮箱也一起删除，无法撤销。
 - 开启数字键盘模式后，`reset` 指定的新密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
 
@@ -109,10 +116,13 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
 
-:::warning 填错的值会让模块在下次启动时停用
-文字留空，或数字超出范围，UltiLogin 下次启动时就不会加载，玩家也就不会被要求登录。执行 `/ul reload` 时，填错的文件会被拒绝，服务器继续用旧的值，所以问题要到重启后才显现。
+:::warning 填错的值不会生效
+文字留空，或数字超出范围时：
 
-每次改完请这样做：执行 `/ul reload UltiLogin`，看控制台有没有报错；下次重启后，再用测试账号登录一次。
+- **执行 `/ul reload UltiLogin`**：填错的文件会被拒绝，服务器继续用旧的值，回复会列出填错的键。
+- **启动服务器**：模块照常加载，玩家仍然要登录。填错的键改用内置默认值，控制台会写明文件、键名、你写的值和实际用的值。
+
+文件里填错的值不会被改动，要你自己改正，再执行 `/ul reload UltiLogin`。每次改完配置都看一眼回复和控制台。
 :::
 
 ```yaml
@@ -295,7 +305,7 @@ messages:
 | `gui-mode.title-login` | text | `"&6请输入密码"` | GUI登录界面标题 |
 | `gui-mode.title-register` | text | `"&6请设置密码"` | GUI注册界面标题 |
 | `gui-mode.title-confirm` | text | `"&6请再次输入密码"` | GUI确认密码界面标题 |
-| `password.min-length` | number | `6` | 命令模式密码最小长度，不要大于 `max-length`；范围：4-32 |
+| `password.min-length` | number | `6` | 命令模式密码最小长度，不要大于 `max-length`，否则任何密码都不符合要求，玩家无法注册；启动和每次重载时控制台会警告；范围：4-32 |
 | `password.max-length` | number | `32` | 命令模式密码最大长度；范围：6-128 |
 | `security.max-login-attempts` | number | `5` | 最大登录失败次数（0为不限制）；范围：0-20 |
 | `security.lockout-duration` | number | `900` | 登录失败封禁时长（秒）；范围：60-86400 |
@@ -305,13 +315,13 @@ messages:
 | `spawn-location.x` | number | `0` | 出生点X |
 | `spawn-location.y` | number | `64` | 出生点Y；范围：-64 至 320 |
 | `spawn-location.z` | number | `0` | 出生点Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令；用小写字母写，不带 `/` |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令；不区分大小写，不带 `/` |
 | `blind-effect` | boolean | `true` | 未登录时给予失明效果 |
 | `ulticloud.enabled` | boolean | `false` | 启用 UltiCloud 网页面板登录集成 |
 | `messages.register-prompt` | text | `"&e请使用 /register <密码> <确认密码> 注册账号"` | 注册提示（命令模式） |
 | `messages.register-prompt-gui` | text | `"&e请在弹出的界面中设置密码"` | 注册提示（GUI模式） |
 | `messages.login-prompt` | text | `"&e请使用 /login <密码> 登录"` | 登录提示（命令模式） |
-| `messages.login-prompt-gui` | text | `"&e请在弹出的界面中输入密码"` | 登录提示（GUI模式） |
+| `messages.login-prompt-gui` | text | `"&e请在弹出的界面中输入密码"` | 登录提示（GUI模式）。没有改过时，玩家看到的内置提示还会说明密码无法用键盘输入时怎么办；自己改写时可以用 `{LENGTH}` 表示位数 |
 | `messages.register-success` | text | `"&a注册成功！欢迎加入服务器！"` | 注册成功 |
 | `messages.login-success` | text | `"&a登录成功！欢迎回来！"` | 登录成功 |
 | `messages.already-logged` | text | `"&e你已经登录了！"` | 已经登录 |
@@ -376,17 +386,14 @@ reward:
 
   # 绑定奖励命令（%player% 会被替换为玩家名）
   commands:
-    - "givemoney %player% 500"
-```
-
-默认的奖励命令 `givemoney` 不是任何 UltiKits 模块的命令。启用奖励前，请换成你服务器上真有的命令。装了 [UltiEconomy](./ultieconomy) 的可以写：
-
-```yaml
-reward:
-  enabled: true
-  commands:
     - "eco give %player% 500"
 ```
+
+默认的奖励命令 `eco give` 需要安装 [UltiEconomy](./ultieconomy)。用别的经济插件时，请先换成那个插件的发钱命令，再把 `reward.enabled` 设为 `true`。
+
+4.0.1 及更早版本生成的文件里是 `givemoney %player% 500`，它不是任何 UltiKits 模块的命令，更新后也不会自动修改，请自己改掉这一行，再执行 `/ul reload UltiLogin`。
+
+奖励只在账号第一次绑定邮箱时发放。奖励命令不存在时，邮箱照常绑定，控制台会警告，写明是哪条命令、哪个玩家没有拿到奖励。命令能执行、只是自己回复失败的，不会有这条警告。
 
 #### 配置项速查（本语言默认值）
 
@@ -399,7 +406,7 @@ reward:
 | `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | 邮箱域名黑名单（临时邮箱）；只匹配完全相同的域名，子域名要另外写 |
 | `max-accounts-per-email` | number | `1` | 每个邮箱最多绑定账号数；范围：1-10 |
 | `reward.enabled` | boolean | `false` | 启用绑定邮箱奖励 |
-| `reward.commands` | list | `["givemoney %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要先换掉，见上文 |
+| `reward.commands` | list | `["eco give %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要 UltiEconomy，见上文 |
 
 
 ## 使用教程
@@ -426,7 +433,11 @@ reward:
 
 **启用方法：** 在 `config/login.yml` 中设置 `gui-mode.enabled: true`，再执行 `/ul reload UltiLogin`。
 
-**最好在开服前就定好用哪种模式。** 键盘只能输入固定位数的数字，用命令模式注册的密码如果含有字母，或者位数不同，就没法在键盘上输入。这时 `/login <密码>` 其实仍然有效，但打开键盘时不会提示，只有点了键盘上的退出按钮，聊天栏才会显示，键盘关掉后又会很快弹出来，不要指望玩家自己发现。已经有玩家注册的服务器请按这个顺序切换：
+**最好在开服前就定好用哪种模式。** 键盘只能输入固定位数的数字，用命令模式注册的密码如果含有字母，或者位数不同，就没法在键盘上输入。这些玩家要点键盘上的“退出”，再输入 `/login <密码>`。弹出键盘时的聊天提示、“退出”按钮的说明和输错后的提示都会这样告诉他们。
+
+`allowed-commands` 里请保留 `login`。没有它，玩家登录前不能执行 `/login`，内置提示不再提到这个命令，点“退出”后键盘也会重新弹出。只留 `l` 也不行。
+
+如果想让所有玩家都能用键盘登录，请按这个顺序切换：
 
 1. 先切换到键盘模式并重载。
 2. 再给受影响的玩家逐个重置密码：`/logadmin reset <玩家>` 会生成一个位数正确的数字密码，把它告诉玩家。
@@ -438,7 +449,7 @@ reward:
 - 密码显示：顶部纸张图标显示已输入/未输入位数（`●` 和 `○`）
 - 确认按钮（绿色）：手动确认提交
 - 清空按钮（红色）：清除已输入的密码
-- 退出按钮（橙色）：关闭 GUI（但仍需登录才能游戏）
+- 退出按钮（橙色）：关闭 GUI，可以改用 `/login <密码>`（仍需登录才能游戏）
 
 **注册流程：**
 1. 弹出界面标题为"请设置密码"
@@ -452,7 +463,7 @@ reward:
 2. 依次点击数字按钮输入密码
 3. 输入完毕自动提交验证
 
-关闭 GUI 后会自动重新打开，直到登录成功。
+按 Esc 关闭登录键盘，它会自动重新打开。点“退出”后，键盘不再弹出，直到玩家重新进服或密码被重置。这期间玩家仍未登录，登录倒计时照常走，超时会被踢出。
 
 ### 修改密码
 
@@ -468,10 +479,10 @@ reward:
 
 ### 绑定邮箱
 
-登录后可以绑定邮箱用于密码找回。**绑定成功后不能再更换或解绑，请先确认邮箱地址是对的。**
+登录后可以绑定邮箱用于密码找回。**绑定成功后，玩家自己不能更换或解绑，请先确认邮箱地址是对的。** 绑错了或邮箱不能用了，请管理员[清除绑定的邮箱](#管理员操作)。
 
 1. 输入 `/regs your@email.com`
-2. 到邮箱里查看验证码
+2. 等到游戏里提示验证码已发送，再到邮箱里查看
 3. 输入 `/regs 123456`（替换为实际验证码）
 4. 看到绑定成功提示
 
@@ -481,6 +492,8 @@ reward:
 - 每个邮箱默认只能绑定 1 个账号
 - 发送验证码有 60 秒冷却
 - 验证码 300 秒内有效，最多输错 3 次
+- 提示 `上一封验证码邮件还在发送中，请等待发送结果后再试。` 时，等结果出来再操作；找回密码时也一样
+- 提示 `邮箱未绑定：无法更新你的账号记录，请联系管理员。` 时，邮箱没有绑定，也不会发奖励；请看控制台里的报错
 
 ### 密码找回
 
@@ -502,7 +515,7 @@ reward:
 ```
 /logadmin reset Steve
 ```
-系统会生成一个随机密码并显示给管理员。请在游戏内执行重置：命令里的密码会在日志中遮住，但在服务器控制台重置时，回复里仍会显示新密码，并留在日志里。
+系统会生成一个随机密码并显示给管理员。请在游戏内执行重置：命令里的密码会在日志中用星号遮住，但在服务器控制台重置时，回复里仍会显示新密码，并留在日志里。
 
 数字键盘模式下，指定的密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
 
@@ -515,6 +528,12 @@ reward:
 ```
 /logadmin unregister Steve
 ```
+
+**清除玩家绑定的邮箱（账号和密码不变）：**
+```
+/logadmin unbindemail Steve
+```
+玩家在线或离线都可以，也可以在控制台执行。清除后，发到旧邮箱的验证码作废，玩家可以用 `/regs` 绑定新邮箱，但不会再拿一次绑定奖励。控制台会记录谁清除了谁的邮箱。
 
 **查看玩家账号信息：**
 ```
@@ -546,13 +565,12 @@ spawn-location:
 - 服务器已完全重启（不是 `/reload`）
 - 控制台没有报错信息
 - UltiTools-API 是 7.8.0 或更高版本，服务端是 Paper 26.3 build 258，Java 是 25
-- `login.yml` 和 `email.yml` 里没有留空的文字或超出范围的数字
 
 本模块不检查 `server.properties` 里的 `online-mode`。不要为了用它而关闭正版验证。
 
 ### 改了配置文件没效果？
 
-修改 `config/login.yml` 或 `config/email.yml` 后，需要执行 `/ul reload` 或重启服务器。然后看一眼控制台：文件里有填错的值时，重载会被拒绝，服务器继续用旧的值，而下次重启时模块会停用。请改对后再重载一次。
+修改 `config/login.yml` 或 `config/email.yml` 后，需要执行 `/ul reload` 或重启服务器。然后看一眼回复和控制台：文件里有填错的值时，重载会被拒绝，服务器继续用旧的值；下次重启时，填错的键会改用内置默认值。请改对后再重载一次。
 
 ### 权限怎么设置？
 
@@ -623,6 +641,7 @@ spawn-location:
 | `刚才请求的面板链接太多了。请等一分钟再执行 /panel。` | 等一分钟再试 |
 | `网页面板无法在这里为你登录。如果你的账号有游戏密码，请先用 /login 登录，再执行 /panel。` | 本服不能为这位玩家创建登录链接；先用 `/login` 登录 |
 | `你取消了网页面板登录。如需继续，请重新执行 /panel 获取新链接。` | 重新执行 `/panel` |
+| `更新你的游戏账号时出现错误，你尚未登录。请重新执行 /panel 登录。` | 重新执行 `/panel`；一直这样时，服主要先解决控制台里的数据库报错 |
 
 ### 登录封禁与升级配置
 
@@ -653,12 +672,32 @@ spawn-location:
 
 ### 日志、会话与其他说明
 
-- 日志里，登录、注册、改密码、找回密码、重置密码这些命令的参数会显示为 `******`。但在服务器控制台执行 `logadmin reset` 时，回复里仍有新密码，所以请在游戏内重置。如果启动时有警告说日志过滤没有装上，就不要假定密码已被遮住。
+- 日志里，登录、注册、改密码、设置密码、绑定邮箱、找回密码、重置密码这些命令的参数会用星号遮住，例如 `/login ******`。UltiTools 7.10.0 起，`/logadmin` 后面的内容整个显示为 `***`，日志里看不出执行的是哪个子命令。但在服务器控制台执行 `logadmin reset` 时，回复里仍有新密码，所以请在游戏内重置。如果启动时有警告说日志过滤没有装上，就不要假定密码已被遮住。
 - 会话自动登录也算已在游戏内登录。共用公网 IP 的服务器请关闭会话（`session-enabled: false`），并让玩家尽早关联自己的名字。
 - 数据库写入出错时，`/login` 登录或邮箱绑定会停下，玩家会看到出错提示。请先解决控制台里的数据库报错，再让玩家重试。
 - 更新 JAR 必须重启；`/ul reload UltiLogin` 只重读配置和提示文字。
 
 ## 更新日志
+
+### v4.0.2 (2026-12-25)
+
+升级后要检查的内容见[从旧版本升级](#从旧版本升级)。完整说明见 [GitHub Release](https://github.com/UltiKits/UltiLogin/releases/tag/v4.0.2)。
+
+- 新增 `/logadmin unbindemail <玩家>`：清除玩家绑定的邮箱，账号的其他内容不变。
+- 数字键盘会告诉密码无法用键盘输入的玩家怎么登录：点“退出”，再输入 `/login <密码>`。点“退出”后键盘不再弹出，直到玩家重新进服或密码被重置；按 Esc 仍会弹回。
+- 新生成的 `email.yml` 里，绑定奖励改为 `eco give %player% 500`。**已有文件里的 `givemoney` 不会自动修改。**
+- 绑定奖励的命令不存在时，控制台会警告，写明是哪条命令、哪个玩家没有拿到奖励。
+- `login.yml`、`email.yml` 里有留空的文字或超出范围的数字时，模块照常启动，该键改用内置默认值，控制台会列出来。重载时仍拒绝这样的文件，并列出填错的键。
+
+### v4.0.1 (2026-12-25)
+
+完整说明见 [GitHub Release](https://github.com/UltiKits/UltiLogin/releases/tag/v4.0.1)。
+
+- **`allowed-commands` 的条目不再区分大小写**：写成 `Login` 也会放行 `/login`。
+- `/regs` 和 `/recover` 发邮件时不再让整个服务器等待。邮件发完后玩家才收到结果，在此之前会提示邮件还在发送中。
+- 账号记录没有更新成功时，不再提示邮箱绑定成功，也不发奖励。
+- 网页面板登录保存账号出错时，玩家保持未登录，并被提示重新执行 `/panel`。
+- `password.min-length` 大于 `password.max-length` 时，启动和每次重载都会在控制台警告。
 
 ### v4.0.0 (2026-12-23)
 

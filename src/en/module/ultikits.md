@@ -34,6 +34,11 @@ PlaceholderAPI, if installed, must be 2.12.3 or later. UltiKits itself uses no p
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.
 
+:::warning Coming from 4.0.1 or earlier? Check these two points first
+- **You customized `kits.log.deserialize_failed`**: when a kit's items cannot be read, the console log now uses the new key `kits.log.kit_items_unreadable`; the old key is no longer used for kits. Write your text again under the new key in `messages/`. It can use `<kit>`, `<file>` and `<reason>`.
+- **A kit stores more than 45 item stacks**: it can still be listed and claimed, but `/kits edit` no longer opens it. If you saved such a kit in the editor of an older version, the stacks after the 45th are already gone; restore the kit file from a backup. To change the contents, see [The editor does not open a kit](#the-editor-does-not-open-a-kit).
+:::
+
 Before you upgrade, check the points for your current version:
 
 - **From 3.0.0 or earlier**: since 4.0.0, `price`, `cooldown` and `levelRequired` written as `.inf` or `.nan` in a kit file count as `0`, with a warning. A kit you closed off with `price: .inf` therefore becomes free. Set a `permission` on it before you upgrade
@@ -69,7 +74,7 @@ On first run, the plugin automatically generates an example kit configuration fi
 | Command | Description | Who Can Run | Example |
 |---------|-------------|-------------|---------|
 | `/kits` | Open the kit browser GUI | Player only | `/kits` |
-| `/kits claim <name>` | Claim a specific kit | Player only | `/kits claim starter` |
+| `/kits claim <name>` | Claim a specific kit; Tab suggests only the kits you see in `/kits list` | Player only | `/kits claim starter` |
 | `/kits list` | List the kits; players see only those they have permission for | Player / Console | `/kits list` |
 | `/kits create <name>` | Copy the items in your inventory into a new kit | Player only | `/kits create vip` |
 | `/kits edit <name>` | Open the kit content editor | Player only | `/kits edit starter` |
@@ -244,6 +249,20 @@ items: ""
    - **Barrier** - Cancel and close
 4. Arrange items as desired, then click the emerald to save
 
+### The editor does not open a kit
+
+`/kits edit` does not open two sorts of kits, and gives the reason in chat. The kit file is not changed.
+
+**The items cannot be read**: the console log names the kit, the file and the reason. Restore the file from a backup and run `/kits reload`. Without a backup, replace the whole `items` value with `""`, run `/kits reload` and start with an empty kit. Until then players cannot claim the kit; they see `Kit is empty`, nothing is charged and no claim is recorded.
+
+**More than 45 item stacks**: the editor shows at most 45. The kit can still be listed and claimed. To change its contents:
+
+1. Back up the kit file **outside** the `kits` folder, because every `.yml` file in there loads as a kit
+2. Replace the whole `items` value in the original file with `""` and run `/kits reload`. From now until you save new items, nobody can claim the kit
+3. Run `/kits edit <name>`, put in the new items (up to 45 stacks) and click the emerald to save
+
+The kit's other settings and the claim records stay as they were.
+
 ### How the main configuration applies
 
 | Key | Type | Default | Behavior |
@@ -320,6 +339,21 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v4.0.2 (2026-12-25)
+
+Read [Upgrading](#upgrading) first. Full notes: [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.2).
+
+- `/kits edit` no longer opens a kit that stores more than 45 item stacks, and says how many it has and what to do. Before, saving deleted the items that were not shown
+- When a kit's items cannot be read, the console log names the kit and the file. **The key for a custom text is now `kits.log.kit_items_unreadable`**
+
+### v4.0.1 (2026-12-25)
+
+Full notes: [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.1).
+
+- When a kit's items cannot be read, `/kits edit` no longer opens an empty editor, and the kit file stays as it is. Before, clicking Save replaced the stored items
+- A player who meets all other conditions always sees `Kit is empty` when claiming a kit with damaged item data; nothing is charged and no claim is recorded
+- For `/kits claim`, Tab suggests only the kits that the player sees in `/kits list`
 
 ### v4.0.0 (2026-12-23)
 
