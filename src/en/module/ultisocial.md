@@ -10,7 +10,7 @@ Friendships are bidirectional: when player A adds player B, B will also see A in
 
 The plugin provides attractive GUI interfaces for managing the friend list and blacklist, with pagination support. The friend list displays online status, current world, game mode, and more. A favorites feature lets players pin frequently contacted friends to the top of the list.
 
-The blacklist is bidirectional: once you block someone, neither party can send friend requests to the other. Blocking automatically removes any existing friendship.
+The blacklist is bidirectional: once you block someone, neither party can send friend requests to the other. Blocking automatically removes any existing friendship and cancels pending friend requests between the two players.
 
 All data (friendships, blacklist) is automatically persisted through UltiTools-API's data layer to JSON, SQLite, or MySQL with no additional configuration.
 
@@ -18,7 +18,8 @@ All data (friendships, blacklist) is automatically persisted through UltiTools-A
 
 ### Prerequisites
 
-- **UltiTools-API** 6.3.0 or higher
+- The [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). UltiSocial 4.x needs 7.8.0 or later
+- Paper 26.3 (build 258 or later) and Java 25
 
 ### Method 1: Install via UPM
 
@@ -28,30 +29,55 @@ Run this command in the server console or in-game:
 /upm install UltiSocial
 ```
 
+UPM picks the latest version that is compatible with your UltiTools. Restart the server afterwards; the module loads only after a restart.
+
 ### Method 2: Manual Installation
 
-1. Download the `UltiSocial-2.0.0.jar` file
-2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
+1. Download the latest JAR from the [UltiSocial releases page](https://github.com/UltiKits/UltiSocial/releases/latest)
+2. Place the JAR file in the `plugins/UltiTools/plugins/` directory. If an older UltiSocial JAR is there, move it away first
 3. Restart the server
 4. Edit the configuration file at `plugins/UltiTools/pluginConfig/UltiSocial/config/social.yml`
 
-## Upgrading to 2.0.0
+## Upgrading
 
-Back up configuration and friendship data, install UltiTools-API 6.3.0 or later, replace `UltiSocial-2.0.0.jar` and restart fully. Catalogue identity `ultisocial` is used by framework update checks and `/upm update`; framework reload/uninstall uses `UltiSocial`. The former page's v1.1.0 was not an actual release of this module and is no longer listed as release history; the new formal version is 2.0.0. `/ul reload` cannot load a new JAR.
+1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiSocial/` directory and the friendship data (the database or data files).
+2. Update UltiTools first, then replace the UltiSocial JAR. An older UltiTools refuses to load a newer module.
+3. Start the server. `/ul reload` cannot load a new JAR; a full restart is required.
+4. If you come from 6.x and edited texts in `lang/`, move them by hand to the new place. See [Custom messages](#custom-messages).
+5. If you customized the message `social.gui.click.remove.offline`, change its text: since 4.0.0 a right-click on an offline friend no longer removes the friend.
 
-The real file is `plugins/UltiTools/pluginConfig/UltiSocial/config/social.yml`, not social_config.yml or Java field names. `tp_to_friend.cooldown` defaults to 30 seconds. Delete never-effective `notifications.friend_join_world`, `messages.player_blocked` and `messages.player_unblocked` to silence per-key startup/reload warnings. There is no friend-entering-your-world notification or replacement setting; leaving the key changes no visible behavior.
+To go back from 7.x to 6.x, restore the backup you made before upgrading.
 
-### Language, GUI and failed favorites
+Old files may still contain the keys `notifications.friend_join_world`, `messages.player_blocked` and `messages.player_unblocked`. They never had any effect; delete them to silence the warnings at startup and on reload. To be told when a friend enters your world, use the new [`notifications.friend_world_change`](#world-notices) setting.
 
-While still matching built-in/old shipped text in any language, `gui_title` and the ten active `messages.*` settings follow server language on startup or `/ul reload UltiSocial` and are saved. Edited values stay yours; change at least one character to keep a built-in phrase from following language. This uses JAR text: edit social.yml, not extracted language files. Block/unblock replies instead use the module lang file: copy `lang/en.yml` to `lang/en-myserver.yml` beside it, edit player_blocked/player_unblocked, select `language: en-myserver` in framework `plugins/UltiTools/config.yml` and run a full `/ul reload`. Official files are restored at startup/module reload, preserving edits as `.bak`. Missing custom keys fall back to the official prefix language; without a prefix they fall back to English with a warning. Private message words remain exactly as typed.
+### Custom messages
 
-The requests button is slot 47 (zero-based), not the center page-number book. Clicking it closes the menu next tick and shows `/friend requests` in chat. Teleport, private-message hints, removing friends and the block-list Back button also defer view changes and subsequent work to next tick. Teleport re-checks cooldown then, preventing repeated teleports from rapid clicks. Nicknames display existing data only: this module has no nickname-setting command or menu.
+Messages come in two groups that are changed in different places:
 
-A favorite write failing in storage or finding a friendship row removed by another server logs `Failed to update friend data` but can still say `Favorite status updated!`. The cache is dropped afterward; refresh reads actual stored rows. Do not treat that chat line as persistence proof. Blocking a friend now also replies `(Friend relationship has been automatically removed)` for online and offline players alike.
+- **The friend list title and the ten `messages.*` texts**: edit `config/social.yml` and use `&` color codes. A built-in text you have not changed is shown in each player's language, and the file is not rewritten. An edited text is the same for all players.
+- **All other messages** (for example the replies to blocking and unblocking, the menu buttons and the world notice): create `plugins/UltiTools/pluginConfig/UltiSocial/messages/en.yml` and add only the entries you want to change, with MiniMessage tags and placeholders such as `<player>`. For example:
 
-### Reload and permissions
+```yaml
+social.player.blocked: "<red>You blocked <player>"
+```
 
-`/ul reload UltiSocial` now actually re-reads configuration and refreshes language; `tp_to_friend.enabled` applies to the next command without restarting. `/upm uninstall UltiSocial` unregisters friend/friends/f and notification/GUI listeners. Only the framework's module-reload log remains, not the module's former unload/reload lines. The actual command permission is only `ultisocial.use`, undeclared in plugin.yml and OP-only by default: explicitly grant it to ordinary players with the LuckPerms example below, not the README's stale separate friend/tp/msg nodes.
+Save the file and run `/ul reload UltiSocial`. See [Localization](/en/guide/essentials/language) for the general method and the [migration notes](https://github.com/UltiKits/UltiSocial/blob/master/docs/migration-6x-to-7x.md) for a list of old texts and their new keys.
+
+UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by hand. Do not set `language: en-myserver` any more either; it only locks all players to the built-in English.
+
+### Menus and favorites
+
+The requests button is slot 47 (zero-based), not the center page-number book. Clicking it closes the menu and shows the result of `/friend requests` in chat. Without pending requests the slot shows a glass pane; a click on it still closes the menu and says that there are no requests. A repeated left-click on the same icon within 250 ms is ignored. Nicknames display existing data only: this module has no nickname-setting command or menu.
+
+If a favorite cannot be stored, or another server has removed the friendship, the console logs `Failed to update friend data` while the player may still see `Favorite status updated!`. Trust what you see after refreshing. Blocking a friend also replies `(Friend relationship has been automatically removed)`, for online and offline players alike.
+
+### Reloading and uninstalling
+
+`/ul reload UltiSocial` re-reads the configuration file. Settings such as `tp_to_friend.enabled` apply to the next command without a restart.
+
+`/upm uninstall UltiSocial` takes effect **at the next restart**; `/friend` works until then. To cancel it before the restart, run `/upm revoke UltiSocial`.
+
+Only operators have the command permission `ultisocial.use` by default. Grant it to ordinary players with the [LuckPerms commands below](#_3-how-to-set-up-permissions).
 
 ## Quick Start
 
@@ -84,13 +110,19 @@ After installation, players can immediately use the friend system in-game. Here 
 
 All commands are player-only (cannot be used from console).
 
+`remove`, `tp`, `msg` and `unblock` look players up by the name **stored** in the friend list or blacklist:
+
+- After a player changes their name, the entry keeps the old name and the commands need the old name. The menus are not affected; click the head instead.
+- If two entries have the same name, the command does nothing and says that multiple players match. Pick the right player in the menu.
+
 Command aliases: `/friends`, `/f` (e.g., `/f add Steve` is equivalent to `/friend add Steve`)
 
 ### Permissions
 
 | Permission | Description | Default |
 |------------|-------------|---------|
-| `ultisocial.use` | Access to all friend system features | OP (grant explicitly to players) |
+| `ultisocial.use` | All features of `/friend` | OP (grant explicitly to players) |
+| `ultisocial.notify.world` | Receive and trigger the notice about a friend entering a world. A player who is denied it gets no notices, and friends are not told when that player enters their world | Allowed when unset |
 
 All subcommands (add, remove, tp, msg, block, etc.) share the single permission node `ultisocial.use`.
 
@@ -116,6 +148,14 @@ notifications:
   # Notify you when a friend goes offline
   friend_offline: true
 
+  # Notify you when a friend enters your world
+  friend_world_change:
+    enabled: false
+
+    # Minimum time between two notices about the same player, in seconds
+    # Range: 0-3600 (0 means no limit)
+    cooldown: 30
+
 # Friend teleportation settings
 tp_to_friend:
   # Whether friend teleportation is enabled
@@ -128,53 +168,72 @@ tp_to_friend:
 # Friend list GUI title
 # {COUNT} = current friend count, {MAX} = maximum friend count
 # Supports & color codes
-gui_title: "&6Friend List &7({COUNT}/{MAX})"
+gui_title: "&6好友列表 &7({COUNT}/{MAX})"
 
 # Message templates
 # {PLAYER} is replaced with the relevant player's name
 # Supports & color codes
 messages:
   # Message both players receive when becoming friends
-  friend_added: "&aYou and {PLAYER} are now friends!"
+  friend_added: "&a你和 {PLAYER} 成为了好友！"
 
   # Message you receive when removing a friend
-  friend_removed: "&cYou have removed {PLAYER} from your friends"
+  friend_removed: "&c你已删除好友 {PLAYER}"
 
   # Friend online notification
-  friend_online: "&aYour friend {PLAYER} is now online!"
+  friend_online: "&a你的好友 {PLAYER} 上线了！"
 
   # Friend offline notification
-  friend_offline: "&7Your friend {PLAYER} has gone offline"
+  friend_offline: "&7你的好友 {PLAYER} 下线了"
 
   # Friend request sent confirmation
-  request_sent: "&aFriend request sent to {PLAYER}!"
+  request_sent: "&a已向 {PLAYER} 发送好友请求！"
 
   # Friend request received notification
-  request_received: "&e{PLAYER} wants to be your friend! Type /friend accept {PLAYER} to accept"
+  request_received: "&e{PLAYER} 想和你成为好友！输入 /friend accept {PLAYER} 接受"
 
   # Friend request denied
-  request_denied: "&cYou denied {PLAYER}'s friend request"
+  request_denied: "&c已拒绝 {PLAYER} 的好友请求"
 
   # Maximum friends limit reached
-  max_friends_reached: "&cYou have reached the maximum number of friends!"
+  max_friends_reached: "&c你的好友数量已达上限！"
 
   # Already friends
-  already_friends: "&cYou are already friends with {PLAYER}!"
+  already_friends: "&c你已经和 {PLAYER} 是好友了！"
 
   # Blacklist blocking message (bidirectional)
-  blocked: "&cCannot perform friend operations with {PLAYER} due to blacklist"
+  blocked: "&c无法与 {PLAYER} 进行好友操作，因为存在黑名单关系"
 
 ```
 
+The title and message defaults in a new file are always Chinese. As long as you do not change them, English players see the English texts listed in the [configuration reference](#configuration-reference). See [Custom messages](#custom-messages) for how to change them.
+
+::: warning Values out of range and empty messages
+At startup a single value outside its range, or a single empty message, stops the whole module from loading, and the `/friend` command does not exist. The console names the key. A reload keeps the previous values instead.
+
+To turn off join and leave notices, set `notifications.friend_online` and `notifications.friend_offline` to `false`. Do not clear the messages.
+:::
+
+### World notices
+
+Off by default. Set `notifications.friend_world_change.enabled` to `true` and run `/ul reload UltiSocial`. When a player switches worlds, friends who are already in the destination world are then told. Logging in does not trigger a notice, and there is none if either player has blocked the other.
+
+To leave a player out, deny the `ultisocial.notify.world` permission:
+
+```
+/lp user Steve permission set ultisocial.notify.world false
+```
 
 ### Configuration reference
 
-| Key | Type | Default (this language) | Constraint |
+| Key | Type | Default (texts: as shown to English players) | Constraint |
 |---|---|---|---|
 | `max_friends` | number | `50` | 1–500 |
 | `request_timeout` | number | `60` | 10–3600 s |
 | `notifications.friend_online` | bool | `true` | on / off |
 | `notifications.friend_offline` | bool | `true` | on / off |
+| `notifications.friend_world_change.enabled` | bool | `false` | on / off |
+| `notifications.friend_world_change.cooldown` | number | `30` | 0–3600 s |
 | `tp_to_friend.enabled` | bool | `true` | on / off |
 | `tp_to_friend.cooldown` | number | `30` | 0–3600 s |
 | `gui_title` | text | `"&6Friend List &7({COUNT}/{MAX})"` | nonempty |
@@ -204,14 +263,14 @@ Each friend is displayed as a player head item:
 Mouse actions:
 - **Left-click** (online friend): Teleport to the friend
 - **Right-click** (online friend): Prompt to use the private message command
-- **Right-click** (offline friend): Remove friend
+- **Right-click** (offline friend): Close the menu and say that the friend is offline; the friend is not removed
 - **Shift + Left-click**: Toggle favorite status
-- **Shift + Right-click**: Remove friend
+- **Shift + Right-click**: Remove friend, online or offline
 
 Navigation bar:
 - Bottom-left arrow: Previous page
 - Bottom-right arrow: Next page
-- Book in slot 47: pending request count; click to close next tick and show chat; center slot 49 shows the page number
+- Book in slot 47: pending request count; a click closes the menu and shows the requests in chat. Without requests it is a glass pane. Center slot 49 shows the page number
 
 ### Blacklist Management GUI
 
@@ -219,7 +278,7 @@ Open with `/friend blocklist`. Displays all blocked players.
 
 Each blocked player is shown as a player head with a red X marker:
 - Shows the date/time they were blocked
-- Shows the block reason if one was provided
+- Shows the block reason if the entry has one. No command or menu of this module sets a reason, so you normally do not see one
 
 Mouse actions:
 - **Left-click**: Unblock the player
@@ -235,8 +294,8 @@ Suppose you want to become friends with a player named Alex:
 1. Make sure Alex is online, then run `/friend add Alex`
 2. Alex receives a message saying you want to be friends
 3. Alex can run `/friend accept YourName` to accept, or `/friend deny YourName` to decline
-4. If Alex does not respond within 60 seconds (default timeout), the request expires automatically
-5. Once accepted, both players receive a "You and XX are now friends!" message
+4. If Alex does not respond within 60 seconds (default timeout), the request expires automatically. You are not told when a request is denied or expires
+5. Once accepted, both players receive a "You and XX are now friends!" message. The friend limit is checked for both players; if either has reached it, the request cannot be accepted
 
 Tip: If you send a request to Alex and Alex also sends one to you at the same time, the system auto-matches and establishes the friendship immediately.
 
@@ -246,8 +305,8 @@ When you want to meet up with a friend:
 
 1. Run `/friend tp Alex`
 2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
-3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again
-4. You can also left-click an online friend's head in the friend list GUI to teleport
+3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
+4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline or is no longer your friend, the menu closes and tells you why
 
 If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
 
@@ -264,8 +323,8 @@ Friends can send private messages that only the recipient can see:
 
 If someone is bothering you, you can block them:
 
-1. Run `/friend block Griefer` (works for both online and offline players)
-2. If Griefer was your friend, the friendship is automatically removed
+1. Run `/friend block Griefer` (works for online players; an offline player must have joined this server before)
+2. If Griefer was your friend, the friendship is automatically removed; pending friend requests between you are cancelled too
 3. After blocking, Griefer cannot send you friend requests and you cannot send requests to Griefer (bidirectional block)
 4. Run `/friend blocklist` to open the blacklist GUI for viewing and management
 5. To unblock, run `/friend unblock Griefer`
@@ -284,18 +343,18 @@ If you frequently play with certain friends, you can favorite them so they appea
 ### 1. What if the plugin doesn't work after installation?
 
 Check the following:
-- Is your UltiTools-API version >= 6.3.0?
+- Is UltiTools 7.8.0 or later, and does the server run Paper 26.3 (build 258 or later) with Java 25?
 - Is the JAR file placed in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)?
 - Did you restart the server? (First installation requires a restart.)
-- Check the server console for error messages.
+- Check the server console for error messages. A value out of range or an empty message in `config/social.yml` also stops the module from loading.
 
 ### 2. Config changes not taking effect?
 
-After saving the configuration file, you need to run `/ul reload UltiSocial` or restart the server to reload the configuration. Make sure the YAML format is correct -- indentation must use spaces, not tabs.
+After saving the configuration file, you need to run `/ul reload UltiSocial` or restart the server to reload the configuration. Make sure the YAML format is correct -- indentation must use spaces, not tabs. If a value is out of range or empty, a reload reports an error in the console and keeps the previous values.
 
 ### 3. How to set up permissions?
 
-UltiSocial uses a single unified permission node `ultisocial.use` for all features. The node is undeclared and OP-only by default; grant it explicitly. If you want to restrict certain players from using the friend system, manage it through a permissions plugin like LuckPerms:
+UltiSocial uses one permission node, `ultisocial.use`, for all subcommands of `/friend`. Only operators have it by default; grant it explicitly to ordinary players. The world notice has its own permission, `ultisocial.notify.world`; see [Permissions](#permissions). If you want to restrict certain players from using the friend system, manage it through a permissions plugin like LuckPerms:
 
 ```
 /lp group default permission set ultisocial.use true
@@ -319,7 +378,7 @@ Check the following:
 
 ### 6. Nothing happens when clicking in the friend list GUI?
 
-- Make sure you are using the correct mouse action (left-click to teleport, right-click for message/remove, Shift+left-click to favorite, Shift+right-click to remove)
+- Make sure you are using the correct mouse action (left-click to teleport, right-click for the private message hint, Shift+left-click to favorite, Shift+right-click to remove)
 - Teleportation requires the friend to be online
 - If teleportation is disabled by the admin, left-clicking an online friend will not trigger a teleport
 
@@ -331,6 +390,8 @@ The blacklist only blocks friend requests and friend operations. It does not blo
 
 All data is automatically saved through UltiTools-API's data layer, supporting JSON, SQLite, and MySQL (depending on the UltiTools global configuration).
 
+With SQLite, the default, a power failure or operating system crash can lose the last few friend or block changes; a crash of the server process alone does not. To write every change to disk immediately, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart the server.
+
 Database tables:
 - **friendships** -- Friend relationship table. Fields: `player_uuid`, `friend_uuid`, `friend_name`, `created_time`, `nickname`, `favorite`
 - **blacklist** -- Blacklist table. Fields: `player_uuid`, `blocked_uuid`, `blocked_name`, `created_time`, `reason`
@@ -339,12 +400,55 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 
 ## Changelog
 
-### v2.0.0
+See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v4.0.0 (2026-12-23)
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later. Upgrade UltiTools before replacing the module JAR.
+- Right-clicking an offline friend no longer removes the friend; it only says that the friend is offline. Shift + right-click removes a friend in all cases.
+- Blocking a player cancels pending friend requests between the two, and a request can no longer be accepted while either has blocked the other.
+- When two friends or two blocked players have the same stored name, `/friend remove`, `tp`, `msg` and `unblock` do nothing and say that multiple players match.
+- If the database cannot look up a block or friendship, accepting a request, teleporting from the menu and unblocking stop with an error in the console.
+- With SQLite, changes are no longer forced to disk one by one by default. See [Data Storage](#data-storage).
+
+#### Fixed
+
+- The friend limit now also applies to the player who sent the request.
+- Adding or removing a friend updates both players' lists together. One-sided entries from before are not repaired.
+- An expired friend request no longer prevents a new one.
+- A friend teleport cancelled by another plugin no longer reports success or starts the cooldown.
+- Changing a favorite no longer overwrites a newer nickname.
+- Unblocking removes all duplicate block entries of that player.
+- The blacklist title shows the new count after unblocking, and a menu moves back a page when its last page becomes empty.
+
+### v3.0.0 (2026-12-06)
+
+#### Added
+
+- A notice when a friend enters your world (`notifications.friend_world_change`), off by default. The permission `ultisocial.notify.world` can leave out single players.
+
+#### Changed
+
+- Requires Paper 26.3, Java 25 and UltiTools 7.1.0 or later.
+- `lang/` is no longer read. Move edited texts by hand to `messages/<language>.yml`.
+- Built-in texts in `config/social.yml` that were not changed are shown in each player's language, and the file is no longer rewritten.
+- Players can rearrange the items in their own inventory while a menu is open. A repeated left-click on the same icon within 250 ms is ignored.
+
+#### Fixed
+
+- Teleporting from the menu is refused, and the list closes, if the friend has gone offline, is no longer a friend or a block exists.
+- Removing a friend also deletes duplicate entries of that friend in old data.
+
+### v2.0.0 (2026-10-21)
+
+This entry describes the behavior of 2.0.0 when it was released. The parts about `lang/` and rewritten built-in texts apply to UltiTools 6.x only.
 
 #### Added
 
 - A warning for a setting this version no longer reads. If `notifications.friend_join_world` (removed,
-  see `### Removed`) is still in your `config/social.yml`, which it will be on any server that has run
+  see "Removed" below) is still in your `config/social.yml`, which it will be on any server that has run
   an earlier version, the module logs one warning when it is enabled and on every reload of it
   (`/ul reload` or `/ul reload UltiSocial`), naming the module, the file and the key and saying that
   nothing replaces it. Deleting the key from the file silences the warning; leaving it there changes
@@ -393,8 +497,8 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
   changing the player's view and where the framework now runs a command at the moment it is dispatched.
   What the player sees is unchanged: the menu closes and the list of requests appears in chat
   (UltiKits/UltiSocial#27). The same holds for every other click in the friend list that closes it
-  (teleport to a friend, the private-message hint, removing a friend) and for the block list's Back button,
-  which closes the block list and opens the friend list: the close or open, and what follows it, now happen
+  (teleport to a friend, the private-message hint, removing a friend) and for the blacklist's Back button,
+  which closes the blacklist and opens the friend list: the close or open, and what follows it, now happen
   on the next tick in one task instead of inside the click event, and the teleport cooldown is checked again when
   that task runs, so two clicks in one tick still teleport once (UltiKits/UltiSocial#30).
 
@@ -424,12 +528,11 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
   `tp_to_friend.enabled` applies to the next command without a restart. The framework's reload
   already performed both steps, but this module's reload method replaced it and only logged a line,
   so neither step ran and the reload reported success without reloading anything. UltiTools 6.3.0
-  also runs its `@ConditionalOnConfig` drift check at this point (this module has no conditional
-  beans, so it reports nothing) and logs its own per-module reload line (UltiKits/UltiSocial#13).
+  also logs its own per-module reload line (UltiKits/UltiSocial#13).
 
 - After `/upm uninstall UltiSocial`, the module's `/friend` command (with its `/friends` and `/f`
   aliases) is now really removed and its listeners (friend online/offline notifications and the
-  friend-list and block-list GUI clicks) stop firing; this module has no unload work of its own.
+  friend-list and blacklist GUI clicks) stop firing; this module has no unload work of its own.
   Previously both stayed active until the server restarted (UltiKits/UltiSocial#13).
 
 #### Removed
@@ -456,11 +559,11 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
   on or off never changed anything a player saw. The notification is recorded as a feature request,
   UltiKits/UltiSocial#21 — removing the setting does not reject the feature. A server upgraded from
   an earlier version keeps the key in its `social.yml`, because the framework never deletes a key
-  from an operator's file; the key can simply be deleted, and leaving it there changes nothing
+  from your file; the key can simply be deleted, and leaving it there changes nothing
   players see (UltiKits/UltiSocial#15).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Initial release.
 
