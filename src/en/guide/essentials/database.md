@@ -37,7 +37,7 @@ sqlite:
 
 Restart the server after a change.
 
-While running, SQLite keeps `-wal` and `-shm` files next to each `.db` file, and the latest data may still be in them. Stop the server before you back up `sqliteDB/`. If you cannot stop it, copy these files as well.
+While running, SQLite keeps `-wal` and `-shm` files next to each `.db` file, and the latest data may still be in them. Stop the server before you back up `sqliteDB/`, then copy the whole directory. Files copied while the server is running can be incomplete or inconsistent.
 
 ## MySQL Setup
 

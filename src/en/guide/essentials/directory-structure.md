@@ -67,4 +67,4 @@ Server credentials are stored in `.ultikits/credentials.json` under the server r
 
 ### .ultikits/history/ (server root)
 
-Appears after you link the server to the panel. It holds recent history: up to 5,000 console lines, and seven days of player joins and quits and performance data. It is deleted when you unlink the server. Keep this in mind when you hand over or back up the server folder.
+Appears after you link the server to the panel. It holds recent history: up to 5,000 console lines, and seven days of player joins and quits and performance data. It is deleted when you unlink the server or its credential is revoked. Keep this in mind when you hand over or back up the server folder.

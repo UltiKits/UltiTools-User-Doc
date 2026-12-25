@@ -41,7 +41,7 @@ Run these commands in the server console:
 
 **UltiCloud cannot be reached when you unlink**: `ulticloud logout` then only deletes the local credential, and the one in the cloud may still be valid. Open the server in the panel, go to "Credentials" under "Settings & files", and click "Revoke credential".
 
-**`credentials.json` has leaked**: click "Revoke and re-pair" in the same place, then copy the command the panel shows (`ulticloud login <code>`) into the server console. The server keeps its name, settings and history.
+**`credentials.json` has leaked**: click "Revoke and re-pair" in the same place, then copy the command the panel shows (`ulticloud login <code>`) into the server console. The server keeps its name and settings, but the recent logs, joins and quits and performance records in `.ultikits/history` are deleted, so the panel can no longer show them. If you need these records, copy that directory before you click. The server logs in `logs/` are not affected.
 
 ## What Does Binding Enable?
 
@@ -64,7 +64,7 @@ Also keep in mind:
 
 - **Logs can contain personal information**: depending on what your server and plugins log, console lines can include player IP addresses, chat messages or command arguments. UltiTools masks the arguments of commands registered as sensitive, and nothing else.
 - **The panel can read files**: `capabilities.file-read` is on by default, so you can open text files under `plugins/` and `logs/` in the panel. They include the configuration of other plugins, which may contain passwords or tokens. While it is on, the panel can open `logs/latest.log` even when `logs` is off. Set it to `false` if you do not need it.
-- **Not uploaded does not mean it cannot be seen later**: the server keeps recent logs, joins and quits and statistics on its own disk in `.ultikits/history`, and the panel can request them later. This follows the same switches and is deleted when you unlink the server.
+- **Not uploaded does not mean it cannot be seen later**: the server keeps recent logs, joins and quits and statistics on its own disk in `.ultikits/history`, and the panel can request them later. This follows the same switches and is deleted when you unlink the server or its credential is revoked.
 
 ### Data Unrelated to Linking
 

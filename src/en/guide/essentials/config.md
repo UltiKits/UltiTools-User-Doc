@@ -121,7 +121,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 
 Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
 
-For the data that leaves a linked server and the switch for each kind, see [What a Linked Server Sends](/en/guide/essentials/account-bind#what-a-linked-server-sends). The server also keeps recent history on its own disk in `.ultikits/history`: up to 5,000 console lines and seven days of player joins and quits. It follows the same switches and is deleted when you unlink the server.
+For the data that leaves a linked server and the switch for each kind, see [What a Linked Server Sends](/en/guide/essentials/account-bind#what-a-linked-server-sends). The server also keeps recent history on its own disk in `.ultikits/history`: up to 5,000 console lines and seven days of player joins and quits. It follows the same switches and is deleted when you unlink the server or its credential is revoked.
 
 ### Logging Settings
 
@@ -152,7 +152,7 @@ Allowed values of the other settings:
 | `action-log.max-size-bytes` | Size of one panel action log file (bytes) | Whole number, 0 or more |
 | `action-log.max-files` | Number of action log files to keep | Whole number, 1 or more |
 
-A value outside its range is ignored: the previous value stays in use and the console says so.
+A value outside its range is ignored: the previous value stays in use and the console says so. If `dedup-window-seconds` is outside its range, none of the other changes under `error-reporting` take effect either.
 
 ## Module Configuration
 
