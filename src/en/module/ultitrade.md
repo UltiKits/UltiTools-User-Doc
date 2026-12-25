@@ -137,15 +137,16 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 
 | Situation | What happens to the items |
 |---|---|
-| Trade cancelled, player online | Returned to the inventory; what does not fit drops at the player's feet |
+| Trade cancelled or completed, player online | Placed in the inventory; what does not fit drops at the recipient's feet, and no other player can pick it up |
+| The module or the server stops during a trade | The same: returned to the inventory; what does not fit drops at the player's feet, and no other player can pick it up |
 | Trade ended, the inventory is full, and another plugin cancels the drop | Saved and returned at a later join, once there is room |
-| Trade cancelled, player offline | Saved and returned at the next join; what does not fit stays saved until the player frees space and rejoins |
-| Death before both have confirmed, `keepInventory` off | The dead player's offered items **drop** with their other items; the other player gets their own items back |
+| Trade cancelled, player offline | Saved and returned at the next join. When a player leaves the server and that cancels the trade, items that do not fit in the inventory are saved too. What does not fit at the join stays saved until the player frees space and rejoins |
+| Death before both have confirmed, `keepInventory` off | The dead player's offered items **drop** with their other items, and anybody can pick them up; the other player gets their own items back |
 | Death before both have confirmed, `keepInventory` on | Both players get their own items back |
 | Death after both have confirmed, not respawned when the settlement starts | The trade is cancelled. The living player gets their own items back at once; the dead player's offered items do **not** drop and are returned after the respawn. The same with `keepInventory` on or off |
 | The player is dead when the items are handed over | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
-| Server crash | Returned automatically when the player joins after the next start |
-| Saving an offline player's items fails | Dropped at that player's last location; if the location is not known either, given to the player who started the trade |
+| Server crash | Returned automatically when the player joins after the next start. After a crash during the payment they are held, see [Handling Pending Returns](#handling-pending-returns) |
+| Saving an offline player's items fails | Dropped at that player's last location, where no other player can pick them up; if the location is not known either, given to the player who started the trade |
 | Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
 
 ### Reloading the Configuration
@@ -154,23 +155,40 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 
 ## Handling Pending Returns
 
-Normally items are returned automatically. Items are **held** for a check by an admin only if the server crashed while they were being handed over or while a trade was being paid, or if saving the player data failed. The console reports the number of held entries at startup, and players see a message when they join.
+Normally items are returned automatically. Items are **held** for a check by an admin only if the server crashed while they were being handed over or while a trade was being paid, if saving the player data failed, or if a trade was cancelled after both players confirmed and the items could not be saved before the stop. At startup the console reports the number of held entries and says how to decide each one that an interrupted settlement left, and players see a message when they join.
 
 These commands need **both** `ultitrade.use` and `ultitrade.admin`, and work for players and in the console:
 
 | Command | Meaning |
 |---|---|
-| `/trade pending list` | List held entries: ID, player, UUID, items, time and server. An entry cut short while the trade was being paid has an extra line with the other trader and the money and experience each side agreed to pay, before tax |
-| `/trade pending redeliver <id>` | Release the entry and hand it over: at once if the player is online on this server, otherwise at the next join |
-| `/trade pending void <id>` | Void and delete the entry without handing it over |
+| `/trade pending list` | List held entries: ID, player, UUID, items, time and server. For an entry left by an interrupted settlement it also shows who offered the items, who is the recipient of the entry, the money and experience each side agreed to pay, before tax, and which command to use after checking the payment |
+| `/trade pending redeliver <id>` | Release the entry and give the items to its recipient. For an interrupted settlement that is the other trader, not the player who offered the items. They arrive at once if the recipient is online on this server, otherwise at the next join |
+| `/trade pending return <id>` | Give the items of an interrupted settlement back to the player who offered them (since 4.1.0): at once if that player is online on this server, after the respawn if they are dead, otherwise at the next join |
+| `/trade pending void <id>` | Void and delete the entry without handing out the items |
 
 What to do:
 
-1. Run `/trade pending list` and note the ID of the entry. Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered or voided.
-2. Keep the player off every server that shares the database while you work on it, so that nothing is handed over at the same time.
-3. Check the player's inventory and ender chest, **and check whether the money and experience of that trade were already paid**, to find out whether the items arrived. For an entry cut short during the payment, the list names the other trader and the agreed amounts, which you can compare with the records of your economy plugin. Entries left by 4.0.0 or earlier do not have these details; use the console log for them.
-4. Use `redeliver` if the items did not arrive, and `void` if they did.
-5. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
+1. Run `/trade pending list` and note the ID of the entry and the server it names after "claimed … on". Entries shown as "Recovered trade" are returned automatically when the player joins. They need no action and cannot be redelivered, returned or voided.
+2. Keep the players concerned off the server while you work on it; for an interrupted settlement, that is both traders. If several servers share the database, stop them all first and then start only the one the entry names, so that nothing is handed over at the same time.
+3. On the server the entry names, check the player's inventory and ender chest to find out who has the items now. If the entry was not left by an interrupted settlement, use `redeliver` if the items did not arrive and `void` if they did (`return` refuses such an entry and does not change it), then go to step 6.
+4. For an interrupted settlement, also find out **whether the trade was paid**:
+   - Compare the agreed amounts in the list with the records of your economy plugin and the experience of both players. Entries left by 4.0.0 do not have the amounts; use the console log for them.
+   - As soon as one player has received items, money or experience from the other, the trade counts as paid. This also decides a trade of items for items.
+   - If a payment was taken but did not arrive, or only part of it did, first make it up by hand (the trade then counts as paid) or give all of it back (it then counts as not paid).
+5. Follow this table. If both offered items, the trade left two entries: whether it was paid is the same for both, but check for each entry who has the items.
+
+   | Who has the items now | Paid | Not paid, or the trade was cancelled |
+   |---|---|---|
+   | Neither player | `redeliver` gives them to the recipient | `return` gives them back to the player who offered them |
+   | The recipient | `void` | Counts as paid, see the column on the left |
+   | The player who offered them | Take them from that player first, then `redeliver` | `void` |
+   | Both players | Take them from the player who offered them first, then `void` | Counts as paid, see the column on the left |
+
+6. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
+
+::: warning Do not use return on an entry you have used redeliver for
+An entry that 4.0.3 or earlier released with `redeliver`, and that was interrupted again on its way to the other trader, looks like one that 4.0.0 left, and `return` cannot recognize it. If you have used `redeliver` for an entry before, do not use `return` for it.
+:::
 
 Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
 
@@ -454,13 +472,13 @@ Having only Vault without an economy provider won't work.
 
 ### 5. What happens when I close the trade window?
 
-Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where no other player can pick it up. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
 ### 6. What if a player dies during a trade?
 
 It depends on whether both players had confirmed when the player died:
 
-- **Not both confirmed yet**: the trade is cancelled at once. With `keepInventory` off, the dead player's offered items drop together with the rest of their inventory and are not returned. With `keepInventory` on, they are returned to that player.
+- **Not both confirmed yet**: the trade is cancelled at once. With `keepInventory` off, the dead player's offered items drop together with the rest of their inventory, anybody can pick them up, and they are not returned. With `keepInventory` on, they are returned to that player.
 - **Both confirmed, not respawned when the settlement starts**: the trade is cancelled. The dead player's offered items do not drop and are returned after the respawn, whatever `keepInventory` is set to.
 - **Both confirmed, respawned before the settlement starts**: the trade completes as usual.
 - **Death after the settlement**: the trade is already complete and does not change.
@@ -482,6 +500,24 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v4.1.0 (2026-12-25)
+
+Requires UltiTools 7.8.0 or later. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiTrade/releases/tag/v4.1.0) for the full notes.
+
+#### Added
+
+- `/trade pending return <id>` gives the items of an interrupted settlement back to the player who offered them. Before, they could only be given to the other trader or voided. Entries left by 4.0.0 to 4.0.3 can be returned too. See [Handling Pending Returns](#handling-pending-returns).
+- `/trade` lists the `/trade pending` commands in the help for administrators.
+
+#### Changed
+
+- Items of a cancelled or completed trade that do not fit in the inventory still drop at the recipient's feet, but now no other player can pick them up. The same applies when the module or the server stops during a trade, and to items dropped at an offline owner's last location. With `keepInventory` off, the items offered by a player who dies during a trade remain ordinary death drops, which anybody can pick up. See [Where Returned Items Go](#where-returned-items-go).
+- For an entry left by an interrupted settlement, `/trade pending list` and the warning at startup say who offered the items, who is the recipient, and which command to use after checking the payment. Entries left by 4.0.0 do not have the agreed amounts but show the rest.
+
+#### Fixed
+
+- `/trade pending list` no longer shows an entry whose items this server has already handed over while the database still refuses to remove the entry, and `return`, `redeliver` and `void` leave it alone.
 
 ### v4.0.3 (2026-12-25)
 
