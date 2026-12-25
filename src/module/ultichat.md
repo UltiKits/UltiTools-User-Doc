@@ -161,6 +161,8 @@ anti-spam:
     duration: 30  # 禁言时长（单位：秒，范围：5-600）
 ```
 
+**@提及的写法**：要写在线玩家的完整名字，大小写也要一致，例如 `@Steve`。写成 `@steve` 或 `@Ste` 时不会高亮，也没有提示音。
+
 **提及音效**：音效名推荐使用 Paper 的写法，例如 `minecraft:ui.button.click`。想知道有哪些可用名称，在游戏内输入 `/playsound ` 后按 Tab 查看补全列表。旧写法（如 `ENTITY_EXPERIENCE_ORB_PICKUP`）仍然有效。
 
 **自动禁言**：默认关闭。把 `anti-spam.auto-mute.enabled` 改为 `true` 并执行 `/uchat reload` 即可开启，`anti-spam.enabled` 也必须为 `true`。按默认数值，玩家在 60 秒内第 3 次被防刷屏拦截时，会被禁言 30 秒；禁言期间继续发言不会延长时间。禁言在玩家重连和重载配置后仍然有效，服务器重启后清除。它只拦截聊天消息，不影响命令。没有单独的解除命令：可以临时给该玩家 `ultichat.spam.bypass` 权限，或关闭自动禁言并执行 `/uchat reload`，后一种做法会清除所有人的禁言。

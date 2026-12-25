@@ -100,6 +100,7 @@ Restart the server after updating. Then do the [startup checks](/en/guide/upgrad
 
 - If `/upm update` answers “No updates available”, the name may be wrong, as in `/upm update UltiChat`. Compare it with the list from `/upm check` and try again.
 - `/upm check` only shows what was found at this start. To check again, restart the server.
+- `/upm update` only installs a version newer than the current one and skips a module if the catalogue has the same or an older version. To go back to an older version, first read [Going back to an older version](/en/guide/upgrade#rollback), then name the version with `/upm install <install name> <version>`.
 - If the version did not change after a restart, run `/upm pending`. When a new version fails to load, UltiTools puts the old JAR back and says so here, but **the old version only loads after one more restart**. The module does not work during this run; if it is UltiLogin, players are not asked to log in. Stop the server at once, fix the cause given in the startup log and start it again. Do not let players in until `/ul list` shows the module.
 
 ## Viewing and Cancelling Waiting Changes

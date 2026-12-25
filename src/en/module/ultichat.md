@@ -161,6 +161,8 @@ anti-spam:
     duration: 30  # Length of the mute (seconds, range: 5-600)
 ```
 
+**Writing a mention**: use the complete name of an online player with the same upper and lower case, for example `@Steve`. `@steve` or `@Ste` is not highlighted and plays no sound.
+
 **Mention sound**: prefer Paper names such as `minecraft:ui.button.click`. To see the available names, type `/playsound ` in-game and press Tab. Older names such as `ENTITY_EXPERIENCE_ORB_PICKUP` still work.
 
 **Automatic muting**: off by default. Set `anti-spam.auto-mute.enabled` to `true` and run `/uchat reload` to turn it on; `anti-spam.enabled` must be `true` as well. With the default values, a player whose message is refused by anti-spam for the third time within 60 seconds is muted for 30 seconds. Trying to chat while muted does not extend the time. A mute survives reconnecting and configuration reloads and is cleared by a server restart. It only blocks chat messages, not commands. There is no unmute command: either give that player the `ultichat.spam.bypass` permission for a while, or turn automatic muting off and run `/uchat reload`, which clears the mutes of all players.

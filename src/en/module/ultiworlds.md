@@ -154,6 +154,12 @@ World names have at most 32 characters and may contain only letters, digits, und
 | `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests | `ultiworlds.admin.settings` | Player only |
 | `/world set <world> protectExplosion <true/false>` | Whether explosions caused by entities (such as creepers and TNT) are kept from breaking blocks; beds and respawn anchors are not covered | `ultiworlds.admin.settings` | Player only |
 
+Which mobs `monsters` and `animals` cover:
+
+- `monsters` covers all monsters, including hoglins. In a world with an ender dragon fight, the dragon still spawns normally.
+- `animals` also covers bats and water creatures such as fish and squid.
+- When set to `false`, the mobs it covers do not appear from spawners, breeding or thrown eggs either.
+
 Switches also accept `on` / `off` and `1` / `0`. Put names and descriptions with spaces in double quotes; post-teleport commands need no quotes.
 
 ### Difficulty Command

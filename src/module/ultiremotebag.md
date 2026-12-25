@@ -145,6 +145,39 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 不要用 `/bag clear` 来处理，它会把这一页里完好的物品也一起清空。
 
+### 同一页存了两行 {#duplicate-rows}
+
+3.0.0 及更早版本中，两台共用数据库的服务器可能给同一页背包各存了一行。现在模块只使用 `id` 最小的那一行，另一行会一直保留，但里面的物品在游戏里看不到。
+
+::: danger 不要对这样的页使用 `/bag delete`
+`/bag delete` 会把这一页的**所有行**都删掉，包括游戏里看不到的那一行。
+:::
+
+核对步骤：
+
+1. 停止所有共用数据库的服务器，并备份数据库。
+2. 在数据库中查找有重复行的页。没有结果就说明没有重复，不用往下做：
+
+   ```sql
+   SELECT player_uuid, page_number, COUNT(*) AS row_count
+   FROM remote_bags
+   GROUP BY player_uuid, page_number
+   HAVING COUNT(*) > 1;
+   ```
+
+3. 对查到的每一页，列出它的所有行，把 UUID 和页码换成上一步的结果。第一行是模块正在使用的，其余是看不到的：
+
+   ```sql
+   SELECT id, last_updated, contents
+   FROM remote_bags
+   WHERE player_uuid = '玩家UUID' AND page_number = 页码
+   ORDER BY id;
+   ```
+
+4. 对比各行的 `contents`，里面是物品数据。两行可能存有相同的物品，不要直接当成丢失的物品补发。
+
+多出来的行留在数据库里不影响使用，**不需要删除**。只有某一行的 `contents` 为空，并且不是第一行时，删除它才不会丢失物品。删除时按 `id` 只删这一行，不要按玩家和页码删除。
+
 ### 数据库建议
 
 - **MySQL**：数据库要靠近每台服务器，保持低延迟。`plugins/UltiTools/config.yml` 中的 `mysql.socketTimeout` 默认就是 30000 毫秒，不需要自己添加，也不要设为 `0`。使用 TLS 时，一次没有响应的读取大约 60 秒后才结束。
@@ -191,7 +224,7 @@ remotebag.bag_name: "<gold>我的仓库 #<page>"
 | `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `/bag see Steve` | `ultibag.admin.see` |
 | `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `/bag see Steve 3` | `ultibag.admin.see` |
 | `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `/bag create Steve` | `ultibag.admin.create` |
-| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包 | `/bag delete Steve 3` | `ultibag.admin.delete` |
+| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `/bag delete Steve 3` | `ultibag.admin.delete` |
 | `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `/bag clear Steve 2` | `ultibag.admin.clear` |
 | `/bag list <玩家>` | 列出玩家的所有背包 | `/bag list Steve` | `ultibag.admin.list` |
 

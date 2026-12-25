@@ -89,7 +89,7 @@ If players were on the server in between, the backup no longer matches the momen
 | Version | Change | What to do |
 |---|---|---|
 | 7.7.2 | `mysql.connectionTimeout` now defaults to 3000 ms | An existing `30000` in your file is kept. For a shorter wait, change it to `3000` and restart |
-| 7.7.2 | New MySQL tables use the `utf8mb4` encoding | Nothing. Existing tables stay as they are |
+| 7.7.2 | New MySQL tables use the `utf8mb4` encoding | Existing tables are not converted. One that does not use `utf8mb4` may be unable to store emoji, and the console warns about it at every start. Existing data is not affected, so you can leave it. To convert a table, stop the server, back up, and follow the `utf8mb4` paragraph in [COMPATIBILITY.md](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.9.0/COMPATIBILITY.md) |
 | 7.7.2 | Results of most `/upm` commands sent over RCON appear in the server console | Change scripts that rely on the RCON reply to read the console |
 | 7.7.2 | A table is refused if a JSON data file's name does not match the ID inside it | Move copies made by hand away before upgrading |
 | 7.7.4 | A mapping written on one line, such as `rules: {a: b}`, cannot get new entries | Write each entry on its own line |
