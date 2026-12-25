@@ -1,28 +1,53 @@
 # 目录结构
 
-全新安装 UltiTools 7.7.1 后，首次启动且未安装模块时，UltiTools 会创建核心配置文件和存放模块 JAR 的目录：
+全新安装 UltiTools 后，首次启动且未安装模块时，会创建以下内容：
 
 ```
 plugins/UltiTools/
-├── config.yml         核心配置文件
-└── plugins/           模块 JAR 目录（未安装模块时为空）
+├── config.yml             核心配置文件
+├── messages/
+│   └── reference/         框架消息的对照文件（en.yml、zh.yml）
+├── plugins/               模块 JAR 目录（未安装模块时为空）
+└── security/
+    └── action.log.0       面板操作日志
 ```
 
-添加[消息覆盖文件](/guide/essentials/language)时，请自行创建框架的 `messages/` 目录。
+其他目录在用到时才会出现，见下文。
+
+下文的 `<模块名>` 是 `/ul list` 显示的名称。其中四个模块与文档标题不同：UltiChat 是 `UltiTools-Chat`，UltiEconomy 是 `UltiTools-Economy`，UltiKits 是 `UltiTools-Kits`，UltiMenu 是 `UltiTools-Menu`。
 
 ## 详解
 
 ### plugins/
 
-存放所有功能模块的 JAR 文件。通过 `/upm install` 安装的模块会自动下载到此目录。你也可以手动放入模块 JAR 文件。
+存放所有功能模块的 JAR 文件。通过 `/upm install` 安装的模块会在下次重启时自动放入此目录。你也可以手动放入模块 JAR 文件。
 
 ### pluginConfig/
 
 模块加载时，UltiTools 会按需创建 `pluginConfig/<模块名>/`，用于写入模块的配置或自带资源。例如，UltiEssentials 使用 `pluginConfig/UltiEssentials/`。自带消息目录的模块成功启用后，其模块目录下还可能出现 `messages/reference/`。
 
+### messages/
+
+- `messages/reference/`：框架自带的全部消息，只用来查键名。每次启动都会重写，修改它没有效果。
+- `messages/<locale>.yml`（例如 `messages/zh.yml`）：你自己的覆盖文件，需要时自行创建。
+
+写法见[语言指南](/guide/essentials/language)。
+
+### security/
+
+`action.log.0` 记录面板在这台服务器上执行的操作。文件写满后会依次改名为 `action.log.1`、`action.log.2`……，默认共保留 5 个。
+
+### data/
+
+使用 JSON 存储时，各模块的数据在 `data/<模块名>/` 下。启动时连不上 MySQL 而改用本地存储时，数据也写在这里，见[数据库指南](/guide/essentials/database#mysql-配置)。
+
+### bootstrap/
+
+模块往游戏里加入数据包、附魔等内容时才会出现，由 UltiTools 自行维护，请不要修改。
+
 ### sqliteDB/
 
-选用 SQLite 时，UltiTools 会在模块首次请求 SQLite 存储时创建 `sqliteDB/`。打开模块数据库时，会在 `plugins/UltiTools/` 下创建 `sqliteDB/<模块名>.db`。各模块使用各自的数据库文件，没有共用的 `ultitools.db`。
+选用 SQLite 时，UltiTools 会在模块首次请求 SQLite 存储时创建 `sqliteDB/`。打开模块数据库时，会在 `plugins/UltiTools/` 下创建 `sqliteDB/<模块名>.db`。各模块使用各自的数据库文件，没有共用的 `ultitools.db`。旁边的 `-wal` 和 `-shm` 文件也是数据库的一部分，请在停服后备份整个目录。
 
 ### config.yml
 
@@ -39,3 +64,7 @@ UltiTools 的核心配置文件，包含以下设置：
 ### .ultikits/credentials.json（服务器根目录，6.3.0 起）
 
 服务器凭据保存在服务器根目录下的 `.ultikits/credentials.json`，不在 `plugins/UltiTools/` 中。已有的 `plugins/UltiTools/data.json` 会迁移到此处。**请勿手动修改或分享凭据文件。** 绑定面板请在服务器控制台执行 `ulticloud login`。
+
+### .ultikits/history/（服务器根目录）
+
+关联面板后才会出现，保存最近的历史：最多 5,000 行控制台日志，以及 7 天的玩家进出记录和性能数据。解除关联或凭据被撤销后会删除。把服务器目录交给别人或做备份时，请留意里面有这些内容。
