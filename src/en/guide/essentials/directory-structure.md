@@ -1,28 +1,53 @@
 # Directory Structure
 
-On a clean first start with UltiTools 7.7.1 and no modules, UltiTools creates its core configuration and the directory for module JARs:
+On a clean first start without modules, UltiTools creates the following:
 
 ```
 plugins/UltiTools/
-├── config.yml         Core configuration file
-└── plugins/           Module JAR directory (empty without modules)
+├── config.yml             Core configuration file
+├── messages/
+│   └── reference/         Reference copies of the framework messages (en.yml, zh.yml)
+├── plugins/               Module JAR directory (empty without modules)
+└── security/
+    └── action.log.0       Panel action log
 ```
 
-Create the framework's `messages/` directory when adding [message overrides](/en/guide/essentials/language).
+Other directories appear when they are needed; see below.
+
+`<module-name>` below is the name `/ul list` shows. For four modules it differs from the page title: `UltiTools-Chat` for UltiChat, `UltiTools-Economy` for UltiEconomy, `UltiTools-Kits` for UltiKits and `UltiTools-Menu` for UltiMenu.
 
 ## Details
 
 ### plugins/
 
-Stores all module JAR files. Modules installed via `/upm install` are automatically downloaded here. You can also manually place module JARs in this directory.
+Stores all module JAR files. Modules installed via `/upm install` are placed here at the next restart. You can also manually place module JARs in this directory.
 
 ### pluginConfig/
 
 When a module loads, UltiTools creates `pluginConfig/<module-name>/` as needed to write the module's configuration or bundled resources. For example, UltiEssentials uses `pluginConfig/UltiEssentials/`. A module with bundled message catalogues can also get a `messages/reference/` directory under its own module directory after it activates.
 
+### messages/
+
+- `messages/reference/`: every built-in framework message, only for looking up keys. It is rewritten at each start, so edits have no effect.
+- `messages/<locale>.yml` (for example `messages/en.yml`): your own override file. Create it when you need it.
+
+See the [language guide](/en/guide/essentials/language) for the format.
+
+### security/
+
+`action.log.0` records what the panel did on this server. When the file is full it becomes `action.log.1`, then `action.log.2`, and so on. Five files are kept by default.
+
+### data/
+
+With JSON storage, each module's data is in `data/<module-name>/`. It is also used when MySQL cannot be reached at startup and UltiTools uses local storage instead; see the [database guide](/en/guide/essentials/database#mysql-setup).
+
+### bootstrap/
+
+Appears only when a module adds content such as data packs or enchantments to the game. UltiTools maintains it. Do not edit it.
+
 ### sqliteDB/
 
-With SQLite selected, UltiTools creates `sqliteDB/` when a module first requests SQLite storage. Opening the module's database creates `sqliteDB/<module-name>.db` under `plugins/UltiTools/`. Each module uses its own database file. There is no shared `ultitools.db`.
+With SQLite selected, UltiTools creates `sqliteDB/` when a module first requests SQLite storage. Opening the module's database creates `sqliteDB/<module-name>.db` under `plugins/UltiTools/`. Each module uses its own database file. There is no shared `ultitools.db`. The `-wal` and `-shm` files next to a database are part of it, so stop the server and back up the whole directory.
 
 ### config.yml
 
@@ -39,3 +64,7 @@ See [Configuration](/en/guide/essentials/config).
 ### .ultikits/credentials.json (server root, from 6.3.0)
 
 Server credentials are stored in `.ultikits/credentials.json` under the server root, outside `plugins/UltiTools/`. An existing `plugins/UltiTools/data.json` is migrated there. **Do not edit the credential file manually or share it.** Use `ulticloud login` in the server console to link the panel.
+
+### .ultikits/history/ (server root)
+
+Appears after you link the server to the panel. It holds recent history: up to 5,000 console lines, and seven days of player joins and quits and performance data. It is deleted when you unlink the server. Keep this in mind when you hand over or back up the server folder.

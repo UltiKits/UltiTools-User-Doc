@@ -6,11 +6,7 @@
 
 ### 通过爱发电
 
-<iframe src="https://afdian.net/leaflet?slug=ultikits" style="border-radius: 10px; box-shadow: 10px 15px 15px 10px rgb(0 0 0 / 18%);" width="600" scrolling="no" height="234" frameborder="0"></iframe>
-
-### 通过 GitHub Sponsors
-
-访问 [github.com/UltiKits](https://github.com/UltiKits) 进行赞助。
+访问 [afdian.com/a/ultikits](https://afdian.com/a/ultikits) 进行赞助。
 
 ### 贡献代码
 

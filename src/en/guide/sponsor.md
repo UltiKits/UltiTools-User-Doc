@@ -4,9 +4,9 @@ If you find UltiTools useful, consider supporting the project — even a small d
 
 ## How to Support
 
-### GitHub Sponsors
+### Afdian
 
-Visit [github.com/UltiKits](https://github.com/UltiKits) to sponsor the project.
+Visit [afdian.com/a/ultikits](https://afdian.com/a/ultikits) to sponsor the project. Afdian is a Chinese sponsorship platform, and its pages are in Chinese.
 
 ### Contribute Code
 

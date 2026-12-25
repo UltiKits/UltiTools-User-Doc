@@ -1,6 +1,6 @@
 # 账号绑定
 
-UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板和 UltiCloud 模块仓库。
+UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板。用 `/upm` 安装和更新模块不需要账号，也不需要关联。
 
 ## 注册账号
 
@@ -9,25 +9,66 @@ UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板和 UltiC
 ## 绑定服务器
 
 ::: warning
-关联后的服务器连接面板时，默认会发送控制台日志，即使无人查看控制台也是如此。如需关闭转发，请先将 `config.yml` 中的 `ultipanel.capabilities.logs` 设为 `false`，再执行不带模块名的 `/ul reload` 或重启服务器，然后发起关联。日志可能包含哪些内容，以及如何单独控制玩家事件和错误报告，请参阅[配置项说明](./config#配置项说明)。
+关联后，服务器会向面板发送一些数据，其中错误报告和每小时统计即使没有人在看面板也会发送。不想发送的，请在关联之前先到 `config.yml` 关掉对应的开关，见[关联后会发送哪些数据](#关联后会发送哪些数据)。
 :::
 
-在**服务器控制台**执行（不是游戏内）：
+1. 在**服务器控制台**执行（不是游戏内）：
 
-```
-ulticloud login
-```
+   ```
+   ulticloud login
+   ```
 
-在浏览器打开控制台输出的登录链接（magic link），登录 UltiKits 账号并批准关联服务器。使用 `ulticloud status` 查看关联状态，使用 `ulticloud logout` 解除关联。凭据保存在服务器根目录下的 `.ultikits/credentials.json`；请勿手动修改或分享该文件，也不要将账号密码填入 `config.yml`。
+2. 控制台会显示一个网址和一个设备码，还有一个可以直接打开的链接。在浏览器中打开其中一个，设备码 10 分钟后过期。
+3. 登录 UltiKits 账号，确认后批准关联。
+
+如果你没有执行过这个命令却看到关联请求，请不要批准，直接取消。
+
+免费账号最多可以有 3 台已激活的服务器。更多服务器也能关联，但处于未激活状态，不能使用面板功能。
+
+凭据保存在服务器根目录下的 `.ultikits/credentials.json`；请勿手动修改或分享该文件，也不要将账号密码填入 `config.yml`。
+
+## 管理关联
+
+以下命令都在服务器控制台执行：
+
+| 命令 | 说明 |
+|------|------|
+| `ulticloud login` | 关联服务器 |
+| `ulticloud login <代码>` | 用面板给出的代码重新接回服务器 |
+| `ulticloud status` | 查看关联和连接状态 |
+| `ulticloud reconnect` | 立即重试连接 |
+| `ulticloud logout` | 解除关联 |
+
+**解除关联时连不上 UltiCloud**：`ulticloud logout` 只会删除本地凭据，云端的凭据可能仍然有效。请到面板打开这台服务器，在“设置与文件”的“访问凭据”中点“撤销凭据”。
+
+**`credentials.json` 泄露了**：在同一个位置点“撤销并重新配对”，再把面板给出的命令（`ulticloud login <代码>`）复制到服务器控制台执行。服务器的名称、设置和历史都会保留。
 
 ## 绑定后可以做什么？
 
-| 功能 | 说明 |
-|------|------|
-| 网页面板 | 通过 [panel.ultikits.com](https://panel.ultikits.com) 远程管理服务器 |
-| UPM 模块下载 | 使用 `/upm install` 从云端安装模块 |
-| 模块自动更新 | 使用 `/upm update` 更新已安装的模块 |
+绑定后可以通过 [panel.ultikits.com](https://panel.ultikits.com) 远程查看和管理服务器。各项功能和对应的开关见[网页面板](/guide/essentials/restful-api)。
 
-::: tip
-即使不绑定账号，你也可以通过手动下载 JAR 文件来安装模块。但绑定账号后，使用 UPM 在线安装更加方便。
-:::
+## 关联后会发送哪些数据
+
+下面的开关都在 `plugins/UltiTools/config.yml` 的 `ultipanel` 下，设为 `false` 即可关闭。修改后执行不带模块名的 `/ul reload` 或重启服务器。
+
+| 数据 | 什么时候发送 | 开关 | 默认 |
+|------|--------------|------|------|
+| 控制台日志 | 有人在面板查看，或查询历史时 | `capabilities.logs` | 开 |
+| 服务器状态；在线玩家的名字、UUID、所在世界、生命值、游戏模式、是否 OP；插件和世界列表 | 有人在面板查看或刷新时 | `capabilities.monitoring` | 开 |
+| 玩家进出（名字、UUID） | 有人在面板查看，或查询历史时 | `capabilities.player-events` | 开 |
+| 错误报告（错误类型、报错文字、堆栈、模块名、玩家名） | 出错后立即发送，没有人看也会发 | `logging.error-reporting.enabled` | 开 |
+| 每小时统计（运行时长、最高在线人数、玩家总在线时长） | 每小时一次，没有人看也会发 | `capabilities.monitoring` | 开 |
+| UltiTools 版本和服务器 MOTD | 执行 `ulticloud login` 时，早于你批准关联 | 无 | — |
+
+还需要留意：
+
+- **日志可能含有个人信息**：视服务器和插件的日志设置而定，控制台日志可能包含玩家 IP 地址、聊天消息或命令参数。UltiTools 会遮蔽已登记为敏感命令的参数，其他内容不会遮蔽。
+- **面板可以读取文件**：`capabilities.file-read` 默认开启，你可以在面板打开 `plugins/` 和 `logs/` 下的文本文件，包括其他插件的配置，里面可能有密码或令牌。只要它开着，即使关闭了 `logs`，面板仍能打开 `logs/latest.log`。不需要时请设为 `false`。
+- **没有上传不等于以后看不到**：服务器会在自己的磁盘上（`.ultikits/history`）保留最近的日志、玩家进出和统计，之后可以在面板查询。它受同一组开关控制，解除关联后删除。
+
+### 与关联无关的数据
+
+不论是否关联，服务器还会发送：
+
+- 每次启动时，把已安装模块的标识发给 UltiCloud，用来检查更新。
+- bStats 匿名统计。要关闭，请把 `plugins/bStats/config.yml` 中的 `enabled` 设为 `false`。
