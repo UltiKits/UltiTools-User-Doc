@@ -30,27 +30,58 @@
 
 ### Database Connection Failed
 
-**Symptoms:** MySQL connection errors in the startup log, and a line that starts with `Data store downgraded` (`数据存储降级` when the console language is Chinese). Player data seems to be gone.
+**Symptoms:** MySQL connection errors in the startup log, and one of these two lines:
+
+- One that starts with `UltiTools did not start` (`UltiTools 没有启动` when the console language is Chinese): this is what 7.10.0 and later do. The server is running, but no module works, and `/ul` and `/upm` are not available either.
+- One that starts with `Data store downgraded` (`数据存储降级` in Chinese): this is what 7.9.0 and earlier do, or later versions with `datasource.allow-json-fallback` turned on. UltiTools uses local JSON storage instead, and player data seems to be gone.
 
 ::: danger Stop the server first, then repair
-If MySQL cannot be reached at startup, UltiTools uses local JSON storage and opens the server anyway. The data written locally in the meantime is **not merged back** into MySQL later. The longer the server stays open, the more new data is lost.
+While UltiTools is not running, nothing the modules provide is in effect, including login protection. Do not let players in until it is fixed. If UltiTools uses JSON storage instead, the data written locally in the meantime is **not merged back** into MySQL later. The longer the server stays open, the more new data is lost.
 :::
 
 **Possible Causes:**
-- MySQL service not running
+- MySQL service not running, or started later than the Minecraft server
 - `mysql.enable: true` is not set in `config.yml`
-- `datasource.type` is not in lower case, for example `MySQL`
-- Incorrect database credentials in `config.yml`
+- `datasource.type` is not in lower case, for example `MySQL`, or is an unknown type
+- Incorrect connection details in `config.yml`, so MySQL refuses the login
 - Database doesn't exist (must be created beforehand)
 - Firewall blocking the connection
 
 **Solution:**
 1. Stop the Minecraft server
-2. Verify MySQL is running
+2. Read the reason in the console, and verify MySQL is running
 3. Check `datasource.type`, `mysql.enable`, host, port, username, and password in `config.yml`
 4. Confirm the database exists; if not, run `CREATE DATABASE ultitools;`
 5. Test connectivity from the server to MySQL
-6. Start the server and check that the console prints `Data Storage Method: mysql` (`数据存储方式：mysql` in Chinese)
+6. Start the server and check that the console prints `Data Storage Method: mysql` (`数据存储方式：mysql` in Chinese). Do not let players in yet
+7. Check with `/ul list` that every module you expect is loaded with the right version, then check the results of module changes with `/upm pending`. If a module update or new install was applied at the start where UltiTools did not start, this start takes it back: run `/upm update` or `/upm install` again, restart, and repeat these checks
+8. Let players in only after everything checks out
+
+For the retry times and the `allow-json-fallback` switch, see [When the Configured Store Cannot Be Used](/en/guide/essentials/database#store-unusable).
+
+If this happens right after an upgrade to 7.10.0, your server may have been using JSON storage all along. Read [the check before upgrading](/en/guide/upgrade#check-datastore) first and decide which data to keep.
+
+### A Reload Says "Reloaded Partially" {#partial-reload}
+
+**Symptoms:** After `/ul reload <module>`, the reply says `reloaded partially; not reloaded:` (`只重载了一部分；未重载：` in Chinese). If you run the command in the server console, the details are in the console log.
+
+**Cause:** The configuration file has a setting that cannot be used, for example text where a number belongs. UltiTools uses the default for it, or skips that entry. The file is not changed. Before 7.10.0, the reply said that the reload had succeeded, and only the console showed a warning.
+
+**Solution:** Correct the setting at the file and key named in the reply, then reload again.
+
+### The Log Mentions Unfinished Deliveries of Owed Items {#owed-items}
+
+**Symptoms:** The startup log contains `deliveries of items owed to players did not finish` and mentions `/ul owed list`.
+
+**Cause:** From 7.10.0, a module can record items owed to a player and deliver them when the player is online. If the server crashes during a delivery, UltiTools does not know whether the player got the items. It does not deliver them again on its own; you decide. There are no such records if no module uses this feature.
+
+**Solution** (needs OP or the server console):
+1. Run `/ul owed list` to see the ID, player and items of each record, and the server that was delivering them
+2. Make sure that server is not still delivering, then ask the player whether the items arrived
+3. If they did not, run `/ul owed redeliver <id>` to deliver them again. If they did, run `/ul owed void <id>` to write them off
+4. That command shows a full command with a confirmation code. Nothing changes until you run that one too
+
+Servers that share one MySQL database also share these records. The items are delivered on the next server the player joins, which may not be the server that owes them.
 
 ### Commands Not Working
 

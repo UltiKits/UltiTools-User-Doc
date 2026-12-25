@@ -85,7 +85,7 @@ If you choose MySQL, also set `mysql.enable: true` and follow the [database guid
 ::: warning After switching to MySQL, check before you open the server
 After the restart, find the “Data Storage Method” line in the console and make sure that it says `mysql`.
 
-If UltiTools cannot reach MySQL, or `mysql.enable: true` is missing, it uses local JSON storage instead and keeps running. The console then shows a “Data store downgraded” error. Data from that time is stored locally and is **not merged back** when MySQL works again. If the line does not say `mysql`, stop the server before you repair the connection.
+If UltiTools cannot reach MySQL, or `mysql.enable: true` is missing, it refuses to start. The console then shows an “UltiTools did not start” error with the reason. The server is still running, but no module works, and that includes login protection. Do not let players in until you have followed the steps in [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed): fix the cause, restart the server and check the modules. 7.9.0 and earlier use local JSON storage and keep running instead; there, if the line does not say `mysql`, stop the server before you repair the connection.
 :::
 
 ## Common Commands

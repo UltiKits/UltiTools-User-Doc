@@ -6,7 +6,7 @@ UltiTools admin commands only check whether the sender is OP. They have no permi
 
 | Command | Description | Who can use it |
 |---------|-------------|----------------|
-| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, help) | OPs and the console |
+| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, owed, help) | OPs and the console |
 | `/upm` | UPM package manager commands | OPs and the console |
 | `ulticloud` | Link the server to the web panel and manage the connection | Server console only |
 
@@ -62,3 +62,28 @@ The LuckPerms web editor is recommended for managing permissions visually. Visit
 ## Default Permissions
 
 Default access depends on the module and command. The UltiEssentials nodes listed above are all OP-only by default. Grant the relevant nodes explicitly to ordinary players.
+
+### Defaults Declared by a Module (from 7.10.0) {#module-defaults}
+
+A module can declare the default of its permissions in its own `plugin.yml`. Before 7.10.0 these declarations had no effect, and only OPs had the declared nodes. From 7.10.0 they apply, without a module update. After the upgrade, players may have more or fewer permissions than before:
+
+| Default declared by the module | Who has it from 7.10.0 |
+|------|------|
+| `true` | Every player |
+| `false` | Nobody, not even OPs; you have to grant it |
+| `op`, or no default given | OPs only |
+| `not op` | Only players who are not OP |
+
+A module can also declare child nodes, which are granted together with their parent.
+
+If a default does not suit you, there are two ways to override it:
+
+- **With a permission plugin**: in LuckPerms, for example, set the node to `true` or `false`.
+- **With `permissions.yml` in the server root**: write the node with the default you want, then restart the server.
+
+  ```yaml
+  example.node:
+    default: op
+  ```
+
+  At startup the console shows an `ULTI-6000` warning that lists nodes which already have a definition. You can ignore it for nodes that you wrote in `permissions.yml` yourself.
