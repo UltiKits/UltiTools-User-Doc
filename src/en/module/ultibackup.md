@@ -1,49 +1,81 @@
 # UltiBackup - Inventory Backup
 
-UltiBackup is a UltiTools framework module that provides full player inventory backup and restore functionality for Minecraft servers. It automatically creates inventory snapshots when players die, quit, or at regular intervals, covering the main inventory, armor slots, offhand, ender chest, and experience levels. Each backup includes a SHA-256 checksum to ensure data integrity. If checksum verification fails during restoration, a confirmation page is shown allowing you to force restore. All operations can be done through a GUI interface or commands, with paginated browsing, backup previewing, and admin tools for managing other players' backups.
+UltiBackup is a UltiTools module that backs up and restores player inventories on Minecraft servers. It can create inventory snapshots automatically when players die, quit, or at regular intervals, covering the main inventory, armor, off-hand, ender chest and experience. Each backup includes a SHA-256 checksum that is checked before a restore. If the check fails, a confirmation page lets you decide whether to force the restore. Most actions can be done in the menu or with commands, and admins can view and restore other players' backups.
 
 ## Installation
 
-There are two ways to install:
+You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
 
 **Option 1: Via UltiTools Plugin Manager**
 
-Run in the server console or in-game:
+Run in the server console or in-game, then restart the server:
 
 ```
 /upm install UltiBackup
 ```
 
+`/upm` picks a version that works with your UltiTools version. It takes effect after the restart.
+
 **Option 2: Manual Installation**
 
-1. Install UltiTools-API 6.3.0 or later first, then download `UltiBackup-2.0.0.jar`
-2. Place the JAR file into the `plugins/UltiTools/plugins/` directory
+1. Update UltiTools to the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first
+2. Download the latest JAR file from the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases/latest) and place it into the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`.
 
+## Upgrading
+
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
+:::
+
+1. Stop the server.
+2. Back up these three things together: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+3. Update UltiTools first, then replace the UltiBackup JAR file.
+4. Start the server and check with `/backup list` that the earlier backups are still listed.
+
+If you are upgrading from 6.x, also note:
+
+- `lang/` files you edited on 6.x are no longer read. Move your changed texts to `plugins/UltiTools/pluginConfig/UltiBackup/messages/en.yml`. See [Custom language](/en/guide/essentials/language) for the format and the [migration table](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md) for the old and new keys.
+- A 6.x server cannot read items that were saved on 7.x.
+
+If one of several servers refuses to load UltiBackup while they are starting, restart that server. No data is affected.
+
+**Going back to 3.0.0**: if several servers share a database, stop all of them, restore the copy you made before the upgrade, and go back on all of them together. If you change only the JAR, 3.0.0 lists and removes the backups of other servers.
+
+Restore only the `backup_metadata` table and each server's own `backups/` directory. With MySQL, all UltiTools modules share one database, so **do not restore the whole database**: that would also take the data of other modules, such as economy balances and remote bags, back to the time before the upgrade.
+
 ## Quick Start
 
-No extra configuration is needed after installation. The default settings enable automatic backups right away:
+Automatic backups are on by default, but they are made **only for players with the `ultibackup.auto` permission**. By default only operators have it, so grant it to ordinary players after installation. With LuckPerms:
 
-1. Backups are created automatically when a player dies
-2. Backups are created automatically when a player quits
-3. All online players are backed up every 30 minutes
+```text
+/lp group default permission set ultibackup.auto true
+```
 
-Players simply type `/backup` to open the GUI management interface and view all their backups.
+These players are then backed up automatically:
 
-Try it out:
+1. When a player dies
+2. When a player quits
+3. Every 30 minutes (online players only)
+
+Ordinary players need only this permission. Viewing and restoring backups is done by staff, see [Permissions](#permissions).
+
+Try it out with an admin account:
 
 ```
 /backup create     # Manually create a backup
 /backup list       # View your recent backups
-/backup            # Open the GUI management interface
+/backup            # Open the backup menu
 ```
 
-In the GUI:
-- Left-click a backup to restore it
+In the menu:
+- Left-click a backup to **restore it immediately**, without a confirmation. Read [Before restoring or deleting](#before-restoring-or-deleting) first
 - Shift+Left-click to preview backup contents (without restoring)
-- Right-click to delete a backup
+- Right-click to **delete the backup immediately**, without a confirmation
+- Click the emerald "Create New Backup" at the bottom to create a backup right away
+- If there are many backups, use "Previous Page" and "Next Page" at the two ends of the bottom row
 
 ## Commands
 
@@ -51,50 +83,53 @@ All commands are player-only and cannot be used from the console.
 
 Command aliases: `/backup`, `/invbackup`, `/bk`
 
-### Player Commands
+### Basic Commands
 
 | Command | Description | Example | Permission | Cooldown |
 |---------|-------------|---------|------------|----------|
-| `/backup` | Open the backup management GUI | `/backup` | `ultibackup.use` | None |
+| `/backup` | Open the backup menu | `/backup` | `ultibackup.use` | None |
 | `/backup list` | List your 5 most recent backups | `/backup list` | `ultibackup.use` | None |
-| `/backup create` | Create a manual backup | `/backup create` | `ultibackup.create` | 30 seconds |
+| `/backup create` | Create a manual backup | `/backup create` | `ultibackup.use` and `ultibackup.create` | 30 seconds |
 | `/backup restore <number>` | Restore a backup by number | `/backup restore 1` | `ultibackup.use` | 30 seconds |
-| `/backup restore <number> force` | Force restore (skip checksum verification) | `/backup restore 2 force` | `ultibackup.use` | 30 seconds |
+| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `/backup restore 2 force` | `ultibackup.use` | 30 seconds |
 | `/backup help` | Show help message | `/backup help` | `ultibackup.use` | None |
+
+Number 1 is the newest backup. Every new backup moves the earlier ones down by one, so run `/backup list` right before you restore.
 
 ### Admin Commands
 
 | Command | Description | Example | Permission | Cooldown |
 |---------|-------------|---------|------------|----------|
-| `/backup saveall` | Back up all online players | `/backup saveall` | `ultibackup.admin` | 60 seconds |
-| `/backup admin <player>` | Open a player's backup GUI | `/backup admin Steve` | `ultibackup.admin` | None |
-| `/backup admin create <player>` | Create a backup for a player | `/backup admin create Steve` | `ultibackup.admin` | 30 seconds |
+| `/backup saveall` | Back up all online players who have `ultibackup.auto` | `/backup saveall` | `ultibackup.use` and `ultibackup.admin` | 60 seconds |
+| `/backup admin <player>` | Open a player's backup menu | `/backup admin Steve` | `ultibackup.use` and `ultibackup.admin` | None |
+| `/backup admin create <player>` | Create a backup for a player, who must be online | `/backup admin create Steve` | `ultibackup.use` and `ultibackup.admin` | 30 seconds |
+
+While a player is offline, an admin can still open their backup menu to view, preview and delete backups. Creating and restoring have to wait until the player is online.
 
 ## Permissions
 
-### Player Permissions
+By default only operators have these permissions. We recommend this setup:
 
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultibackup.use`, `ultibackup.create`, `ultibackup.delete`, `ultibackup.auto` as needed. For example, with LuckPerms:
+- **Ordinary players**: only `ultibackup.auto`, so that they get automatic backups.
+- **Staff**: `ultibackup.use` and `ultibackup.admin`, so that they can do restores. Grant both: with `ultibackup.admin` alone, no `/backup` command works.
+
+With LuckPerms, assuming your staff group is called `admin`:
 
 ```text
-/lp group default permission set ultibackup.use true
-/lp group default permission set ultibackup.create true
-/lp group default permission set ultibackup.delete true
 /lp group default permission set ultibackup.auto true
+/lp group admin permission set ultibackup.auto true
+/lp group admin permission set ultibackup.use true
+/lp group admin permission set ultibackup.create true
+/lp group admin permission set ultibackup.admin true
 ```
 
-| Permission | Description | Default |
-|------------|-------------|---------|
-| `ultibackup.use` | Basic backup features (open GUI, list, restore) | OP (grant explicitly to players) |
-| `ultibackup.create` | Create manual backups | OP (grant explicitly to players) |
-| `ultibackup.delete` | Delete backups (right-click in GUI) | OP (grant explicitly to players) |
-| `ultibackup.auto` | Receive automatic backups (death/quit/timed) | OP (grant explicitly to players) |
-
-### Admin Permissions
-
-| Permission | Description | Default |
-|------------|-------------|---------|
-| `ultibackup.admin` | Admin access (view/create backups for others, batch backup) | OP |
+| Permission | Description | Default | Recommended for |
+|------------|-------------|---------|---------|
+| `ultibackup.auto` | Receive automatic backups (death, quit, timed). Also decides whether `/backup saveall` includes the player | OP | All players |
+| `ultibackup.use` | Required for every `/backup` command. Open the menu, list and restore your own backups | OP | Staff |
+| `ultibackup.create` | Use `/backup create`. It limits only the command; the "Create New Backup" button in the menu does not check it | OP | Staff |
+| `ultibackup.delete` | Delete backups with a right-click in the menu. Not needed with `ultibackup.admin` | OP | Staff |
+| `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
 
 ## Configuration
 
@@ -103,8 +138,8 @@ Configuration file path: `plugins/UltiTools/pluginConfig/UltiBackup/config/backu
 ```yaml
 # Automatic backup settings
 auto_backup:
-  enabled: true        # Enable automatic backups
-  interval_seconds: 1800  # Seconds between backups (1-107374182); also the first delay
+  enabled: true        # Enable timed backups
+  interval_seconds: 1800  # Seconds between timed backups (1-107374182); also the first delay
   interval: 30            # Deprecated minutes key, no scheduling effect; still requires 1-1440
   on_death: true       # Backup inventory when a player dies
   on_quit: true        # Backup inventory when a player quits
@@ -114,12 +149,17 @@ auto_backup:
 max_backups_per_player: 10
 
 # Backup content settings
-backup_armor: true       # Include armor (helmet, chestplate, leggings, boots, offhand)
+backup_armor: true       # Include armor (helmet, chestplate, leggings, boots) and off-hand
 backup_enderchest: true  # Include ender chest contents
 backup_exp: true         # Include experience level and progress
 ```
 
-When upgrading an existing file, set `auto_backup.interval_seconds` in that file; do not replace your settings with this complete example. The old `interval` is not converted. A non-default value warns at load and reload, and it is still validated against 1-1440: an invalid value refuses loading or fails the module reload. The new seconds value applies at `/ul reload`; the first scheduled backup waits one interval after startup. Invalid seconds refuse startup; reload keeps the running interval and reports partial completion.
+When upgrading an existing file, set `auto_backup.interval_seconds` in that file; do not replace your settings with this complete example.
+
+- Run `/ul reload` to apply a changed `interval_seconds`. The first timed backup after a start waits one full interval.
+- If `interval_seconds` is out of range at startup, the module refuses to load. If you break it during a reload, the running interval is kept, the reload is reported as partial, and the other settings you changed still apply. If you are not sure what to enter, delete the line and restart; the module adds it back with the default 1800.
+- The old `interval` is not converted. A value other than 30 gives a warning at load and reload. A value outside 1-1440 stops the module from loading or makes its whole reload fail. You can delete this line too and restart; the module adds it back as 30.
+- If `max_backups_per_player` is outside 1-1000, the module refuses to load at startup. A reload fails as a whole: the other settings you changed do not apply either, and the module keeps all its previous settings. Correct the value and reload again.
 
 | Setting | Type | Default | Meaning |
 |---|---|---|---|
@@ -128,46 +168,76 @@ When upgrading an existing file, set `auto_backup.interval_seconds` in that file
 | `auto_backup.interval` | Integer | `30` | Deprecated, still validates 1-1440 |
 | `auto_backup.on_death` / `auto_backup.on_quit` | Boolean | `true` | Death / quit backups |
 | `max_backups_per_player` | Integer | `10` | Retained count, 1-1000 |
-| `backup_armor` / `backup_enderchest` / `backup_exp` | Boolean | `true` | Armor and offhand / ender chest / experience |
+| `backup_armor` / `backup_enderchest` / `backup_exp` | Boolean | `true` | Armor and off-hand / ender chest / experience |
+
+::: tip Consider keeping more backups
+Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. To cover a whole day, set `max_backups_per_player` to `50` or more.
+:::
 
 ## Usage Tutorials
 
 ### Before restoring or deleting
 
-`force` skips only the checksum, not data parsing. Corrupt or unreadable item parts refuse restoration and leave the inventory unchanged. With `backup_armor: false`, or a backup that saved no armor, current armor and offhand are not overwritten. New backups that saved no experience leave current experience unchanged and show it as not backed up in preview; older backups still restore the experience they actually carry. Deletion removes the database row before the file. If the console reports a file-delete failure, inspect that file rather than assuming the row remains. A newly saved backup remains valid if pruning old backups fails; the failure is logged.
+::: warning A restore replaces, it does not merge
+A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. There is no confirmation, and the state before the restore is not saved for you.
 
-### Scenario 1: Restoring Inventory After Death
+Before you restore, make a fresh backup of that player. If the player is at the backup limit, a new backup **automatically deletes** the oldest one, which may be the one you want to restore. Follow this order:
 
-You fall into lava while exploring and lose everything. Fortunately, UltiBackup automatically created a backup when you died.
+1. Open the player's backup menu (`/backup` for yourself, `/backup admin <player>` for another player) and see how many backups there are.
+2. If the number has reached or is close to `max_backups_per_player` (default 10), raise the setting in the configuration file first, for example to `50`, and run `/ul reload UltiBackup`. Go on only after you see "Module 'UltiBackup' reloaded."; the new limit applies at once. If the reload fails, the old limit is still in force, so correct the configuration first.
+3. Make the fresh backup: `/backup create` for yourself, or `/backup admin create <player>` for another player.
+4. Restore the backup you need.
+:::
 
-1. After respawning, type `/backup` to open the GUI
-2. Find the most recent backup labeled as a "Death Backup"
-3. Left-click on it to restore your items to their pre-death state
+These parts are not replaced:
 
-If you want to check what is in the backup first, Shift+Left-click to enter preview mode. The preview has three tabs: Inventory, Armor, and Ender Chest.
+- With `backup_armor: false`, or if the backup saved no armor, the current armor and off-hand stay as they are.
+- With `backup_enderchest: false`, or if the backup saved no ender chest, the current ender chest stays as it is. If the ender chest was empty when the backup was made, a restore empties it.
+- With `backup_exp: false`, or if the backup saved no experience, the current experience stays as it is and the preview shows the level as not backed up.
+
+If items in the backup are damaged and cannot be read, the restore is refused and the inventory stays unchanged. This also applies to a force restore.
+
+Deletion removes the database record before the file. If the console reports that a file could not be deleted, the record is already gone and only that file is left to deal with.
+
+### Scenario 1: Restoring an Inventory After Death
+
+Steve falls into lava while exploring and loses everything. UltiBackup created a backup when he died, and an admin restores it:
+
+1. Make sure Steve has respawned and is online
+2. Run `/backup admin Steve` and see whether he is at the backup limit. If so, raise the limit and reload first, as described in [Before restoring or deleting](#before-restoring-or-deleting)
+3. Run `/backup admin create Steve` to save what he has now
+4. Run `/backup admin Steve` again and find the backup whose reason is "Death Backup"
+5. Shift+Left-click to preview it and check that the contents look correct
+6. Close the preview, open the menu again and left-click the backup to restore it
+
+The preview has three tabs: Inventory, Armor, and Ender Chest. The off-hand item is in the last slot of the Armor tab.
 
 ### Scenario 2: Admin Restoring a Player's Items
 
-A player reports that their items are missing, and an admin needs to help restore them.
+A player reports that items are missing, and an admin needs to go back to an earlier point in time.
 
-1. The admin types `/backup admin PlayerName` to open the player's backup GUI
-2. Browse the backup list and find a suitable point in time
-3. Shift+Left-click to preview and confirm the contents look correct
-4. Left-click to restore
+1. Ask the player to stay online. While they are offline, restoring and creating backups only reports that the player is offline
+2. Type `/backup admin PlayerName` and see whether the player is at the backup limit. If so, raise the limit and reload first, as described in [Before restoring or deleting](#before-restoring-or-deleting)
+3. Type `/backup admin create PlayerName` to save what the player has now
+4. Type `/backup admin PlayerName` again to open the player's backup menu
+5. Browse the backup list and find a suitable point in time
+6. Shift+Left-click to preview and confirm the contents look correct
+7. Go back to the menu and left-click to restore
 
-Note: The target player will receive a notification that "Admin XXX has restored your inventory backup."
+The player sees "Admin XXX has restored your inventory backup." Everything the player gained after that point is replaced. If needed, the backup from step 3 brings it back.
 
 ### Scenario 3: Checksum Verification Failure
 
-If you see a red warning "Backup file checksum verification failed!" during restoration, it means the backup file may have been manually edited or corrupted.
+If you see a red warning "Backup file checksum verification failed!" during restoration, the backup file was edited, is corrupted, or no longer exists.
 
-- You can use the command `/backup restore <number> force` to force restore
-- When operating through the GUI, a confirmation page will appear warning you of the risks and asking you to confirm
+- When restoring in the menu, a confirmation page appears, warns you of the risks and lets you choose whether to continue
+- When restoring with a command, run `/backup restore <number> force`. It opens the same confirmation page, and nothing is restored until you confirm
 - Force restoration may result in item data anomalies, so use it carefully
+- If the file is missing or its contents cannot be read, a force restore fails as well and the inventory stays unchanged. Recover the file from your server backup
 
 ### Scenario 4: Batch Backup All Online Players
 
-Before a major server update, an admin wants to back up everyone's inventory:
+Before server maintenance, an admin wants to back up everyone's inventory:
 
 ```
 /backup saveall
@@ -177,7 +247,7 @@ This creates a backup for every online player who has the `ultibackup.auto` perm
 
 ### Scenario 5: Viewing Backup List via Command
 
-If you prefer not to open the GUI, you can quickly check with a command:
+If you prefer not to open the menu, you can quickly check with a command:
 
 ```
 /backup list
@@ -189,84 +259,155 @@ Example output:
 1. 2026-02-13 14:30:22 Manual Backup
 2. 2026-02-13 14:00:00 Auto Backup
 3. 2026-02-13 13:45:10 Death Backup
+4. 2026-02-13 13:30:00 Auto Backup
+5. 2026-02-13 13:00:00 Auto Backup
 ... and 2 more backups
 ```
 
-Then use `/backup restore 3` to restore the 3rd backup.
+Then use `/backup restore 3` to restore the 3rd backup. The list shows only the 5 most recent backups; use the menu for earlier ones.
 
 ## Backup Storage Details
 
-UltiBackup uses a hot/cold data separation storage approach:
+UltiBackup stores each backup in two parts:
 
-- **Metadata** (backup time, reason, location, checksum, etc.) is stored in the database, determined by UltiTools-API's storage backend (SQLite/MySQL/JSON)
-- **Backup contents** (item data) are stored as YAML files at `plugins/UltiTools/backups/{playerUUID}_{timestamp}.yml`
+- **Metadata** (backup time, reason, location, checksum, etc.) is stored in the database chosen in the UltiTools storage settings (SQLite/MySQL/JSON)
+- **Backup contents** (item data) are stored as YAML files at `plugins/UltiTools/backups/{playerUUID}_{timestamp}.yml`. If two backups would get the same name, the later file gets a suffix such as `-1` or `-2`
+
+In addition, `plugins/UltiTools/backup-server-id` holds an ID for this server, which the module creates by itself. Every backup is marked with the server that made it, and the module lists only backups with the same ID.
+
+### Backing Up and Moving
+
+For a full backup, and when you move or restore a server, these three things must be saved **together** and restored **together**:
+
+1. The database
+2. The `plugins/UltiTools/backups/` directory
+3. The `plugins/UltiTools/backup-server-id` file
+
+Stop the server before you copy them. When restoring, put all three in place before the first start.
+
+If `backup-server-id` is missing, the module creates a new ID and the earlier backups are no longer listed. The data is not lost. To repair this:
+
+1. Stop the server
+2. Put the original `backup-server-id` file back. If you no longer have it, use an old backup to find the old value:
+   - In the `plugins/UltiTools/backups/` directory of **this server**, pick a file made before the ID was lost
+   - In the `backup_metadata` table of the database, find the row whose `file_path` column holds this file, for example `backups/<file name>`
+   - Write the value in the `server_id` column of that row into `plugins/UltiTools/backup-server-id`. If the value is empty, or is the same as the new ID now in the file, try an earlier backup file
+3. Start the server and check with `/backup list`
+
+The table can hold several different `server_id` values, and some may belong to other servers, so do not just pick one. After you put the old ID back, backups made while it was missing are no longer listed.
 
 ::: warning
-UltiBackup shares only backup metadata through MySQL. The inventory contents stay in local YAML files. With separate plugin data directories, one server cannot restore another server’s backup, and retention cleanup can remove another server’s metadata while leaving its YAML file behind. Keep both the metadata and the corresponding YAML files in your recovery copy.
+Never copy `backup-server-id` to another server. If you create a new server by copying the folder of an existing one, delete this file in the copy before its first start.
 :::
 
-Each backup file starts with a SHA-256 checksum used to verify the file has not been tampered with. The file header includes the following warning:
+### Several Servers Sharing MySQL
+
+::: warning
+When several servers share MySQL, each server lists, restores, deletes and prunes only the backups it made, without affecting the others. The items are stored in each server's own `backups/` directory, so one server cannot restore a backup made on another. Save the `backups/` directory and `backup-server-id` of every server separately, as described above.
+:::
+
+### Backup File Format
+
+Each backup file starts with a warning and a SHA-256 checksum used to verify that the file has not been modified:
 
 ```
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# DO NOT MODIFY THIS FILE!
+# DO NOT MODIFY THIS FILE! 请勿修改此文件！
 # Any modification will cause checksum verification failure
+# 任何修改都会导致校验和验证失败，备份将无法恢复
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# Checksum: <64-character checksum>
 ```
 
-Backup reason types:
+### Backup Reasons
 
 | Reason | Trigger |
 |--------|---------|
-| MANUAL | Player manually runs `/backup create` |
+| MANUAL | `/backup create`, or "Create New Backup" in the menu |
 | AUTO | Timed automatic backup (every 30 minutes by default) |
 | DEATH | Triggered automatically when a player dies |
 | QUIT | Triggered automatically when a player quits |
-| ADMIN | Triggered by admin via `/backup admin create` |
+| ADMIN | An admin runs `/backup admin create` or `/backup saveall` |
 
 ## FAQ
 
 **Q: What if the plugin doesn't work after installation?**
 
 A: Check the following:
-1. Make sure UltiTools-API is version 6.3.0 or higher
+1. Make sure UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
 2. Confirm the JAR file is placed in `plugins/UltiTools/plugins/`, not the `plugins/` root directory
 3. A server restart is required after installation; `/ul reload` only reloads configuration, it cannot load new module JARs
 4. Check the server console for any error messages
 
+**Q: Why are there no automatic backups for my players?**
+
+A: Without the `ultibackup.auto` permission, a player is not backed up on death, on quit or by the timer, and no message says so. Grant it as shown in [Quick Start](#quick-start). Operators have it by default, so a test with an operator account does not reveal the problem.
+
 **Q: Config changes not taking effect?**
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`, run `/ul reload` to reload the configuration. Make sure you have not broken the YAML indentation format.
+A: After modifying `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`, run `/ul reload` to reload the configuration. If the reload fails, the file has a format error or a value out of range, and none of the changes apply; correct it and reload again. Make sure you have not broken the YAML indentation format.
 
 **Q: How to set up permissions?**
 
-A: All UltiBackup permissions start with `ultibackup.`. We recommend using a permissions plugin like LuckPerms to manage them. The basic permissions (`ultibackup.use`, `ultibackup.create`, `ultibackup.delete`, `ultibackup.auto`) are operators-only by default; grant them explicitly to players. The admin permission `ultibackup.admin` is only available to OPs by default.
-
-Example (LuckPerms):
-```
-/lp group default permission set ultibackup.use true
-/lp group admin permission set ultibackup.admin true
-```
+A: Give ordinary players only `ultibackup.auto`. Give staff both `ultibackup.use` and `ultibackup.admin`. See [Permissions](#permissions) for a complete example.
 
 **Q: Where are backup files stored? How do I manually back up the data?**
 
-A: Backup files (YAML format) are stored in the `plugins/UltiTools/backups/` directory. Metadata is stored in the database. To manually back up the entire system, you need to back up both the `backups/` directory and the corresponding metadata from your storage backend.
+A: Backup contents are in the `plugins/UltiTools/backups/` directory, metadata is in the database, and the server ID is in `plugins/UltiTools/backup-server-id`. Save and restore all three together, see [Backing Up and Moving](#backing-up-and-moving).
+
+**Q: The old backups are gone after moving the server?**
+
+A: Most likely `backup-server-id` was not moved with the rest. The data is still there. Put the ID back as described in [Backing Up and Moving](#backing-up-and-moving).
 
 **Q: Will automatic backups affect server performance?**
 
-A: `/backup create`, `/backup saveall` and `/backup admin create <player>` read items and experience on the main thread when the command runs, then write files and database rows in the background; the whole command is not asynchronous. Death, quit and scheduled backups still run synchronously. Monitor server timings with many players or slow storage rather than assuming there is no impact.
+A: Only reading the player's items and experience happens on the main thread. Files and database records are written in the background, including those of death, quit and timed backups. If the disk or database is so slow that one timed round is still being written when the next is due, that next round is skipped and the console shows a warning. Stopping the server waits for backups that are still queued.
 
 **Q: Why does checksum verification fail for some backups?**
 
-A: The backup file (YAML file in the `backups/` directory) was manually edited or corrupted. Each backup file header contains a SHA-256 checksum, and any modification will cause verification to fail. If you are confident the contents are fine, you can use the `force` parameter or confirm force restore through the GUI confirmation page.
+A: The backup file (YAML file in the `backups/` directory) was manually edited, is corrupted, or was deleted. If the file still exists and you are confident the contents are fine, you can choose to force the restore on the confirmation page. If the file is gone, a force restore does not help either; recover it from your server backup.
 
 **Q: What happens when the backup limit is reached?**
 
-A: When a player's backup count exceeds the `max_backups_per_player` setting (default 10), the system automatically deletes the oldest backups. Cleanup removes the metadata first, then tries to remove the YAML file from local storage.
+A: When a player's backup count exceeds the `max_backups_per_player` setting (default 10), the oldest backups are deleted automatically. The reason does not matter, so death backups are pushed out as well. Raise the setting to keep backups longer.
 
 ## Changelog
 
-### v2.0.0
+For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v4.0.0 (2026-12-23)
+
+See [Upgrading](#upgrading) for the steps.
+
+#### Changed
+
+- Requires UltiTools 7.8.0 or later.
+- Servers sharing a database now list, restore, delete and prune only their own backups. The module creates `plugins/UltiTools/backup-server-id`; keep it together with the database and the `backups/` directory. Backups made before the upgrade are listed only on the server that still has their intact file.
+- All backups are now written in the background and no longer pause the server. If a timed round is still being written, the next one is skipped with a warning. Stopping the server waits for queued backups.
+- UltiTools 7.8.0 has new storage defaults. With SQLite, a power loss or system crash can lose the last few writes, so the most recent backups may no longer be listed. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart. With MySQL, a statement that gets no reply for 30 seconds fails.
+
+#### Fixed
+
+- Restoring a backup whose ender chest was empty now empties the ender chest; before, items added since stayed in it.
+- A restore applies exactly the contents that passed the checksum, even if the file is replaced meanwhile.
+- `/backup restore <number> force` warns about a damaged backup only when the check fails, and the result message and the console say whether it passed.
+- If the database connection is lost while a backup is being saved, the backup file is now kept and the console names it. The backup is still reported as failed.
+
+### v3.0.0 (2026-12-06)
+
+#### Changed
+
+- Requires UltiTools 7.1.0 or later, Paper 26.3 and Java 25. Save the `backups/` directory and the database before upgrading: 6.x cannot restore items saved on the newer server.
+- Custom texts now go into the `messages/` directory; old `lang/` files are no longer read.
+- While a backup menu is open, you can rearrange your own inventory, but menu icons and preview items cannot be taken.
+- Running `/backup` in the console now reports an unknown command.
+
+#### Fixed
+
+- Two backups of the same player in the same millisecond no longer overwrite each other.
+- When you click confirm, a force restore checks again that the target player is online. If the player has left, it says so instead of reporting a successful restore.
+
+### v2.0.0 (2026-10-21)
 
 #### Changed
 
@@ -284,7 +425,8 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
   module logs one warning at load and after each `/ul reload`, in the server's language, naming
   `auto_backup.interval_seconds`. The old key is still checked against 1-1440, so a value outside that range
   still refuses the module (see the README's known limitations). A server's
-  existing file gains the new key with its default at the first start; nothing it already holds is changed.
+  existing file gains the new key with its default at the first start. Existing values stay unchanged, but the old
+  default comment above `auto_backup.interval` is replaced with a deprecation notice.
 
 - This version requires UltiTools 6.3.0 or later and declares `api-version: 630` in `plugin.yml` (the released 1.0.0 declared `620`).
   The config-bound scheduling above exists only from UltiTools 6.3.0: an older framework would ignore it and run
@@ -372,7 +514,7 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
   (`Module 'UltiBackup' reloaded.`) (UltiKits/UltiBackup#14).
 
 
-### v1.0.0 (2026-02-13)
+### v1.0.0 (2026-02-15)
 
 Initial release.
 
