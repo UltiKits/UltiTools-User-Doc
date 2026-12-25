@@ -657,7 +657,7 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 
 - In the log, the arguments of the login, register, change-password, recovery and reset commands are shown as `******`. A `logadmin reset` run in the server console still has the new password in its reply, so reset passwords in game. If a start-up warning says the log filter could not be installed, do not assume that passwords are masked.
 - An automatic session login also counts as logged in in game. On a server whose players share public addresses, disable sessions (`session-enabled: false`) and ask players to link their names early.
-- When a database write fails, the login or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
+- When a database write fails, a `/login` or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
 - A new JAR needs a restart; `/ul reload UltiLogin` only re-reads the configuration and messages.
 
 ## Changelog
@@ -673,7 +673,7 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 - A successful password recovery with `/recover` counts as a login.
 - The arguments of `/regs` are masked in the log too.
 - When creating an account from a web registration fails, the player is told to run `/panel` again.
-- On a database error, logging in or binding an email stops and tells the player about the error instead of showing success.
+- On a database error, `/login` or binding an email stops and tells the player about the error instead of showing success.
 
 ### v3.0.0 (2026-12-06)
 
