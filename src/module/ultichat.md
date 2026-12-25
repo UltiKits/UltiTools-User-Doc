@@ -516,7 +516,7 @@ UltiChat 只处理 Paper 的新版聊天事件。转发插件如果只监听旧�
 
 ### 哪些频道会转发
 
-DiscordSRV 是否转发玩家聊天，由 `config/channels.yml` 决定，不需要另外设置。`UseModernPaperChatEvent` 设为 `true` 或 `false`，下面的规则都有效。
+DiscordSRV 是否转发玩家聊天，由 `config/channels.yml` 里的频道设置控制，UltiChat 这边不需要另外设置。DiscordSRV 自己的 `DiscordChatChannelMinecraftToDiscord` 选项和玩家的 `discordsrv.chat` 权限也决定是否转发。`UseModernPaperChatEvent` 设为 `true` 或 `false`，下面的规则都有效。
 
 | 情况 | 是否转发到 Discord |
 |------|------|
@@ -541,6 +541,7 @@ DiscordSRV 的版本不合适时，日志里会有一条警告：
 - 其他转发插件。
 - DiscordSRV 的控制台频道：它同步服务器日志，日志里有所有频道的聊天。请只对可以阅读全部频道的人开放。
 - DiscordSRV 的 `alerts.yml` 里由聊天事件触发的提醒：它直接读取聊天，不看频道。DiscordSRV 默认没有启用这样的提醒。
+
 ## 常见问题
 
 ### 安装后不生效怎么办？

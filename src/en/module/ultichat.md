@@ -517,7 +517,7 @@ UltiChat only handles Paper's modern chat event. A forwarding plugin that only l
 
 ### Which channels are forwarded
 
-`config/channels.yml` decides whether DiscordSRV forwards player chat; there is nothing else to configure. The rules below apply with `UseModernPaperChatEvent` set to either `true` or `false`.
+The channel settings in `config/channels.yml` control whether DiscordSRV forwards player chat; there is nothing else to configure in UltiChat. DiscordSRV's own `DiscordChatChannelMinecraftToDiscord` option and the player's `discordsrv.chat` permission also decide whether a message is forwarded. The rules below apply with `UseModernPaperChatEvent` set to either `true` or `false`.
 
 | Case | Forwarded to Discord |
 |------|------|
@@ -542,6 +542,7 @@ A channel's `permission` only controls the player chat that DiscordSRV forwards.
 - Other forwarding plugins.
 - The console channel of DiscordSRV: it copies the server log, which holds the chat of every channel. Open it only to people who may read them all.
 - Alerts in DiscordSRV's `alerts.yml` that a chat event triggers: they read the chat directly, whatever the channel. DiscordSRV enables no such alert by default.
+
 ## FAQ
 
 ### What if the plugin doesn't work after installation?
