@@ -43,7 +43,9 @@ After installation, the configuration file is automatically generated at `plugin
 
 If you upgrade from 6.x, text you changed has to move to a new place. See [Custom Text](#custom-text).
 
-**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out.
+**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out. If several servers share a database, stop all of them and go back on all of them together, not on just one.
+
+A row in `remote_bag_refunds` does not mean that items are still owed. Check its `delivery` column, see [Item Returns and Recovery](#item-returns-and-recovery).
 
 **Do not go back to 2.0.0**: it shows and saves only the first 45 slots of a page. If a page has items in the sixth row, they are lost at the next save on 2.0.0.
 
@@ -124,6 +126,14 @@ Only three cases need a check by hand:
 3. The server crashed while it was returning items ([UltiKits/UltiRemoteBag#119](https://github.com/UltiKits/UltiRemoteBag/issues/119)).
 
 Wait until automatic recovery has finished. Then look at the bag page, the entries in `remote_bag_refunds`, the return messages in the log and the player's inventory, in that order. Only replace items that are confirmed missing and have no automatic return waiting.
+
+The `delivery` column of `remote_bag_refunds` shows the state of each row:
+
+- Starts with `due`: still waiting for the automatic return. Do not give the items back by hand.
+- `paid`: already returned.
+- Starts with `closed:`: the return was started, but there is no record that it finished. It is not returned automatically again, so check the player's inventory and the log.
+
+Do not delete `paid` and `closed:` rows. They prevent the same items from being returned again.
 
 ### Damaged Slots on a Page
 
@@ -286,7 +296,7 @@ lock:
 | `lock.notify_readonly_viewers` | `true` | Notify admins with a read-only view when the owner starts using the bag |
 
 - Run `/ul reload UltiRemoteBag` after a change.
-- With a value out of range, the module refuses to load at startup. A reload keeps the previous value instead. Check the console and correct the value.
+- With a value out of range, the module refuses to load at startup. A reload fails as a whole: the other settings you changed do not apply either, and the module keeps all its previous settings. Check the message, correct the value and reload again.
 - For sounds, use full keys such as `minecraft:block.note_block.pling`. An unknown name gives no error, only silence. `/bag list`, `create`, `delete`, `clear` and `/bag save` have no sound.
 - Fourteen comments in the file follow the server language. They are updated at startup or after `/ul reload` without arguments. Your values and your own comments stay as they are.
 - `rows_per_page`, `auto_save_interval`, `save_on_close`, `require_manual_save`, `gui_title`, and `no_permission`, `page_locked` and `bag_saved` under `messages` no longer do anything in an old file. The module warns about each of them at startup. You can simply delete them.
@@ -385,7 +395,7 @@ A: Check the following:
 
 **Q: Config changes not taking effect?**
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`, run `/ul reload UltiRemoteBag` to reload the configuration. YAML indentation must use spaces. Also check whether the console reports a value out of range.
+A: After modifying `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`, run `/ul reload UltiRemoteBag` to reload the configuration. YAML indentation must use spaces. Also check whether the reload failed: if a single value is out of range, none of the changes apply.
 
 **Q: How to set up permissions?**
 

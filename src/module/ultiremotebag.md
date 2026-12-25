@@ -43,7 +43,9 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 从 6.x 升级时，改过的文字需要搬到新的位置，见[自定义文字](#自定义文字)。
 
-**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。
+**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。多台服务器共用数据库时，要全部停服、一起换回，不要只换其中一台。
+
+`remote_bag_refunds` 里有记录，不代表还有物品没还，请看 `delivery` 列，见[物品归还与恢复](#物品归还与恢复)。
 
 **不要换回 2.0.0**：2.0.0 每页只显示和保存前 45 格。第 6 行放过物品的页，会在 2.0.0 的下一次保存时丢失第 6 行的物品。
 
@@ -124,6 +126,14 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 3. 服务器在归还物品的过程中崩溃（[UltiKits/UltiRemoteBag#119](https://github.com/UltiKits/UltiRemoteBag/issues/119)）。
 
 核对时，先等自动恢复完成，再依次查看背包页的内容、`remote_bag_refunds` 中的记录、归还日志和玩家的物品栏。只补发确认丢失、并且没有等待自动归还的物品。
+
+`remote_bag_refunds` 表的 `delivery` 列说明每条记录的状态：
+
+- 以 `due` 开头：还在等待自动归还，不要手动补发。
+- `paid`：已经归还。
+- 以 `closed:` 开头：已经开始归还，但没有记录是否完成，不会再自动归还，请核对玩家的物品栏和日志。
+
+不要删除 `paid` 和 `closed:` 的记录，它们用来防止同一份物品再次归还。
 
 ### 背包页有损坏的格子
 
@@ -286,7 +296,7 @@ lock:
 | `lock.notify_readonly_viewers` | `true` | 所有者开始使用时，通知正在只读查看的管理员 |
 
 - 修改后执行 `/ul reload UltiRemoteBag` 生效。
-- 填了超出范围的值时，启动会拒绝加载本模块；重载时则继续使用原来的值。请查看控制台提示并改正。
+- 填了超出范围的值时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。请查看提示，改正后再重载一次。
 - 音效建议填写完整的键，例如 `minecraft:block.note_block.pling`。不认识的名字不会报错，只是没有声音。`/bag list`、`create`、`delete`、`clear` 和 `/bag save` 没有音效。
 - 配置文件里有十四条注释跟随服务器语言，会在启动或执行不带参数的 `/ul reload` 后更新。你填写的值和自己写的注释不受影响。
 - 旧配置中的 `rows_per_page`、`auto_save_interval`、`save_on_close`、`require_manual_save`、`gui_title` 以及 `messages` 下的 `no_permission`、`page_locked`、`bag_saved` 都已经不起作用，启动时会逐个警告，直接删除即可。
@@ -385,7 +395,7 @@ A: 检查以下几点：
 
 **Q: 改了配置文件没效果？**
 
-A: 修改 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml` 后，执行 `/ul reload UltiRemoteBag` 重载配置。注意 YAML 的缩进必须用空格，并查看控制台有没有提示值超出范围。
+A: 修改 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml` 后，执行 `/ul reload UltiRemoteBag` 重载配置。注意 YAML 的缩进必须用空格，并查看有没有提示重载失败：只要有一项值超出范围，这次的修改就全部不会生效。
 
 **Q: 权限怎么设置？**
 

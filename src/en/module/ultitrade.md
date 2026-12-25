@@ -43,9 +43,9 @@ After installation, the configuration file is generated at `plugins/UltiTools/pl
 4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
 5. Start the servers.
 
-If you are upgrading from 6.x, texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
+If you are upgrading from 6.x, let players collect their pending item returns on the original server **before** the upgrade, see [Before upgrading](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#before-upgrading). Texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
 
-**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start 4.0.0 once more so that it can recover the items before you change the JAR.
+**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start 4.0.0 once more so that it can recover the items before you change the JAR. If several servers share a database, stop all of them and go back on all of them together, not on just one.
 
 ### Keeping Your Data Safe
 
@@ -165,7 +165,7 @@ What to do:
 4. Use `redeliver` if the items did not arrive, and `void` if they did.
 5. If the reply says that the result is unknown, run `/trade pending list` again before you decide whether to retry.
 
-Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise the items are handed out again.
+Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
 
 ## Custom Text
 
@@ -415,7 +415,7 @@ Check these points:
 
 ### 2. Config changes not taking effect?
 
-After saving the config file, use `/ul reload UltiTrade` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs), and check whether the reply lists steps that failed. Requests already sent keep their old timeout, and trades already open keep their old time limit.
+After saving the config file, use `/ul reload UltiTrade` to reload the configuration. Make sure your YAML formatting is correct (indentation must use spaces, not tabs), and check the reply. If a single value is out of range, or the title or a message is empty, the whole reload fails: the other settings you changed do not apply either, and the module keeps all its previous settings. Correct it and reload again. If the reply says that the reload was only partial, deal with the steps it lists. Requests already sent keep their old timeout, and trades already open keep their old time limit.
 
 ### 3. How to set up permissions?
 
@@ -494,7 +494,7 @@ See [Upgrading](#upgrading) for the steps.
 
 #### Fixed
 
-- Repeated cancelling or timeouts no longer return items twice, and a failure after a successful payment no longer sends sold items back to the seller.
+- Fixed incorrect item returns when a trade is cancelled or a payment fails.
 
 ### v2.1.0 (2026-11-09)
 
