@@ -37,6 +37,7 @@ If the path of the server contains a symbolic link, creating and loading worlds 
 3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
 4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
 5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
+6. When you come from 4.0.3 or earlier and several servers share one database, read the last item of [How the PVP setting works](#pvp-rule).
 
 Existing configuration values and comments you wrote yourself are not replaced.
 
@@ -47,7 +48,9 @@ Existing configuration values and comments you wrote yourself are not replaced.
 3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
 4. Update UltiTools and UltiWorlds on all servers, and let players in only after all of them are updated.
 5. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors.
-6. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above.
+6. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
+7. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below.
+8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).
 
 An example before and after the conversion:
 
@@ -69,6 +72,25 @@ shared_worlds:
 ::: danger Going back to an old version means restoring all three backups
 Once 4.0.0 or later has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. The database, the player data and `worlds.yml` must be restored together from the same backup. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide; changes made since the backup are lost. Restore the player data with the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
 :::
+
+#### Before players from the old version join {#first-join}
+
+3.0.0 and earlier did not record which group a player's inventory belongs to. The world in which a player logged out must therefore be loaded when that player first joins with the new version. Otherwise the inventory saved for the main world's group may be replaced later. Worlds in the same group as the main world are not affected.
+
+1. Before the first start of the new version, make the backup described above.
+2. List every world in which players may have logged out in `load_worlds_on_start` of `worlds.yml`. After the start, the console must not show a warning that an entry of `load_worlds_on_start` could not be loaded. Worlds that another plugin loads before players join need no entry.
+3. Keep `auto_unload.enabled` off during this time, or empty worlds are unloaded again.
+4. Keep it this way until every player from before the update has joined once with the new version, not only for the first start.
+
+#### Maximum health that is too high {#max-health}
+
+With `separate_health` on, 4.0.3 and earlier could leave a maximum health that is too high. It does not go back by itself after the update. While the player is online, `/attribute <player> minecraft:max_health base get` shows the current base value. To set it back, run this once in a world of each affected group:
+
+```
+/attribute <player> minecraft:max_health base set 20
+```
+
+20 is the vanilla default; use your server's value if it differs. Each group keeps its own value.
 
 ### A spawn saved at X = 0 {#spawn-x0}
 
@@ -381,6 +403,16 @@ After creating a world, you can customize its rules:
 
 A display name can use color codes such as `&a`. They are shown as colors both in the world list and in chat (teleport message, `/world list`).
 
+#### How the PVP setting works {#pvp-rule}
+
+A world also has its own PvP rule, the one `/gamerule pvp` shows. Players can attack each other only when both are on.
+
+- `/world set <world> pvp <true/false>` saves the setting and changes the world's own rule at once.
+- While the setting is off, the rule is turned off whenever a player enters from another world.
+- PvP that you turn off with `/gamerule` or another plugin stays off when players enter the world. To turn it on again, run `/world set <world> pvp true`.
+- `/world info` and the world list show PVP as "Enabled" only when both the setting and the rule are on.
+- When you come from 4.0.3 or earlier and several servers share one database: if the PVP setting of a world was turned back on from another server and the rule on this server did not follow, run `/world set <world> pvp true` once on this server.
+
 ### Tutorial 3: Setting Up World Protection
 
 Enable full protection with one command (ideal for lobbies, showcases, etc.):
@@ -659,13 +691,23 @@ A: World descriptions support color codes (using `&` prefix, e.g., `&a` for gree
 
 **Q: When are settings synchronized between servers that share one database?**
 
-A: A setting changed on another server takes effect here when this server next changes any setting of that world, or after a restart. The PVP setting of the world follows when a player enters it, and the difficulty after a restart. If the console says that world settings could not be updated, the change is held only in this server's memory; run the command again. Use MySQL when several servers share settings, and do not let them write to one SQLite file.
+A: A setting changed on another server takes effect here when this server next changes any setting of that world, or after a restart. The world's own PvP rule follows when a player enters the world (a rule that was turned off with `/gamerule` or another plugin does not turn on by itself; see [How the PVP setting works](#pvp-rule)), and the difficulty after a restart. If the console says that world settings could not be updated, the change is held only in this server's memory; run the command again. Use MySQL when several servers share settings, and do not let them write to one SQLite file.
 
 Do not edit the database by hand while the server is running.
 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v4.0.4 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.1, 4.0.2 or 4.0.3, replace the JAR and restart; if several servers share one database or inventory isolation is on, read [Upgrading](#upgrading) first. From an earlier version, also see [Upgrading](#upgrading). For the full notes, see the [release page](https://github.com/UltiKits/UltiWorlds/releases/tag/v4.0.4).
+
+#### Fixed
+
+- PvP that was turned off with `/gamerule` or by another plugin now stays off when players enter the world. `/world set <world> pvp <true/false>` still changes the rule at once.
+- `/world info` and the world list now show PVP as "Enabled" only when both the setting and the world's own rule are on. See [How the PVP setting works](#pvp-rule).
+- With `world_isolation.separate_health` on (it is off by default), each group now stores and restores the base value of maximum health. Bonuses from potions, equipment and other plugins are counted on top of it, and current health above the base value is kept.
 
 ### v4.0.3 (2026-12-25)
 

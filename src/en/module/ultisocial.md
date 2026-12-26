@@ -257,7 +257,7 @@ To leave a player out, deny the `ultisocial.notify.world` permission:
 Open with `/friend`. A 54-slot interface with 45 friend slots on top and a 9-slot navigation bar at the bottom.
 
 Each friend is displayed as a player head item:
-- Green name = online, gray name = offline
+- Green name = online, gray name = offline. A friend whom another plugin hides from you is shown as offline, see [Friends hidden from you](#hidden-friends)
 - Gold star prefix = favorited friend
 - If a nickname is set, it displays as "Nickname (RealName)"
 - Online friends also show their current world and game mode
@@ -273,6 +273,12 @@ Navigation bar:
 - Bottom-left arrow: Previous page
 - Bottom-right arrow: Next page
 - Book in slot 47: pending request count; a click closes the menu and shows the requests in chat. Without requests it is a glass pane that does nothing. Center slot 49 shows the page number
+
+### Friends hidden from you {#hidden-friends}
+
+When another plugin hides a friend from you, that friend is shown and treated as offline for you: in the friend list, the menus, teleports, private messages, friend requests, tab completion and the online and offline notices. This applies to vanish plugins, and also to plugins that let players hide others, for example in a lobby. The friend is shown as online again once they are no longer hidden from you. Players who can see the friend notice no difference.
+
+For server owners: if friends still get the online notice of a player who joins hidden, set the plugin that hides them to do so while they join, not afterwards.
 
 ### Blacklist Management GUI
 
@@ -374,7 +380,7 @@ UltiSocial uses one permission node, `ultisocial.use`, for all subcommands of `/
 
 Check the following:
 - Is `tp_to_friend.enabled` set to `true` in the configuration?
-- Is the target friend online? (Cannot teleport to offline friends.)
+- Is the target friend online? (Cannot teleport to offline friends, or to [friends hidden from you](#hidden-friends).)
 - Are you within the cooldown period? (Default 30 seconds; the command will show remaining time.)
 - Is the target actually on your friend list?
 
@@ -403,6 +409,14 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v4.0.3 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.2, replace the JAR and restart. From an earlier version, see [Upgrading](#upgrading).
+
+- A friend whom another plugin hides from a player is now shown and treated as offline for that player, in the friend list, the menus, all friend commands, tab completion and the online and offline notices. This includes plugins that let players hide others. `/friend block` still works for every player. See [Friends hidden from you](#hidden-friends).
+
+Full notes: [4.0.3 release](https://github.com/UltiKits/UltiSocial/releases/tag/v4.0.3).
 
 ### v4.0.2 (2026-12-25)
 
