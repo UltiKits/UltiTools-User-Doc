@@ -2,7 +2,9 @@
 
 Essential server commands module -- teleportation, player management, bans, chest locks, scoreboard, and more.
 
-Upgrading from an older version? Read [Upgrading](#upgrading-an-older-installation) first.
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 

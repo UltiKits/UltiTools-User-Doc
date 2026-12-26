@@ -2,7 +2,9 @@
 
 Automatically cleans up ground items and configured mob entities with smart cleanup, TPS-adaptive thresholds, and batch processing to minimize lag during cleanup operations.
 
-Upgrading from an older version? Read [Upgrading](#upgrading) first.
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 

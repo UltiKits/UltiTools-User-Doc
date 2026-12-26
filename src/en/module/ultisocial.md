@@ -2,7 +2,9 @@
 
 UltiSocial is a friend system plugin module for UltiTools-API that provides comprehensive friend management, private messaging, teleportation, and blacklist functionality.
 
-Upgrading from an older version? Read [Upgrading](#upgrading) first.
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 

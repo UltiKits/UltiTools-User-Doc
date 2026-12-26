@@ -2,7 +2,9 @@
 
 UltiRecipe is the custom recipe module for the UltiTools ecosystem, allowing server administrators to create workbench crafting recipes through YAML configuration files without writing any code.
 
-Upgrading from an older version? Read [Upgrading](#upgrading) first.
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 
