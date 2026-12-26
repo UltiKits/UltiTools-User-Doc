@@ -340,6 +340,14 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
 
+### v4.0.3 (2026-12-26)
+
+Full notes: [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.3).
+
+- When part of a claimed kit does not fit in the inventory, only the player who claimed it can pick up the items dropped at their feet. Before, any player could. A kit that does not fit is still refused before anything is charged; items drop only when the inventory fills up during the claim
+- When the kit editor closes without saving and your own items do not fit back in your inventory, only you can pick up the items dropped at your feet. If you die without `keepInventory` while the editor is open, they still join the ordinary death drops. An item still on the cursor when the editor closes is not part of this change
+- Mobs no longer pick up these two kinds of dropped items, until the chunk unloads or the server restarts. Hoppers can still collect them
+
 ### v4.0.2 (2026-12-25)
 
 Read [Upgrading](#upgrading) first. Full notes: [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.2).

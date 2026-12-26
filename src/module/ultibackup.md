@@ -35,6 +35,12 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 3. 先更新 UltiTools，再替换 UltiBackup 的 JAR 文件。
 4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
 
+::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份
+- 恢复备份现在需要 `ultibackup.restore`，`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家，更新后不能再恢复自己的备份。要照旧，请同时授予 `ultibackup.restore`。
+- 在别的世界创建的备份不再直接恢复，见[备份来自别的世界](#备份来自别的世界)。
+- 2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`。请检查默认组，玩家用不着就收回。暂时不升级也要检查：在 4.0.1 及更早版本里，只要有 `ultibackup.use` 就能恢复。命令见[权限](#权限)。
+:::
+
 ::: warning 从 4.0.0 或更早版本升级：检查管理人员的权限
 在菜单里为自己创建备份，需要 `ultibackup.create`。如果你只给了某些人 `ultibackup.use`，更新后他们不能再用菜单里的「创建新备份」按钮。要保留这个功能，请同时授予 `ultibackup.create`。
 :::
@@ -76,7 +82,7 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 ```
 
 在菜单中：
-- 左键点击某个备份会**立即恢复**，没有确认步骤，恢复前请先看[恢复与删除前要知道的事](#恢复与删除前要知道的事)
+- 左键点击某个备份会**立即恢复**，需要 `ultibackup.restore` 或 `ultibackup.admin`。只有校验不通过，或你是管理员而[备份来自别的世界](#备份来自别的世界)时，才会出现确认页面。恢复前请先看[恢复与删除前要知道的事](#恢复与删除前要知道的事)
 - Shift+左键预览备份内容（不会恢复）
 - 右键点击会**立即删除**备份，没有确认步骤
 - 点击底部的绿宝石「创建新备份」，可以立即创建一个备份。需要 `ultibackup.create`，和 `/backup create` 共用 30 秒冷却
@@ -95,9 +101,11 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 | `/backup` | 打开备份菜单 | `/backup` | `ultibackup.use` | 无 |
 | `/backup list` | 列出最近 5 个备份 | `/backup list` | `ultibackup.use` | 无 |
 | `/backup create` | 手动创建一个备份 | `/backup create` | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
-| `/backup restore <编号>` | 恢复指定编号的备份 | `/backup restore 1` | `ultibackup.use` | 30 秒 |
-| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `/backup restore 2 force` | `ultibackup.use` | 30 秒 |
+| `/backup restore <编号>` | 恢复自己指定编号的备份 | `/backup restore 1` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `/backup restore 2 force` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
 | `/backup help` | 显示帮助信息 | `/backup help` | `ultibackup.use` | 无 |
+
+有 `ultibackup.admin` 时不需要 `ultibackup.restore`。`/backup help` 只对可以恢复的人列出两条恢复命令。
 
 编号 1 是最新的备份。每多一个新备份，原来的编号就往后移一位，所以恢复之前请先执行一次 `/backup list`。
 
@@ -118,7 +126,7 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 - **普通玩家**：只给 `ultibackup.auto`，让他们享受自动备份。
 - **管理人员**：给 `ultibackup.use` 和 `ultibackup.admin`，由他们负责恢复。两个都要给，只有 `ultibackup.admin` 时用不了任何 `/backup` 命令。
 
-以 LuckPerms 为例，假设管理人员所在的组叫 `admin`：
+`ultibackup.admin` 自带恢复，所以管理人员不用再授 `ultibackup.restore`。以 LuckPerms 为例，假设管理人员所在的组叫 `admin`：
 
 ```text
 /lp group default permission set ultibackup.auto true
@@ -128,10 +136,23 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 /lp group admin permission set ultibackup.admin true
 ```
 
+::: warning 给所有玩家授过这些权限？请检查默认组
+2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`、`ultibackup.create` 和 `ultibackup.delete`。这几项权限是给管理人员用的，普通玩家不需要，**请收回：**
+
+```text
+/lp group default permission unset ultibackup.use
+/lp group default permission unset ultibackup.create
+/lp group default permission unset ultibackup.delete
+```
+:::
+
+如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。
+
 | 权限节点 | 说明 | 默认 | 建议授予 |
 |----------|------|------|------|
 | `ultibackup.auto` | 享受自动备份（死亡、退出、定时），也决定 `/backup saveall` 是否包含该玩家 | OP | 所有玩家 |
-| `ultibackup.use` | 使用 `/backup` 的全部命令都需要它；可以打开菜单、查看列表、恢复自己的备份 | OP | 管理人员 |
+| `ultibackup.use` | 使用 `/backup` 的全部命令都需要它；可以打开菜单、查看列表、预览自己的备份 | OP | 管理人员 |
+| `ultibackup.restore` | 用命令或在菜单中恢复自己的备份。拥有 `ultibackup.admin` 时不需要它 | OP | 只给信得过的人 |
 | `ultibackup.create` | 为自己创建备份：`/backup create` 和菜单里的「创建新备份」按钮都需要它，两者共用 30 秒冷却 | OP | 管理人员 |
 | `ultibackup.delete` | 在菜单中右键删除备份。拥有 `ultibackup.admin` 时不需要它 | OP | 管理人员 |
 | `ultibackup.admin` | 查看、恢复、创建、删除他人的备份，以及批量备份 | OP | 管理人员 |
@@ -184,7 +205,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 ### 恢复与删除前要知道的事
 
 ::: warning 恢复是替换，不是合并
-恢复会用备份里的内容**替换**玩家现在的背包、护甲、副手、末影箱和经验。备份之后得到的物品，包括之后放进末影箱的物品，都会消失。没有确认步骤，也不会自动保留恢复前的内容。
+恢复会用备份里的内容**替换**玩家现在的背包、护甲、副手、末影箱和经验。备份之后得到的物品，包括之后放进末影箱的物品，都会消失。通常没有确认步骤，也不会自动保留恢复前的内容。
 
 恢复之前，请先给这名玩家做一份新的备份。备份数已经到上限时，新备份会让最旧的一份被**自动删除**，那可能正是你要恢复的，所以请按顺序做：
 
@@ -204,6 +225,15 @@ backup_exp: true         # 是否备份经验等级和经验进度
 
 删除时先删数据库记录，再删文件。如果控制台报告文件删除失败，说明记录已经删除，只剩那个文件需要处理。
 
+### 备份来自别的世界
+
+每个备份都记录了创建时所在的世界。如果它和玩家现在所在的世界不同，或者备份里没有世界名：
+
+- **有 `ultibackup.admin`**：会打开确认页面，写明备份来自哪个世界、将恢复到哪个世界，点击确认后才恢复。
+- **没有 `ultibackup.admin`**：恢复会被拒绝，并提示备份来自哪个世界。玩家可以回到那个世界再恢复，或请管理员帮忙。死亡备份也一样：在下界创建的，要在下界恢复。如果备份里没有世界名，提示会说明这一点，只能由管理员恢复。
+
+确认页面打开期间，如果权限被收回，或被恢复的玩家换了世界、离开或重新进服，就不会恢复，并提示原因。
+
 ### 场景一：玩家死亡后恢复背包
 
 小明在探险时不幸掉入岩浆，物品全部消失。UltiBackup 在他死亡时自动创建了备份，由管理员帮他恢复：
@@ -214,6 +244,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 4. 再次执行 `/backup admin 小明`，找到原因为「死亡备份」的备份
 5. Shift+左键预览，确认内容无误
 6. 关闭预览，重新打开菜单，左键点击该备份恢复
+7. 如果小明死在别的世界（例如下界），现在在主世界，会出现确认页面。核对两边的世界名，再点击确认
 
 预览界面有三个标签页：背包、护甲、末影箱。副手物品在护甲页的最后一格。
 
@@ -227,7 +258,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 4. 再次输入 `/backup admin 小红`，打开她的备份菜单
 5. 浏览备份列表，找到合适的时间点
 6. Shift+左键预览确认内容无误
-7. 回到菜单，左键点击恢复
+7. 回到菜单，左键点击恢复。如果备份来自别的世界，先在确认页面核对两边的世界名，再点击确认
 
 小红会看到提示「管理员 XXX 已恢复你的背包备份」。那个时间点之后她得到的物品会被替换掉，需要时可以再用第 3 步的备份换回来。
 
@@ -271,7 +302,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 ... 还有 2 个备份
 ```
 
-然后用 `/backup restore 3` 恢复第 3 个备份。列表只显示最近 5 个，更早的备份请在菜单中查看。
+然后用 `/backup restore 3` 恢复第 3 个备份，这需要 `ultibackup.restore` 或 `ultibackup.admin`。列表只显示最近 5 个，更早的备份请在菜单中查看。
 
 ## 备份存储说明
 
@@ -356,7 +387,13 @@ A: 修改 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml` 后，�
 
 **Q: 权限怎么设置？**
 
-A: 普通玩家只给 `ultibackup.auto`；管理人员同时给 `ultibackup.use` 和 `ultibackup.admin`。完整示例见[权限](#权限)。
+A: 普通玩家只给 `ultibackup.auto`；管理人员同时给 `ultibackup.use` 和 `ultibackup.admin`，后者自带恢复。完整示例见[权限](#权限)。
+
+**Q: 为什么玩家不能恢复备份？**
+
+A: 检查两点：
+1. 恢复需要 `ultibackup.restore` 或 `ultibackup.admin`。从 4.0.2 起，只有 `ultibackup.use` 不够。授权之前，请先看[权限](#权限)
+2. 没有 `ultibackup.admin` 时，来自别的世界的备份只能回到那个世界恢复，没有世界名的备份只能由管理员恢复，见[备份来自别的世界](#备份来自别的世界)
 
 **Q: 备份文件存在哪里？怎么手动备份数据？**
 
@@ -381,6 +418,21 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 ## 更新日志
 
 完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
+
+### v4.0.2 (2026-12-26)
+
+需要 UltiTools 7.8.0 或更高版本。升级前请先看[升级](#升级)，完整说明见[发布页](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.2)。
+
+#### 变更
+
+- 恢复备份现在需要 `ultibackup.restore`，命令和菜单都一样。`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家不能再恢复自己的备份；要照旧，请授予 `ultibackup.restore`。查看、预览、创建和删除备份所需的权限不变。
+- 备份来自别的世界，不是玩家现在所在的世界，或备份里没有世界名时，管理员要在写明两边世界的页面上确认后才恢复；没有 `ultibackup.admin` 时会被拒绝。
+- 确认页面打开期间，如果权限被收回，或玩家换了世界、离开或重新进服，就不会恢复，并提示原因。
+- 菜单和 `/backup help` 只对可以恢复的人显示恢复的操作方法。
+
+#### 修复
+
+- 备份里没有世界名时，备份菜单和预览现在也能打开，世界显示为「未记录」。
 
 ### v4.0.1 (2026-12-25)
 
