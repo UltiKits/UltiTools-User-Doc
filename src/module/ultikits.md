@@ -340,6 +340,14 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 
 这里只列服主看得到的变化，完整说明见 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases)。
 
+### v4.0.3 (2026-12-26)
+
+完整说明见 [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.3)。
+
+- 领取礼包时背包放不下、掉在脚下的物品，现在只有领取的玩家本人能捡起。以前任何玩家都能捡。放不下的礼包仍会在扣款前拒绝领取，只有领取过程中背包被占满时才会掉落
+- 礼包编辑器没有保存就关闭时，你自己的物品如果放不回背包，会掉在脚下，现在只有你本人能捡起。编辑器打开时死亡且没有开启 `keepInventory`，这些物品仍并入普通死亡掉落
+- 漏斗仍会收走这两种掉落的物品
+
 ### v4.0.2 (2026-12-25)
 
 升级前请先看[升级](#升级)。完整说明见 [GitHub Release](https://github.com/UltiKits/UltiKits/releases/tag/v4.0.2)。
