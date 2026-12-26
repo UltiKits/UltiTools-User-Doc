@@ -38,6 +38,18 @@
     background-color: rgba(128, 128, 140, .09);
 }
 
+/* Headings, commands and short cells stay on one line; long text wraps, but not to a sliver.
+   config/tables.mts sets the two classes. */
+.vp-doc th,
+.vp-doc td code,
+.vp-doc .cell-short {
+    white-space: nowrap;
+}
+
+.vp-doc .cell-long {
+    min-width: 10em;
+}
+
 .VPNavBar.has-sidebar .content{
     border-bottom-color: var(--vp-c-gutter);
 }

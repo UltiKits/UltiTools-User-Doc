@@ -1,5 +1,6 @@
 import {MarkdownOptions} from "vitepress"
 import {InlineLinkPreviewElementTransform} from "@nolebase/vitepress-plugin-inline-link-preview/markdown-it"
+import {tableCells} from "./tables.mjs"
 
 const markdownConfig: MarkdownOptions = {
     // The VitePress defaults show comments with less than 4.5:1 contrast.
@@ -12,6 +13,7 @@ const markdownConfig: MarkdownOptions = {
     },
     config(md) {
         md.use(InlineLinkPreviewElementTransform)
+        md.use(tableCells)
     }
 }
 
