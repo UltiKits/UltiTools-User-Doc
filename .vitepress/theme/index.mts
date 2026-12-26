@@ -38,7 +38,7 @@ export default {
             'layout-top': () => h(NolebaseHighlightTargetedHeading),
             // The theme hides its own footer on pages with a sidebar.
             'doc-after': () => h(Disclaimer),
-            'layout-bottom': () => [frontmatter.value.layout === 'home' ? h(Disclaimer) : null, h(BackToTop)],
+            'layout-bottom': () => [frontmatter.value.layout === 'home' ? h(Disclaimer, {class: 'home'}) : null, h(BackToTop)],
         })
     },
     enhanceApp: (ctx: EnhanceAppContext) => {

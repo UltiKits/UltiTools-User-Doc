@@ -21,4 +21,11 @@ const text = computed(() => lang.value.startsWith('zh')
   line-height: 20px;
   color: var(--vp-c-text-2);
 }
+
+/* The last line of the home page, which would otherwise end up behind the back-to-top button. */
+@media (max-width: 959px) {
+  .home.disclaimer {
+    padding-bottom: 84px;
+  }
+}
 </style>
