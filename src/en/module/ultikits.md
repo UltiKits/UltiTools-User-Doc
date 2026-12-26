@@ -226,6 +226,8 @@ consoleCommands:
 items: ""
 ```
 
+![The kit list, with one icon for each of four kits. The pointer is on the reward kit, and the tooltip shows its description, the price of 100, the required level 10, and that it can be claimed now.](/images/modules/ultikits-browse-en.webp "UltiKits 4.0.3: the kit list that /kits opens. Click an icon to claim the kit. It shows the example kit and the three kits of the tutorials above, all with items in them.")
+
 ### Using the GUI Editor
 
 1. Run `/kits edit starter` to open a 6-row chest interface
@@ -235,6 +237,8 @@ items: ""
    - **Book** - Kit info display
    - **Barrier** - Cancel and close
 4. Arrange items as desired, then click the emerald to save
+
+![The editor of the starter kit, holding a stone sword, pickaxe and axe, a leather tunic, bread and torches. In the last row the emerald on the left saves, the book in the middle shows the kit's details, and the barrier on the right cancels; the pointer is on cancel.](/images/modules/ultikits-edit-en.webp "UltiKits 4.0.3: items go into the first five rows. Click the emerald at the lower left to save.")
 
 ### The editor does not open a kit
 

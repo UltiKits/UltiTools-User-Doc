@@ -1,6 +1,7 @@
 import {MarkdownOptions} from "vitepress"
 import {InlineLinkPreviewElementTransform} from "@nolebase/vitepress-plugin-inline-link-preview/markdown-it"
 import {moduleVersion} from "./module-version.mjs"
+import {screenshots} from "./screenshots.mjs"
 import {tableCells} from "./tables.mjs"
 
 const markdownConfig: MarkdownOptions = {
@@ -16,6 +17,7 @@ const markdownConfig: MarkdownOptions = {
         md.use(InlineLinkPreviewElementTransform)
         md.use(tableCells)
         md.use(moduleVersion)
+        md.use(screenshots)
     }
 }
 

@@ -154,6 +154,8 @@ recipes: {}
 
 To try the bundled `example_egg`, delete the line `recipes: {}`, remove the leading `# ` from every line of the example block, save and run `/recipe reload`. Upgrading does not add this example to an existing file.
 
+![A crafting table with five apples and three dark oak wood blocks laid out in the shape of example_egg; an egg appears in the result slot on the right.](/images/modules/ultirecipe-craft-en.webp "UltiRecipe 4.0.0: after a reload, the bundled example_egg recipe works in a crafting table.")
+
 | Key | Type | Default | How it applies |
 |---|---|---|---|
 | `enabled` | Boolean | true | Creates commands and recipe service at startup; restart after changing |

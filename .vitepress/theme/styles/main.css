@@ -67,6 +67,30 @@
     color: var(--vp-c-text-2);
 }
 
+/* config/screenshots.mts makes these figures. */
+.vp-doc .screenshot {
+    margin: 16px 0;
+}
+
+.vp-doc .screenshot img {
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--vp-c-divider);
+}
+
+.vp-doc .screenshot figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--vp-c-text-2);
+}
+
+/* At full display size on a 1x display, 3 pixels become exactly 2. Other scales look better smoothed. */
+@media (min-width: 660px) and (resolution: 1x) {
+    .vp-doc .screenshot img {
+        image-rendering: pixelated;
+    }
+}
+
 .VPNavBar.has-sidebar .content{
     border-bottom-color: var(--vp-c-gutter);
 }

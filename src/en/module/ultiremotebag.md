@@ -368,6 +368,8 @@ You just joined the server and want to try the remote bag feature:
 4. Items are saved as soon as you put them in, so just close the window
 5. Next time, type `/bag` or `/bag 1` to reopen it
 
+![Page 1 of the remote bag, holding an enchanted diamond pickaxe, diamonds, iron ingots, golden apples, ender pearls and oak logs. The upper five rows store items; the bottom row has buttons: back on the far left, the emerald to save in the middle, and close on the far right, where the pointer is.](/images/modules/ultiremotebag-page-en.webp "UltiRemoteBag 4.0.3: items are saved as soon as you put them in. Just close the page when you are done.")
+
 ### Scenario 2: Purchasing More Bags
 
 Your first bag is almost full and you want more storage space:

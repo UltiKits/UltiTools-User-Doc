@@ -78,7 +78,11 @@ Run in-game:
 /menu shop
 ```
 
+![The sample menu “Shop Menu”: three rows with a single diamond in the middle. The pointer is on the diamond, and the tooltip reads: Buy Diamond, Click to buy one diamond, Price: $500.](/images/modules/ultimenu-shop-en.webp "UltiMenu 4.0.3: what the shop.yml above looks like in the game.")
+
 Now you can see a menu with a diamond purchase button. Clicking the diamond button will deduct 500 coins and give the player one diamond. The price needs Vault and an economy plugin.
+
+![The shop menu, opened again after the purchase: there is now one diamond in the first slot of the hotbar.](/images/modules/ultimenu-bought-en.webp "UltiMenu 4.0.3: a click on the diamond closes the menu, takes 500 coins and puts one diamond in the inventory.")
 
 ### Letting ordinary players open menus
 
