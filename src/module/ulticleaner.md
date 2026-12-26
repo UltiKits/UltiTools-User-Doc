@@ -2,6 +2,8 @@
 
 自动清理地面物品和指定类型的生物实体，支持智能清理、TPS（服务器性能指标）自适应阈值和分批处理，最大程度减少清理过程中的卡顿。
 
+从旧版本升级？先看[升级](#升级)。
+
 ## 功能概述
 
 UltiCleaner 为 Minecraft 服务器提供全面的自动清理能力。它能定时清理地面掉落物和指定类型的怪物实体，并在清理前向全服玩家发送倒计时警告。清理过程采用分批处理机制，每个 tick 只移除固定数量的实体，避免一次性删除大量实体造成的卡顿。此外，它支持智能清理模式——当服务器中的物品或怪物数量超过设定阈值时自动触发额外清理。TPS 自适应功能会根据服务器当前性能动态调低触发阈值，让服务器在卡顿时更积极地清理。区块卸载功能已移除，闲置区块由服务端引擎管理。所有清理操作都提供自定义 Bukkit 事件（Event），其他插件可以监听并取消特定清理。
@@ -25,16 +27,6 @@ UltiCleaner 为 Minecraft 服务器提供全面的自动清理能力。它能定
 3. 重启服务器
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
-
-## 升级
-
-1. 停止服务器，备份服务器文件和数据库。
-2. 先升级 UltiTools，再把旧的 UltiCleaner JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
-3. 检查下面几项。
-
-- **清理的怪物变少**：4.0.0 新增 `entity.whitelist-persistent`，默认开启，旧配置文件里没有这一项时也按开启处理。它会保留带持久化标记的怪物，见[哪些生物不会被清理](#哪些生物不会被清理)。
-- **广播文字**：与旧版出厂文本完全相同的广播算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
-- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[广播消息](#广播消息)重新填写。6.x 的旧键名见 [UltiCleaner 键名对照表](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md)。
 
 ## 快速开始
 
@@ -392,6 +384,16 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 
 其他插件可以监听 `PreItemCleanEvent` 或 `PreEntityCleanEvent`，调用 `setCancelled(true)` 即可阻止该次清理。也可以从事件的 UUID 列表中移除特定实体，实现部分阻止。
 
+## 升级
+
+1. 停止服务器，备份服务器文件和数据库。
+2. 先升级 UltiTools，再把旧的 UltiCleaner JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. 检查下面几项。
+
+- **清理的怪物变少**：4.0.0 新增 `entity.whitelist-persistent`，默认开启，旧配置文件里没有这一项时也按开启处理。它会保留带持久化标记的怪物，见[哪些生物不会被清理](#哪些生物不会被清理)。
+- **广播文字**：与旧版出厂文本完全相同的广播算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
+- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[广播消息](#广播消息)重新填写。6.x 的旧键名见 [UltiCleaner 键名对照表](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md)。
+
 ## 更新日志
 
 完整记录见 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases)。
@@ -547,7 +549,6 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
   ——所以要改前缀，就去改它所属的那条消息。这些广播现在会跟随服务器的 `language` 设置，见上文「变更」一节
   （UltiKits/UltiCleaner#17）。被删除的键仍留在你现有的配置文件里，但已不再生效；模块启动时会为它记一条警告
   （UltiKits/UltiCleaner#18）。
-
 
 ### v1.0.0 (2026-02-15)
 

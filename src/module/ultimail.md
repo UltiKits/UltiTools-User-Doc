@@ -2,7 +2,11 @@
 
 UltiMail 是 UltiTools 生态的邮件系统模块，为 Minecraft 服务器提供完整的玩家间邮件收发功能。
 
-UltiMail 4.x 需要 **UltiTools 7.8.0 或更高版本**。先升级 UltiTools，再安装或更换 UltiMail 并完整重启；`/ul reload` 不加载新 JAR。从旧版本升级，请先看[升级](#升级)。
+UltiMail 4.x 需要 **UltiTools 7.8.0 或更高版本**。先升级 UltiTools，再安装或更换 UltiMail 并完整重启；`/ul reload` 不加载新 JAR。
+
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
 
 ## 功能概览
 
@@ -593,7 +597,6 @@ UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail
   同一段中的 `messages.mail-received`（在线收件人收到新邮件时看到的消息）会被读取，予以保留。从旧版本升级的
   服务器，其 `mail.yml` 中仍会保留这两个被移除的键；只要其中任一个还在，本模块会在启动时以及每次重载本模块时
   为它记录一条警告，指出文件、键名以及现在保存该文本的语言条目，直接删除该键即可（UltiKits/UltiMail#23）。
-
 
 ### v1.1.0 (2026-02-18)
 

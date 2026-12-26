@@ -2,6 +2,8 @@
 
 UltiSideBar is an UltiTools module that displays a customizable dynamic information panel on the right side of the player's screen.
 
+Upgrading from an older version? Read [Upgrading](#upgrading) first.
+
 ## Feature Overview
 
 UltiSideBar provides a fully configurable scoreboard sidebar. You can customize the title and every line of content, with support for Minecraft color codes and PlaceholderAPI placeholders for real-time dynamic data. The sidebar refreshes automatically at your configured interval, displaying live information such as online player count, player balance, server time, and more.
@@ -47,19 +49,6 @@ The built-in rows use three PlaceholderAPI expansions. After installing Placehol
 ```
 
 The balance row also needs Vault and an economy plugin.
-
-## Upgrading
-
-1. Stop the server and back up the server files and the database.
-2. Update UltiTools first, then replace the old UltiSideBar JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
-3. Open `sidebar.yml` and check the points below.
-
-- **Title and lines**: a title or complete line list that is identical to an old factory text now counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
-- **Outdated placeholders**: if your edited lines still contain `%world_name%` or `%server_time_hh:mm:ss%` (from 1.0.0), change them by hand to `%player_world%` and `%server_time_HH:mm:ss%`. The module no longer changes your lines.
-- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Customizing the built-in text](#customizing-the-built-in-text). For the old 6.x key names see the [UltiSideBar key table](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md).
-- **`default-enabled: false`**: 3.0.0 and earlier also stored the automatic display as the player's choice. After you change this setting to `false`, those players still see the sidebar until they turn it off. Since 4.0.0 the automatic display is not stored.
-
-When you update through UPM, `/upm update` finds this module by its catalogue identity `ultisidebar`; reloading and uninstalling use the module name `UltiSideBar`. `/upm uninstall UltiSideBar` takes effect at the next restart, and the sidebar keeps working until then.
 
 ## Quick Start
 
@@ -397,6 +386,19 @@ Player sidebar toggle preferences are automatically saved to the data source con
 - Each player's choice is read once when they join. After editing the database directly, the player has to rejoin, or run `/sidebar reload`
 - With SQLite, a power cut or system crash can lose the last few choices. To write every save to disk at once, set `sqlite.synchronous` in `plugins/UltiTools/config.yml` to `FULL` and restart
 
+## Upgrading
+
+1. Stop the server and back up the server files and the database.
+2. Update UltiTools first, then replace the old UltiSideBar JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. Open `sidebar.yml` and check the points below.
+
+- **Title and lines**: a title or complete line list that is identical to an old factory text now counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
+- **Outdated placeholders**: if your edited lines still contain `%world_name%` or `%server_time_hh:mm:ss%` (from 1.0.0), change them by hand to `%player_world%` and `%server_time_HH:mm:ss%`. The module no longer changes your lines.
+- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Customizing the built-in text](#customizing-the-built-in-text). For the old 6.x key names see the [UltiSideBar key table](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md).
+- **`default-enabled: false`**: 3.0.0 and earlier also stored the automatic display as the player's choice. After you change this setting to `false`, those players still see the sidebar until they turn it off. Since 4.0.0 the automatic display is not stored.
+
+When you update through UPM, `/upm update` finds this module by its catalogue identity `ultisidebar`; reloading and uninstalling use the module name `UltiSideBar`. `/upm uninstall UltiSideBar` takes effect at the next restart, and the sidebar keeps working until then.
+
 ## Changelog
 
 The full history is on the [UltiSideBar releases page](https://github.com/UltiKits/UltiSideBar/releases).
@@ -521,7 +523,6 @@ Full notes: [4.0.1 release](https://github.com/UltiKits/UltiSideBar/releases/tag
   `/upm uninstall UltiSideBar` still runs the module's own sidebar shutdown first; afterwards the
   module's commands are now really removed and its listeners stop firing, where previously both
   stayed active until the server restarted (UltiKits/UltiSideBar#16).
-
 
 ### v1.0.0 (2026-02-18)
 

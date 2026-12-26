@@ -4,6 +4,10 @@
 
 本模块需要 **UltiTools 7.8.0 或更高版本**，服务端和 Java 的要求见[兼容性](/guide/compatibility)。新 JAR 安装与替换后完整重启；`/ul reload` 只重载配置，不加载 JAR。
 
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
+
 ## 功能概述
 
 UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器多世界运营所需的全套工具。你可以通过命令或交互式向导创建新世界（支持主世界、下界、末地三种环境），对每个世界独立配置 PVP 开关、怪物/动物生成、天气控制、难度等级等规则。传送系统支持 GUI 界面浏览和命令行直达，带冷却时间和权限检查。保护系统可以一键启用方块破坏/放置/交互/爆炸保护。访问控制包括世界锁定、封禁和隐藏。背包隔离系统支持按世界或世界组隔离背包、末影箱、经验、生命值、饥饿值和药水效果。此外还支持世界描述展示（颜色代码与内置占位符）、传送后自动执行命令以及空世界自动卸载。
@@ -26,79 +30,6 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 
 ::: warning 服务器目录不能是符号链接
 如果服务器所在路径中含有符号链接，创建和加载世界会被拒绝。请使用真实路径。
-:::
-
-## 升级
-
-### 没有启用背包隔离
-
-1. 停止服务器，按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。
-2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
-3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
-4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
-5. 从 4.0.2 或更早版本升级时，如果某个世界自身的出生点会伤人，玩家的落点会和以前不同，见[传送落点](#arrival)。
-6. 从 4.0.3 或更早版本升级、并且多台服务器共用一个数据库时，请看[PVP 设置怎么生效](#pvp-rule)的最后一条。
-
-已有的配置值和你自己写的注释不会被替换。
-
-### 已经启用背包隔离
-
-1. 停止**所有**共用同一个数据库的服务器。
-2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。其中三样东西必须来自同一次停服：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录（包括 `config/worlds.yml`）。玩家数据在 Paper 26.3 上是 `world/players/data`；还没有用 26.3 启动过的旧存档是 `world/playerdata`，第一次用 26.3 启动时会移到新位置。两个目录都在时，都要备份。
-3. 从 3.0.0 或更早版本升级时，检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
-4. 从 3.0.0 或更早版本升级，或者以前这样升级过、之后还有玩家没进过服时，要做下面的[老玩家第一次进服前](#first-join)。其中的设置必须在**启动服务器之前**改好。
-5. 在所有服务器上更新 UltiTools 和 UltiWorlds。启动后先不要让玩家进来，例如开启白名单。
-6. 启动后打开 `worlds.yml`，确认每组前面都有 `group_0=` 这样的标识，并查看控制台有没有报错。所有服务器都更新并检查完，再开放给玩家。
-7. 从 4.0.2 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4、5 步；从 4.0.3 或更早版本升级时，看第 6 步。
-8. 从 4.0.3 或更早版本升级、并且开启了 `separate_health` 时，请看[最大生命偏高](#max-health)。
-
-转换前后的例子：
-
-```yaml
-# 3.0.0 及更早版本
-shared_worlds:
-  - "world,world_nether,world_the_end"
-  - "creative_world"
-```
-
-```yaml
-# 4.0.0 首次启动后
-shared_world_ids_migrated: true
-shared_worlds:
-  - "group_0=world,world_nether,world_the_end"
-  - "group_1=creative_world"
-```
-
-::: danger 退回旧版本要还原全部三份备份
-4.0.0 或更新版本启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。数据库、玩家数据和 `worlds.yml` 必须用同一次的备份一起还原，步骤见升级指南的[整体还原](/guide/upgrade#restore-all)，备份之后的变化会丢失。玩家数据要随整个主世界文件夹一起还原，因为 Paper 26.3 不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
-:::
-
-#### 老玩家第一次进服前 {#first-join}
-
-3.0.0 及更早版本没有记下玩家身上的背包属于哪一组。所以玩家第一次用新版进服时，他下线的那个世界必须已经加载，否则主世界组保存的背包之后可能被替换。和主世界同组的世界不受影响。
-
-1. 第一次启动新版之前，按上面的步骤做好备份。
-2. 同样在启动之前，把玩家可能下线的世界都写进 `worlds.yml` 的 `load_worlds_on_start`。由别的插件在玩家进服前加载好的世界不用写。
-3. 同时把 `auto_unload.enabled` 设为 `false`，否则空的世界会再次被卸载。
-4. 启动后先不要让玩家进来（例如开启白名单），确认控制台没有提到 `load_worlds_on_start` 的加载失败警告，再开放。
-5. 一直保持这些设置，直到升级前的老玩家都用新版进过一次服，而不只是第一次启动时。
-
-#### 最大生命偏高 {#max-health}
-
-开启 `separate_health` 时，4.0.3 及更早版本可能留下偏高的最大生命，升级后不会自动变回。让玩家在线，用 `/attribute <玩家> minecraft:max_health base get` 查看当前的基础值；要改回来，请让这名玩家依次进入每个受影响的组的任意一个世界，在每个组里各执行一次：
-
-```
-/attribute <玩家> minecraft:max_health base set 20
-```
-
-20 是原版默认值，服务器用别的数值就填那个。每个组各存一份。
-
-### 在 X=0 处保存过出生点 {#spawn-x0}
-
-::: warning 从 4.0.0 或更早版本升级时，这个出生点会直接生效
-如果以前用 `/world setspawn` 在 X 坐标正好为 0 的位置保存过出生点，它一直没有起作用，传送时用的是世界自身的出生点。升级后不用重新设置，它就会生效：`/world tp` 和世界列表会把玩家送到当时保存的位置和朝向。
-
-升级后请用 `/world tp` 检查各个世界的落点。想换位置，在新位置再执行一次 `/world setspawn`。`world_spawn.use_spawn_location` 设为 `false` 时不受影响。
 :::
 
 ## 快速入门
@@ -362,6 +293,7 @@ world_isolation:
 世界列表标题和所有消息都可以修改。把要改的键写进 `plugins/UltiTools/pluginConfig/UltiWorlds/messages/zh.yml`（英文写 `en.yml`），格式用 MiniMessage，然后执行 `/ul reload UltiWorlds`。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiWorlds 键名对照表](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md)。
 
 配置文件中残留的 `gui_title`、`messages.world_teleport`、`messages.world_not_found`、`messages.no_permission`、`messages.world_created`、`messages.world_deleted`、`unload_empty_worlds` 和 `unload_delay` 不起作用，每次启动和重载都会警告，可以删除。
+
 ## 使用教程
 
 ### 教程一：使用向导创建世界
@@ -696,6 +628,79 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 不要在服务器运行时手动修改数据库。
 
+## 升级
+
+### 没有启用背包隔离
+
+1. 停止服务器，按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。
+2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
+4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
+5. 从 4.0.2 或更早版本升级时，如果某个世界自身的出生点会伤人，玩家的落点会和以前不同，见[传送落点](#arrival)。
+6. 从 4.0.3 或更早版本升级、并且多台服务器共用一个数据库时，请看[PVP 设置怎么生效](#pvp-rule)的最后一条。
+
+已有的配置值和你自己写的注释不会被替换。
+
+### 已经启用背包隔离
+
+1. 停止**所有**共用同一个数据库的服务器。
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。其中三样东西必须来自同一次停服：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录（包括 `config/worlds.yml`）。玩家数据在 Paper 26.3 上是 `world/players/data`；还没有用 26.3 启动过的旧存档是 `world/playerdata`，第一次用 26.3 启动时会移到新位置。两个目录都在时，都要备份。
+3. 从 3.0.0 或更早版本升级时，检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
+4. 从 3.0.0 或更早版本升级，或者以前这样升级过、之后还有玩家没进过服时，要做下面的[老玩家第一次进服前](#first-join)。其中的设置必须在**启动服务器之前**改好。
+5. 在所有服务器上更新 UltiTools 和 UltiWorlds。启动后先不要让玩家进来，例如开启白名单。
+6. 启动后打开 `worlds.yml`，确认每组前面都有 `group_0=` 这样的标识，并查看控制台有没有报错。所有服务器都更新并检查完，再开放给玩家。
+7. 从 4.0.2 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4、5 步；从 4.0.3 或更早版本升级时，看第 6 步。
+8. 从 4.0.3 或更早版本升级、并且开启了 `separate_health` 时，请看[最大生命偏高](#max-health)。
+
+转换前后的例子：
+
+```yaml
+# 3.0.0 及更早版本
+shared_worlds:
+  - "world,world_nether,world_the_end"
+  - "creative_world"
+```
+
+```yaml
+# 4.0.0 首次启动后
+shared_world_ids_migrated: true
+shared_worlds:
+  - "group_0=world,world_nether,world_the_end"
+  - "group_1=creative_world"
+```
+
+::: danger 退回旧版本要还原全部三份备份
+4.0.0 或更新版本启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。数据库、玩家数据和 `worlds.yml` 必须用同一次的备份一起还原，步骤见升级指南的[整体还原](/guide/upgrade#restore-all)，备份之后的变化会丢失。玩家数据要随整个主世界文件夹一起还原，因为 Paper 26.3 不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
+:::
+
+#### 老玩家第一次进服前 {#first-join}
+
+3.0.0 及更早版本没有记下玩家身上的背包属于哪一组。所以玩家第一次用新版进服时，他下线的那个世界必须已经加载，否则主世界组保存的背包之后可能被替换。和主世界同组的世界不受影响。
+
+1. 第一次启动新版之前，按上面的步骤做好备份。
+2. 同样在启动之前，把玩家可能下线的世界都写进 `worlds.yml` 的 `load_worlds_on_start`。由别的插件在玩家进服前加载好的世界不用写。
+3. 同时把 `auto_unload.enabled` 设为 `false`，否则空的世界会再次被卸载。
+4. 启动后先不要让玩家进来（例如开启白名单），确认控制台没有提到 `load_worlds_on_start` 的加载失败警告，再开放。
+5. 一直保持这些设置，直到升级前的老玩家都用新版进过一次服，而不只是第一次启动时。
+
+#### 最大生命偏高 {#max-health}
+
+开启 `separate_health` 时，4.0.3 及更早版本可能留下偏高的最大生命，升级后不会自动变回。让玩家在线，用 `/attribute <玩家> minecraft:max_health base get` 查看当前的基础值；要改回来，请让这名玩家依次进入每个受影响的组的任意一个世界，在每个组里各执行一次：
+
+```
+/attribute <玩家> minecraft:max_health base set 20
+```
+
+20 是原版默认值，服务器用别的数值就填那个。每个组各存一份。
+
+### 在 X=0 处保存过出生点 {#spawn-x0}
+
+::: warning 从 4.0.0 或更早版本升级时，这个出生点会直接生效
+如果以前用 `/world setspawn` 在 X 坐标正好为 0 的位置保存过出生点，它一直没有起作用，传送时用的是世界自身的出生点。升级后不用重新设置，它就会生效：`/world tp` 和世界列表会把玩家送到当时保存的位置和朝向。
+
+升级后请用 `/world tp` 检查各个世界的落点。想换位置，在新位置再执行一次 `/world setspawn`。`world_spawn.use_spawn_location` 设为 `false` 时不受影响。
+:::
+
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
@@ -999,7 +1004,6 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
   reloaded!"控制台行（无论 `language` 设置如何均以英文输出）。UltiTools 6.3.0 会为每个模块输出一行重载日志；
   重载仍会重新读取 `config/worlds.yml`，需要重启才能生效的开关有改动时也仍会提示
   （UltiKits/UltiWorlds#27）。
-
 
 ### v1.0.0 (2026-02-15)
 

@@ -2,6 +2,8 @@
 
 Automatically cleans up ground items and configured mob entities with smart cleanup, TPS-adaptive thresholds, and batch processing to minimize lag during cleanup operations.
 
+Upgrading from an older version? Read [Upgrading](#upgrading) first.
+
 ## Feature Overview
 
 UltiCleaner provides comprehensive automatic cleanup capabilities for Minecraft servers. It periodically cleans up dropped items and configured entity types, broadcasting countdown warnings to all online players before each cleanup cycle. The cleanup process uses batch processing -- removing only a fixed number of entities per tick -- to avoid lag spikes from mass entity removal. The smart cleanup mode automatically triggers additional cleanup when item or mob counts exceed configured thresholds. TPS-adaptive functionality dynamically lowers these thresholds when server performance drops, making cleanup more aggressive during lag. Chunk unloading has been removed; the server engine manages idle chunks. Every cleanup operation fires custom Bukkit events that other plugins can listen to and cancel.
@@ -25,16 +27,6 @@ The installation completes at the next restart.
 3. Restart the server
 
 After installation, the configuration file will be auto-generated at `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`.
-
-## Upgrading
-
-1. Stop the server and back up the server files and the database.
-2. Update UltiTools first, then replace the old UltiCleaner JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
-3. Check the points below.
-
-- **Fewer mobs are removed**: 4.0.0 adds `entity.whitelist-persistent`, which is on by default, even if your existing file does not contain it. It spares mobs that carry the persistence mark, see [Which mobs are spared](#which-mobs-are-spared).
-- **Broadcast texts**: a broadcast that is identical to an old factory text counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
-- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Broadcast messages](#broadcast-messages). For the old 6.x key names see the [UltiCleaner key table](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md).
 
 ## Quick Start
 
@@ -392,6 +384,16 @@ The counts used by smart cleanup include protected items and mobs but skip black
 
 Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and call `setCancelled(true)` to prevent that cleanup cycle. They can also remove specific entity UUIDs from the event's UUID list to partially prevent cleanup.
 
+## Upgrading
+
+1. Stop the server and back up the server files and the database.
+2. Update UltiTools first, then replace the old UltiCleaner JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. Check the points below.
+
+- **Fewer mobs are removed**: 4.0.0 adds `entity.whitelist-persistent`, which is on by default, even if your existing file does not contain it. It spares mobs that carry the persistence mark, see [Which mobs are spared](#which-mobs-are-spared).
+- **Broadcast texts**: a broadcast that is identical to an old factory text counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
+- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Broadcast messages](#broadcast-messages). For the old 6.x key names see the [UltiCleaner key table](https://github.com/UltiKits/UltiCleaner/blob/master/docs/migration-6x-to-7x.md).
+
 ## Changelog
 
 The full history is on the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases).
@@ -599,7 +601,6 @@ Full notes: [4.0.1 release](https://github.com/UltiKits/UltiCleaner/releases/tag
   Those broadcasts now follow the server's `language` setting, as described under Changed above
   (UltiKits/UltiCleaner#17). The removed key stays in your existing file and is now ignored; the
   module logs one warning about it at startup (UltiKits/UltiCleaner#18).
-
 
 ### v1.0.0 (2026-02-15)
 

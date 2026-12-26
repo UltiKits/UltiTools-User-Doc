@@ -2,6 +2,8 @@
 
 UltiSideBar 是一个 UltiTools 模块，可以在玩家屏幕右侧显示自定义的动态信息面板。
 
+从旧版本升级？先看[升级](#升级)。
+
 ## 功能概述
 
 UltiSideBar 提供完全可配置的侧边栏计分板（Scoreboard Sidebar）。你可以自定义标题和每一行的内容，支持 Minecraft 颜色代码和 PlaceholderAPI 变量，实现动态数据实时更新。侧边栏会按照你设置的间隔自动刷新内容，例如在线人数、玩家余额、服务器时间等都能实时显示。
@@ -47,19 +49,6 @@ UltiSideBar 提供完全可配置的侧边栏计分板（Scoreboard Sidebar）�
 ```
 
 余额一行还需要 Vault 和一个经济插件。
-
-## 升级
-
-1. 停止服务器，备份服务器文件和数据库。
-2. 先升级 UltiTools，再把旧的 UltiSideBar JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
-3. 打开 `sidebar.yml`，检查下面几项。
-
-- **标题和内容行**：与旧版出厂文本完全相同的标题或整份内容行，现在算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
-- **失效的变量**：如果改过的内容行里还有 `%world_name%` 或 `%server_time_hh:mm:ss%`（来自 1.0.0），请手动改成 `%player_world%` 和 `%server_time_HH:mm:ss%`。模块不再自动修改你的内容行。
-- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[自定义内置文字](#自定义内置文字)重新填写。6.x 的旧键名见 [UltiSideBar 键名对照表](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md)。
-- **`default-enabled: false`**：3.0.0 及更早版本会把自动显示也存成玩家的选择。改为 `false` 后，这些玩家仍会看到侧边栏，直到自己关闭。4.0.0 起不再保存自动显示。
-
-如果用 UPM 更新，`/upm update` 按目录标识 `ultisidebar` 查找本模块；重载和卸载使用模块名 `UltiSideBar`。`/upm uninstall UltiSideBar` 在下次重启时生效，重启前侧边栏照常工作。
 
 ## 快速开始
 
@@ -397,6 +386,19 @@ Minecraft 每个玩家同时只能显示一个侧边栏。其他插件（如小�
 - 每位玩家的选择在进服时读取一次。直接改数据库后，需要玩家重新进服，或执行 `/sidebar reload`
 - 使用 SQLite 时，断电或系统崩溃可能丢失最近几次选择。要让每次保存都立即写入磁盘，把 `plugins/UltiTools/config.yml` 的 `sqlite.synchronous` 设为 `FULL` 并重启
 
+## 升级
+
+1. 停止服务器，备份服务器文件和数据库。
+2. 先升级 UltiTools，再把旧的 UltiSideBar JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. 打开 `sidebar.yml`，检查下面几项。
+
+- **标题和内容行**：与旧版出厂文本完全相同的标题或整份内容行，现在算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
+- **失效的变量**：如果改过的内容行里还有 `%world_name%` 或 `%server_time_hh:mm:ss%`（来自 1.0.0），请手动改成 `%player_world%` 和 `%server_time_HH:mm:ss%`。模块不再自动修改你的内容行。
+- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[自定义内置文字](#自定义内置文字)重新填写。6.x 的旧键名见 [UltiSideBar 键名对照表](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md)。
+- **`default-enabled: false`**：3.0.0 及更早版本会把自动显示也存成玩家的选择。改为 `false` 后，这些玩家仍会看到侧边栏，直到自己关闭。4.0.0 起不再保存自动显示。
+
+如果用 UPM 更新，`/upm update` 按目录标识 `ultisidebar` 查找本模块；重载和卸载使用模块名 `UltiSideBar`。`/upm uninstall UltiSideBar` 在下次重启时生效，重启前侧边栏照常工作。
+
 ## 更新日志
 
 完整记录见 [UltiSideBar 发布页](https://github.com/UltiKits/UltiSideBar/releases)。
@@ -497,7 +499,6 @@ Minecraft 每个玩家同时只能显示一个侧边栏。其他插件（如小�
   覆盖方法跳过了这一步；配置仍然只重载一次，只是改由框架而非模块执行。通过 `/upm uninstall UltiSideBar`
   卸载本模块时仍会先执行本模块自身的侧边栏关闭；之后本模块的命令现在会被真正移除，其监听器也不再触发，
   此前两者都会保持生效，直到服务器重启（UltiKits/UltiSideBar#16）。
-
 
 ### v1.0.0 (2026-02-18)
 

@@ -2,6 +2,10 @@
 
 UltiRemoteBag is a UltiTools framework module that provides virtual cloud storage (remote bags) for Minecraft servers. Players can open their remote bags anytime to store and retrieve items. Each player can have several bag pages. A page has 45 storage slots by default, and the server owner can set it to anything from 9 to 54. The module supports Vault economies, so players can buy additional bag pages. Admins can view, create, delete, and clear any player's bags. Only one person can edit a bag page at a time: while the owner is using a page, admins automatically get a read-only view. Opening, saving, buying and errors have sound effects.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Installation
 
 You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
@@ -25,39 +29,6 @@ Run this command in the server console or in-game, then restart the server:
 Optional dependency: To use the bag purchase feature, install [Vault](https://www.spigotmc.org/resources/vault.34315/) and an economy plugin (e.g., EssentialsX).
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`.
-
-## Upgrading
-
-::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
-:::
-
-**Upgrading from 4.0.0, 4.0.1 or 4.0.2**: stop the server, replace the UltiRemoteBag JAR file and start it again. Stored bags and setting values do not change. If several servers share one database, stop all of them, replace the JAR on each, and then start them.
-
-To upgrade from an earlier version, follow these steps:
-
-1. Stop every server that shares the database.
-2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup), and make sure that it contains:
-   - Three database tables: `remote_bags` (the contents of the bags), `remote_bag_refunds` and `remote_bag_claims`
-   - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of **every** server. Its `pending-deposits/` folder can hold players' items, which are not in the shared database
-
-   If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
-3. On each server, update UltiTools first, then replace the UltiRemoteBag JAR file.
-4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
-
-::: warning Check your earlier MySQL backups before updating
-If you backed up only the MySQL table `ulti_remote_bag`, which an earlier README of the module named, that table does not exist, and your backup may hold no bags. The contents of the bags are in the table `remote_bags`. Make a new backup before you update.
-:::
-
-After an update from 4.0.1 or earlier, players hear the sound set in `sound.close` when they close a bag page. If you do not want it, `sound.enabled: false` turns off all sounds of this module.
-
-If you upgrade from 6.x, text you changed has to move to a new place. See [Custom Text](#custom-text).
-
-**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
-
-A row in `remote_bag_refunds` does not mean that items are still owed. Check its `delivery` column, see [Item Returns and Recovery](#item-returns-and-recovery).
-
-**Do not go back to 2.0.0**: it shows and saves only the first 45 slots of a page. If a page has items in the sixth row, they are lost at the next save on 2.0.0.
 
 ## Quick Start
 
@@ -536,6 +507,39 @@ A: `/bag clear` empties the contents of a bag page (all items are removed) but k
 **Q: How do I uninstall it?**
 
 A: Run `/upm uninstall UltiRemoteBag`. It takes effect at the next restart, and bags keep working until then. If you also want to work on its tables, stop the server and make a backup first.
+
+## Upgrading
+
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+:::
+
+**Upgrading from 4.0.0, 4.0.1 or 4.0.2**: stop the server, replace the UltiRemoteBag JAR file and start it again. Stored bags and setting values do not change. If several servers share one database, stop all of them, replace the JAR on each, and then start them.
+
+To upgrade from an earlier version, follow these steps:
+
+1. Stop every server that shares the database.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup), and make sure that it contains:
+   - Three database tables: `remote_bags` (the contents of the bags), `remote_bag_refunds` and `remote_bag_claims`
+   - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of **every** server. Its `pending-deposits/` folder can hold players' items, which are not in the shared database
+
+   If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
+3. On each server, update UltiTools first, then replace the UltiRemoteBag JAR file.
+4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
+
+::: warning Check your earlier MySQL backups before updating
+If you backed up only the MySQL table `ulti_remote_bag`, which an earlier README of the module named, that table does not exist, and your backup may hold no bags. The contents of the bags are in the table `remote_bags`. Make a new backup before you update.
+:::
+
+After an update from 4.0.1 or earlier, players hear the sound set in `sound.close` when they close a bag page. If you do not want it, `sound.enabled: false` turns off all sounds of this module.
+
+If you upgrade from 6.x, text you changed has to move to a new place. See [Custom Text](#custom-text).
+
+**Going back to 3.0.0**: first let players collect what is owed to them. Make sure that `remote_bag_refunds` holds no items still to be returned and that `pending-deposits/` is empty on every server. 3.0.0 reads neither, so items left there are not handed out. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
+
+A row in `remote_bag_refunds` does not mean that items are still owed. Check its `delivery` column, see [Item Returns and Recovery](#item-returns-and-recovery).
+
+**Do not go back to 2.0.0**: it shows and saves only the first 45 slots of a page. If a page has items in the sixth row, they are lost at the next save on 2.0.0.
 
 ## Changelog
 

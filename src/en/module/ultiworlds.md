@@ -4,6 +4,10 @@ Multi-world management module -- world creation, teleportation, protection, inve
 
 This module needs **UltiTools 7.8.0 or later**; see [Compatibility](/en/guide/compatibility) for the server and Java requirements. Fully restart after installing or replacing the JAR; `/ul reload` reloads configuration, not JARs.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 UltiWorlds is the multi-world management module for the UltiTools framework, providing a complete toolkit for operating servers with multiple worlds. You can create new worlds via commands or an interactive wizard (supporting Normal, Nether, and End environments), and independently configure PVP toggle, monster/animal spawning, weather control, and difficulty level for each world. The teleportation system supports both a GUI browser and command-line access, with cooldowns and permission checks. The protection system can enable block breaking/placing/interaction/explosion protection with a single command. Access control includes world locking, blocking, and hiding. The inventory isolation system supports isolating inventories, ender chests, experience, health, hunger, and potion effects per world or world group. Additional features include world descriptions (with color codes and built-in placeholders), post-teleport command execution, and automatic unloading of empty worlds.
@@ -26,79 +30,6 @@ UPM picks a version that is compatible with your UltiTools, and the installation
 
 ::: warning The server directory must not be a symbolic link
 If the path of the server contains a symbolic link, creating and loading worlds is refused. Use the real path.
-:::
-
-## Upgrading
-
-### Without inventory isolation
-
-1. Stop the server and make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup).
-2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
-3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
-4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
-5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
-6. When you come from 4.0.3 or earlier and several servers share one database, read the last item of [How the PVP setting works](#pvp-rule).
-
-Existing configuration values and comments you wrote yourself are not replaced.
-
-### With inventory isolation enabled
-
-1. Stop **all** servers that share the database.
-2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place. If both folders exist, back up both.
-3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
-4. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below. Its settings must be in place **before you start the servers**.
-5. Update UltiTools and UltiWorlds on all servers. Start them, but keep players out for now, for example with the whitelist.
-6. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors. Let players in only after all servers are updated and checked.
-7. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
-8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).
-
-An example before and after the conversion:
-
-```yaml
-# 3.0.0 and earlier
-shared_worlds:
-  - "world,world_nether,world_the_end"
-  - "creative_world"
-```
-
-```yaml
-# After the first start of 4.0.0
-shared_world_ids_migrated: true
-shared_worlds:
-  - "group_0=world,world_nether,world_the_end"
-  - "group_1=creative_world"
-```
-
-::: danger Going back to an old version means restoring all three backups
-Once 4.0.0 or later has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. The database, the player data and `worlds.yml` must be restored together from the same backup. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide; changes made since the backup are lost. Restore the player data with the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
-:::
-
-#### Before players from the old version join {#first-join}
-
-3.0.0 and earlier did not record which group a player's inventory belongs to. The world in which a player logged out must therefore be loaded when that player first joins with the new version. Otherwise the inventory saved for the main world's group may be replaced later. Worlds in the same group as the main world are not affected.
-
-1. Before the first start of the new version, make the backup described above.
-2. Still before that start, list every world in which players may have logged out in `load_worlds_on_start` of `worlds.yml`. Worlds that another plugin loads before players join need no entry.
-3. Set `auto_unload.enabled` to `false` as well, or empty worlds are unloaded again.
-4. After the start, keep players out (for example with the whitelist) until you have checked that the console shows no warning that an entry of `load_worlds_on_start` could not be loaded.
-5. Keep these settings until every player from before the update has joined once with the new version, not only for the first start.
-
-#### Maximum health that is too high {#max-health}
-
-With `separate_health` on, 4.0.3 and earlier could leave a maximum health that is too high. It does not go back by itself after the update. While the player is online, `/attribute <player> minecraft:max_health base get` shows the current base value. To set it back, have that player enter one world of each affected group, and run this once in each:
-
-```
-/attribute <player> minecraft:max_health base set 20
-```
-
-20 is the vanilla default; use your server's value if it differs. Each group keeps its own value.
-
-### A spawn saved at X = 0 {#spawn-x0}
-
-::: warning From 4.0.0 or earlier, this spawn takes effect at once
-If you ever saved a spawn with `/world setspawn` at exactly X = 0, it never worked: teleports used the world's own spawn point. After the update it takes effect without setting it again. `/world tp` and the world list take players to the position and view direction that were saved.
-
-After the update, check with `/world tp` where players arrive in each world. To use another place, run `/world setspawn` there again. With `world_spawn.use_spawn_location` set to `false`, nothing changes.
 :::
 
 ## Quick Start
@@ -362,6 +293,7 @@ With `auto_unload.enabled` set to `true`, **every** world except the default wor
 The title of the world list and all messages can be changed. Put the keys you change into `plugins/UltiTools/pluginConfig/UltiWorlds/messages/en.yml` (`zh.yml` for Chinese) in MiniMessage format, then run `/ul reload UltiWorlds`. The steps are in [Custom language](/en/guide/essentials/language); for the old 6.x key names see the [UltiWorlds key table](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md).
 
 Leftover `gui_title`, `messages.world_teleport`, `messages.world_not_found`, `messages.no_permission`, `messages.world_created`, `messages.world_deleted`, `unload_empty_worlds` and `unload_delay` entries in the configuration file do nothing, warn at every startup and reload, and can be deleted.
+
 ## Usage Tutorials
 
 ### Tutorial 1: Creating a World with the Wizard
@@ -695,6 +627,79 @@ A: World descriptions support color codes (using `&` prefix, e.g., `&a` for gree
 A: A setting changed on another server takes effect here when this server next changes any setting of that world, or after a restart. The world's own PvP rule follows when a player enters the world (a rule that was turned off with `/gamerule` or another plugin does not turn on by itself; see [How the PVP setting works](#pvp-rule)), and the difficulty after a restart. If the console says that world settings could not be updated, the change is held only in this server's memory; run the command again. Use MySQL when several servers share settings, and do not let them write to one SQLite file.
 
 Do not edit the database by hand while the server is running.
+
+## Upgrading
+
+### Without inventory isolation
+
+1. Stop the server and make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup).
+2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
+4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
+5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
+6. When you come from 4.0.3 or earlier and several servers share one database, read the last item of [How the PVP setting works](#pvp-rule).
+
+Existing configuration values and comments you wrote yourself are not replaced.
+
+### With inventory isolation enabled
+
+1. Stop **all** servers that share the database.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place. If both folders exist, back up both.
+3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
+4. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below. Its settings must be in place **before you start the servers**.
+5. Update UltiTools and UltiWorlds on all servers. Start them, but keep players out for now, for example with the whitelist.
+6. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors. Let players in only after all servers are updated and checked.
+7. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
+8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).
+
+An example before and after the conversion:
+
+```yaml
+# 3.0.0 and earlier
+shared_worlds:
+  - "world,world_nether,world_the_end"
+  - "creative_world"
+```
+
+```yaml
+# After the first start of 4.0.0
+shared_world_ids_migrated: true
+shared_worlds:
+  - "group_0=world,world_nether,world_the_end"
+  - "group_1=creative_world"
+```
+
+::: danger Going back to an old version means restoring all three backups
+Once 4.0.0 or later has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. The database, the player data and `worlds.yml` must be restored together from the same backup. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide; changes made since the backup are lost. Restore the player data with the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
+:::
+
+#### Before players from the old version join {#first-join}
+
+3.0.0 and earlier did not record which group a player's inventory belongs to. The world in which a player logged out must therefore be loaded when that player first joins with the new version. Otherwise the inventory saved for the main world's group may be replaced later. Worlds in the same group as the main world are not affected.
+
+1. Before the first start of the new version, make the backup described above.
+2. Still before that start, list every world in which players may have logged out in `load_worlds_on_start` of `worlds.yml`. Worlds that another plugin loads before players join need no entry.
+3. Set `auto_unload.enabled` to `false` as well, or empty worlds are unloaded again.
+4. After the start, keep players out (for example with the whitelist) until you have checked that the console shows no warning that an entry of `load_worlds_on_start` could not be loaded.
+5. Keep these settings until every player from before the update has joined once with the new version, not only for the first start.
+
+#### Maximum health that is too high {#max-health}
+
+With `separate_health` on, 4.0.3 and earlier could leave a maximum health that is too high. It does not go back by itself after the update. While the player is online, `/attribute <player> minecraft:max_health base get` shows the current base value. To set it back, have that player enter one world of each affected group, and run this once in each:
+
+```
+/attribute <player> minecraft:max_health base set 20
+```
+
+20 is the vanilla default; use your server's value if it differs. Each group keeps its own value.
+
+### A spawn saved at X = 0 {#spawn-x0}
+
+::: warning From 4.0.0 or earlier, this spawn takes effect at once
+If you ever saved a spawn with `/world setspawn` at exactly X = 0, it never worked: teleports used the world's own spawn point. After the update it takes effect without setting it again. `/world tp` and the world list take players to the position and view direction that were saved.
+
+After the update, check with `/world tp` where players arrive in each world. To use another place, run `/world setspawn` there again. With `world_spawn.use_spawn_location` set to `false`, nothing changes.
+:::
 
 ## Changelog
 
@@ -1076,7 +1081,6 @@ The upgrade steps are under "Upgrading" above. With inventory isolation enabled,
   (`Module 'UltiWorlds' reloaded.`); reloading still re-reads `config/worlds.yml` and still
   says when a changed switch needs a restart
   (UltiKits/UltiWorlds#27).
-
 
 ### v1.0.0 (2026-02-15)
 

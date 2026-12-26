@@ -2,7 +2,11 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR. Coming from an older version, read [Upgrading](#upgrading) first.
+UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR.
+
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 
@@ -664,7 +668,6 @@ Settings and stored mail need no change. Full notes: [GitHub Release](https://gi
   module logs one warning for it at startup and on every reload of this module, naming the file,
   the key and the language entry that now holds the text, and the key can simply be deleted
   (UltiKits/UltiMail#23).
-
 
 ### v1.1.0 (2026-02-18)
 

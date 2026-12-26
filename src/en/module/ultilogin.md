@@ -4,6 +4,10 @@ UltiLogin is the player authentication module for UltiTools, providing a secure 
 
 It requires **UltiTools-API 7.8.0 or later**, Paper 26.3 build 258 and Java 25. UltiTools 7.x cannot load old UltiLogin versions built for 6.x, so update the framework first, then install the latest module.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 UltiLogin provides a complete account protection system for your server. Players must first register or log in. Until then, actions such as moving, chatting, breaking and placing blocks, attacking entities, using items and opening inventories are blocked. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). A numeric keypad (GUI mode) is optional and off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
@@ -32,21 +36,6 @@ Restart the server afterwards; the module is only loaded at the next start.
 2. Join with a test account and make sure it is asked to register.
 
 If the module did not load, players are not asked to log in. Fix the errors in the console before you open the server. Repeat this check whenever you update the module, or restart after changing its configuration.
-
-### Upgrading from an older version
-
-1. Stop the server.
-2. Back up the account database and the whole `plugins/UltiTools/pluginConfig/UltiLogin/` folder. Its `pending-returns/` folder holds the original positions of players who have not logged in yet, so keep it in the backup.
-3. Update UltiTools-API, then replace the UltiLogin JAR.
-4. Start the server and do the check above.
-
-:::warning Coming from 4.0.1 or earlier? Check these two files
-- **`allowed-commands` in `config/login.yml`**: entries now match in any letter case. An entry that had no effect because of a capital letter starts to allow its command after the update. Read through the list and remove commands you do not want players to run before logging in.
-- **`reward.commands` in `config/email.yml`**: commands in an existing file are not changed. If it still has `givemoney %player% 500`, change it yourself to `eco give %player% 500` (needs [UltiEconomy](./ultieconomy)) or to your economy plugin's command for giving money, then run `/ul reload UltiLogin`.
-- If the module did not start before because of an empty text or a number out of range in one of these files, it starts after the update and uses the built-in default for each wrong key. Correct the keys that the console lists.
-:::
-
-If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Quick Start
 
@@ -344,7 +333,6 @@ messages:
 | `messages.admin.player-not-found` | text | `"&cPlayer {PLAYER} not found"` | Player does not exist |
 | `messages.admin.account-not-found` | text | `"&cPlayer {PLAYER} is not registered"` | Account does not exist |
 
-
 ### Email Configuration
 
 File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
@@ -411,7 +399,6 @@ The reward is paid only the first time an account binds an email. If a reward co
 | `max-accounts-per-email` | number | `1` | Maximum accounts that can be bound to one email address; Range: 1-10 |
 | `reward.enabled` | boolean | `false` | Enable the reward for binding an email address |
 | `reward.commands` | list | `["eco give %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); the default command needs UltiEconomy, see above |
-
 
 ## Usage Tutorials
 
@@ -708,6 +695,21 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 - An automatic session login also counts as logged in in game. On a server whose players share public addresses, disable sessions (`session-enabled: false`) and ask players to link their names early.
 - When a database write fails, a `/login` or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
 - A new JAR needs a restart; `/ul reload UltiLogin` only re-reads the configuration and messages.
+
+## Upgrading from an older version
+
+1. Stop the server.
+2. Back up the account database and the whole `plugins/UltiTools/pluginConfig/UltiLogin/` folder. Its `pending-returns/` folder holds the original positions of players who have not logged in yet, so keep it in the backup.
+3. Update UltiTools-API, then replace the UltiLogin JAR.
+4. Start the server and do the check in [Always check after installing](#always-check-after-installing).
+
+:::warning Coming from 4.0.1 or earlier? Check these two files
+- **`allowed-commands` in `config/login.yml`**: entries now match in any letter case. An entry that had no effect because of a capital letter starts to allow its command after the update. Read through the list and remove commands you do not want players to run before logging in.
+- **`reward.commands` in `config/email.yml`**: commands in an existing file are not changed. If it still has `givemoney %player% 500`, change it yourself to `eco give %player% 500` (needs [UltiEconomy](./ultieconomy)) or to your economy plugin's command for giving money, then run `/ul reload UltiLogin`.
+- If the module did not start before because of an empty text or a number out of range in one of these files, it starts after the update and uses the built-in default for each wrong key. Correct the keys that the console lists.
+:::
+
+If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Changelog
 

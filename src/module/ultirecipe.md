@@ -2,6 +2,8 @@
 
 UltiRecipe 是 UltiTools 生态的自定义配方模块，让服务器管理员通过 YAML 配置文件创建工作台合成配方，无需编写任何代码。
 
+从旧版本升级？先看[升级](#升级)。
+
 ## 功能概览
 
 UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定义合成配方。所有配方通过 YAML 文件配置，支持标准的 3x3 有序配方（Shaped Recipe），原料和产出可以使用 Minecraft 的原版物品；空气，以及没有对应物品的方块（例如 `WATER`）不能使用。产出物品支持自定义显示名称和描述（Lore），并且可以使用 `&` 颜色代码让物品更加个性化。配方支持热重载，修改配置后无需重启服务器，执行一条命令即可刷新。首次启动不会启用任何配方，下面的示例需要自己写入。
@@ -23,77 +25,6 @@ UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定
 5. 编辑 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` 添加你的配方
 
 > 两种方式都要完整重启后才会加载新模块。配方文件可热重载，但 `enabled` 改动也需要完整重启。
-
-## 升级
-
-1. 停止服务器，备份服务器文件和数据库。
-2. 先升级 UltiTools，再把旧的 UltiRecipe JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
-3. `config/recipes.yml` 不需要改动，已有的值不会被替换。
-4. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按下文「自定义消息」重新填写。
-
-如果用 UPM 更新，`/upm update` 按目录标识 `ultirecipe` 查找本模块；重载和卸载使用模块名 `UltiRecipe`。
-
-### 首次生成的配置文件
-
-```yaml
-# 是否启用自定义配方功能
-enabled: true
-# 自定义配方列表
-recipes: {}
-
-# 以下是附带的示例，默认是注释，不会生效（文件里另有英文说明）
-# recipes:
-#   example_egg:
-#     output:
-#       material: EGG
-#       amount: 1
-#     shape:
-#       - "AAA"
-#       - "AWA"
-#       - "W W"
-#     ingredients:
-#       A: APPLE
-#       W: DARK_OAK_WOOD
-```
-
-想直接试用附带的 `example_egg`：删掉 `recipes: {}` 这一行，去掉示例块每行开头的 `# `，保存后执行 `/recipe reload`。升级不会给已有的文件补上这个示例。
-
-| 配置项 | 类型 | 默认值 | 如何生效 |
-|---|---|---|---|
-| `enabled` | 布尔值 | true | 决定启动时是否创建命令和配方服务；改变后重启 |
-| `recipes` | 映射 | {} | 写入配方后 `/recipe reload`，再用 list/count 核对 |
-
-::: warning 整个文件只能有一个 `recipes:`
-- 添加第一个配方前，先把 `recipes: {}` 改成 `recipes:`（去掉 `{}`）。直接在 `recipes: {}` 下面加内容，文件就不是有效的 YAML，新配方不会加载。
-- 不要再粘贴第二个 `recipes:`。文件里有两个时，只有最后一个有效，前面的配方会全部消失，而且没有警告。
-:::
-
-`/recipe` 有意接管原版同名命令；授予/收回原版配方请用 `/minecraft:recipe`。模块别名 `/ultirecipe` 不变。
-
-### 配方校验和重载失败
-
-- `output.amount` 必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会让该条配方被拒绝，不会截断或自动改成范围内的值。
-- 产出材料不能为空。未知材料、空气、没有对应物品的方块、不是单字符的配料键、形状中没有对应材料的字母，都会让整个配方不注册。
-- 形状为三行、每行 1–3 个字符、三行等宽；本文示例用 3×3。
-- 配方结构错误，或 `hollow:`、配料 `D:` 没有值，控制台会点名并跳过这一条，其他有效配方继续注册。
-
-重载后请用 `/recipe list` 和 `/recipe count` 核对结果，不要只看重载成功提示。
-
-`/recipe reload` 先重新读文件。文件不可读或 YAML 有错时，之前加载的配方继续有效，并回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 遇到同样的错误会回复模块重载失败，旧配方仍有效。修好文件后再重载。
-
-::: warning 文件有错时不要直接重启
-重启后不会保留旧配方：模块会在没有任何自定义配方的情况下启动，直到你修好文件并再次重启。原文件不会被覆盖。
-:::
-
-`enabled` 是启动开关，两种重载都不会重新创建或删除相关命令和服务，需完整重启。`/upm uninstall UltiRecipe` 在下次重启时生效，重启前配方和命令照常可用；反悔时可用 `/upm revoke UltiRecipe` 撤销。
-
-服务端重新加载数据包后（例如执行 `/minecraft:reload`），自定义配方会自动恢复，不需要再执行 `/recipe reload`。
-
-### 自定义消息
-
-把要修改的键写进 `plugins/UltiTools/pluginConfig/UltiRecipe/messages/zh.yml`（英文写 `en.yml`），然后执行 `/ul reload UltiRecipe`。只写要改的条目即可，格式用 MiniMessage。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiRecipe 键名对照表](https://github.com/UltiKits/UltiRecipe/blob/master/docs/migration-6x-to-7x.md)。
-
-启动不会改写已有配方，你自己写的注释也会保留。若通过面板改写配方，条目中不认识的额外键会被丢弃，请先备份。
 
 ## 快速开始
 
@@ -194,6 +125,43 @@ recipes:
   #     S: STICK
 ```
 
+### 首次生成的配置文件
+
+```yaml
+# 是否启用自定义配方功能
+enabled: true
+# 自定义配方列表
+recipes: {}
+
+# 以下是附带的示例，默认是注释，不会生效（文件里另有英文说明）
+# recipes:
+#   example_egg:
+#     output:
+#       material: EGG
+#       amount: 1
+#     shape:
+#       - "AAA"
+#       - "AWA"
+#       - "W W"
+#     ingredients:
+#       A: APPLE
+#       W: DARK_OAK_WOOD
+```
+
+想直接试用附带的 `example_egg`：删掉 `recipes: {}` 这一行，去掉示例块每行开头的 `# `，保存后执行 `/recipe reload`。升级不会给已有的文件补上这个示例。
+
+| 配置项 | 类型 | 默认值 | 如何生效 |
+|---|---|---|---|
+| `enabled` | 布尔值 | true | 决定启动时是否创建命令和配方服务；改变后重启 |
+| `recipes` | 映射 | {} | 写入配方后 `/recipe reload`，再用 list/count 核对 |
+
+::: warning 整个文件只能有一个 `recipes:`
+- 添加第一个配方前，先把 `recipes: {}` 改成 `recipes:`（去掉 `{}`）。直接在 `recipes: {}` 下面加内容，文件就不是有效的 YAML，新配方不会加载。
+- 不要再粘贴第二个 `recipes:`。文件里有两个时，只有最后一个有效，前面的配方会全部消失，而且没有警告。
+:::
+
+`/recipe` 有意接管原版同名命令；授予/收回原版配方请用 `/minecraft:recipe`。模块别名 `/ultirecipe` 不变。
+
 ### 配方形状（Shape）规则
 
 - 必须恰好 3 行，每行 1–3 个字符，三行等宽；本页示例用 3 个字符
@@ -220,6 +188,31 @@ recipes:
 | 红石 | `REDSTONE` |
 
 完整材料名称列表请参考 [Paper Material 文档](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html)。其中的空气和没有对应物品的方块不能用于配方。
+
+### 配方校验和重载失败
+
+- `output.amount` 必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会让该条配方被拒绝，不会截断或自动改成范围内的值。
+- 产出材料不能为空。未知材料、空气、没有对应物品的方块、不是单字符的配料键、形状中没有对应材料的字母，都会让整个配方不注册。
+- 形状为三行、每行 1–3 个字符、三行等宽；本文示例用 3×3。
+- 配方结构错误，或 `hollow:`、配料 `D:` 没有值，控制台会点名并跳过这一条，其他有效配方继续注册。
+
+重载后请用 `/recipe list` 和 `/recipe count` 核对结果，不要只看重载成功提示。
+
+`/recipe reload` 先重新读文件。文件不可读或 YAML 有错时，之前加载的配方继续有效，并回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 遇到同样的错误会回复模块重载失败，旧配方仍有效。修好文件后再重载。
+
+::: warning 文件有错时不要直接重启
+重启后不会保留旧配方：模块会在没有任何自定义配方的情况下启动，直到你修好文件并再次重启。原文件不会被覆盖。
+:::
+
+`enabled` 是启动开关，两种重载都不会重新创建或删除相关命令和服务，需完整重启。`/upm uninstall UltiRecipe` 在下次重启时生效，重启前配方和命令照常可用；反悔时可用 `/upm revoke UltiRecipe` 撤销。
+
+服务端重新加载数据包后（例如执行 `/minecraft:reload`），自定义配方会自动恢复，不需要再执行 `/recipe reload`。
+
+### 自定义消息
+
+把要修改的键写进 `plugins/UltiTools/pluginConfig/UltiRecipe/messages/zh.yml`（英文写 `en.yml`），然后执行 `/ul reload UltiRecipe`。只写要改的条目即可，格式用 MiniMessage。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiRecipe 键名对照表](https://github.com/UltiKits/UltiRecipe/blob/master/docs/migration-6x-to-7x.md)。
+
+启动不会改写已有配方，你自己写的注释也会保留。若通过面板改写配方，条目中不认识的额外键会被丢弃，请先备份。
 
 ## 使用教程
 
@@ -366,6 +359,15 @@ A: 当前版本的配置仅支持自定义名称（`name`）和描述（`lore`�
 
 A: 设为 `false` 并完整重启后，所有自定义配方都不会加载，本模块的命令也不会注册：`/ultirecipe` 不可用，`/recipe` 恢复为原版命令。
 
+## 升级
+
+1. 停止服务器，备份服务器文件和数据库。
+2. 先升级 UltiTools，再把旧的 UltiRecipe JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+3. `config/recipes.yml` 不需要改动，已有的值不会被替换。
+4. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按上文「自定义消息」重新填写。
+
+如果用 UPM 更新，`/upm update` 按目录标识 `ultirecipe` 查找本模块；重载和卸载使用模块名 `UltiRecipe`。
+
 ## 更新日志
 
 完整记录见 [UltiRecipe 发布页](https://github.com/UltiKits/UltiRecipe/releases)。
@@ -483,7 +485,6 @@ A: 设为 `false` 并完整重启后，所有自定义配方都不会加载，�
   或 `ingredients` 的条目，以及 `ingredients` 下没有任何可用内容的条目，现在会以
   `Invalid recipe definition for: <name>` 被拒绝，该提示会指明是哪一条配方
   （UltiKits/UltiRecipe#16）。
-
 
 ### v1.0.0 (2026-02-15)
 

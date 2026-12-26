@@ -2,6 +2,8 @@
 
 Essential server commands module -- teleportation, player management, bans, chest locks, scoreboard, and more.
 
+Upgrading from an older version? Read [Upgrading](#upgrading-an-older-installation) first.
+
 ## Feature Overview
 
 UltiEssentials is the most feature-rich base module in the UltiTools framework, covering the majority of tools needed for day-to-day Minecraft server operation. Teleportation features include spawn point, lobby, random wild teleport, back to last teleport location, a staff command that brings a player to you (`/recall`), a multi-home system, warp points, and TPA player-to-player teleport requests. Player status tools provide flight toggle, health/hunger restore, movement speed adjustment, game mode switching with shortcut commands, and vanish mode. Management tools include viewing other players' inventories/ender chests/equipment, whitelist management, and a ban system (permanent bans, temporary bans, IP bans, unbans, ban list). Server customization covers MOTD, Tab bar, overhead name prefixes, command aliases, scheduled command execution, chest locks, death penalties, and a configurable scoreboard. Every feature can be independently toggled on or off in the configuration.
@@ -23,41 +25,6 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 3. Restart the server
 
 PlaceholderAPI is optional. If you install it, it must be version 2.12.3 or later.
-
-## Upgrading an older installation
-
-1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
-2. Update UltiTools first, then replace the UltiEssentials JAR. An older UltiTools refuses to load the new module.
-3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
-4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
-
-### Upgrading to 4.0.1 or 4.0.2
-
-- **Nobody can join while the database is down** (since 4.0.2, with the ban feature on): if the ban records cannot be read, the login is refused, also for players who are not banned. Once the database is back, players just reconnect. See [Reload and runtime behavior](#reload-and-runtime-behavior).
-- **Operators are no longer limited to 100 homes**: a player who holds both `ultiessentials.home.unlimited` and a numbered limit now has no limit. To limit such a player, take `ultiessentials.home.unlimited` away; for an operator, set it to `false` in your permissions plugin.
-- **If you edited the home texts**: in your files in the `messages/` folder, change `<max:'0'>` to `<max>` in `essentials.homes.layout` and `<maximum:'0'>` to `<maximum>` in `essentials.home.count`, then run `/ul reload UltiEssentials`. If you leave them, players still see the right text, but the console warns `Invalid format for ultiessentials:essentials.homes.layout`.
-
-### Upgrading to 4.0.0
-
-- `/fly`, `/heal`, `/feed`, `/gm`, `/invsee`, `/endersee`, `/armorsee`, `/tpa` and `/tpahere` need the full name of an online player. Upper and lower case do not matter. Change scripts and menus that use shortened names.
-- `/ban` and `/tempban` refuse a player who has never joined this server, so you can no longer ban a name in advance.
-- Every part of a `/tempban` duration needs a unit. `1h30` is refused.
-- An existing `config/spawn.yml` stays as it is. Only a new installation starts without a spawn world. See [Spawn Config](#spawn-config-config-spawn-yml).
-- If you also use UltiMail, install UltiMail 4.0.0 or later. Older versions also claim `/recall`.
-
-### Upgrading from 2.0.0 or earlier
-
-- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
-- `/recall` is available since 3.0.0, and `features.recall.enabled` defaults to `true`. Set it to `false` if you do not want the command.
-- An old scheduled `broadcast` entry still runs as written. Use `say` unless another plugin supplies `/broadcast`.
-
-### Upgrading from 1.0.0
-
-Grant `ultiessentials.fly.other` separately to admins who should control another player's flight; `ultiessentials.fly` only grants self-flight. Use `/warp`, `/unban`, `/lock`, `/unlock` and `/scoreboard`: aliases `/w`, `/pardon`, `/l`, `/ul` and `/sb` were removed to avoid taking over vanilla private messages, vanilla unbanning, UltiLogin login, framework management and UltiSideBar respectively. `/ban`, `/banlist` and `/scoreboard` deliberately take over vanilla names; use `minecraft:ban`, `minecraft:banlist` and `minecraft:scoreboard` for vanilla operations.
-
-If an existing file lists `gmc`, `gms`, `gma` or `gmsp` under `features.commandalias.aliases`, those entries still send the commands to vanilla `/gamemode`, bypassing this module's `ultiessentials.gamemode.self` permission. Remove those four entries and run `/ul reload UltiEssentials` to use the module shortcuts. Existing values are never deleted automatically; a new alias map contains only `day` and `night`.
-
-Startup repairs old homes, warps, bans and locks saved without a primary key, so deletion, moving a home, unbanning and lock removal actually persist. For JSON storage, set `features.data-repair.enabled: false` before the first start to defer this module's repair, then enable it and restart after backing up. SQLite is repaired by the framework when opening tables regardless of the switch; MySQL cannot hold those records. There is no dry-run mode. Check per-type summaries and per-record warnings: unsafe records remain readable but may still resist deletion or update; identify them from the warnings and settle them after a backup. A failed write leaves every record of that type unchanged for the next startup to retry.
 
 ## Quick Start
 
@@ -656,6 +623,41 @@ A: Built-ins such as `%online_players%` do not require PlaceholderAPI. Other exp
 **Q: Scheduled commands not executing?**
 
 A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is `interval_seconds:command` -- the number before the colon is seconds, and the text after is a console command (no `/` prefix needed). Check the console log for `Scheduled command` entries, or `已安排定时命令` if the console language is Chinese.
+
+## Upgrading an older installation
+
+1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
+2. Update UltiTools first, then replace the UltiEssentials JAR. An older UltiTools refuses to load the new module.
+3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
+4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
+
+### Upgrading to 4.0.1 or 4.0.2
+
+- **Nobody can join while the database is down** (since 4.0.2, with the ban feature on): if the ban records cannot be read, the login is refused, also for players who are not banned. Once the database is back, players just reconnect. See [Reload and runtime behavior](#reload-and-runtime-behavior).
+- **Operators are no longer limited to 100 homes**: a player who holds both `ultiessentials.home.unlimited` and a numbered limit now has no limit. To limit such a player, take `ultiessentials.home.unlimited` away; for an operator, set it to `false` in your permissions plugin.
+- **If you edited the home texts**: in your files in the `messages/` folder, change `<max:'0'>` to `<max>` in `essentials.homes.layout` and `<maximum:'0'>` to `<maximum>` in `essentials.home.count`, then run `/ul reload UltiEssentials`. If you leave them, players still see the right text, but the console warns `Invalid format for ultiessentials:essentials.homes.layout`.
+
+### Upgrading to 4.0.0
+
+- `/fly`, `/heal`, `/feed`, `/gm`, `/invsee`, `/endersee`, `/armorsee`, `/tpa` and `/tpahere` need the full name of an online player. Upper and lower case do not matter. Change scripts and menus that use shortened names.
+- `/ban` and `/tempban` refuse a player who has never joined this server, so you can no longer ban a name in advance.
+- Every part of a `/tempban` duration needs a unit. `1h30` is refused.
+- An existing `config/spawn.yml` stays as it is. Only a new installation starts without a spawn world. See [Spawn Config](#spawn-config-config-spawn-yml).
+- If you also use UltiMail, install UltiMail 4.0.0 or later. Older versions also claim `/recall`.
+
+### Upgrading from 2.0.0 or earlier
+
+- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
+- `/recall` is available since 3.0.0, and `features.recall.enabled` defaults to `true`. Set it to `false` if you do not want the command.
+- An old scheduled `broadcast` entry still runs as written. Use `say` unless another plugin supplies `/broadcast`.
+
+### Upgrading from 1.0.0
+
+Grant `ultiessentials.fly.other` separately to admins who should control another player's flight; `ultiessentials.fly` only grants self-flight. Use `/warp`, `/unban`, `/lock`, `/unlock` and `/scoreboard`: aliases `/w`, `/pardon`, `/l`, `/ul` and `/sb` were removed to avoid taking over vanilla private messages, vanilla unbanning, UltiLogin login, framework management and UltiSideBar respectively. `/ban`, `/banlist` and `/scoreboard` deliberately take over vanilla names; use `minecraft:ban`, `minecraft:banlist` and `minecraft:scoreboard` for vanilla operations.
+
+If an existing file lists `gmc`, `gms`, `gma` or `gmsp` under `features.commandalias.aliases`, those entries still send the commands to vanilla `/gamemode`, bypassing this module's `ultiessentials.gamemode.self` permission. Remove those four entries and run `/ul reload UltiEssentials` to use the module shortcuts. Existing values are never deleted automatically; a new alias map contains only `day` and `night`.
+
+Startup repairs old homes, warps, bans and locks saved without a primary key, so deletion, moving a home, unbanning and lock removal actually persist. For JSON storage, set `features.data-repair.enabled: false` before the first start to defer this module's repair, then enable it and restart after backing up. SQLite is repaired by the framework when opening tables regardless of the switch; MySQL cannot hold those records. There is no dry-run mode. Check per-type summaries and per-record warnings: unsafe records remain readable but may still resist deletion or update; identify them from the warnings and settle them after a backup. A failed write leaves every record of that type unchanged for the next startup to retry.
 
 ## Changelog
 

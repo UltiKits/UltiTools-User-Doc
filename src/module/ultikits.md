@@ -2,6 +2,10 @@
 
 UltiKits 是 UltiTools 的礼包（Kit）管理模块，让你可以创建、管理和分发物品礼包给玩家。
 
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
+
 ## 功能概述
 
 UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通过命令快速创建礼包，也可以用可视化编辑器修改礼包内容。玩家可以通过分页 GUI 界面浏览所有可用礼包，点击即可领取。每个礼包支持独立的价格设定（需要 Vault 经济插件）、等级要求、权限节点、冷却时间和一次性领取限制。领取礼包时还可以自动执行指定的玩家命令和控制台命令。礼包配置采用每个礼包一个 YAML 文件的形式，方便管理。
@@ -26,34 +30,7 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 
 如果安装了 PlaceholderAPI，它必须是 2.12.3 或更高版本。UltiKits 本身不使用任何变量。
 
-## 升级
-
-1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 先升级 UltiTools，再把 UltiKits 换成新的 JAR，旧 JAR 移走
-3. 启动服务器，查看控制台有没有礼包相关的警告
-
-从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。
-
-:::warning 从 4.0.1 或更早版本升级，请先检查这两点
-- **自定义过 `kits.log.deserialize_failed`**：礼包物品读不出来时，控制台日志改用新键 `kits.log.kit_items_unreadable`，旧键不再用于礼包。请在 `messages/` 里把你的文字改写到新键下，可以用 `<kit>`、`<file>` 和 `<reason>`。
-- **有礼包存了超过 45 组物品**：仍可列出和领取，但 `/kits edit` 不再打开它。如果在旧版本的编辑器里保存过这种礼包，第 45 组之后的物品已经丢失，请从备份恢复礼包文件。更换内容的办法见[编辑器打不开礼包](#编辑器打不开礼包)。
-:::
-
-升级前按你现在的版本检查：
-
-- **从 3.0.0 或更早版本升级**：礼包文件里的 `price`、`cooldown`、`levelRequired` 如果写成 `.inf` 或 `.nan`，从 4.0.0 起按 `0` 处理并记录警告。用 `price: .inf` 挡住玩家的礼包会因此变成免费，请在升级前改为设置 `permission`
-- **从 2.x 或更早版本升级**：旧的 `lang/` 自定义文字不再读取，见下面的「自定义提示文字」。在 Paper 26.3 上保存过的礼包物品，旧版服务端可能读不出来；要退回旧版本，请恢复升级前的备份
-- **从 1.0.0 升级**：`enabled`、`kits_per_page`、`click_cooldown_ms` 从 2.0.0 起才真正生效。旧文件里如果写着 `enabled: false`，升级后整个礼包系统会关闭
-
 模块有两个名字：安装和 `/upm update` 使用 **`ultikits.kits`**（保留点号），重载和卸载使用 `UltiTools-Kits`。
-
-### 示例礼包
-
-首次启动时，如果 `kits` 目录还不存在，模块会放入一个 `starter.yml`；已有目录不会改动。中文服务器得到「新手礼包」，其他语言得到英文的 Starter Kit。UltiTools 的 `language` 设为 `auto` 时，以 `fallback-language` 为准。示例礼包的 `items` 是空的，先用编辑器放入物品，玩家才能领取。
-
-### 自定义提示文字
-
-把要改的条目写进 `plugins/UltiTools/pluginConfig/UltiTools-Kits/messages/zh.yml`（英文为 `en.yml`），使用 MiniMessage 格式，然后执行 `/ul reload UltiTools-Kits`。做法见[自定义语言](/guide/essentials/language)。从 6.x 搬运旧文字时，用[新旧键名对照表](https://github.com/UltiKits/UltiKits/blob/master/docs/migration-6x-to-7x.md)查找新键名。
 
 ## 快速开始
 
@@ -165,6 +142,14 @@ consoleCommands: []
 # 物品数据（Base64 序列化，由 /kits create 或 /kits edit 自动生成，请勿手动修改）
 items: ""
 ```
+
+### 示例礼包
+
+首次启动时，如果 `kits` 目录还不存在，模块会放入一个 `starter.yml`；已有目录不会改动。中文服务器得到「新手礼包」，其他语言得到英文的 Starter Kit。UltiTools 的 `language` 设为 `auto` 时，以 `fallback-language` 为准。示例礼包的 `items` 是空的，先用编辑器放入物品，玩家才能领取。
+
+### 自定义提示文字
+
+把要改的条目写进 `plugins/UltiTools/pluginConfig/UltiTools-Kits/messages/zh.yml`（英文为 `en.yml`），使用 MiniMessage 格式，然后执行 `/ul reload UltiTools-Kits`。做法见[自定义语言](/guide/essentials/language)。从 6.x 搬运旧文字时，用[新旧键名对照表](https://github.com/UltiKits/UltiKits/blob/master/docs/migration-6x-to-7x.md)查找新键名。
 
 ## 使用教程
 
@@ -337,6 +322,25 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
    - `cooldown: 86400` 表示 1 天
    - `cooldown: 604800` 表示 1 周
 3. 如果 `reBuyable` 为 `false`，则礼包只能领取一次，冷却时间无效
+
+## 升级
+
+1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
+2. 先升级 UltiTools，再把 UltiKits 换成新的 JAR，旧 JAR 移走
+3. 启动服务器，查看控制台有没有礼包相关的警告
+
+从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。
+
+:::warning 从 4.0.1 或更早版本升级，请先检查这两点
+- **自定义过 `kits.log.deserialize_failed`**：礼包物品读不出来时，控制台日志改用新键 `kits.log.kit_items_unreadable`，旧键不再用于礼包。请在 `messages/` 里把你的文字改写到新键下，可以用 `<kit>`、`<file>` 和 `<reason>`。
+- **有礼包存了超过 45 组物品**：仍可列出和领取，但 `/kits edit` 不再打开它。如果在旧版本的编辑器里保存过这种礼包，第 45 组之后的物品已经丢失，请从备份恢复礼包文件。更换内容的办法见[编辑器打不开礼包](#编辑器打不开礼包)。
+:::
+
+升级前按你现在的版本检查：
+
+- **从 3.0.0 或更早版本升级**：礼包文件里的 `price`、`cooldown`、`levelRequired` 如果写成 `.inf` 或 `.nan`，从 4.0.0 起按 `0` 处理并记录警告。用 `price: .inf` 挡住玩家的礼包会因此变成免费，请在升级前改为设置 `permission`
+- **从 2.x 或更早版本升级**：旧的 `lang/` 自定义文字不再读取，见上面的「自定义提示文字」。在 Paper 26.3 上保存过的礼包物品，旧版服务端可能读不出来；要退回旧版本，请恢复升级前的备份
+- **从 1.0.0 升级**：`enabled`、`kits_per_page`、`click_cooldown_ms` 从 2.0.0 起才真正生效。旧文件里如果写着 `enabled: false`，升级后整个礼包系统会关闭
 
 ## 更新日志
 
@@ -532,7 +536,6 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 
 - 执行 `/upm uninstall UltiTools-Kits` 后，本模块的 `/kits`（`/kit`）命令现在会被真正移除。此前该命令会一直
   保留到服务器重启，因为本模块用一个空方法替换了框架的卸载方法（UltiKits/UltiKits#18）。
-
 
 ### v1.0.0 (2026-02-15)
 
