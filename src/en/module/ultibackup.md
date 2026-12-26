@@ -35,6 +35,12 @@ After installation, the configuration file is automatically generated at `plugin
 3. Update UltiTools first, then replace the UltiBackup JAR file.
 4. Start the server and check with `/backup list` that the earlier backups are still listed.
 
+::: warning From 4.0.1 or earlier: check who may restore backups
+- Restoring now needs `ultibackup.restore`; `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups after the update. To let them keep it, grant `ultibackup.restore` as well.
+- A backup made in another world is no longer restored right away, see [Backups from another world](#backups-from-another-world).
+- Until 2026-12-25 this page recommended `ultibackup.use` for all players. Check your default group and take the permission back if players do not need it, also if you are not updating yet: up to 4.0.1, `ultibackup.use` alone is enough to restore. The command is in [Permissions](#permissions).
+:::
+
 ::: warning From 4.0.0 or earlier: check the permissions of your staff
 Creating a backup of yourself in the menu needs `ultibackup.create`. If you gave some people only `ultibackup.use`, they can no longer use the "Create New Backup" button in the menu after the update. To let them keep it, grant `ultibackup.create` as well.
 :::
@@ -76,7 +82,7 @@ Try it out with an admin account:
 ```
 
 In the menu:
-- Left-click a backup to **restore it immediately**, without a confirmation. Read [Before restoring or deleting](#before-restoring-or-deleting) first
+- Left-click a backup to **restore it immediately**. This needs `ultibackup.restore` or `ultibackup.admin`. A confirmation page opens only if the checksum check fails, or if you are an admin and the backup is [from another world](#backups-from-another-world). Read [Before restoring or deleting](#before-restoring-or-deleting) first
 - Shift+Left-click to preview backup contents (without restoring)
 - Right-click to **delete the backup immediately**, without a confirmation
 - Click the emerald "Create New Backup" at the bottom to create a backup right away. This needs `ultibackup.create` and shares a 30-second cooldown with `/backup create`
@@ -95,9 +101,11 @@ Command aliases: `/backup`, `/invbackup`, `/bk`
 | `/backup` | Open the backup menu | `/backup` | `ultibackup.use` | None |
 | `/backup list` | List your 5 most recent backups | `/backup list` | `ultibackup.use` | None |
 | `/backup create` | Create a manual backup | `/backup create` | `ultibackup.use` and `ultibackup.create` | 30 seconds |
-| `/backup restore <number>` | Restore a backup by number | `/backup restore 1` | `ultibackup.use` | 30 seconds |
-| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `/backup restore 2 force` | `ultibackup.use` | 30 seconds |
+| `/backup restore <number>` | Restore one of your own backups by number | `/backup restore 1` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `/backup restore 2 force` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
 | `/backup help` | Show help message | `/backup help` | `ultibackup.use` | None |
+
+With `ultibackup.admin` you do not need `ultibackup.restore`. `/backup help` lists the two restore commands only for people who may restore.
 
 Number 1 is the newest backup. Every new backup moves the earlier ones down by one, so run `/backup list` right before you restore.
 
@@ -118,7 +126,7 @@ By default only operators have these permissions. We recommend this setup:
 - **Ordinary players**: only `ultibackup.auto`, so that they get automatic backups.
 - **Staff**: `ultibackup.use` and `ultibackup.admin`, so that they can do restores. Grant both: with `ultibackup.admin` alone, no `/backup` command works.
 
-With LuckPerms, assuming your staff group is called `admin`:
+`ultibackup.admin` includes restoring, so staff do not need `ultibackup.restore` as well. With LuckPerms, assuming your staff group is called `admin`:
 
 ```text
 /lp group default permission set ultibackup.auto true
@@ -128,10 +136,21 @@ With LuckPerms, assuming your staff group is called `admin`:
 /lp group admin permission set ultibackup.admin true
 ```
 
+::: warning Did you ever grant `ultibackup.use` to all players? Check your default group
+Until 2026-12-25 this page recommended `ultibackup.use` for all players. `ultibackup.use` is meant for staff, and ordinary players do not need it. **Take it back:**
+
+```text
+/lp group default permission unset ultibackup.use
+```
+:::
+
+If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`.
+
 | Permission | Description | Default | Recommended for |
 |------------|-------------|---------|---------|
 | `ultibackup.auto` | Receive automatic backups (death, quit, timed). Also decides whether `/backup saveall` includes the player | OP | All players |
-| `ultibackup.use` | Required for every `/backup` command. Open the menu, list and restore your own backups | OP | Staff |
+| `ultibackup.use` | Required for every `/backup` command. Open the menu, list and preview your own backups | OP | Staff |
+| `ultibackup.restore` | Restore your own backups, with the command or in the menu. Not needed with `ultibackup.admin` | OP | Only people you trust |
 | `ultibackup.create` | Create a backup of yourself. Both `/backup create` and the "Create New Backup" button in the menu need it, and they share a 30-second cooldown | OP | Staff |
 | `ultibackup.delete` | Delete backups with a right-click in the menu. Not needed with `ultibackup.admin` | OP | Staff |
 | `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
@@ -184,7 +203,7 @@ Death, quit, timed, manual and admin backups share one limit. With the default o
 ### Before restoring or deleting
 
 ::: warning A restore replaces, it does not merge
-A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. There is no confirmation, and the state before the restore is not saved for you.
+A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. Usually there is no confirmation, and the state before the restore is not saved for you.
 
 Before you restore, make a fresh backup of that player. If the player is at the backup limit, a new backup **automatically deletes** the oldest one, which may be the one you want to restore. Follow this order:
 
@@ -204,6 +223,15 @@ If items in the backup are damaged and cannot be read, the restore is refused an
 
 Deletion removes the database record before the file. If the console reports that a file could not be deleted, the record is already gone and only that file is left to deal with.
 
+### Backups from another world
+
+Every backup records the world it was made in. If that is not the world the player is in now, or the backup has no world name:
+
+- **With `ultibackup.admin`**, a confirmation page opens. It shows the world the backup comes from and the world it will be restored in. Nothing is restored until you confirm.
+- **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
+
+If the permission is taken away while the confirmation page is open, or the player whose backup it is changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
+
 ### Scenario 1: Restoring an Inventory After Death
 
 Steve falls into lava while exploring and loses everything. UltiBackup created a backup when he died, and an admin restores it:
@@ -214,6 +242,7 @@ Steve falls into lava while exploring and loses everything. UltiBackup created a
 4. Run `/backup admin Steve` again and find the backup whose reason is "Death Backup"
 5. Shift+Left-click to preview it and check that the contents look correct
 6. Close the preview, open the menu again and left-click the backup to restore it
+7. If Steve died in another world, for example in the Nether, and is now in the overworld, a confirmation page opens. Check both world names, then confirm
 
 The preview has three tabs: Inventory, Armor, and Ender Chest. The off-hand item is in the last slot of the Armor tab.
 
@@ -227,7 +256,7 @@ A player reports that items are missing, and an admin needs to go back to an ear
 4. Type `/backup admin PlayerName` again to open the player's backup menu
 5. Browse the backup list and find a suitable point in time
 6. Shift+Left-click to preview and confirm the contents look correct
-7. Go back to the menu and left-click to restore
+7. Go back to the menu and left-click to restore. If the backup is from another world, check both world names on the confirmation page, then confirm
 
 The player sees "Admin XXX has restored your inventory backup." Everything the player gained after that point is replaced. If needed, the backup from step 3 brings it back.
 
@@ -271,7 +300,7 @@ Example output:
 ... and 2 more backups
 ```
 
-Then use `/backup restore 3` to restore the 3rd backup. The list shows only the 5 most recent backups; use the menu for earlier ones.
+Then use `/backup restore 3` to restore the 3rd backup, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
 
 ## Backup Storage Details
 
@@ -356,7 +385,13 @@ A: After modifying `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`
 
 **Q: How to set up permissions?**
 
-A: Give ordinary players only `ultibackup.auto`. Give staff both `ultibackup.use` and `ultibackup.admin`. See [Permissions](#permissions) for a complete example.
+A: Give ordinary players only `ultibackup.auto`. Give staff both `ultibackup.use` and `ultibackup.admin`, which includes restoring. See [Permissions](#permissions) for a complete example.
+
+**Q: Why can a player not restore a backup?**
+
+A: Check two things:
+1. Restoring needs `ultibackup.restore` or `ultibackup.admin`. `ultibackup.use` alone is not enough since 4.0.2. Before you grant it, read [Permissions](#permissions)
+2. Without `ultibackup.admin`, a backup from another world can be restored only in that world, and a backup without a world name only by an admin, see [Backups from another world](#backups-from-another-world)
 
 **Q: Where are backup files stored? How do I manually back up the data?**
 
@@ -381,6 +416,21 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v4.0.2 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. Read [Upgrading](#upgrading) first. See the [release page](https://github.com/UltiKits/UltiBackup/releases/tag/v4.0.2) for the full notes.
+
+#### Changed
+
+- Restoring a backup now needs `ultibackup.restore`, with the commands and in the menu. `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups; to let them keep it, grant `ultibackup.restore`. Viewing, previewing, creating and deleting backups need the same permissions as before.
+- If a backup is from another world than the one the player is in, or has no world name, an admin has to confirm on a page that shows both worlds. Without `ultibackup.admin` the restore is refused.
+- If the permission is taken away while the confirmation page is open, or the player changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
+- The menu and `/backup help` show how to restore only to people who may restore.
+
+#### Fixed
+
+- The backup menu and the preview now also open when a backup has no world name. They show the world as "not recorded".
 
 ### v4.0.1 (2026-12-25)
 
