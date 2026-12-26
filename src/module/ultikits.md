@@ -198,7 +198,8 @@ price: 0
 levelRequired: 0
 permission: ""
 reBuyable: true
-cooldown: 86400  # 24小时 = 86400秒
+# 24小时 = 86400秒
+cooldown: 86400
 playerCommands: []
 consoleCommands: []
 items: ""
@@ -217,7 +218,8 @@ price: 100
 levelRequired: 10
 permission: ""
 reBuyable: true
-cooldown: 3600  # 1小时
+# 1小时
+cooldown: 3600
 playerCommands:
   - "me 领取了奖励礼包"
 consoleCommands:

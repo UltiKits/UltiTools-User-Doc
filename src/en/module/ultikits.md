@@ -198,7 +198,8 @@ price: 0
 levelRequired: 0
 permission: ""
 reBuyable: true
-cooldown: 86400  # 24 hours = 86400 seconds
+# 24 hours = 86400 seconds
+cooldown: 86400
 playerCommands: []
 consoleCommands: []
 items: ""
@@ -217,7 +218,8 @@ price: 100
 levelRequired: 10
 permission: ""
 reBuyable: true
-cooldown: 3600  # 1 hour
+# 1 hour
+cooldown: 3600
 playerCommands:
   - "me claimed the Reward Kit"
 consoleCommands:
