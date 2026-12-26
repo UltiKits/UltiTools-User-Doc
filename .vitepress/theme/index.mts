@@ -18,12 +18,14 @@ import './styles/main.css'
 
 // @ts-ignore
 import BackToTop from './components/BackToTop.vue'
+// @ts-ignore
+import Disclaimer from './components/Disclaimer.vue'
 
 // noinspection JSUnusedGlobalSymbols
 export default {
     ...DefaultTheme,
     Layout() {
-        const {lang} = useData()
+        const {lang, frontmatter} = useData()
 
         return h(DefaultTheme.Layout, null, {
             'nav-bar-content-after': () => h(NolebaseEnhancedReadabilitiesMenu, {
@@ -34,7 +36,9 @@ export default {
             }),
             'nav-screen-content-after': () => h(NolebaseEnhancedReadabilitiesScreenMenu),
             'layout-top': () => h(NolebaseHighlightTargetedHeading),
-            'layout-bottom': () => h(BackToTop),
+            // The theme hides its own footer on pages with a sidebar.
+            'doc-after': () => h(Disclaimer),
+            'layout-bottom': () => [frontmatter.value.layout === 'home' ? h(Disclaimer) : null, h(BackToTop)],
         })
     },
     enhanceApp: (ctx: EnhanceAppContext) => {
