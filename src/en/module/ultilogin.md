@@ -446,6 +446,8 @@ Do not swap the steps: a reset checks and creates passwords for the mode that is
 - Clear button (red): Clear entered digits
 - Exit button (orange): Close the GUI, for example to use `/login <password>` (you still need to log in to play)
 
+![The numeric keypad with the title for setting a password. The colored wool on the left is the digits 1 to 9 and 0; on the right, from top to bottom, are confirm, clear and exit. The paper at the top shows how many digits have been entered.](/images/modules/ultilogin-keypad-en.webp "UltiLogin 4.0.3: with GUI mode on, a new player sees this keypad on the first join. The default is a 4-digit password.")
+
 **Registration flow:**
 1. The GUI opens with the title "Set Password"
 2. Click number buttons to enter your password (default 4 digits)

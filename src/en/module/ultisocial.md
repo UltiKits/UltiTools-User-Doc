@@ -249,6 +249,8 @@ Each friend is displayed as a player head item:
 - If a nickname is set, it displays as "Nickname (RealName)"
 - Online friends also show their current world and game mode
 
+![The friend list with four friends, one head for each. The pointer is on Mia, who is online: the name is green, and the tooltip shows the world, the game mode, the date added, and which click teleports, messages, favorites or removes.](/images/modules/ultisocial-friends-online-en.webp "UltiSocial 4.0.4: the name of an online friend is green, and a left click teleports you there.")
+
 Mouse actions:
 - **Left-click** (online friend): Teleport to the friend
 - **Right-click** (online friend): Prompt to use the private message command
@@ -256,6 +258,8 @@ Mouse actions:
 - **Left-click** or **right-click** on a [friend with a block](#blocked-friends): Close the menu and give the `messages.blocked` reply
 - **Shift + Left-click**: Toggle favorite status
 - **Shift + Right-click**: Remove friend, online or offline
+
+![The same friend list with the pointer on Alex, who is offline. The name is gray, with a star in front because Alex is a favorite; the tooltip says offline and does not offer a teleport.](/images/modules/ultisocial-friends-offline-en.webp "UltiSocial 4.0.4: the name of an offline friend is gray. A star marks a favorite, and favorites come first.")
 
 Navigation bar:
 - Bottom-left arrow: Previous page
@@ -296,6 +300,8 @@ Each blocked player is shown as a player head with a red X marker:
 
 Mouse actions:
 - **Left-click**: Unblock the player
+
+![The blacklist with one player, Griefer. The pointer is on the head: a red cross stands before the name, and the tooltip shows when the player was blocked and that a left click unblocks. The book below leads back to the friend list.](/images/modules/ultisocial-blocklist-en.webp "UltiSocial 4.0.4: the blacklist that /friend blocklist opens. Left-click a head to unblock the player.")
 
 The navigation bar includes a "Back to Friend List" button to switch to the friend list interface.
 

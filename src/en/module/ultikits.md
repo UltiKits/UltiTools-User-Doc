@@ -198,7 +198,8 @@ price: 0
 levelRequired: 0
 permission: ""
 reBuyable: true
-cooldown: 86400  # 24 hours = 86400 seconds
+# 24 hours = 86400 seconds
+cooldown: 86400
 playerCommands: []
 consoleCommands: []
 items: ""
@@ -217,7 +218,8 @@ price: 100
 levelRequired: 10
 permission: ""
 reBuyable: true
-cooldown: 3600  # 1 hour
+# 1 hour
+cooldown: 3600
 playerCommands:
   - "me claimed the Reward Kit"
 consoleCommands:
@@ -225,6 +227,8 @@ consoleCommands:
   - "say {player} claimed the Reward Kit"
 items: ""
 ```
+
+![The kit list, with one icon for each of four kits. The pointer is on the reward kit, and the tooltip shows its description, the price of 100, the required level 10, and that it can be claimed now.](/images/modules/ultikits-browse-en.webp "UltiKits 4.0.3: the kit list that /kits opens. Click an icon to claim the kit. It shows the example kit and the three kits of the tutorials above, all with items in them.")
 
 ### Using the GUI Editor
 
@@ -235,6 +239,8 @@ items: ""
    - **Book** - Kit info display
    - **Barrier** - Cancel and close
 4. Arrange items as desired, then click the emerald to save
+
+![The editor of the starter kit, holding a stone sword, pickaxe and axe, a leather tunic, bread and torches. In the last row the emerald on the left saves, the book in the middle shows the kit's details, and the barrier on the right cancels; the pointer is on cancel.](/images/modules/ultikits-edit-en.webp "UltiKits 4.0.3: items go into the first five rows. Click the emerald at the lower left to save.")
 
 ### The editor does not open a kit
 
@@ -271,6 +277,8 @@ Space checks follow the running server's stack behavior, refusing before payment
 ### Editing, saving and file conflicts
 
 A successful save replies `Saved kit: <kit>` and changes only `items` in the original file, preserving other settings, comments and unknown keys byte for byte. A disk edit since load refuses the save: run `/kits reload`, then reopen the editor. Non-UTF-8 text or a write affecting other content (such as YAML anchors) also refuses, with a logged reason. Failure leaves the loaded kit unchanged. Closing without saving returns added items and reclaims pre-filled ones, reclaiming first to free space; the cursor is checked even when Esc closes mid-drag. Cancel never writes the file.
+
+A comment behind a setting can also make the editor refuse to save, for example `cooldown: 3600  # 1 hour`, as in earlier examples on this page. If that happens, move `# 1 hour` to its own line above the setting, starting at the beginning of the line. Then run `/kits reload` and open the editor again.
 
 While the editor is open, clicking outside the window does not drop the item on the cursor; it stays there. Your own items that have nothing to do with the kit can still be dropped from your inventory with Q.
 

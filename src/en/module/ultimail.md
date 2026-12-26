@@ -255,6 +255,8 @@ If you also want to include compensation items for everyone, use:
 
 A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
 
+![The page for choosing attachments; its title says how many fit. Diamonds, golden apples and steak have been put in. In the last row the emerald confirms and the redstone two slots to its right cancels; the pointer is on cancel.](/images/modules/ultimail-attach-en.webp "UltiMail 4.0.3: the selector that opens for a broadcast with items. Put the items in, then click the emerald to confirm. Admins with the ultimail.admin.multiattach permission get the same page when they attach items with /sendmail.")
+
 ### Scenario 4: Managing Mail via GUI
 
 1. `/mail read` opens the inbox GUI
@@ -262,6 +264,8 @@ A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default
 3. Click a mail entry: its full text appears in chat and it is marked as read; if it has attachments and you have inventory space, items are claimed automatically
 4. Use the pagination buttons at the bottom to browse pages, and the close button to exit
 5. `/mail sentgui` opens the sentbox GUI to check the status of mail you have sent
+
+![The inbox with four mails: a book and quill is unread, a plain book is read. The pointer is on “A sword for you” from Alex; the tooltip shows the sender, the time, the start of the text, and that a click claims the attached item.](/images/modules/ultimail-inbox-en.webp "UltiMail 4.0.3: the inbox that /mail read opens. A click on a mail reads it and claims its attachment.")
 
 ### Scenario 5: Recalling Inactive Players
 

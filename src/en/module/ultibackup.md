@@ -52,12 +52,16 @@ Try it out with an admin account:
 /backup            # Open the backup menu
 ```
 
+![The UltiBackup menu, where each chest icon is one backup. The pointer is on a death backup: the tooltip shows its time, reason, world, position and level, and three actions: left-click to restore, Shift+left-click to preview, right-click to delete. The emerald at the bottom creates a new backup.](/images/modules/ultibackup-menu-en.webp "UltiBackup 4.0.2: the backup menu. A left click usually restores at once and a right click deletes at once, without a confirmation. When an administrator restores a backup from another world, a confirmation page opens first.")
+
 In the menu:
 - Left-click a backup to **restore it immediately**. This needs `ultibackup.restore` or `ultibackup.admin`. A confirmation page opens only if the checksum check fails, or if you are an admin and the backup is [from another world](#backups-from-another-world). Read [Before restoring or deleting](#before-restoring-or-deleting) first
 - Shift+Left-click to preview backup contents (without restoring)
 - Right-click to **delete the backup immediately**, without a confirmation
 - Click the emerald "Create New Backup" at the bottom to create a backup right away. This needs `ultibackup.create` and shares a 30-second cooldown with `/backup create`
 - If there are many backups, use "Previous Page" and "Next Page" at the two ends of the bottom row
+
+![The preview of a backup. The upper part shows the saved items: weapons, tools, food, minerals and blocks. Three glass panes at the lower left switch between inventory, armor and ender chest, with the pointer on the armor tab; the red pane at the lower right closes the preview.](/images/modules/ultibackup-preview-en.webp "UltiBackup 4.0.2: the preview is only for looking. It restores nothing, and no item can be taken out.")
 
 ## Commands
 
@@ -208,6 +212,8 @@ Every backup records the world it was made in. If that is not the world the play
 
 - **With `ultibackup.admin`**, a confirmation page opens. It shows the world the backup comes from and the world it will be restored in. Nothing is restored until you confirm.
 - **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
+
+![The confirmation page for a backup from another world; its title names the world to restore into. The pointer is on the paper, whose tooltip shows the time, the player, the world the backup came from and the world it will be restored in. The red glass pane below cancels; the green pane two slots to its right confirms and is covered by the tooltip here.](/images/modules/ultibackup-confirm-en.webp "UltiBackup 4.0.2: when a backup comes from another world, an administrator checks both world names here first. Red cancels, green confirms.")
 
 If the permission is taken away while the confirmation page is open, or the player whose backup it is changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
 

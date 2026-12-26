@@ -154,6 +154,8 @@ recipes: {}
 
 想直接试用附带的 `example_egg`：删掉 `recipes: {}` 这一行，去掉示例块每行开头的 `# `，保存后执行 `/recipe reload`。升级不会给已有的文件补上这个示例。
 
+![工作台界面，按 example_egg 的形状摆了五个苹果和三个深色橡木，右边的结果格里出现了一个鸡蛋。](/images/modules/ultirecipe-craft-zh.webp "UltiRecipe 4.0.0：重载之后，附带的 example_egg 配方就能在工作台里合成。")
+
 | 配置项 | 类型 | 默认值 | 如何生效 |
 |---|---|---|---|
 | `enabled` | 布尔值 | true | 决定启动时是否创建命令和配方服务；改变后重启 |

@@ -58,6 +58,8 @@ Steve will see clickable [Accept]/[Deny] buttons in chat. After accepting, both 
 5. When satisfied, click the "Confirm Trade" button in the middle of the bottom row
 6. Once both players confirm, the trade completes automatically
 
+![The trade window with Alex. Your diamonds and emeralds are on the left; Alex's enchanted diamond sword and ender pearls are on the right. The gold nugget on each side is that player's money and the bottle is experience. Alex's status block is green, which means confirmed; yours is still red. The pointer is on Alex's gold nugget, which shows an offer of 200 coins. The confirm button is at the bottom center and cancel at the lower left.](/images/modules/ultitrade-window-en.webp "UltiTrade 4.1.1: what you give is on the left, what you get is on the right. Here Alex has confirmed and is waiting for you.")
+
 Shortcut: Hold Shift and right-click another player to directly send a trade request.
 
 ## Trading Rules
@@ -375,6 +377,8 @@ When the combined money or combined experience meets the `confirm-threshold` (de
 3. Click the green confirm button to proceed
 4. Click the red "Cancel" button to return to the trade window (this does not cancel the trade)
 5. The trade only completes after both players confirm on the confirmation screen
+
+![The confirmation page of a large trade. On the left are the diamonds, emeralds and money you give; on the right the diamond sword and ender pearls you receive. The pointer is on the left gold ingot, which shows that you give 12000 coins; this tooltip covers the money you receive. The paper in the middle is the summary; the green block below confirms and the red one cancels.](/images/modules/ultitrade-review-en.webp "UltiTrade 4.1.1: when the money or experience reaches confirm-threshold, you confirm once more here.")
 
 ### Scenario 5: Managing Your Blacklist
 
