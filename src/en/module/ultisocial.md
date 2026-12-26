@@ -10,7 +10,7 @@ Friendships are bidirectional: when player A adds player B, B will also see A in
 
 The plugin provides attractive GUI interfaces for managing the friend list and blacklist, with pagination support. The friend list displays online status, current world, game mode, and more. A favorites feature lets players pin frequently contacted friends to the top of the list.
 
-The blacklist is bidirectional: once you block someone, neither party can send friend requests to the other. Blocking automatically removes any existing friendship and cancels pending friend requests between the two players.
+The blacklist is bidirectional: once you block someone, neither of you can send the other friend requests, teleport to them or send them private messages. Blocking automatically removes any existing friendship and cancels pending friend requests between the two players.
 
 All data (friendships, blacklist) is automatically persisted through UltiTools-API's data layer to JSON, SQLite, or MySQL with no additional configuration.
 
@@ -257,7 +257,7 @@ To leave a player out, deny the `ultisocial.notify.world` permission:
 Open with `/friend`. A 54-slot interface with 45 friend slots on top and a 9-slot navigation bar at the bottom.
 
 Each friend is displayed as a player head item:
-- Green name = online, gray name = offline. A friend whom another plugin hides from you is shown as offline, see [Friends hidden from you](#hidden-friends)
+- Green name = online, gray name = offline. A friend whom another plugin hides from you is shown as offline, see [Friends hidden from you](#hidden-friends); so is a [friend with a block](#blocked-friends)
 - Gold star prefix = favorited friend
 - If a nickname is set, it displays as "Nickname (RealName)"
 - Online friends also show their current world and game mode
@@ -266,6 +266,7 @@ Mouse actions:
 - **Left-click** (online friend): Teleport to the friend
 - **Right-click** (online friend): Prompt to use the private message command
 - **Right-click** (offline friend): Close the menu and say that the friend is offline; the friend is not removed
+- **Left-click** or **right-click** on a [friend with a block](#blocked-friends): Close the menu and give the `messages.blocked` reply
 - **Shift + Left-click**: Toggle favorite status
 - **Shift + Right-click**: Remove friend, online or offline
 
@@ -279,6 +280,18 @@ Navigation bar:
 When another plugin hides a friend from you, that friend is shown and treated as offline for you: in the friend list, the menus, teleports, private messages, friend requests, tab completion and the online and offline notices. This applies to vanish plugins, and also to plugins that let players hide others, for example in a lobby. The friend is shown as online again once they are no longer hidden from you. Players who can see the friend notice no difference.
 
 For server owners: if friends still get the online notice of a player who joins hidden, set the plugin that hides them to do so while they join, not afterwards.
+
+### Friends with a block {#blocked-friends}
+
+Blocking a friend ends the friendship at once. Unblocking does not bring it back: add each other again, and set the favorite again.
+
+If a friendship is still stored beside a block, the two are treated as follows. It makes no difference which of them blocked the other.
+
+- Neither can teleport to the other or send the other private messages.
+- `/friend tp`, `/friend msg` and left-clicks and right-clicks in the friend menu give the `messages.blocked` reply, whether the friend is online or not. A click also closes the menu. If friend teleports are turned off, `/friend tp` says that instead.
+- The friend stays in `/friend list` and in the friend menu, shown as offline. Neither gets the other's online and offline notices. Tab completion of `/friend tp` and `msg` leaves the friend out; `/friend remove` still lists them.
+- Once neither has the other on the blacklist, everything works between them again. If both blocked each other, both have to unblock.
+- To end the friendship, use `/friend remove` or Shift+right-click in the friend menu. The player who set the block can also run `/friend block` once more.
 
 ### Blacklist Management GUI
 
@@ -314,7 +327,7 @@ When you want to meet up with a friend:
 1. Run `/friend tp Alex`
 2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
 3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
-4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline, you are told so and the menu stays open; if you are no longer friends, the menu closes and tells you why
+4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline, you are told so and the menu stays open; if you are no longer friends or there is a block between you, the menu closes and tells you why
 
 If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
 
@@ -333,7 +346,7 @@ If someone is bothering you, you can block them:
 
 1. Run `/friend block Griefer` (works for online players; an offline player must have joined this server before). If the server has not cached the name, it is looked up in the background and the reply comes a little later; if you leave before the lookup finishes, nobody is blocked
 2. If Griefer was your friend, the friendship is automatically removed; pending friend requests between you are cancelled too
-3. After blocking, Griefer cannot send you friend requests and you cannot send requests to Griefer (bidirectional block)
+3. After blocking, Griefer cannot send you friend requests, teleport to you or send you private messages, and neither can you to Griefer (bidirectional block)
 4. Run `/friend blocklist` to open the blacklist GUI for viewing and management
 5. To unblock, run `/friend unblock Griefer`
 
@@ -383,6 +396,7 @@ Check the following:
 - Is the target friend online? (Cannot teleport to offline friends, or to [friends hidden from you](#hidden-friends).)
 - Are you within the cooldown period? (Default 30 seconds; the command will show remaining time.)
 - Is the target actually on your friend list?
+- Is there a blacklist relationship between you? (See [Friends with a block](#blocked-friends).)
 
 ### 6. Nothing happens when clicking in the friend list GUI?
 
@@ -392,7 +406,7 @@ Check the following:
 
 ### 7. I blocked someone but they can still message me in chat?
 
-The blacklist only blocks friend requests and friend operations. It does not block public messages in server chat. If you need to fully mute someone's chat messages, use a chat management plugin (such as UltiChat).
+The blacklist only blocks friend requests and friend operations, including friend teleports and `/friend msg`. It does not block public messages in server chat. If you need to fully mute someone's chat messages, use a chat management plugin (such as UltiChat).
 
 ## Data Storage
 
@@ -409,6 +423,15 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v4.0.4 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.3, replace the JAR and restart. From an earlier version, see [Upgrading](#upgrading).
+
+- Where a friendship is still stored beside a block, the two can no longer teleport to each other or send each other messages. Such a friend stays in the list, shown as offline, and everything works again once the block is lifted. Blocking a friend still ends the friendship, as before. See [Friends with a block](#blocked-friends).
+- `/friend block` for a player who is already on your blacklist now also ends a friendship that is still stored. The update itself removes no friendship.
+
+Full notes: [4.0.4 release](https://github.com/UltiKits/UltiSocial/releases/tag/v4.0.4).
 
 ### v4.0.3 (2026-12-26)
 
