@@ -494,7 +494,7 @@ Notes:
 - You must be logged in to bind an email
 - Temporary email domains are blocked
 - Each email can only be bound to 1 account by default
-- There is a 60-second cooldown between code requests, also when the email could not be sent; a code from an earlier email still works while it is valid
+- There is a 60-second cooldown between code requests, also when the email could not be sent; in that case a code from an earlier email still works while it is valid
 - A code is valid for 300 seconds and allows 3 tries
 - After `Your last verification email is still being sent. Wait for its result, then try again.`, wait for the result first; the same goes for password recovery
 - After `Your email address was not bound because your account record could not be updated. Please contact an administrator.`, no email is bound and no reward is paid; look for the error in the console
@@ -610,7 +610,7 @@ If players share a public IP address, or a proxy such as Velocity or BungeeCord 
 
 ### Why is an administrator in survival mode when joining?
 
-From 4.0.3 on, an administrator in creative mode is in survival mode until they have logged in, and then back in creative mode; one who was flying keeps hovering meanwhile. Leaving without logging in or a server restart does not change that. With an automatic session login they stay in creative mode all the time.
+From 4.0.3 on, an administrator in creative mode is in survival mode until they have logged in, and then back in creative mode; one who was flying keeps hovering meanwhile. Leaving without logging in or a server restart does not change that. With an automatic session login they stay in creative mode all the time. An administrator here is a player who is an operator or has the permission `minecraft.commandblock`.
 
 To leave an administrator in survival mode, run `/gamemode survival` after they have logged in.
 
@@ -619,7 +619,7 @@ To leave an administrator in survival mode, run `/gamemode survival` after they 
 - While a player is online and logged in, a connection under the same name from another IP address is refused, and the player stays online. The console names the player and the refused address.
 - A new connection from the same IP address takes over from the old one, so a player whose connection dropped can come straight back.
 - With `session-enabled: false`, a new connection from the same IP address is refused too. A player whose connection dropped waits about 30 seconds until the old connection has ended.
-- Servers in online mode are not affected. When the proxy verifies premium accounts and the backend server has `online-mode=false`, the backend server applies the rules above.
+- Servers in online mode are not affected. When the proxy verifies premium accounts and the backend server has `online-mode=false`, the backend server applies the rules above. Behind a proxy, turn on player address forwarding so that UltiLogin sees each player's own address.
 
 ### Why does it say that registering is not possible right now?
 
@@ -631,7 +631,7 @@ From 4.0.3 on, the module keeps a file `accounts-exist.txt` in `plugins/UltiTool
 
 Servers that share one database each have their own file: after clearing the accounts, delete it on each of them.
 
-The module cannot tell when the storage was replaced by an older backup that is not empty. After changing the storage or restoring a backup, try logging in with an existing account before you open the server.
+The module cannot tell when the storage was replaced by an older backup that is not empty. A storage that is already empty at the first upgrade to 4.0.3 counts as a new server, and registration does not pause. After changing the storage or restoring a backup, try logging in with an existing account before you open the server.
 
 ### How to unlock a locked-out player?
 
