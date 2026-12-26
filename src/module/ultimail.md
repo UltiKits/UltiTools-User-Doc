@@ -395,7 +395,7 @@ UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail
 
 需要 UltiTools 7.8.0 或更高版本。从 4.0.2 升级时，更换 JAR 并重启即可，设置和已有邮件不用改；从更早的版本升级，见[升级](#升级)。完整说明见 [GitHub Release](https://github.com/UltiKits/UltiMail/releases/tag/v4.0.3)。
 
-- 其他插件替玩家领取附件、而背包放不下时，放不下的部分现在存进玩家自己的邮箱（邮件标题是 `退还的物品`）并提示玩家，不再掉在脚下。`/mail claim` 和收件箱不变，仍会先检查空格
+- 其他插件替玩家领取附件、而背包放不下时，放不下的部分现在存进玩家自己的邮箱（邮件标题是 `退还的物品`）并提示玩家。只有存储拒绝这封邮件时才仍然掉在脚下，而且只有该玩家能捡起。`/mail claim` 和收件箱不变，仍会先检查空格
 - `mail.returned.content` 和 `mail.returned.kept` 两条文字不再提到掉落。如果你在 `messages/<locale>.yml` 中覆盖过它们，请自行更新
 - 给插件开发者：请在主线程调用 `MailService.claimAttachment` 和 `claimItems`。放不下时会产生一封新的未领取邮件，所以请只处理第一次领取之前取到的邮件列表。领取结果现在始终列出邮件中的全部物品和完整数量
 

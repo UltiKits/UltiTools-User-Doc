@@ -46,10 +46,10 @@ Existing configuration values and comments you wrote yourself are not replaced.
 1. Stop **all** servers that share the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place. If both folders exist, back up both.
 3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
-4. Update UltiTools and UltiWorlds on all servers, and let players in only after all of them are updated.
-5. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors.
-6. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
-7. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below.
+4. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below. Its settings must be in place **before you start the servers**.
+5. Update UltiTools and UltiWorlds on all servers. Start them, but keep players out for now, for example with the whitelist.
+6. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors. Let players in only after all servers are updated and checked.
+7. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
 8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).
 
 An example before and after the conversion:
@@ -78,13 +78,14 @@ Once 4.0.0 or later has started, putting the old JAR back is not enough: the old
 3.0.0 and earlier did not record which group a player's inventory belongs to. The world in which a player logged out must therefore be loaded when that player first joins with the new version. Otherwise the inventory saved for the main world's group may be replaced later. Worlds in the same group as the main world are not affected.
 
 1. Before the first start of the new version, make the backup described above.
-2. List every world in which players may have logged out in `load_worlds_on_start` of `worlds.yml`. After the start, the console must not show a warning that an entry of `load_worlds_on_start` could not be loaded. Worlds that another plugin loads before players join need no entry.
-3. Keep `auto_unload.enabled` off during this time, or empty worlds are unloaded again.
-4. Keep it this way until every player from before the update has joined once with the new version, not only for the first start.
+2. Still before that start, list every world in which players may have logged out in `load_worlds_on_start` of `worlds.yml`. Worlds that another plugin loads before players join need no entry.
+3. Set `auto_unload.enabled` to `false` as well, or empty worlds are unloaded again.
+4. After the start, keep players out (for example with the whitelist) until you have checked that the console shows no warning that an entry of `load_worlds_on_start` could not be loaded.
+5. Keep these settings until every player from before the update has joined once with the new version, not only for the first start.
 
 #### Maximum health that is too high {#max-health}
 
-With `separate_health` on, 4.0.3 and earlier could leave a maximum health that is too high. It does not go back by itself after the update. While the player is online, `/attribute <player> minecraft:max_health base get` shows the current base value. To set it back, run this once in a world of each affected group:
+With `separate_health` on, 4.0.3 and earlier could leave a maximum health that is too high. It does not go back by itself after the update. While the player is online, `/attribute <player> minecraft:max_health base get` shows the current base value. To set it back, have that player enter one world of each affected group, and run this once in each:
 
 ```
 /attribute <player> minecraft:max_health base set 20
