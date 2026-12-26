@@ -1,7 +1,10 @@
 import type {MarkdownRenderer} from "vitepress"
 
 /** Longest text, in Chinese character widths, that stays on one line in a table cell. */
-const SHORT_CELL = 10
+const SHORT_CELL = 8
+
+/** A command, or a name without spaces such as a permission, a configuration key or a placeholder. */
+const COMMAND_OR_NAME = /^\/|^[\w.%<>*-]+$/
 
 /** The width of a text in Chinese characters. A Latin letter counts as half a character. */
 function textWidth(text: string): number {
@@ -11,16 +14,29 @@ function textWidth(text: string): number {
 }
 
 /**
- * Marks each table cell as short or long. Chinese text can break between any two characters, so the
- * browser would squeeze a column to the width of one character before the table starts to scroll.
- * The style sheet keeps short cells on one line and gives long cells a minimum width.
+ * Marks table cells and the code in them for the style sheet. Chinese text can break between any two
+ * characters, so the browser would squeeze a column to the width of one character before the table
+ * starts to scroll. Short cells stay on one line, and long cells get a minimum width. Commands and
+ * names stay on one line too, and a cell with nothing else needs no mark. Other code, such as a
+ * default text or a long list, wraps.
  */
 export function tableCells(md: MarkdownRenderer) {
     md.core.ruler.push('table_cells', ({tokens}) => {
         tokens.forEach((token, index) => {
-            if (token.type !== 'td_open') return
-            const text = (tokens[index + 1].children ?? []).map((child) => child.content).join('')
-            token.attrJoin('class', textWidth(text) <= SHORT_CELL ? 'cell-short' : 'cell-long')
+            if (token.type !== 'td_open' && token.type !== 'th_open') return
+            let names = 0
+            let width = 0
+            for (const child of tokens[index + 1].children ?? []) {
+                if (child.type === 'code_inline' && COMMAND_OR_NAME.test(child.content)) {
+                    child.attrJoin('class', 'code-name')
+                    names++
+                } else {
+                    width += textWidth(child.content)
+                }
+            }
+            // Up to three characters are a separator such as "and" between two names.
+            if (names > 0 && width <= 3) return
+            token.attrJoin('class', names === 0 && width <= SHORT_CELL ? 'cell-short' : 'cell-long')
         })
     })
 }
