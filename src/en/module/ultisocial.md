@@ -46,7 +46,7 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 
 Only operators have the command permission `ultisocial.use` by default. Grant it to ordinary players with the [LuckPerms commands below](#_3-how-to-set-up-permissions).
 
-After installation, players can immediately use the friend system in-game. Here is a typical workflow:
+Once you have granted the permission, players can use the friend system in-game. Here is a typical workflow:
 
 1. Player A wants to befriend Player B, so they run `/friend add B`
 2. Player B receives a notification and runs `/friend accept A` to accept
