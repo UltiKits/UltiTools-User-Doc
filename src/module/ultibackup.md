@@ -136,11 +136,13 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 /lp group admin permission set ultibackup.admin true
 ```
 
-::: warning 给所有玩家授过 `ultibackup.use`？请检查默认组
-2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`。`ultibackup.use` 是给管理人员用的，普通玩家不需要，**请收回：**
+::: warning 给所有玩家授过这些权限？请检查默认组
+2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`、`ultibackup.create` 和 `ultibackup.delete`。这几项权限是给管理人员用的，普通玩家不需要，**请收回：**
 
 ```text
 /lp group default permission unset ultibackup.use
+/lp group default permission unset ultibackup.create
+/lp group default permission unset ultibackup.delete
 ```
 :::
 

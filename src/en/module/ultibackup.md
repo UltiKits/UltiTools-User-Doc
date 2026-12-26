@@ -136,11 +136,13 @@ By default only operators have these permissions. We recommend this setup:
 /lp group admin permission set ultibackup.admin true
 ```
 
-::: warning Did you ever grant `ultibackup.use` to all players? Check your default group
-Until 2026-12-25 this page recommended `ultibackup.use` for all players. `ultibackup.use` is meant for staff, and ordinary players do not need it. **Take it back:**
+::: warning Did you ever grant these permissions to all players? Check your default group
+Until 2026-12-25 this page recommended `ultibackup.use`, `ultibackup.create` and `ultibackup.delete` for all players. These permissions are meant for staff, and ordinary players do not need them. **Take them back:**
 
 ```text
 /lp group default permission unset ultibackup.use
+/lp group default permission unset ultibackup.create
+/lp group default permission unset ultibackup.delete
 ```
 :::
 
