@@ -196,13 +196,13 @@ What to do:
 An entry that 4.0.3 or earlier released with `redeliver`, and that was interrupted again on its way to the other trader, looks like one that 4.0.0 left, and `return` cannot recognize it. If you have used `redeliver` for an entry before, do not use `return` for it.
 :::
 
-Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
+Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back (also look on the ground at their feet), then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
 
 Other console messages that need your attention:
 
-- **`Clean-up of trade stakes failed`** with entry IDs: the players already have these items, but the database refuses to delete the saved copies. Repair the database. If the server crashes before `Clean-up of trade stakes succeeded` appears, check the named entries in the `trade_pending_returns` table before the next start and delete those whose items the players have. Otherwise the players receive these items a second time.
-- **`Stake inventory movement not verified`** or **`Stake drop not verified`**: an error in another plugin interrupted the hand-over. The message names the recipient and the items. The module does not try again, so check what the player has and give them what is missing.
-- **`Pending return write failed`** with MySQL: if the connection broke while a return was being saved and MySQL does not show the entry afterwards, the module holds the items until the server stops and then prints `return outcome unknown`. The player receives them after that restart. Do not replace them by hand before it.
+- **`Clean-up of trade stakes failed`** with entry IDs: the players already have these items, but the database refuses to delete the saved copies. Repair the database. If the server crashes before `Clean-up of trade stakes succeeded` appears, check the named entries in the `trade_pending_returns` table before the next start and delete those whose items the players have. Also look on the ground at their feet. Otherwise the players receive these items a second time.
+- **`Stake inventory movement not verified`** or **`Stake drop not verified`**: an error in another plugin interrupted the hand-over. The message names the recipient and the items. The module does not try again, so check what the player has, also look on the ground at their feet, and give them what is missing.
+- **`Pending return write failed`** with MySQL: if the connection broke while a return was being saved and MySQL does not show the entry afterwards, the module holds the items until the server stops and then prints `return outcome unknown`. Do not replace the items by hand before that restart. After it, have the player join once, then run `/trade pending list`. If it shows a held entry for these items, follow the steps above. If there is no entry and the player did not receive the items either, give them the items named in the `return outcome unknown` line.
 
 ## Custom Text
 

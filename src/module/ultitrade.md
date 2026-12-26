@@ -196,13 +196,13 @@ max-distance: 0
 4.0.3 或更早版本用 `redeliver` 处理过、但在发给对方的途中又中断的条目，看起来和 4.0.0 留下的一样，`return` 认不出来。对某个条目用过 `redeliver` 的，不要再对它用 `return`。
 :::
 
-不要直接修改运行中的数据库表。如果控制台在停服时输出 `Stake cleanup incomplete at shutdown.` 并列出条目 ID，请先确认玩家已经拿回物品，再在下次启动前从 `trade_pending_returns` 表中删除这些条目，否则这些条目会被再次处理。
+不要直接修改运行中的数据库表。如果控制台在停服时输出 `Stake cleanup incomplete at shutdown.` 并列出条目 ID，请先确认玩家已经拿回物品（也看玩家脚边的地上），再在下次启动前从 `trade_pending_returns` 表中删除这些条目，否则这些条目会被再次处理。
 
 控制台出现以下信息时，也需要处理：
 
-- **`Clean-up of trade stakes failed`** 并列出条目 ID：玩家已经拿到这些物品，但数据库拒绝删除保存的副本。请修好数据库。如果在出现 `Clean-up of trade stakes succeeded` 之前服务器崩溃，请在下次启动前核对 `trade_pending_returns` 表中所列的条目，删除玩家已经拿到物品的那些，否则玩家会再次收到这些物品。
-- **`Stake inventory movement not verified`** 或 **`Stake drop not verified`**：其他插件出错，打断了物品交付。信息中写明了收件人和物品。模块不会再次发放，请核对玩家已有的物品，补发缺少的部分。
-- 使用 MySQL 时的 **`Pending return write failed`**：如果保存退还物品时连接中断，之后在 MySQL 里又查不到这个条目，模块会把物品保留到停服，停服时输出 `return outcome unknown`。玩家在这次重启后收到物品，重启前请不要手动补发。
+- **`Clean-up of trade stakes failed`** 并列出条目 ID：玩家已经拿到这些物品，但数据库拒绝删除保存的副本。请修好数据库。如果在出现 `Clean-up of trade stakes succeeded` 之前服务器崩溃，请在下次启动前核对 `trade_pending_returns` 表中所列的条目，删除玩家已经拿到物品的那些（也看玩家脚边的地上），否则玩家会再次收到这些物品。
+- **`Stake inventory movement not verified`** 或 **`Stake drop not verified`**：其他插件出错，打断了物品交付。信息中写明了收件人和物品。模块不会再次发放，请核对玩家已有的物品，也看玩家脚边的地上，再补发缺少的部分。
+- 使用 MySQL 时的 **`Pending return write failed`**：如果保存退还物品时连接中断，之后在 MySQL 里又查不到这个条目，模块会把物品保留到停服，停服时输出 `return outcome unknown`。这次重启前请不要手动补发。重启后让玩家进服一次，再执行 `/trade pending list`：有这批物品的暂扣条目的，按上面的步骤处理；没有条目、玩家也没有收到的，按 `return outcome unknown` 那行列出的物品补发。
 
 ## 自定义文字
 
