@@ -255,7 +255,7 @@ If you also want to include compensation items for everyone, use:
 
 A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
 
-![The page for choosing attachments; its title says how many fit. Diamonds, golden apples and steak have been put in. In the last row the emerald confirms and the button to its right cancels; the pointer is on cancel.](/images/modules/ultimail-attach-en.webp "UltiMail 4.0.3: the selector that opens for a broadcast with items. Put the items in, then click the emerald to confirm. Admins with the ultimail.admin.multiattach permission get the same page when they attach items with /sendmail.")
+![The page for choosing attachments; its title says how many fit. Diamonds, golden apples and steak have been put in. In the last row the emerald confirms and the redstone two slots to its right cancels; the pointer is on cancel.](/images/modules/ultimail-attach-en.webp "UltiMail 4.0.3: the selector that opens for a broadcast with items. Put the items in, then click the emerald to confirm. Admins with the ultimail.admin.multiattach permission get the same page when they attach items with /sendmail.")
 
 ### Scenario 4: Managing Mail via GUI
 

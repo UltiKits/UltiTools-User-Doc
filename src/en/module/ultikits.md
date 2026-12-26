@@ -278,6 +278,8 @@ Space checks follow the running server's stack behavior, refusing before payment
 
 A successful save replies `Saved kit: <kit>` and changes only `items` in the original file, preserving other settings, comments and unknown keys byte for byte. A disk edit since load refuses the save: run `/kits reload`, then reopen the editor. Non-UTF-8 text or a write affecting other content (such as YAML anchors) also refuses, with a logged reason. Failure leaves the loaded kit unchanged. Closing without saving returns added items and reclaims pre-filled ones, reclaiming first to free space; the cursor is checked even when Esc closes mid-drag. Cancel never writes the file.
 
+A comment behind a setting can also make the editor refuse to save, for example `cooldown: 3600  # 1 hour`, as in earlier examples on this page. If that happens, move `# 1 hour` to its own line above the setting, starting at the beginning of the line. Then run `/kits reload` and open the editor again.
+
 While the editor is open, clicking outside the window does not drop the item on the cursor; it stays there. Your own items that have nothing to do with the kit can still be dropped from your inventory with Q.
 
 On Linux, the editor can only save a kit file that is writable and belongs to the account that runs the server. A file uploaded with another account may load and be claimable, but saving is refused and the console gives the reason. Correct the owner, run `/kits reload` and open the editor again. On Linux, saving and creating never leave a half-written file; on Windows, a crash during a write can leave the file incomplete, so keep backups.
