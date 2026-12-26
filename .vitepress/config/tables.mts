@@ -21,19 +21,27 @@ function textWidth(text: string): number {
  * default text or a long list, wraps.
  */
 export function tableCells(md: MarkdownRenderer) {
-    md.core.ruler.push('table_cells', ({tokens}) => {
+    md.core.ruler.push('table_cells', ({tokens, Token}) => {
         tokens.forEach((token, index) => {
             if (token.type !== 'td_open' && token.type !== 'th_open') return
             let names = 0
             let width = 0
-            for (const child of tokens[index + 1].children ?? []) {
+            const cell = tokens[index + 1]
+            const children: typeof tokens = []
+            for (const child of cell.children ?? []) {
                 if (child.type === 'code_inline' && COMMAND_OR_NAME.test(child.content)) {
                     child.attrJoin('class', 'code-name')
                     names++
+                    // Browsers do not break a line between "、" and the "/" of the next command.
+                    if (/[、，；]$/.test(children.at(-1)?.content ?? '')) {
+                        children.push(Object.assign(new Token('html_inline', '', 0), {content: '<wbr>'}))
+                    }
                 } else {
                     width += textWidth(child.content)
                 }
+                children.push(child)
             }
+            cell.children = children
             // Up to three characters are a separator such as "and" between two names.
             if (names > 0 && width <= 3) return
             token.attrJoin('class', names === 0 && width <= SHORT_CELL ? 'cell-short' : 'cell-long')

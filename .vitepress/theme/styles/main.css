@@ -52,9 +52,7 @@
     min-width: calc(8em + 20px);
 }
 
-/* As a block, so that a line can break before the "/" of the next command. */
 .vp-doc .code-name {
-    display: inline-block;
     white-space: nowrap;
 }
 
