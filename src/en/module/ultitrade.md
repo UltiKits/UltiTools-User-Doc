@@ -137,8 +137,8 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 
 | Situation | What happens to the items |
 |---|---|
-| Trade cancelled or completed, player online | Placed in the inventory; what does not fit drops at the recipient's feet, and no other player can pick it up |
-| The module or the server stops during a trade | The same: returned to the inventory; what does not fit drops at the player's feet, and no other player can pick it up |
+| Trade cancelled or completed, player online | Placed in the inventory; what does not fit drops at the recipient's feet, and only the recipient can take it, see below the table |
+| The module or the server stops during a trade | The same: returned to the inventory; what does not fit drops at the player's feet, and only that player can take it, see below the table |
 | Trade ended, the inventory is full, and another plugin cancels the drop | Saved and returned at a later join, once there is room |
 | Trade cancelled, player offline | Saved and returned at the next join. When a player leaves the server and that cancels the trade, items that do not fit in the inventory are saved too. What does not fit at the join stays saved until the player frees space and rejoins |
 | Death before both have confirmed, `keepInventory` off | The dead player's offered items **drop** with their other items, and anybody can pick them up; the other player gets their own items back |
@@ -146,8 +146,14 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 | Death after both have confirmed, not respawned when the settlement starts | The trade is cancelled. The living player gets their own items back at once; the dead player's offered items do **not** drop and are returned after the respawn. The same with `keepInventory` on or off |
 | The player is dead when the items are handed over | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
 | Server crash | Returned automatically when the player joins after the next start. After a crash during the payment they are held, see [Handling Pending Returns](#handling-pending-returns) |
-| Saving an offline player's items fails | Dropped at that player's last location, where no other player can pick them up; if the location is not known either, given to the player who started the trade |
+| Saving an offline player's items fails | Dropped at that player's last location, where only that player can take them, see below the table; if the location is not known either, given to the player who started the trade |
 | Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
+
+**Who can take dropped items** (since 4.1.1): only the recipient. Other players, hoppers, hopper minecarts and mobs that pick up items leave them alone, also after a restart. There are three things to know:
+
+- While the module is not loaded, hoppers and hopper minecarts can take these items. After a restart without the module, mobs can too.
+- As usual, items on the ground disappear after five minutes.
+- The death drops of a player who dies during a trade with `keepInventory` off are not covered. Anybody can pick them up.
 
 ### Reloading the Configuration
 
@@ -190,7 +196,13 @@ What to do:
 An entry that 4.0.3 or earlier released with `redeliver`, and that was interrupted again on its way to the other trader, looks like one that 4.0.0 left, and `return` cannot recognize it. If you have used `redeliver` for an entry before, do not use `return` for it.
 :::
 
-Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back, then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
+Do not edit the database tables while the server is running. If the console prints `Stake cleanup incomplete at shutdown.` with entry IDs while stopping, make sure the players have their items back (also look on the ground at their feet), then delete those entries from the `trade_pending_returns` table before the next start. Otherwise these entries are processed again.
+
+Other console messages that need your attention:
+
+- **`Clean-up of trade stakes failed`** with entry IDs: the players already have these items, but the database refuses to delete the saved copies. Repair the database. If the server crashes before `Clean-up of trade stakes succeeded` appears, check the named entries in the `trade_pending_returns` table before the next start and delete those whose items the players have. Also look on the ground at their feet. Otherwise the players receive these items a second time.
+- **`Stake inventory movement not verified`** or **`Stake drop not verified`**: an error in another plugin interrupted the hand-over. The message names the recipient and the items. The module does not try again, so check what the player has, also look on the ground at their feet, and give them what is missing.
+- **`Pending return write failed`** with MySQL: if the connection broke while a return was being saved and MySQL does not show the entry afterwards, the module holds the items until the server stops and then prints `return outcome unknown`. Do not replace the items by hand before that restart. After it, have the player join once, then run `/trade pending list`. If it shows a held entry for these items, follow the steps above. If there is no entry and the player did not receive the items either, give them the items named in the `return outcome unknown` line.
 
 ## Custom Text
 
@@ -472,7 +484,7 @@ Having only Vault without an economy provider won't work.
 
 ### 5. What happens when I close the trade window?
 
-Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where no other player can pick it up. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can take it. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
 ### 6. What if a player dies during a trade?
 
@@ -500,6 +512,18 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v4.1.1 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. Settings and saved data do not change. See [Upgrading](#upgrading) for the steps and the [release page](https://github.com/UltiKits/UltiTrade/releases/tag/v4.1.1) for the full notes.
+
+#### Changed
+
+- Items of a trade that do not fit in the recipient's inventory and lie on the ground can now be taken by the recipient only, also after a restart. Before, other players could not take them, but hoppers, hopper minecarts and mobs that pick up items could. Items that 4.1.0 dropped before the update stay as they were. See [Where Returned Items Go](#where-returned-items-go) for the exceptions.
+
+#### Fixed
+
+- When the database fails at startup and again shortly afterwards, a player no longer receives the items of a cancelled trade twice.
 
 ### v4.1.0 (2026-12-25)
 
