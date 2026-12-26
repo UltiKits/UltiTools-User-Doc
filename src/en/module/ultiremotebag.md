@@ -32,6 +32,10 @@ After installation, the configuration file is automatically generated at `plugin
 **Stop every server** that shares the database, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
 :::
 
+**Upgrading from 4.0.0, 4.0.1 or 4.0.2**: stop the server, replace the UltiRemoteBag JAR file and start it again. Stored bags and setting values do not change. If several servers share one database, stop all of them, replace the JAR on each, and then start them.
+
+To upgrade from an earlier version, follow these steps:
+
 1. Stop every server that shares the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup), and make sure that it contains:
    - Three database tables: `remote_bags` (the contents of the bags), `remote_bag_refunds` and `remote_bag_claims`
@@ -90,7 +94,7 @@ Below your page limit, the main page shows "Buy New Bag". If the economy is off 
 
 - If reading a bag takes too long, the module refuses to open it and says "The bag could not be loaded. Please try again later." This does not mean the bag is empty, so do not delete any data because of it.
 - If a save gets no answer, the message says that the page is not saved yet. The changes are kept in memory and written when the database is back. Until then the page is read-only.
-- If the database refuses the save, the items put in go back to the player. Items that do not fit drop at their feet.
+- If the database refuses the save, the items put in go back to the player. Items that do not fit drop at their feet. Only that player can pick them up, but a hopper can still collect them.
 
 For what server owners should do about items that were not stored, see [Item Returns and Recovery](#item-returns-and-recovery).
 
@@ -119,7 +123,7 @@ For what server owners should do about items that were not stored, see [Item Ret
 
 The module returns items that were not stored:
 
-- **The player is online**: they are returned at once. Items that do not fit drop at the player's feet.
+- **The player is online**: they are returned at once. Items that do not fit drop at the player's feet. Only that player can pick them up, but a hopper can still collect them. After a server restart, a mob can pick up items that are still on the ground.
 - **The player is offline**: they are kept in the table `remote_bag_refunds`, also across restarts. The player gets them on joining any server that shares the database.
 - **The server stops before the result is known**: they are recorded on that server in `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-deposits/`. After the next start the module checks first and returns only what was not stored.
 
@@ -219,6 +223,11 @@ An extra row does no harm in the database, so **you do not need to delete it**. 
 - **MySQL**: keep the database close to every server, with low latency. `mysql.socketTimeout` in `plugins/UltiTools/config.yml` is already 30000 milliseconds by default. You do not need to add it, and do not set it to `0`. Over TLS, a read without an answer ends after about 60 seconds.
 - **MySQL connection failures**: after two failed connection attempts in a row, new ones are refused for 5 seconds by default. `mysql.failFastMillis` (default 5000) controls this.
 - **`wait_timeout` in MySQL**: use a moderate value. After a lost connection, a bag page may stay unavailable for editing until MySQL ends the old session.
+- **Page size on MySQL**: a bag page may have at most 65,535 bytes. That is what the `contents` column of the table `remote_bags` holds. Books with a lot of writing take the most room.
+  - A change that does not fit is refused and the items stay where they were. The player sees "There is too much data on this page to store that item, so it stays where it was. Put it on another page, or take out items such as books with a lot of writing first."
+  - If a player takes only part of a stack and the rest cannot be stored, the message is "There is too much data on this page to store what would be left of that stack, so nothing was moved. Take the whole stack, or take out items such as books with a lot of writing first."
+  - If you made the `contents` column larger yourself, the module notices after a restart and sets no limit of its own. For that it writes one test row at start and removes it again.
+  - With SQLite and JSON the module sets no limit on the size of a page.
 - **SQLite** (default): a power loss or system crash can undo the last few saves. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
 - **JSON**: for a single server only.
 - If the database does not answer, stopping the server can take about 13 seconds. Let it finish and do not kill the process.
@@ -498,6 +507,13 @@ A: There are several possible reasons:
 
 A: When the bag owner is currently using that bag, the admin automatically enters read-only mode, so that two people do not edit it at the same time. After the owner closes the bag, the admin can click the "Refresh" button in the bottom row to switch to edit mode.
 
+**Q: Why can't I put an item into my bag?**
+
+A: Look at the message you get. If there is none, look at the window title:
+1. "There is too much data on this page to store that item": on MySQL, a page can hold only so much data, even if it has empty slots. Put the item on another page, or take out books with a lot of writing first. Server owners can read [Database Advice](#database-advice)
+2. No message, and the window title starts with "[Read only]": the page can only be viewed right now, for example because its owner is using it or it is being edited on another server. The message "Read-only mode, cannot move items" means that a window open for editing has lost its claim on the page, or cannot confirm it for now
+3. "This page is being written and is read-only for a moment": wait a moment and click again. If there is no message and no "[Read only]" in the title, the page is most likely being written too, so also wait and click again
+
 **Q: Will bag data be lost when a player logs out?**
 
 A: Normally not, because every change is saved at once. If the database does not answer when the player leaves, the module keeps retrying in the background. Items that could not be stored are returned at the player's next join. See [Item Returns and Recovery](#item-returns-and-recovery).
@@ -520,6 +536,19 @@ A: Run `/upm uninstall UltiRemoteBag`. It takes effect at the next restart, and 
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v4.0.3 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. For the upgrade steps, see [Upgrading](#upgrading); for the full notes, see the [release page](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v4.0.3).
+
+#### Changed
+
+- A change that would make a bag page longer than the database can store is refused, and the items stay where they were. The player is told to use another page or to take out items such as books with a lot of writing first. This covers putting in, taking out part of a stack, swapping and moving items within a page. A shift-click or a drag still fills the slots that fit and leaves the rest with the player. A page on MySQL may have 65,535 bytes, see [Database Advice](#database-advice).
+- Items given back that do not fit in the inventory drop at the player's feet, and only that player can pick them up. Other players and mobs cannot. A hopper still can.
+
+#### Fixed
+
+- A very long bag page can be opened again, and everything stored in it is still there. A page of more than 3,145,728 characters, for example about 31 written books with 100 full pages each, was stored but could not be opened afterwards. This was possible with SQLite, with JSON and with a `contents` column on MySQL that you made larger.
 
 ### v4.0.2 (2026-12-25)
 
