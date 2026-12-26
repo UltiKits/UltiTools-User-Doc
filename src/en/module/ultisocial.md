@@ -266,6 +266,7 @@ Mouse actions:
 - **Left-click** (online friend): Teleport to the friend
 - **Right-click** (online friend): Prompt to use the private message command
 - **Right-click** (offline friend): Close the menu and say that the friend is offline; the friend is not removed
+- **Left-click** or **right-click** on a [friend with a block](#blocked-friends): Close the menu and give the `messages.blocked` reply
 - **Shift + Left-click**: Toggle favorite status
 - **Shift + Right-click**: Remove friend, online or offline
 
@@ -282,12 +283,15 @@ For server owners: if friends still get the online notice of a player who joins 
 
 ### Friends with a block {#blocked-friends}
 
-A friend you have blocked can no longer teleport to you or send you messages, and you cannot teleport to them or send them messages either. It makes no difference which of the two blocked the other.
+Blocking a friend ends the friendship at once. Unblocking does not bring it back: add each other again, and set the favorite again.
 
-- `/friend tp`, `/friend msg` and left-clicks and right-clicks in the friend menu give the `messages.blocked` reply, whether the friend is online or not.
-- The friend stays in `/friend list` and in the friend menu, shown as offline. Neither of you gets the other's online and offline notices.
-- After unblocking, everything works between you again.
-- To end the friendship, use `/friend remove`, Shift+right-click in the friend menu, or `/friend block` once more.
+If a friendship is still stored beside a block, the two are treated as follows. It makes no difference which of them blocked the other.
+
+- Neither can teleport to the other or send the other private messages.
+- `/friend tp`, `/friend msg` and left-clicks and right-clicks in the friend menu give the `messages.blocked` reply, whether the friend is online or not. A click also closes the menu. If friend teleports are turned off, `/friend tp` says that instead.
+- The friend stays in `/friend list` and in the friend menu, shown as offline. Neither gets the other's online and offline notices. Tab completion of `/friend tp` and `msg` leaves the friend out; `/friend remove` still lists them.
+- Once neither has the other on the blacklist, everything works between them again. If both blocked each other, both have to unblock.
+- To end the friendship, use `/friend remove` or Shift+right-click in the friend menu. The player who set the block can also run `/friend block` once more.
 
 ### Blacklist Management GUI
 
@@ -323,7 +327,7 @@ When you want to meet up with a friend:
 1. Run `/friend tp Alex`
 2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
 3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
-4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline, you are told so and the menu stays open; if you are no longer friends, the menu closes and tells you why
+4. You can also left-click an online friend's head in the friend list GUI to teleport. If the friend has gone offline, you are told so and the menu stays open; if you are no longer friends or there is a block between you, the menu closes and tells you why
 
 If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
 
@@ -424,7 +428,7 @@ See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for t
 
 Requires UltiTools 7.8.0 or later. When updating from 4.0.3, replace the JAR and restart. From an earlier version, see [Upgrading](#upgrading).
 
-- A friend you have blocked can no longer teleport to you or send you messages, and the same applies the other way round. Such a friend stays in the list, shown as offline, and everything works again after unblocking. See [Friends with a block](#blocked-friends).
+- Where a friendship is still stored beside a block, the two can no longer teleport to each other or send each other messages. Such a friend stays in the list, shown as offline, and everything works again once the block is lifted. Blocking a friend still ends the friendship, as before. See [Friends with a block](#blocked-friends).
 - `/friend block` for a player who is already on your blacklist now also ends a friendship that is still stored. The update itself removes no friendship.
 
 Full notes: [4.0.4 release](https://github.com/UltiKits/UltiSocial/releases/tag/v4.0.4).
