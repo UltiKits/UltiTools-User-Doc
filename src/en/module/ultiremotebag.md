@@ -509,10 +509,10 @@ A: When the bag owner is currently using that bag, the admin automatically enter
 
 **Q: Why can't I put an item into my bag?**
 
-A: Look at the message you get:
+A: Look at the message you get. If there is none, look at the window title:
 1. "There is too much data on this page to store that item": on MySQL, a page can hold only so much data, even if it has empty slots. Put the item on another page, or take out books with a lot of writing first. Server owners can read [Database Advice](#database-advice)
-2. "Read-only mode, cannot move items": the page can only be viewed right now, for example because its owner is using it
-3. "This page is being written and is read-only for a moment": wait a moment and click again
+2. No message, and the window title starts with "[Read only]": the page can only be viewed right now, for example because its owner is using it or it is being edited on another server. The message "Read-only mode, cannot move items" means that a window open for editing has lost its claim on the page, or cannot confirm it for now
+3. "This page is being written and is read-only for a moment": wait a moment and click again. If there is no message and no "[Read only]" in the title, the page is most likely being written too, so also wait and click again
 
 **Q: Will bag data be lost when a player logs out?**
 
