@@ -224,12 +224,14 @@ remotebag.bag_name: "<gold>我的仓库 #<page>"
 
 ### 玩家命令
 
-| 命令 | 说明 | 权限 |
-|------|------|------|
-| `/bag` | 打开背包主页 GUI | `ultibag.use` |
-| `/bag <页码>` | 直接打开指定页码的背包 | `ultibag.use` |
-| `/bag save` | 等待写入完成，并告诉你保存结果 | `ultibag.use` |
-| `/bag help` | 显示帮助 | `ultibag.use` |
+下面的命令都需要 `ultibag.use`。
+
+| 命令 | 说明 |
+|------|------|
+| `/bag` | 打开背包主页 GUI |
+| `/bag <页码>` | 直接打开指定页码的背包 |
+| `/bag save` | 等待写入完成，并告诉你保存结果 |
+| `/bag help` | 显示帮助 |
 
 例如 `/bag 2`。
 

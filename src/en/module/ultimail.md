@@ -75,20 +75,22 @@ This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read 
 
 ### Player Commands
 
-| Command | Description | Player Only |
-|---------|-------------|-------------|
-| `/mail` | Show help information | Yes |
-| `/mail inbox` | View inbox as text list | Yes |
-| `/mail read` | Open inbox GUI | Yes |
-| `/mail read <number>` | Read a specific mail by number (run `/mail inbox` first) | Yes |
-| `/mail sent` | View sentbox as text list; there is no command to delete mail from the sentbox | Yes |
-| `/mail sentgui` | Open sentbox GUI | Yes |
-| `/mail claim <number>` | Claim item attachments from a mail (run `/mail inbox` first) | Yes |
-| `/mail delete <number>` | Delete a mail (run `/mail inbox` first; must claim attachments first) | Yes |
-| `/mail delall` | Delete all mail (skips mail with unclaimed attachments) | Yes |
-| `/mail delread` | Delete all read mail (skips mail with unclaimed attachments) | Yes |
-| `/sendmail <player> <subject>` | Send a text mail (enters content input mode) | Yes |
-| `/sendmail <player> <subject> attach` | Send mail with item attachment | Yes |
+These commands can only be run by players in the game.
+
+| Command | Description |
+|---------|-------------|
+| `/mail` | Show help information |
+| `/mail inbox` | View inbox as text list |
+| `/mail read` | Open inbox GUI |
+| `/mail read <number>` | Read a specific mail by number (run `/mail inbox` first) |
+| `/mail sent` | View sentbox as text list; there is no command to delete mail from the sentbox |
+| `/mail sentgui` | Open sentbox GUI |
+| `/mail claim <number>` | Claim item attachments from a mail (run `/mail inbox` first) |
+| `/mail delete <number>` | Delete a mail (run `/mail inbox` first; must claim attachments first) |
+| `/mail delall` | Delete all mail (skips mail with unclaimed attachments) |
+| `/mail delread` | Delete all read mail (skips mail with unclaimed attachments) |
+| `/sendmail <player> <subject>` | Send a text mail (enters content input mode) |
+| `/sendmail <player> <subject> attach` | Send mail with item attachment |
 
 For example: `/mail read 3`, `/mail claim 1`, `/sendmail Steve Hello`, `/sendmail Steve Gift attach`.
 

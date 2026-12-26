@@ -76,13 +76,15 @@ Command alias: `/worlds` (e.g., `/worlds list` is equivalent to `/world list`).
 
 ### Basic Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world` | Open world list GUI | `ultiworlds.use` | Player only |
-| `/world list` | List worlds with player counts, except hidden worlds | `ultiworlds.use` | Player only |
-| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown) and [Where players arrive](#arrival)) | `ultiworlds.use` | Player only |
-| `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | `ultiworlds.use` | Player only |
-| `/world help` | Show help; console lists deletion only | `ultiworlds.use` | Player / server console |
+These commands all need `ultiworlds.use`.
+
+| Command | Description | Executor |
+|---------|-------------|----------|
+| `/world` | Open world list GUI | Player only |
+| `/world list` | List worlds with player counts, except hidden worlds | Player only |
+| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown) and [Where players arrive](#arrival)) | Player only |
+| `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | Player only |
+| `/world help` | Show help; console lists deletion only | Player / server console |
 
 ### Creation and Management Commands
 
@@ -100,24 +102,26 @@ World names have at most 32 characters and may contain only letters, digits, und
 
 ### Settings Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world set <world> pvp <true/false>` | Toggle PVP | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> monsters <true/false>` | Toggle monster spawning. Monsters from commands, plugins and spawn eggs are not affected | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> animals <true/false>` | Toggle animal spawning. Animals from commands, plugins, spawn eggs and buckets are not affected | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> weather <true/false>` | `false` stops new rain and thunder; rain that is already falling continues | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> hidden <true/false>` | Hide world from list | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> locked <true/false>` | Lock the world: players without `ultiworlds.bypass.locked` cannot enter; players already inside stay | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> blocked <true/false>` | Block world entry; players already inside stay, use `/world block` to move them out | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> displayname <name>` | Set display name; `name` also works | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> description <text>` | Set description text (one line); `desc` also works | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests | `ultiworlds.admin.settings` | Player only |
-| `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change | `ultiworlds.admin.settings` | Player only |
+These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world set <world> pvp <true/false>` | Toggle PVP |
+| `/world set <world> monsters <true/false>` | Toggle monster spawning. Monsters from commands, plugins and spawn eggs are not affected |
+| `/world set <world> animals <true/false>` | Toggle animal spawning. Animals from commands, plugins, spawn eggs and buckets are not affected |
+| `/world set <world> weather <true/false>` | `false` stops new rain and thunder; rain that is already falling continues |
+| `/world set <world> hidden <true/false>` | Hide world from list |
+| `/world set <world> locked <true/false>` | Lock the world: players without `ultiworlds.bypass.locked` cannot enter; players already inside stay |
+| `/world set <world> blocked <true/false>` | Block world entry; players already inside stay, use `/world block` to move them out |
+| `/world set <world> displayname <name>` | Set display name; `name` also works |
+| `/world set <world> description <text>` | Set description text (one line); `desc` also works |
+| `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item |
+| `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) |
+| `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default |
+| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden |
+| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden |
+| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests |
+| `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
 
 Which mobs `monsters` and `animals` cover:
 
@@ -129,33 +133,41 @@ Switches also accept `on` / `off` and `1` / `0`. Put names and descriptions with
 
 ### Difficulty Command
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world difficulty <world> <level>` | Directly set world difficulty | `ultiworlds.admin.settings` | Player only |
+This command can only be run by players in the game and needs `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world difficulty <world> <level>` | Directly set world difficulty |
 
 Difficulty options: `PEACEFUL`, `EASY`, `NORMAL`, `HARD`.
 
 ### Protection Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world protect <world>` | Enable full protection (block break/place/interact, and explosions breaking blocks) | `ultiworlds.admin.protect` | Player only |
-| `/world unprotect <world>` | Disable all protection | `ultiworlds.admin.protect` | Player only |
+These commands can only be run by players in the game and all need `ultiworlds.admin.protect`.
+
+| Command | Description |
+|---------|-------------|
+| `/world protect <world>` | Enable full protection (block break/place/interact, and explosions breaking blocks) |
+| `/world unprotect <world>` | Disable all protection |
 
 ### Access Control Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world block <world>` | Block all players from entering (players in the world are moved to the default world) | `ultiworlds.admin.block` | Player only |
-| `/world unblock <world>` | Allow players to enter the world | `ultiworlds.admin.block` | Player only |
+These commands can only be run by players in the game and all need `ultiworlds.admin.block`.
+
+| Command | Description |
+|---------|-------------|
+| `/world block <world>` | Block all players from entering (players in the world are moved to the default world) |
+| `/world unblock <world>` | Allow players to enter the world |
 
 ### Post-Teleport Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world postcmd <world> add <command>` | Add a command to execute after teleporting | `ultiworlds.admin.settings` | Player only |
-| `/world postcmd <world> list` | View configured post-teleport commands | `ultiworlds.admin.settings` | Player only |
-| `/world postcmd <world> clear` | Clear all post-teleport commands | `ultiworlds.admin.settings` | Player only |
+These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world postcmd <world> add <command>` | Add a command to execute after teleporting |
+| `/world postcmd <world> list` | View configured post-teleport commands |
+| `/world postcmd <world> clear` | Clear all post-teleport commands |
 
 Post-teleport commands support `{player}` and `{world}` placeholders and run as console. They run only for teleports made with `/world tp` or a click in the world list.
 

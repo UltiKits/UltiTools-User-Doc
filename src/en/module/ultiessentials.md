@@ -57,68 +57,78 @@ Commands that target an online player need the full name; upper and lower case d
 
 ### Teleport Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/back` | Return to previous teleport location (only records command-triggered teleports) | `ultiessentials.back` | Player only |
-| `/spawn` | Teleport to spawn point. On a new installation, set it with `/setspawn` first; until then the command reports "Spawn world does not exist" | `ultiessentials.spawn.teleport` | Player only |
-| `/setspawn` | Set current location as spawn point | `ultiessentials.spawn.set` | Player only |
-| `/lobby` or `/hub` | Teleport to lobby. Until `/setlobby` has been used, this is 0, 64, 0 in the world named `world` | `ultiessentials.lobby.teleport` | Player only |
-| `/setlobby` or `/sethub` | Set current location as lobby | `ultiessentials.lobby.set` | Player only |
-| `/wild` or `/rtp` | Random teleport to a safe outdoor location around your current position (60-second cooldown by default, configurable). Tries up to 10 places, then asks you to try again later | `ultiessentials.wild` | Player only |
-| `/recall <player>` | Bring an online player to you at once, without asking them | `ultiessentials.recall.other` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/back` | Return to previous teleport location (only records command-triggered teleports) | `ultiessentials.back` |
+| `/spawn` | Teleport to spawn point. On a new installation, set it with `/setspawn` first; until then the command reports "Spawn world does not exist" | `ultiessentials.spawn.teleport` |
+| `/setspawn` | Set current location as spawn point | `ultiessentials.spawn.set` |
+| `/lobby` or `/hub` | Teleport to lobby. Until `/setlobby` has been used, this is 0, 64, 0 in the world named `world` | `ultiessentials.lobby.teleport` |
+| `/setlobby` or `/sethub` | Set current location as lobby | `ultiessentials.lobby.set` |
+| `/wild` or `/rtp` | Random teleport to a safe outdoor location around your current position (60-second cooldown by default, configurable). Tries up to 10 places, then asks you to try again later | `ultiessentials.wild` |
+| `/recall <player>` | Bring an online player to you at once, without asking them | `ultiessentials.recall.other` |
 
 ### Home System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/home` or `/h` | Teleport to default home (named "home"), or first home if none named "home" | `ultiessentials.home` | Player only |
-| `/home <name>` | Teleport to a specific home | `ultiessentials.home` | Player only |
-| `/sethome` or `/sh` | Set default home (named "home") | `ultiessentials.sethome` | Player only |
-| `/sethome <name>` | Set a named home. If you already have a home with that name, it moves to your current location | `ultiessentials.sethome` | Player only |
-| `/delhome <name>` | Delete a home (aliases: `/deletehome`, `/rmhome`) | `ultiessentials.delhome` | Player only |
-| `/homes` or `/homelist` | List all homes with coordinates | `ultiessentials.homes` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/home` or `/h` | Teleport to default home (named "home"), or first home if none named "home" | `ultiessentials.home` |
+| `/home <name>` | Teleport to a specific home | `ultiessentials.home` |
+| `/sethome` or `/sh` | Set default home (named "home") | `ultiessentials.sethome` |
+| `/sethome <name>` | Set a named home. If you already have a home with that name, it moves to your current location | `ultiessentials.sethome` |
+| `/delhome <name>` | Delete a home (aliases: `/deletehome`, `/rmhome`) | `ultiessentials.delhome` |
+| `/homes` or `/homelist` | List all homes with coordinates | `ultiessentials.homes` |
 
 Home names can have up to 32 characters and ignore upper and lower case.
 
 ### TPA Request Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/tpa <player>` | Request to teleport to another player | `ultiessentials.tpa` | Player only |
-| `/tpahere <player>` or `/tphere <player>` | Request another player to teleport to you | `ultiessentials.tpahere` | Player only |
-| `/tpaccept` | Accept a teleport request (aliases: `/tpyes`, `/tpok`) | `ultiessentials.tpaccept` | Player only |
-| `/tpdeny` | Deny a teleport request (aliases: `/tpno`, `/tpcancel`) | `ultiessentials.tpdeny` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/tpa <player>` | Request to teleport to another player | `ultiessentials.tpa` |
+| `/tpahere <player>` or `/tphere <player>` | Request another player to teleport to you | `ultiessentials.tpahere` |
+| `/tpaccept` | Accept a teleport request (aliases: `/tpyes`, `/tpok`) | `ultiessentials.tpaccept` |
+| `/tpdeny` | Deny a teleport request (aliases: `/tpno`, `/tpcancel`) | `ultiessentials.tpdeny` |
 
 ### Warp System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/warp <name>` | Teleport to a warp point | `ultiessentials.warp.use` | Player only |
-| `/warps` | List all accessible warp points (aliases: `/warplist`, `/listwarp`) | `ultiessentials.warp.list` | Player only |
-| `/setwarp <name> [permission]` | Create a warp at current location, optionally with a required permission (aliases: `/swarp`, `/addwarp`) | `ultiessentials.warp.set` | Player only |
-| `/delwarp <name>` | Delete a warp point (aliases: `/deletewarp`, `/rmwarp`, `/removewarp`) | `ultiessentials.warp.delete` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/warp <name>` | Teleport to a warp point | `ultiessentials.warp.use` |
+| `/warps` | List all accessible warp points (aliases: `/warplist`, `/listwarp`) | `ultiessentials.warp.list` |
+| `/setwarp <name> [permission]` | Create a warp at current location, optionally with a required permission (aliases: `/swarp`, `/addwarp`) | `ultiessentials.warp.set` |
+| `/delwarp <name>` | Delete a warp point (aliases: `/deletewarp`, `/rmwarp`, `/removewarp`) | `ultiessentials.warp.delete` |
 
 Warp names can have up to 32 characters and ignore upper and lower case. `/setwarp` refuses a name that already exists; to move a warp, delete it with `/delwarp` and create it again.
 
 ### Player Status Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/fly` | Toggle your flight mode | `ultiessentials.fly` | Player only |
-| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly.other` | Player only |
-| `/heal` | Restore your health to full | `ultiessentials.heal.self` | Player only |
-| `/heal <player>` | Restore another player's health | `ultiessentials.heal.other` | Player only |
-| `/feed` | Restore your hunger to full | `ultiessentials.heal.self` | Player only |
-| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.other` | Player only |
-| `/speed <0-10>` | Set movement speed (0 = reset, 1-10 = multiplier) | `ultiessentials.speed` | Player only |
-| `/speed reset` | Reset movement speed to default | `ultiessentials.speed` | Player only |
-| `/gm <mode>` | Change your game mode | `ultiessentials.gamemode.self` | Player only |
-| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.other` | Player only |
-| `/gms` | Shortcut to survival mode | `ultiessentials.gamemode.self` | Player only |
-| `/gmc` | Shortcut to creative mode | `ultiessentials.gamemode.self` | Player only |
-| `/gma` | Switch yourself to adventure mode | `ultiessentials.gamemode.self` | Player only |
-| `/gmsp` | Shortcut to spectator mode | `ultiessentials.gamemode.self` | Player only |
-| `/hide` or `/vanish` | Toggle vanish mode (invisible to other players) | `ultiessentials.hide` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/fly` | Toggle your flight mode | `ultiessentials.fly` |
+| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly.other` |
+| `/heal` | Restore your health to full | `ultiessentials.heal.self` |
+| `/heal <player>` | Restore another player's health | `ultiessentials.heal.other` |
+| `/feed` | Restore your hunger to full | `ultiessentials.heal.self` |
+| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.other` |
+| `/speed <0-10>` | Set movement speed (0 = reset, 1-10 = multiplier) | `ultiessentials.speed` |
+| `/speed reset` | Reset movement speed to default | `ultiessentials.speed` |
+| `/gm <mode>` | Change your game mode | `ultiessentials.gamemode.self` |
+| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.other` |
+| `/gms` | Shortcut to survival mode | `ultiessentials.gamemode.self` |
+| `/gmc` | Shortcut to creative mode | `ultiessentials.gamemode.self` |
+| `/gma` | Switch yourself to adventure mode | `ultiessentials.gamemode.self` |
+| `/gmsp` | Shortcut to spectator mode | `ultiessentials.gamemode.self` |
+| `/hide` or `/vanish` | Toggle vanish mode (invisible to other players) | `ultiessentials.hide` |
 
 The number for `/speed` is a multiple of the default speed. Walking stops at five times the default, so `/speed 5` to `/speed 10` are the same on foot; flying goes up to ten times. `features.speed.max-speed` sets the highest number you can enter.
 
@@ -126,14 +136,16 @@ Game mode arguments: `0` / `s` / `survival` = Survival, `1` / `c` / `creative` =
 
 ### Ban System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/ban <player> [reason]` | Permanently ban a player (alias: `/eban`) | `ultiessentials.ban` | Player + Console |
-| `/tempban <player> <duration> [reason]` | Temporarily ban a player (alias: `/tban`) | `ultiessentials.ban.temp` | Player + Console |
-| `/unban <player>` | Unban a player | `ultiessentials.unban` | Player + Console |
-| `/banip <ip> [reason]` | Permanently ban an IP address and kick the online players who use it | `ultiessentials.banip` | Player + Console |
-| `/unbanip <ip>` | Lift an IP ban | `ultiessentials.unbanip` | Player + Console |
-| `/banlist [page]` | View the ban list (alias: `/bans`) | `ultiessentials.banlist` | Player + Console |
+These commands can be run by players and from the console.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/ban <player> [reason]` | Permanently ban a player (alias: `/eban`) | `ultiessentials.ban` |
+| `/tempban <player> <duration> [reason]` | Temporarily ban a player (alias: `/tban`) | `ultiessentials.ban.temp` |
+| `/unban <player>` | Unban a player | `ultiessentials.unban` |
+| `/banip <ip> [reason]` | Permanently ban an IP address and kick the online players who use it | `ultiessentials.banip` |
+| `/unbanip <ip>` | Lift an IP ban | `ultiessentials.unbanip` |
+| `/banlist [page]` | View the ban list (alias: `/bans`) | `ultiessentials.banlist` |
 
 - You can only ban a player who has joined this server. A name that has never joined is refused.
 - A reason can contain several words without quotes, for example `/ban Steve griefing the market`. Without a reason, "No reason" is recorded.
@@ -142,28 +154,32 @@ Game mode arguments: `0` / `s` / `survival` = Survival, `1` / `c` / `creative` =
 
 ### Management Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/invsee <player>` | Open a player's inventory; you can take and add items | `ultiessentials.invsee` | Player only |
-| `/endersee <player>` or `/echest <player>` | Open a player's ender chest; you can take and add items | `ultiessentials.endersee` | Player only |
-| `/armorsee <player>` | View a player's armor and offhand (read-only) | `ultiessentials.armorsee` | Player only |
-| `/lock` | Lock the container you are looking at | `ultiessentials.lock` | Player only |
-| `/unlock` | Unlock the container you are looking at | `ultiessentials.lock` | Player only |
-| `/unlock info` | View lock information for a container | `ultiessentials.lock` | Player only |
-| `/scoreboard` | Toggle scoreboard display | `ultiessentials.scoreboard` | Player only |
-| `/scoreboard on` | Enable scoreboard | `ultiessentials.scoreboard` | Player only |
-| `/scoreboard off` | Disable scoreboard | `ultiessentials.scoreboard` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/invsee <player>` | Open a player's inventory; you can take and add items | `ultiessentials.invsee` |
+| `/endersee <player>` or `/echest <player>` | Open a player's ender chest; you can take and add items | `ultiessentials.endersee` |
+| `/armorsee <player>` | View a player's armor and offhand (read-only) | `ultiessentials.armorsee` |
+| `/lock` | Lock the container you are looking at | `ultiessentials.lock` |
+| `/unlock` | Unlock the container you are looking at | `ultiessentials.lock` |
+| `/unlock info` | View lock information for a container | `ultiessentials.lock` |
+| `/scoreboard` | Toggle scoreboard display | `ultiessentials.scoreboard` |
+| `/scoreboard on` | Enable scoreboard | `ultiessentials.scoreboard` |
+| `/scoreboard off` | Disable scoreboard | `ultiessentials.scoreboard` |
 
 ### Whitelist Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/wl add <player>` | Add player to whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl remove <player>` | Remove player from whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl list` | View whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl on` | Enable whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl off` | Disable whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl status` | View whitelist status | `ultiessentials.whitelist.manage` | Player + Console |
+These commands can be run by players and from the console and all need `ultiessentials.whitelist.manage`.
+
+| Command | Description |
+|---------|-------------|
+| `/wl add <player>` | Add player to whitelist |
+| `/wl remove <player>` | Remove player from whitelist |
+| `/wl list` | View whitelist |
+| `/wl on` | Enable whitelist |
+| `/wl off` | Disable whitelist |
+| `/wl status` | View whitelist status |
 
 ## Configuration
 

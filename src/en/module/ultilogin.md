@@ -53,17 +53,19 @@ To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the c
 
 ### Player Commands
 
-| Command | Aliases | Description | Permission | Who Can Run |
-|---------|---------|-------------|------------|-------------|
-| `/login <password>` | `/l` | Log in to your account | None required | Player only |
-| `/register <password> <confirm>` | `/reg` | Register a new account | None required | Player only |
-| `/changepassword <old> <new> <confirm>` | `/changepw`, `/cpw` | Change password | `ultilogin.changepassword` | Player only |
-| `/panel` | - | Get a web sign-in link (enabled integration and signed-in server required) | None required | Player only |
-| `/setpassword <new> <confirm>` | `/setpw` | Set the first password while logged in with a passwordless account | None required | Player only |
-| `/regs <email>` | - | Bind an email address | `ultilogin.email` | Player only |
-| `/regs <code>` | - | Verify email binding | `ultilogin.email` | Player only |
-| `/recover` | - | Request password recovery code | `ultilogin.recover` | Player only |
-| `/recover <code> <new_pw> <confirm>` | - | Reset password with code | `ultilogin.recover` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Aliases | Description | Permission |
+|---------|---------|-------------|------------|
+| `/login <password>` | `/l` | Log in to your account | None required |
+| `/register <password> <confirm>` | `/reg` | Register a new account | None required |
+| `/changepassword <old> <new> <confirm>` | `/changepw`, `/cpw` | Change password | `ultilogin.changepassword` |
+| `/panel` | - | Get a web sign-in link (enabled integration and signed-in server required) | None required |
+| `/setpassword <new> <confirm>` | `/setpw` | Set the first password while logged in with a passwordless account | None required |
+| `/regs <email>` | - | Bind an email address | `ultilogin.email` |
+| `/regs <code>` | - | Verify email binding | `ultilogin.email` |
+| `/recover` | - | Request password recovery code | `ultilogin.recover` |
+| `/recover <code> <new_pw> <confirm>` | - | Reset password with code | `ultilogin.recover` |
 
 ### Admin Commands
 

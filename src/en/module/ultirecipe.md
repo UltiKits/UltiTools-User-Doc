@@ -51,12 +51,14 @@ The result is an egg named "Golden Egg" with a custom lore description.
 
 ## Commands
 
-| Command | Description | Player/Console |
-|---------|-------------|----------------|
-| `/recipe list` | List all registered custom recipes | Both |
-| `/recipe reload` | Reload recipe configuration (removes old recipes, registers new ones) | Both |
-| `/recipe count` | Show the number of currently registered recipes | Both |
-| `/recipe help` | Show the command help | Both |
+These commands can be run by players and from the console.
+
+| Command | Description |
+|---------|-------------|
+| `/recipe list` | List all registered custom recipes |
+| `/recipe reload` | Reload recipe configuration (removes old recipes, registers new ones) |
+| `/recipe count` | Show the number of currently registered recipes |
+| `/recipe help` | Show the command help |
 
 Command aliases: `/recipe` and `/ultirecipe` are equivalent.
 

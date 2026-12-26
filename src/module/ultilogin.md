@@ -53,17 +53,19 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 ### 玩家命令
 
-| 命令 | 别名 | 说明 | 权限 | 执行者 |
-|------|------|------|------|--------|
-| `/login <密码>` | `/l` | 登录账号 | 无需权限 | 仅玩家 |
-| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 | 仅玩家 |
-| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` | 仅玩家 |
-| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 | 仅玩家 |
-| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 | 仅玩家 |
-| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` | 仅玩家 |
-| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` | 仅玩家 |
-| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` | 仅玩家 |
-| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 别名 | 说明 | 权限 |
+|------|------|------|------|
+| `/login <密码>` | `/l` | 登录账号 | 无需权限 |
+| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 |
+| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` |
+| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 |
+| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 |
+| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` |
+| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` |
+| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` |
+| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` |
 
 ### 管理员命令
 

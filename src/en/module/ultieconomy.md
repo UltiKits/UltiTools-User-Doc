@@ -87,12 +87,14 @@ Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (s
 
 These commands work from both in-game and the console, and support offline players.
 
-| Command | Description | Permission |
-|---------|-------------|------------|
-| `/eco give <player> <amount>` | Give cash to a player | `ultieconomy.admin` |
-| `/eco take <player> <amount>` | Take cash from a player | `ultieconomy.admin` |
-| `/eco set <player> <amount>` | Set a player's cash balance | `ultieconomy.admin` |
-| `/eco check <player>` | View a player's cash, bank, and total wealth | `ultieconomy.admin` |
+These commands all need `ultieconomy.admin`.
+
+| Command | Description |
+|---------|-------------|
+| `/eco give <player> <amount>` | Give cash to a player |
+| `/eco take <player> <amount>` | Take cash from a player |
+| `/eco set <player> <amount>` | Set a player's cash balance |
+| `/eco check <player>` | View a player's cash, bank, and total wealth |
 
 For example: `/eco give Steve 1000`, `/eco check Steve`.
 

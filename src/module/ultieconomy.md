@@ -87,12 +87,14 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 以下命令均支持控制台执行，目标玩家不需要在线。
 
-| 命令 | 说明 | 权限 |
-|------|------|------|
-| `/eco give <玩家> <金额>` | 给予玩家现金 | `ultieconomy.admin` |
-| `/eco take <玩家> <金额>` | 扣除玩家现金 | `ultieconomy.admin` |
-| `/eco set <玩家> <金额>` | 设置玩家现金余额 | `ultieconomy.admin` |
-| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 | `ultieconomy.admin` |
+下面的命令都需要 `ultieconomy.admin`。
+
+| 命令 | 说明 |
+|------|------|
+| `/eco give <玩家> <金额>` | 给予玩家现金 |
+| `/eco take <玩家> <金额>` | 扣除玩家现金 |
+| `/eco set <玩家> <金额>` | 设置玩家现金余额 |
+| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 |
 
 例如 `/eco give Steve 1000`、`/eco check Steve`。
 

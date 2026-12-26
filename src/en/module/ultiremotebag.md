@@ -224,12 +224,14 @@ Command aliases: `/bag`, `/remotebag`, `/rb`, `/yunbag`
 
 ### Player Commands
 
-| Command | Description | Permission |
-|---------|-------------|------------|
-| `/bag` | Open the bag main page GUI | `ultibag.use` |
-| `/bag <page>` | Directly open a specific bag page | `ultibag.use` |
-| `/bag save` | Wait for pending writes and report the result | `ultibag.use` |
-| `/bag help` | Show the help | `ultibag.use` |
+These commands all need `ultibag.use`.
+
+| Command | Description |
+|---------|-------------|
+| `/bag` | Open the bag main page GUI |
+| `/bag <page>` | Directly open a specific bag page |
+| `/bag save` | Wait for pending writes and report the result |
+| `/bag help` | Show the help |
 
 For example: `/bag 2`.
 

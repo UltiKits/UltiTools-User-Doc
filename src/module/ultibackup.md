@@ -84,11 +84,13 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 ### 管理员命令
 
-| 命令 | 说明 | 权限 | 冷却 |
-|------|------|------|------|
-| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | `ultibackup.use` 和 `ultibackup.admin` | 60 秒 |
-| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | `ultibackup.use` 和 `ultibackup.admin` | 无 |
-| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | `ultibackup.use` 和 `ultibackup.admin` | 30 秒 |
+下面的命令都需要 `ultibackup.use` 和 `ultibackup.admin`。
+
+| 命令 | 说明 | 冷却 |
+|------|------|------|
+| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | 60 秒 |
+| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | 无 |
+| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | 30 秒 |
 
 例如 `/backup admin Steve`、`/backup admin create Steve`。
 

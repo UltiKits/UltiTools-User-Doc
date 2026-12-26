@@ -84,11 +84,13 @@ Number 1 is the newest backup. Every new backup moves the earlier ones down by o
 
 ### Admin Commands
 
-| Command | Description | Permission | Cooldown |
-|---------|-------------|------------|----------|
-| `/backup saveall` | Back up all online players who have `ultibackup.auto` | `ultibackup.use` and `ultibackup.admin` | 60 seconds |
-| `/backup admin <player>` | Open a player's backup menu | `ultibackup.use` and `ultibackup.admin` | None |
-| `/backup admin create <player>` | Create a backup for a player, who must be online | `ultibackup.use` and `ultibackup.admin` | 30 seconds |
+These commands all need `ultibackup.use` and `ultibackup.admin`.
+
+| Command | Description | Cooldown |
+|---------|-------------|----------|
+| `/backup saveall` | Back up all online players who have `ultibackup.auto` | 60 seconds |
+| `/backup admin <player>` | Open a player's backup menu | None |
+| `/backup admin create <player>` | Create a backup for a player, who must be online | 30 seconds |
 
 For example: `/backup admin Steve`, `/backup admin create Steve`.
 

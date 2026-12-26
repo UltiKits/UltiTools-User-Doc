@@ -76,13 +76,15 @@ load_worlds_on_start:
 
 ### 基础命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world` | 打开世界列表 GUI 界面 | `ultiworlds.use` | 仅玩家 |
-| `/world list` | 以文字方式列出世界及玩家数，不含隐藏的世界 | `ultiworlds.use` | 仅玩家 |
-| `/world tp <世界>` | 传送到指定世界（见[传送冷却](#传送冷却)和[传送落点](#arrival)） | `ultiworlds.use` | 仅玩家 |
-| `/world info [世界]` | 查看当前所在世界或指定世界的详细信息，包括难度和全部开关 | `ultiworlds.use` | 仅玩家 |
-| `/world help` | 显示帮助信息；控制台仅显示删除用法 | `ultiworlds.use` | 玩家/服务器控制台 |
+下面的命令都需要 `ultiworlds.use`。
+
+| 命令 | 描述 | 使用者 |
+|------|------|--------|
+| `/world` | 打开世界列表 GUI 界面 | 仅玩家 |
+| `/world list` | 以文字方式列出世界及玩家数，不含隐藏的世界 | 仅玩家 |
+| `/world tp <世界>` | 传送到指定世界（见[传送冷却](#传送冷却)和[传送落点](#arrival)） | 仅玩家 |
+| `/world info [世界]` | 查看当前所在世界或指定世界的详细信息，包括难度和全部开关 | 仅玩家 |
+| `/world help` | 显示帮助信息；控制台仅显示删除用法 | 玩家/服务器控制台 |
 
 ### 创建与管理命令
 
@@ -100,24 +102,26 @@ load_worlds_on_start:
 
 ### 设置命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world set <世界> pvp <true/false>` | 设置 PVP 开关 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> monsters <true/false>` | 设置怪物生成。不影响由命令、插件、刷怪蛋生成的怪物 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> animals <true/false>` | 设置动物生成。不影响由命令、插件、刷怪蛋和桶生成的动物 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> weather <true/false>` | `false` 会阻止新的下雨和雷暴，正在下的雨不会停 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> hidden <true/false>` | 设置是否从列表中隐藏 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> locked <true/false>` | 锁定世界，没有 `ultiworlds.bypass.locked` 的玩家不能进入；不会移出已在里面的玩家 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> blocked <true/false>` | 禁止进入世界；不会移出已在里面的玩家，要移出请用 `/world block` | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> displayname <名称>` | 设置世界显示名称，也可以写 `name` | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> description <描述>` | 设置世界描述文字（一行），也可以写 `desc` | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> icon <材料名>` | 设置 GUI 中的图标，必须是物品名称 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 | `ultiworlds.admin.settings` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world set <世界> pvp <true/false>` | 设置 PVP 开关 |
+| `/world set <世界> monsters <true/false>` | 设置怪物生成。不影响由命令、插件、刷怪蛋生成的怪物 |
+| `/world set <世界> animals <true/false>` | 设置动物生成。不影响由命令、插件、刷怪蛋和桶生成的动物 |
+| `/world set <世界> weather <true/false>` | `false` 会阻止新的下雨和雷暴，正在下的雨不会停 |
+| `/world set <世界> hidden <true/false>` | 设置是否从列表中隐藏 |
+| `/world set <世界> locked <true/false>` | 锁定世界，没有 `ultiworlds.bypass.locked` 的玩家不能进入；不会移出已在里面的玩家 |
+| `/world set <世界> blocked <true/false>` | 禁止进入世界；不会移出已在里面的玩家，要移出请用 `/world block` |
+| `/world set <世界> displayname <名称>` | 设置世界显示名称，也可以写 `name` |
+| `/world set <世界> description <描述>` | 设置世界描述文字（一行），也可以写 `desc` |
+| `/world set <世界> icon <材料名>` | 设置 GUI 中的图标，必须是物品名称 |
+| `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） |
+| `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` |
+| `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 |
+| `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 |
+| `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 |
+| `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
 
 `monsters` 和 `animals` 管哪些生物：
 
@@ -129,33 +133,41 @@ load_worlds_on_start:
 
 ### 难度命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world difficulty <世界> <难度>` | 直接设置世界难度 | `ultiworlds.admin.settings` | 仅玩家 |
+这条命令只能由玩家在游戏里执行，需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world difficulty <世界> <难度>` | 直接设置世界难度 |
 
 难度选项：`PEACEFUL`（和平）、`EASY`（简单）、`NORMAL`（普通）、`HARD`（困难）。
 
 ### 保护命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） | `ultiworlds.admin.protect` | 仅玩家 |
-| `/world unprotect <世界>` | 禁用所有保护 | `ultiworlds.admin.protect` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.protect`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） |
+| `/world unprotect <世界>` | 禁用所有保护 |
 
 ### 访问控制命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被移到默认世界） | `ultiworlds.admin.block` | 仅玩家 |
-| `/world unblock <世界>` | 允许玩家进入世界 | `ultiworlds.admin.block` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.block`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被移到默认世界） |
+| `/world unblock <世界>` | 允许玩家进入世界 |
 
 ### 传送后命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world postcmd <世界> add <命令>` | 添加传送后自动执行的命令 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world postcmd <世界> list` | 查看已配置的传送后命令 | `ultiworlds.admin.settings` | 仅玩家 |
-| `/world postcmd <世界> clear` | 清除所有传送后命令 | `ultiworlds.admin.settings` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world postcmd <世界> add <命令>` | 添加传送后自动执行的命令 |
+| `/world postcmd <世界> list` | 查看已配置的传送后命令 |
+| `/world postcmd <世界> clear` | 清除所有传送后命令 |
 
 传送后命令支持 `{player}` 和 `{world}` 占位符，以控制台身份执行。只有通过 `/world tp` 和点击世界列表传送时才会执行。
 
