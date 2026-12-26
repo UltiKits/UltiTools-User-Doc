@@ -30,12 +30,17 @@ After installation, the configuration file will be auto-generated at `plugins/Ul
 
 ## Quick Start
 
-After installation, UltiCleaner enables item cleanup (every 5 minutes) and entity cleanup (every 10 minutes) by default. You can immediately use these commands for manual cleanup:
+After installation, UltiCleaner enables item cleanup (every 5 minutes) and entity cleanup (every 10 minutes) by default. Start with these two commands. They do not remove anything:
+
+```
+/clean check     # View current server entity counts
+/clean status    # View next cleanup countdown
+```
+
+To clean up by hand, run the next command. **It removes the items on the ground right away**:
 
 ```
 /clean items     # Immediately clean ground items
-/clean check     # View current server entity counts
-/clean status    # View next cleanup countdown
 ```
 
 To enable smart cleanup (automatic cleanup when entity counts are too high), edit the config:

@@ -28,7 +28,7 @@ UltiRecipe provides a simple and intuitive way to add custom crafting recipes to
 
 ## Quick Start
 
-After installation, save the complete worked example from Configuration to recipes.yml and run `/recipe reload`. Confirm golden_egg appears in `/recipe list` before testing at a crafting table:
+After installation, save the [complete worked example from Configuration](#configuration) to recipes.yml and run `/recipe reload`. Confirm golden_egg appears in `/recipe list` before testing at a crafting table:
 
 **Testing the example recipe (Golden Egg):**
 

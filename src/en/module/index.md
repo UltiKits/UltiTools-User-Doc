@@ -31,6 +31,8 @@ Four modules have a runtime name that differs from the install name: UltiChat is
 
 To view or edit the inventory and ender chest a player carries, use `/invsee` and `/endersee` from UltiEssentials, not UltiRemoteBag.
 
+UltiBackup puts a player's inventory back to an earlier state. UltiRemoteBag gives players extra storage that they can open anywhere.
+
 UltiBot is discontinued. It gets no more updates and is no longer offered for download. If your server still has it, see the [discontinuation notice](./ultibot).
 
 ## Installation

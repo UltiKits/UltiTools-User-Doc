@@ -28,7 +28,7 @@ UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定
 
 ## 快速开始
 
-安装完成后，先把下方「配置文件」中的完整示例保存到 recipes.yml，再执行 `/recipe reload`。确认 `/recipe list` 出现 golden_egg 后才在工作台中测试：
+安装完成后，先把下方[「配置文件」中的完整示例](#配置文件)保存到 recipes.yml，再执行 `/recipe reload`。确认 `/recipe list` 出现 golden_egg 后才在工作台中测试：
 
 **测试示例配方（金苹果蛋）：**
 

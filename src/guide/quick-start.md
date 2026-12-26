@@ -60,7 +60,11 @@ UltiKits 的安装名是 `ultikits.kits`，其他模块的安装名就是模块�
 
 从[模块总览](/module/)里各模块的发布页下载最新 JAR，放入 `plugins/UltiTools/plugins/` 目录，然后重启服务器。现行模块需要 UltiTools 7.8.0 或更高版本，模块要求的版本高于你安装的版本时会被拒绝加载。
 
-重启后执行 `/ul list`，确认模块已加载。
+重启后执行 `/ul list`，确认模块已加载。加载成功时会显示模块名和版本号。例如只装了 UltiEssentials 时（你看到的版本号可能更新）：
+
+```
+UltiEssentials 4.0.2
+```
 
 ### 4. 基本配置
 
