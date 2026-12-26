@@ -6,7 +6,7 @@ It requires **UltiTools-API 7.8.0 or later**, Paper 26.3 build 258 and Java 25. 
 
 ## Feature Overview
 
-UltiLogin provides a complete account protection system for your server. Players must register or log in before they can do anything. Before logging in, all actions are blocked -- movement, chat, block breaking, interactions, and more. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). A numeric keypad (GUI mode) is optional and off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
+UltiLogin provides a complete account protection system for your server. Players must first register or log in. Until then, actions such as moving, chatting, breaking and placing blocks, attacking entities, using items and opening inventories are blocked. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). A numeric keypad (GUI mode) is optional and off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
 
 ## Installation
 
@@ -439,6 +439,8 @@ The keypad is off by default. When enabled, players see a numeric keypad interfa
 
 Keep `login` in `allowed-commands`. Without it, players cannot run `/login` before logging in, the built-in texts no longer mention the command, and the keypad opens again after Exit. Keeping only `l` is not enough.
 
+Registering on the keypad needs a password of the full length too (from 4.0.3 on). Existing accounts log in whatever the length of their password. Ask players whose keypad password is shorter than that to set a new one with `/changepassword` (permission `ultilogin.changepassword`), or set it for them with `/logadmin reset <player> <password>`.
+
 If you want every player to be able to log in on the keypad, switch in this order:
 
 1. Switch to keypad mode and reload.
@@ -492,7 +494,7 @@ Notes:
 - You must be logged in to bind an email
 - Temporary email domains are blocked
 - Each email can only be bound to 1 account by default
-- There is a 60-second cooldown between code requests
+- There is a 60-second cooldown between code requests, also when the email could not be sent; in that case a code from an earlier email still works while it is valid
 - A code is valid for 300 seconds and allows 3 tries
 - After `Your last verification email is still being sent. Wait for its result, then try again.`, wait for the result first; the same goes for password recovery
 - After `Your email address was not bound because your account record could not be updated. Please contact an administrator.`, no email is bound and no reward is paid; look for the error in the console
@@ -582,6 +584,7 @@ After modifying `config/login.yml` or `config/email.yml`, run `/ul reload` or re
 - `/regs` requires `ultilogin.email` (default: OP; grant explicitly to players)
 - `/recover` requires `ultilogin.recover` (default: OP; grant explicitly to players)
 - Use a permissions plugin (e.g., LuckPerms) to adjust as needed
+- We recommend giving administrators their permissions through a permissions plugin too, instead of `/op`
 
 ### What is the difference between GUI mode and command mode?
 
@@ -604,6 +607,31 @@ When enabled, a player who logged in with a password can rejoin from the same IP
 - A restart clears all sessions. Changing or resetting a password, or deleting the account, ends that player's session.
 
 If players share a public IP address, or a proxy such as Velocity or BungeeCord does not forward their real addresses, we recommend `session-enabled: false`, followed by `/ul reload UltiLogin`.
+
+### Why is an administrator in survival mode when joining?
+
+From 4.0.3 on, an administrator in creative mode is in survival mode until they have logged in, and then back in creative mode; one who was flying keeps hovering meanwhile. Leaving without logging in or a server restart does not change that. With an automatic session login they stay in creative mode all the time. An administrator here is a player who is an operator or has the permission `minecraft.commandblock`.
+
+To leave an administrator in survival mode, run `/gamemode survival` after they have logged in.
+
+### What happens when the same name connects again?
+
+- While a player is online and logged in, a connection under the same name from another IP address is refused, and the player stays online. The console names the player and the refused address.
+- A new connection from the same IP address takes over from the old one, so a player whose connection dropped can come straight back.
+- With `session-enabled: false`, a new connection from the same IP address is refused too. A player whose connection dropped waits about 30 seconds until the old connection has ended.
+- Servers in online mode are not affected. When the proxy verifies premium accounts and the backend server has `online-mode=false`, the backend server applies the rules above. Behind a proxy, turn on player address forwarding so that UltiLogin sees each player's own address.
+
+### Why does it say that registering is not possible right now?
+
+From 4.0.3 on, the module keeps a file `accounts-exist.txt` in `plugins/UltiTools/pluginConfig/UltiLogin/` to remember that there have been accounts here. If the file is there but the storage has no account at all, registration pauses, so that players do not register a second time while their accounts only cannot be read. The console names the full path of the file. What to do:
+
+- **The storage settings are wrong, it is the wrong database, files are missing, or the database cannot be reached**: go back to the original storage or restore the backup, then restart. **Do not delete the file.**
+- **You cleared the accounts on purpose**: delete the file. Players can register at once, without a restart. When `/logadmin unregister` deletes the last account, the file is deleted for you.
+- **You copied the whole plugin folder to start a new server**: delete the file too.
+
+Servers that share one database each have their own file: after clearing the accounts, delete it on each of them.
+
+The module cannot tell when the storage was replaced by an older backup that is not empty. A storage that is already empty at the first upgrade to 4.0.3 counts as a new server, and registration does not pause. After changing the storage or restoring a backup, try logging in with an existing account before you open the server.
 
 ### How to unlock a locked-out player?
 
@@ -680,6 +708,20 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 - A new JAR needs a restart; `/ul reload UltiLogin` only re-reads the configuration and messages.
 
 ## Changelog
+
+### v4.0.3 (2026-12-26)
+
+No configuration change is needed, and existing accounts and passwords stay as they are. When you clear all accounts on purpose, or copy the whole plugin folder to start a new server, there is now one more file to delete; see [Why does it say that registering is not possible right now?](#why-does-it-say-that-registering-is-not-possible-right-now). Full notes: [GitHub Release](https://github.com/UltiKits/UltiLogin/releases/tag/v4.0.3).
+
+- An administrator in creative mode is in survival mode until they have logged in, and then back in creative mode; see [Why is an administrator in survival mode when joining?](#why-is-an-administrator-in-survival-mode-when-joining).
+- Players who are not logged in cannot attack mobs, players, paintings, item frames, armor stands, end crystals, boats and minecarts, break a lead tied to a fence, or change their game mode or game rules.
+- Players who are not logged in do not pick up arrows, tridents or experience, and their items do not wear.
+- When a login is revoked by a password change or reset or by deleting the account, an open container closes, an item in use is put down, and a spectator returns to their own view.
+- While a player is online and logged in, a connection from another IP address cannot take over under the same name; see [What happens when the same name connects again?](#what-happens-when-the-same-name-connects-again).
+- Registering on the keypad needs the full number of digits.
+- After a verification email that could not be sent, the cooldown applies too.
+- When a server that has had accounts finds none in its storage, registration pauses, and the console says why and what to do.
+- Fixed: items left in the 2x2 crafting grid of the inventory were lost when the player left. They now drop where the player was, and so does an item on the cursor.
 
 ### v4.0.2 (2026-12-25)
 
