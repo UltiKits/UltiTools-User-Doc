@@ -2,6 +2,10 @@
 
 UltiChat 是 UltiTools 框架的独立聊天模块，提供全面的聊天管理功能。它集成了自动回复、聊天格式化、入退服消息定制、定时广播、@提及、聊天频道、防刷屏和自定义表情八大功能，所有特性均可通过 YAML 配置文件灵活调整，无需编写代码即可打造个性化的服务器聊天体验。
 
+::: warning 从旧版本升级？
+先看[升级](#从旧版本升级)。升级前要先停服并备份。
+:::
+
 ## 功能概览
 
 UltiChat 将原来 UltiEssentials 中分散的聊天功能提取为独立模块，并做了大量增强。自动回复系统支持三种匹配模式（精确匹配、包含匹配和正则表达式），每条规则可以配置多行回复和控制台命令执行，触发冷却由所有规则共用。聊天格式化功能支持 PlaceholderAPI 变量，可以自由设计聊天消息的显示样式。聊天频道系统允许创建多个频道（全局、本地、员工等），通过距离范围和跨世界设置控制消息的传播范围。防刷屏系统提供发送冷却、重复消息检测、大写字母比例限制功能。默认情况下，触发检测只拒绝当前消息；你也可以开启自动禁言，让短时间内多次触发的玩家暂时不能发言。
@@ -81,22 +85,26 @@ autoreply:
 
 基础命令：`/uchat`，别名无。需要权限 `ultichat.admin`。玩家和控制台均可执行。
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/uchat reload` | 重新加载所有配置文件 | `/uchat reload` |
-| `/uchat autoreply list` | 列出所有自动回复规则 | `/uchat autoreply list` |
-| `/uchat autoreply add <名称> <回复内容>` | 添加一条自动回复规则（包含匹配模式，关键词先等于规则名称） | `/uchat autoreply add faq 服务器地址是 play.example.com` |
-| `/uchat autoreply setkeyword <名称> <关键词...>` | 把关键词改成规则名称以外的词或词组 | `/uchat autoreply setkeyword faq 服务器IP` |
-| `/uchat autoreply remove <名称>` | 移除一条自动回复规则 | `/uchat autoreply remove faq` |
+| 命令 | 说明 |
+|------|------|
+| `/uchat reload` | 重新加载所有配置文件 |
+| `/uchat autoreply list` | 列出所有自动回复规则 |
+| `/uchat autoreply add <名称> <回复内容>` | 添加一条自动回复规则（包含匹配模式，关键词先等于规则名称） |
+| `/uchat autoreply setkeyword <名称> <关键词...>` | 把关键词改成规则名称以外的词或词组 |
+| `/uchat autoreply remove <名称>` | 移除一条自动回复规则 |
+
+例如 `/uchat autoreply add faq 服务器地址是 play.example.com`、`/uchat autoreply setkeyword faq 服务器IP`、`/uchat autoreply remove faq`。
 
 ### 频道命令
 
 基础命令：`/ch` 或 `/channel`。需要权限 `ultichat.channel`。频道切换和列表均只向玩家提供功能，控制台会收到仅限玩家的提示。
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/ch list` | 列出你有权限加入的所有频道 | `/ch list` |
-| `/ch <频道名>` | 切换到指定频道 | `/ch local` |
+| 命令 | 说明 |
+|------|------|
+| `/ch list` | 列出你有权限加入的所有频道 |
+| `/ch <频道名>` | 切换到指定频道 |
+
+例如 `/ch local`。
 
 > 频道系统受 `config/channels.yml` 中 `channels.enabled` 控制，关闭后频道命令将不可用。修改这个开关后必须**重启服务器**，`/uchat reload` 不会启用或停用频道命令。
 
@@ -215,6 +223,8 @@ autoreply:
 
 `cooldown` 对每个玩家单独计时，但由所有规则共用：玩家触发任意一条规则后，要等冷却结束才能触发下一条。不能给单条规则设置冷却。
 
+命令创建规则可用完整句子回复，再用 `setkeyword` 设置词组；新规则名不能包含点。成功时只写入点名的规则（`setkeyword` 只改关键词），保留其他规则和文件内容。重复名称会被拒绝；缺少关键词行时需手动补上。规则写成一行（例如 `rules: {one: {keyword: hi, ...}}`）时命令会拒绝保存，请先备份文件，把每个规则名及其每项设置各写成一个缩进行，再执行 `/uchat reload`。写入失败会回滚并说明原因，面板同时替换规则则提示重新执行。删除过 `autoreply.yml` 后先 `/uchat reload` 再 add，否则只生成新规则，不恢复出厂示例。无法识别的颜色、音效或匹配模式会在日志说明回退值；非法正则不会触发。
+
 ### channels.yml - 频道配置
 
 ```yaml
@@ -252,6 +262,8 @@ channels:
 
 `permission` 还决定 DiscordSRV 是否转发这个频道的聊天：设了就不转发，留空则照常转发。规则和例外见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。如果为了继续转发而去掉 `permission`，所有玩家都能加入这个频道。
 
+出厂频道不设置 `format`，聊天显示为“频道显示名 + 全局聊天格式”。仅当 `channels.enabled` 与 `chat.format-enabled` 都为 true 时，频道自己的 `format` 才生效。旧版出厂的三条频道格式即使还留在文件里也不会使用；自定义格式应含 `{player}` 或 `{displayname}` 及 `{message}`，`{display}` 是频道显示名。默认频道不存在时会警告并优先回退到不需要权限的 global，否则选文件中第一个免权限频道；没有合适频道时保留未定义名称，聊天无世界或范围过滤。重载删除了玩家所在频道时，会按[频道配置](#channels-yml-频道配置)里的规则把玩家移到可用的频道并通知。
+
 ### announcements.yml - 定时广播配置
 
 ```yaml
@@ -287,6 +299,8 @@ announcements:
       - "&6Welcome!||&7Enjoy your stay"
 ```
 
+三个公告间隔按配置运行，单位秒，范围 1-107374182。重载保持周期位置；启动时非法间隔会让模块拒绝加载，重载时忽略非法值并保留运行间隔。其他有取值范围的设置（例如防刷屏的各项数值）不同：只要有一项超出范围，整次重载就会失败，改正后需要再重载一次。`/uchat reload` 会报告部分完成或失败原因。
+
 ### emojis.yml - 表情符号配置
 
 ```yaml
@@ -311,57 +325,6 @@ emojis:
 - 示例回复规则的关键词和回复要一起改。只要改了其中一项，整条规则就完全按文件内容执行：例如只改 `response`，关键词就只剩文件里的 `server IP`，“服务器IP”不再触发。
 - `language` 为 `auto` 时，两条示例规则的中英文关键词都能触发；固定为某种语言时，只认该语言的关键词。
 - 命令回复、防刷屏提示等其他消息不在这些配置文件里。要修改它们，在 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/` 中创建 `zh.yml`，做法见[自定义语言与国际化](/guide/essentials/language)。
-
-### 从旧版本升级
-
-1. 停止服务器，备份 UltiChat 的 JAR 和 `plugins/UltiTools/pluginConfig/UltiTools-Chat/` 目录。
-2. 先更新 UltiTools，再更换 UltiChat 的 JAR，然后启动服务器。
-3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md)。
-4. 如果使用 DiscordSRV 或其他聊天转发插件，按[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)检查设置。
-
-::: warning 写过自动回复规则，从 4.0.5 或更早版本升级：先检查 config/autoreply.yml
-**以前没有执行的控制台命令，升级后可能会开始执行。** 升级前请通读每条规则的 `commands`，删掉不想执行的：
-
-- **`commands` 只写了一个值，不是列表**，例如 `commands: say hello`：以前会被忽略，现在会执行。
-- **`commands: none`、`commands: no` 这类占位写法**：现在也会当作命令执行。规则不需要命令时，删掉 `commands` 这个键。
-- **没加引号、带冒号加空格的条目**，例如 `- say hi: there`：以前它会让后面的条目中断，现在只跳过它自己，后面的命令会执行。如果它在 `response` 里，它后面的几行回复和这条规则的全部命令，现在也会生效。想让这一条本身也发送或执行，给它加上引号：`- "say hi: there"`。
-
-升级并启动后，查看控制台有没有自动回复规则的警告。
-:::
-
-::: warning 使用 DiscordSRV，从 4.0.4 或更早版本升级：先检查频道设置和 DiscordSRV 版本
-- **设了 `permission` 的频道（包括出厂的 `staff`）**：聊天不再转发到 Discord。想继续转发，请去掉该频道的 `permission`，但去掉后所有玩家都能加入；否则请改用 DiscordSRV 聊天转发以外的办法。
-- **DiscordSRV 低于 1.26.0**：`channels.enabled` 为 `true` 时，所有玩家聊天都不再转发。请把 DiscordSRV 升级到 1.26.0 或更高的 1.x 版本。
-- **没有 1.x API 的 DiscordSRV（例如 DiscordSRV 2）**：频道的 `permission` 对它不起作用，所有频道的聊天仍可能被转发，只会在日志里记录一条警告。请改用 1.26.0 或更高的 1.x 版本。
-- **`channels.enabled` 为 `true`，但玩家所在的频道没有定义（例如 `channels.channels` 是空的）**：聊天不再转发。请定义该频道，或把 `channels.enabled` 设为 `false`。
-- **以前已经转发的消息**：仍留在 Discord。不应公开的，请自己到 Discord 删除。
-:::
-
-::: warning 从 4.0.3 或更早版本升级：先检查两个文件
-**`config/emojis.yml`**
-
-- 映射里没写 `&r` 时，颜色不再延续到表情后面的文字。如果你以前靠它给后面的文字上色，升级后不再有这个效果。
-- 映射里有普通的 `&`，后面又紧跟 `0`-`9`、`a`-`f`、`k`-`o` 或 `r`（不分大小写）时，会被当成颜色代码。例如 `R&D` 里的 `&D` 不再显示。没有转义写法，请在 `&` 后面加一个空格：`R & D`。
-
-**`config/autoreply.yml`**
-
-- `response` 或 `commands` 列表里有不带引号的数字或 `yes`/`no` 时，以前会中断，后面的回复和命令都不执行；现在会照常发送和执行。请逐条看一遍这些规则，尤其是由控制台执行的 `commands`，删掉不想执行的。
-- 关键词里写了映射的颜色代码原文（例如 `&c❤`）的规则不再触发。把 `&` 改成 `§`，字母用小写：`§c❤`。
-:::
-
-从 4.0.2 或更早版本升级时，还要看一下 `config/channels.yml` 的 `channels.default-channel`。如果它指向需要权限的频道，没有该权限的玩家现在会改放到其他可用的频道。想让他们进入默认频道，请授予该权限，或改用不需要权限的默认频道。
-
-同样从 4.0.2 或更早版本升级时，请检查 `config/autoreply.yml`：`response` 或 `commands` 列表里有空项（只写了 `-`）时，空项后面的回复和命令以前不执行，现在会发送和执行。不想执行的，升级前删掉。
-
-不要用整份示例覆盖已有文件。首次启动时会自动补上缺少的设置（例如 `anti-spam.auto-mute`，默认关闭），你原有的值不变。已有文件里的 `chat.format` 也不会改动，想使用 `{world}` 需要自己修改。
-
-从 1.0.0 升级时，旧文件里的 `duplicate-window: 60` 会真的生效，使慢速重复更容易通过；设为 `0` 后执行 `/uchat reload` 可恢复不按窗口过期的计数方式，但闲置 24 小时仍清除历史。重连不会重置防刷屏或自动回复冷却。旧的 `anti-spam.mute-duration` 没有作用，删去它可以消除弃用警告；自动禁言只由 `anti-spam.auto-mute` 控制。
-
-三个公告间隔按配置运行，单位秒，范围 1-107374182。重载保持周期位置；启动时非法间隔会让模块拒绝加载，重载时忽略非法值并保留运行间隔。其他有取值范围的设置（例如防刷屏的各项数值）不同：只要有一项超出范围，整次重载就会失败，改正后需要再重载一次。`/uchat reload` 会报告部分完成或失败原因。
-
-出厂频道不设置 `format`，聊天显示为“频道显示名 + 全局聊天格式”。仅当 `channels.enabled` 与 `chat.format-enabled` 都为 true 时，频道自己的 `format` 才生效。旧版出厂的三条频道格式即使还留在文件里也不会使用；自定义格式应含 `{player}` 或 `{displayname}` 及 `{message}`，`{display}` 是频道显示名。默认频道不存在时会警告并优先回退到不需要权限的 global，否则选文件中第一个免权限频道；没有合适频道时保留未定义名称，聊天无世界或范围过滤。重载删除了玩家所在频道时，会按[频道配置](#channels-yml-频道配置)里的规则把玩家移到可用的频道并通知。
-
-命令创建规则可用完整句子回复，再用 `setkeyword` 设置词组；新规则名不能包含点。成功时只写入点名的规则（`setkeyword` 只改关键词），保留其他规则和文件内容。重复名称会被拒绝；缺少关键词行时需手动补上。规则写成一行（例如 `rules: {one: {keyword: hi, ...}}`）时命令会拒绝保存，请先备份文件，把每个规则名及其每项设置各写成一个缩进行，再执行 `/uchat reload`。写入失败会回滚并说明原因，面板同时替换规则则提示重新执行。删除过 `autoreply.yml` 后先 `/uchat reload` 再 add，否则只生成新规则，不恢复出厂示例。无法识别的颜色、音效或匹配模式会在日志说明回退值；非法正则不会触发。
 
 ## 使用教程
 
@@ -607,6 +570,51 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
 - 给信任玩家添加 `ultichat.spam.bypass` 权限
 
 调整后用**不是 OP** 的账号测试，OP 默认不受防刷屏限制。
+
+## 从旧版本升级
+
+1. 停止服务器，备份 UltiChat 的 JAR 和 `plugins/UltiTools/pluginConfig/UltiTools-Chat/` 目录。
+2. 先更新 UltiTools，再更换 UltiChat 的 JAR，然后启动服务器。
+3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md)。
+4. 如果使用 DiscordSRV 或其他聊天转发插件，按[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)检查设置。
+
+::: warning 写过自动回复规则，从 4.0.5 或更早版本升级：先检查 config/autoreply.yml
+**以前没有执行的控制台命令，升级后可能会开始执行。** 升级前请通读每条规则的 `commands`，删掉不想执行的：
+
+- **`commands` 只写了一个值，不是列表**，例如 `commands: say hello`：以前会被忽略，现在会执行。
+- **`commands: none`、`commands: no` 这类占位写法**：现在也会当作命令执行。规则不需要命令时，删掉 `commands` 这个键。
+- **没加引号、带冒号加空格的条目**，例如 `- say hi: there`：以前它会让后面的条目中断，现在只跳过它自己，后面的命令会执行。如果它在 `response` 里，它后面的几行回复和这条规则的全部命令，现在也会生效。想让这一条本身也发送或执行，给它加上引号：`- "say hi: there"`。
+
+升级并启动后，查看控制台有没有自动回复规则的警告。
+:::
+
+::: warning 使用 DiscordSRV，从 4.0.4 或更早版本升级：先检查频道设置和 DiscordSRV 版本
+- **设了 `permission` 的频道（包括出厂的 `staff`）**：聊天不再转发到 Discord。想继续转发，请去掉该频道的 `permission`，但去掉后所有玩家都能加入；否则请改用 DiscordSRV 聊天转发以外的办法。
+- **DiscordSRV 低于 1.26.0**：`channels.enabled` 为 `true` 时，所有玩家聊天都不再转发。请把 DiscordSRV 升级到 1.26.0 或更高的 1.x 版本。
+- **没有 1.x API 的 DiscordSRV（例如 DiscordSRV 2）**：频道的 `permission` 对它不起作用，所有频道的聊天仍可能被转发，只会在日志里记录一条警告。请改用 1.26.0 或更高的 1.x 版本。
+- **`channels.enabled` 为 `true`，但玩家所在的频道没有定义（例如 `channels.channels` 是空的）**：聊天不再转发。请定义该频道，或把 `channels.enabled` 设为 `false`。
+- **以前已经转发的消息**：仍留在 Discord。不应公开的，请自己到 Discord 删除。
+:::
+
+::: warning 从 4.0.3 或更早版本升级：先检查两个文件
+**`config/emojis.yml`**
+
+- 映射里没写 `&r` 时，颜色不再延续到表情后面的文字。如果你以前靠它给后面的文字上色，升级后不再有这个效果。
+- 映射里有普通的 `&`，后面又紧跟 `0`-`9`、`a`-`f`、`k`-`o` 或 `r`（不分大小写）时，会被当成颜色代码。例如 `R&D` 里的 `&D` 不再显示。没有转义写法，请在 `&` 后面加一个空格：`R & D`。
+
+**`config/autoreply.yml`**
+
+- `response` 或 `commands` 列表里有不带引号的数字或 `yes`/`no` 时，以前会中断，后面的回复和命令都不执行；现在会照常发送和执行。请逐条看一遍这些规则，尤其是由控制台执行的 `commands`，删掉不想执行的。
+- 关键词里写了映射的颜色代码原文（例如 `&c❤`）的规则不再触发。把 `&` 改成 `§`，字母用小写：`§c❤`。
+:::
+
+从 4.0.2 或更早版本升级时，还要看一下 `config/channels.yml` 的 `channels.default-channel`。如果它指向需要权限的频道，没有该权限的玩家现在会改放到其他可用的频道。想让他们进入默认频道，请授予该权限，或改用不需要权限的默认频道。
+
+同样从 4.0.2 或更早版本升级时，请检查 `config/autoreply.yml`：`response` 或 `commands` 列表里有空项（只写了 `-`）时，空项后面的回复和命令以前不执行，现在会发送和执行。不想执行的，升级前删掉。
+
+不要用整份示例覆盖已有文件。首次启动时会自动补上缺少的设置（例如 `anti-spam.auto-mute`，默认关闭），你原有的值不变。已有文件里的 `chat.format` 也不会改动，想使用 `{world}` 需要自己修改。
+
+从 1.0.0 升级时，旧文件里的 `duplicate-window: 60` 会真的生效，使慢速重复更容易通过；设为 `0` 后执行 `/uchat reload` 可恢复不按窗口过期的计数方式，但闲置 24 小时仍清除历史。重连不会重置防刷屏或自动回复冷却。旧的 `anti-spam.mute-duration` 没有作用，删去它可以消除弃用警告；自动禁言只由 `anti-spam.auto-mute` 控制。
 
 ## 更新日志
 
@@ -868,7 +876,6 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
   并使其聊天、进出服、频道与自动回复监听器停止触发。此前本模块的空卸载方法替换了
   框架的卸载方法，因此执行 `/upm uninstall` 后其命令与监听器会一直生效，直到服务器重启
   （UltiKits/UltiChat#23）。
-
 
 ### v1.0.0 (2026-02-18)
 

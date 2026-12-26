@@ -38,6 +38,35 @@
     background-color: rgba(128, 128, 140, .09);
 }
 
+.vp-doc th,
+.vp-doc td {
+    padding: 8px 10px;
+}
+
+/* config/tables.mts sets these classes. */
+.vp-doc .cell-short {
+    white-space: nowrap;
+}
+
+.vp-doc .cell-long {
+    min-width: calc(8em + 20px);
+}
+
+.vp-doc .code-name {
+    white-space: nowrap;
+}
+
+/* A long list without spaces has to break somewhere. */
+.vp-doc td code:not(.code-name) {
+    overflow-wrap: anywhere;
+}
+
+.vp-doc .module-version {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--vp-c-text-2);
+}
+
 .VPNavBar.has-sidebar .content{
     border-bottom-color: var(--vp-c-gutter);
 }

@@ -2,7 +2,11 @@
 
 UltiMail 是 UltiTools 生态的邮件系统模块，为 Minecraft 服务器提供完整的玩家间邮件收发功能。
 
-UltiMail 4.x 需要 **UltiTools 7.8.0 或更高版本**。先升级 UltiTools，再安装或更换 UltiMail 并完整重启；`/ul reload` 不加载新 JAR。从旧版本升级，请先看[升级](#升级)。
+UltiMail 4.x 需要 **UltiTools 7.8.0 或更高版本**。先升级 UltiTools，再安装或更换 UltiMail 并完整重启；`/ul reload` 不加载新 JAR。
+
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
 
 ## 功能概览
 
@@ -71,31 +75,37 @@ UltiMail 提供了一套完整的游戏内邮件系统。玩家可以向在线�
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 仅玩家 |
-|------|------|------|--------|
-| `/mail` | 显示帮助信息 | `/mail` | 是 |
-| `/mail inbox` | 以文字列表查看收件箱 | `/mail inbox` | 是 |
-| `/mail read` | 打开收件箱 GUI | `/mail read` | 是 |
-| `/mail read <编号>` | 阅读指定编号的邮件（先执行 `/mail inbox`） | `/mail read 3` | 是 |
-| `/mail sent` | 以文字列表查看发件箱；没有删除发件箱邮件的命令 | `/mail sent` | 是 |
-| `/mail sentgui` | 打开发件箱 GUI | `/mail sentgui` | 是 |
-| `/mail claim <编号>` | 领取指定邮件的附件物品（先执行 `/mail inbox`） | `/mail claim 1` | 是 |
-| `/mail delete <编号>` | 删除指定邮件（先执行 `/mail inbox`；需先领取附件） | `/mail delete 2` | 是 |
-| `/mail delall` | 删除所有邮件（跳过有未领取附件的） | `/mail delall` | 是 |
-| `/mail delread` | 删除所有已读邮件（跳过有未领取附件的） | `/mail delread` | 是 |
-| `/sendmail <玩家> <标题>` | 发送文字邮件（会进入正文输入模式） | `/sendmail Steve 你好呀` | 是 |
-| `/sendmail <玩家> <标题> attach` | 发送带物品附件的邮件 | `/sendmail Steve 礼物 attach` | 是 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 说明 |
+|------|------|
+| `/mail` | 显示帮助信息 |
+| `/mail inbox` | 以文字列表查看收件箱 |
+| `/mail read` | 打开收件箱 GUI |
+| `/mail read <编号>` | 阅读指定编号的邮件（先执行 `/mail inbox`） |
+| `/mail sent` | 以文字列表查看发件箱；没有删除发件箱邮件的命令 |
+| `/mail sentgui` | 打开发件箱 GUI |
+| `/mail claim <编号>` | 领取指定邮件的附件物品（先执行 `/mail inbox`） |
+| `/mail delete <编号>` | 删除指定邮件（先执行 `/mail inbox`；需先领取附件） |
+| `/mail delall` | 删除所有邮件（跳过有未领取附件的） |
+| `/mail delread` | 删除所有已读邮件（跳过有未领取附件的） |
+| `/sendmail <玩家> <标题>` | 发送文字邮件（会进入正文输入模式） |
+| `/sendmail <玩家> <标题> attach` | 发送带物品附件的邮件 |
+
+例如 `/mail read 3`、`/mail claim 1`、`/sendmail Steve 你好呀`、`/sendmail Steve 礼物 attach`。
 
 命令别名：`/mail` 和 `/inbox` 等效；`/sendmail` 和 `/sm` 等效。
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 | 仅玩家 |
-|------|------|------|--------|
-| `/mail sendall <内容>` | 向其他所有进过服务器的玩家群发文字邮件 | `/mail sendall 服务器明天维护` | 是 |
-| `/mail sendall <内容> items` | 群发带附件邮件（打开物品选择 GUI） | `/mail sendall 节日礼物 items` | 是 |
-| `/mail recall` | 向当前不在线的玩家发送游戏内召回邮件 | `/mail recall` | 否 |
-| `/mail recall <消息>` | 用自定义正文发送召回邮件 | `/mail recall 新版本上线了，快回来看看` | 否 |
+| 命令 | 说明 | 仅玩家 |
+|------|------|--------|
+| `/mail sendall <内容>` | 向其他所有进过服务器的玩家群发文字邮件 | 是 |
+| `/mail sendall <内容> items` | 群发带附件邮件（打开物品选择 GUI） | 是 |
+| `/mail recall` | 向当前不在线的玩家发送游戏内召回邮件 | 否 |
+| `/mail recall <消息>` | 用自定义正文发送召回邮件 | 否 |
+
+例如 `/mail sendall 服务器明天维护`、`/mail sendall 节日礼物 items`、`/mail recall 新版本上线了，快回来看看`。
 
 `/callback` 和 `/callback <消息>` 与 `/mail recall` 作用相同。`/recall` 不属于 UltiMail：它是 UltiEssentials 的命令，用来把一名在线玩家带到你身边。
 
@@ -589,7 +599,6 @@ UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail
   同一段中的 `messages.mail-received`（在线收件人收到新邮件时看到的消息）会被读取，予以保留。从旧版本升级的
   服务器，其 `mail.yml` 中仍会保留这两个被移除的键；只要其中任一个还在，本模块会在启动时以及每次重载本模块时
   为它记录一条警告，指出文件、键名以及现在保存该文本的语言条目，直接删除该键即可（UltiKits/UltiMail#23）。
-
 
 ### v1.1.0 (2026-02-18)
 

@@ -2,6 +2,10 @@
 
 Essential server commands module -- teleportation, player management, bans, chest locks, scoreboard, and more.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 UltiEssentials is the most feature-rich base module in the UltiTools framework, covering the majority of tools needed for day-to-day Minecraft server operation. Teleportation features include spawn point, lobby, random wild teleport, back to last teleport location, a staff command that brings a player to you (`/recall`), a multi-home system, warp points, and TPA player-to-player teleport requests. Player status tools provide flight toggle, health/hunger restore, movement speed adjustment, game mode switching with shortcut commands, and vanish mode. Management tools include viewing other players' inventories/ender chests/equipment, whitelist management, and a ban system (permanent bans, temporary bans, IP bans, unbans, ban list). Server customization covers MOTD, Tab bar, overhead name prefixes, command aliases, scheduled command execution, chest locks, death penalties, and a configurable scoreboard. Every feature can be independently toggled on or off in the configuration.
@@ -23,41 +27,6 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 3. Restart the server
 
 PlaceholderAPI is optional. If you install it, it must be version 2.12.3 or later.
-
-## Upgrading an older installation
-
-1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
-2. Update UltiTools first, then replace the UltiEssentials JAR. An older UltiTools refuses to load the new module.
-3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
-4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
-
-### Upgrading to 4.0.1 or 4.0.2
-
-- **Nobody can join while the database is down** (since 4.0.2, with the ban feature on): if the ban records cannot be read, the login is refused, also for players who are not banned. Once the database is back, players just reconnect. See [Reload and runtime behavior](#reload-and-runtime-behavior).
-- **Operators are no longer limited to 100 homes**: a player who holds both `ultiessentials.home.unlimited` and a numbered limit now has no limit. To limit such a player, take `ultiessentials.home.unlimited` away; for an operator, set it to `false` in your permissions plugin.
-- **If you edited the home texts**: in your files in the `messages/` folder, change `<max:'0'>` to `<max>` in `essentials.homes.layout` and `<maximum:'0'>` to `<maximum>` in `essentials.home.count`, then run `/ul reload UltiEssentials`. If you leave them, players still see the right text, but the console warns `Invalid format for ultiessentials:essentials.homes.layout`.
-
-### Upgrading to 4.0.0
-
-- `/fly`, `/heal`, `/feed`, `/gm`, `/invsee`, `/endersee`, `/armorsee`, `/tpa` and `/tpahere` need the full name of an online player. Upper and lower case do not matter. Change scripts and menus that use shortened names.
-- `/ban` and `/tempban` refuse a player who has never joined this server, so you can no longer ban a name in advance.
-- Every part of a `/tempban` duration needs a unit. `1h30` is refused.
-- An existing `config/spawn.yml` stays as it is. Only a new installation starts without a spawn world. See [Spawn Config](#spawn-config-config-spawn-yml).
-- If you also use UltiMail, install UltiMail 4.0.0 or later. Older versions also claim `/recall`.
-
-### Upgrading from 2.0.0 or earlier
-
-- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
-- `/recall` is available since 3.0.0, and `features.recall.enabled` defaults to `true`. Set it to `false` if you do not want the command.
-- An old scheduled `broadcast` entry still runs as written. Use `say` unless another plugin supplies `/broadcast`.
-
-### Upgrading from 1.0.0
-
-Grant `ultiessentials.fly.other` separately to admins who should control another player's flight; `ultiessentials.fly` only grants self-flight. Use `/warp`, `/unban`, `/lock`, `/unlock` and `/scoreboard`: aliases `/w`, `/pardon`, `/l`, `/ul` and `/sb` were removed to avoid taking over vanilla private messages, vanilla unbanning, UltiLogin login, framework management and UltiSideBar respectively. `/ban`, `/banlist` and `/scoreboard` deliberately take over vanilla names; use `minecraft:ban`, `minecraft:banlist` and `minecraft:scoreboard` for vanilla operations.
-
-If an existing file lists `gmc`, `gms`, `gma` or `gmsp` under `features.commandalias.aliases`, those entries still send the commands to vanilla `/gamemode`, bypassing this module's `ultiessentials.gamemode.self` permission. Remove those four entries and run `/ul reload UltiEssentials` to use the module shortcuts. Existing values are never deleted automatically; a new alias map contains only `day` and `night`.
-
-Startup repairs old homes, warps, bans and locks saved without a primary key, so deletion, moving a home, unbanning and lock removal actually persist. For JSON storage, set `features.data-repair.enabled: false` before the first start to defer this module's repair, then enable it and restart after backing up. SQLite is repaired by the framework when opening tables regardless of the switch; MySQL cannot hold those records. There is no dry-run mode. Check per-type summaries and per-record warnings: unsafe records remain readable but may still resist deletion or update; identify them from the warnings and settle them after a backup. A failed write leaves every record of that type unchanged for the next startup to retry.
 
 ## Quick Start
 
@@ -90,68 +59,78 @@ Commands that target an online player need the full name; upper and lower case d
 
 ### Teleport Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/back` | Return to previous teleport location (only records command-triggered teleports) | `ultiessentials.back` | Player only |
-| `/spawn` | Teleport to spawn point. On a new installation, set it with `/setspawn` first; until then the command reports "Spawn world does not exist" | `ultiessentials.spawn.teleport` | Player only |
-| `/setspawn` | Set current location as spawn point | `ultiessentials.spawn.set` | Player only |
-| `/lobby` or `/hub` | Teleport to lobby. Until `/setlobby` has been used, this is 0, 64, 0 in the world named `world` | `ultiessentials.lobby.teleport` | Player only |
-| `/setlobby` or `/sethub` | Set current location as lobby | `ultiessentials.lobby.set` | Player only |
-| `/wild` or `/rtp` | Random teleport to a safe outdoor location around your current position (60-second cooldown by default, configurable). Tries up to 10 places, then asks you to try again later | `ultiessentials.wild` | Player only |
-| `/recall <player>` | Bring an online player to you at once, without asking them | `ultiessentials.recall.other` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/back` | Return to previous teleport location (only records command-triggered teleports) | `ultiessentials.back` |
+| `/spawn` | Teleport to spawn point. On a new installation, set it with `/setspawn` first; until then the command reports "Spawn world does not exist" | `ultiessentials.spawn.teleport` |
+| `/setspawn` | Set current location as spawn point | `ultiessentials.spawn.set` |
+| `/lobby` or `/hub` | Teleport to lobby. Until `/setlobby` has been used, this is 0, 64, 0 in the world named `world` | `ultiessentials.lobby.teleport` |
+| `/setlobby` or `/sethub` | Set current location as lobby | `ultiessentials.lobby.set` |
+| `/wild` or `/rtp` | Random teleport to a safe outdoor location around your current position (60-second cooldown by default, configurable). Tries up to 10 places, then asks you to try again later | `ultiessentials.wild` |
+| `/recall <player>` | Bring an online player to you at once, without asking them | `ultiessentials.recall.other` |
 
 ### Home System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/home` or `/h` | Teleport to default home (named "home"), or first home if none named "home" | `ultiessentials.home` | Player only |
-| `/home <name>` | Teleport to a specific home | `ultiessentials.home` | Player only |
-| `/sethome` or `/sh` | Set default home (named "home") | `ultiessentials.sethome` | Player only |
-| `/sethome <name>` | Set a named home. If you already have a home with that name, it moves to your current location | `ultiessentials.sethome` | Player only |
-| `/delhome <name>` | Delete a home (aliases: `/deletehome`, `/rmhome`) | `ultiessentials.delhome` | Player only |
-| `/homes` or `/homelist` | List all homes with coordinates | `ultiessentials.homes` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/home` or `/h` | Teleport to default home (named "home"), or first home if none named "home" | `ultiessentials.home` |
+| `/home <name>` | Teleport to a specific home | `ultiessentials.home` |
+| `/sethome` or `/sh` | Set default home (named "home") | `ultiessentials.sethome` |
+| `/sethome <name>` | Set a named home. If you already have a home with that name, it moves to your current location | `ultiessentials.sethome` |
+| `/delhome <name>` | Delete a home (aliases: `/deletehome`, `/rmhome`) | `ultiessentials.delhome` |
+| `/homes` or `/homelist` | List all homes with coordinates | `ultiessentials.homes` |
 
 Home names can have up to 32 characters and ignore upper and lower case.
 
 ### TPA Request Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/tpa <player>` | Request to teleport to another player | `ultiessentials.tpa` | Player only |
-| `/tpahere <player>` or `/tphere <player>` | Request another player to teleport to you | `ultiessentials.tpahere` | Player only |
-| `/tpaccept` | Accept a teleport request (aliases: `/tpyes`, `/tpok`) | `ultiessentials.tpaccept` | Player only |
-| `/tpdeny` | Deny a teleport request (aliases: `/tpno`, `/tpcancel`) | `ultiessentials.tpdeny` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/tpa <player>` | Request to teleport to another player | `ultiessentials.tpa` |
+| `/tpahere <player>` or `/tphere <player>` | Request another player to teleport to you | `ultiessentials.tpahere` |
+| `/tpaccept` | Accept a teleport request (aliases: `/tpyes`, `/tpok`) | `ultiessentials.tpaccept` |
+| `/tpdeny` | Deny a teleport request (aliases: `/tpno`, `/tpcancel`) | `ultiessentials.tpdeny` |
 
 ### Warp System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/warp <name>` | Teleport to a warp point | `ultiessentials.warp.use` | Player only |
-| `/warps` | List all accessible warp points (aliases: `/warplist`, `/listwarp`) | `ultiessentials.warp.list` | Player only |
-| `/setwarp <name> [permission]` | Create a warp at current location, optionally with a required permission (aliases: `/swarp`, `/addwarp`) | `ultiessentials.warp.set` | Player only |
-| `/delwarp <name>` | Delete a warp point (aliases: `/deletewarp`, `/rmwarp`, `/removewarp`) | `ultiessentials.warp.delete` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/warp <name>` | Teleport to a warp point | `ultiessentials.warp.use` |
+| `/warps` | List all accessible warp points (aliases: `/warplist`, `/listwarp`) | `ultiessentials.warp.list` |
+| `/setwarp <name> [permission]` | Create a warp at current location, optionally with a required permission (aliases: `/swarp`, `/addwarp`) | `ultiessentials.warp.set` |
+| `/delwarp <name>` | Delete a warp point (aliases: `/deletewarp`, `/rmwarp`, `/removewarp`) | `ultiessentials.warp.delete` |
 
 Warp names can have up to 32 characters and ignore upper and lower case. `/setwarp` refuses a name that already exists; to move a warp, delete it with `/delwarp` and create it again.
 
 ### Player Status Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/fly` | Toggle your flight mode | `ultiessentials.fly` | Player only |
-| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly.other` | Player only |
-| `/heal` | Restore your health to full | `ultiessentials.heal.self` | Player only |
-| `/heal <player>` | Restore another player's health | `ultiessentials.heal.other` | Player only |
-| `/feed` | Restore your hunger to full | `ultiessentials.heal.self` | Player only |
-| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.other` | Player only |
-| `/speed <0-10>` | Set movement speed (0 = reset, 1-10 = multiplier) | `ultiessentials.speed` | Player only |
-| `/speed reset` | Reset movement speed to default | `ultiessentials.speed` | Player only |
-| `/gm <mode>` | Change your game mode | `ultiessentials.gamemode.self` | Player only |
-| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.other` | Player only |
-| `/gms` | Shortcut to survival mode | `ultiessentials.gamemode.self` | Player only |
-| `/gmc` | Shortcut to creative mode | `ultiessentials.gamemode.self` | Player only |
-| `/gma` | Switch yourself to adventure mode | `ultiessentials.gamemode.self` | Player only |
-| `/gmsp` | Shortcut to spectator mode | `ultiessentials.gamemode.self` | Player only |
-| `/hide` or `/vanish` | Toggle vanish mode (invisible to other players) | `ultiessentials.hide` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/fly` | Toggle your flight mode | `ultiessentials.fly` |
+| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly.other` |
+| `/heal` | Restore your health to full | `ultiessentials.heal.self` |
+| `/heal <player>` | Restore another player's health | `ultiessentials.heal.other` |
+| `/feed` | Restore your hunger to full | `ultiessentials.heal.self` |
+| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.other` |
+| `/speed <0-10>` | Set movement speed (0 = reset, 1-10 = multiplier) | `ultiessentials.speed` |
+| `/speed reset` | Reset movement speed to default | `ultiessentials.speed` |
+| `/gm <mode>` | Change your game mode | `ultiessentials.gamemode.self` |
+| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.other` |
+| `/gms` | Shortcut to survival mode | `ultiessentials.gamemode.self` |
+| `/gmc` | Shortcut to creative mode | `ultiessentials.gamemode.self` |
+| `/gma` | Switch yourself to adventure mode | `ultiessentials.gamemode.self` |
+| `/gmsp` | Shortcut to spectator mode | `ultiessentials.gamemode.self` |
+| `/hide` or `/vanish` | Toggle vanish mode (invisible to other players) | `ultiessentials.hide` |
 
 The number for `/speed` is a multiple of the default speed. Walking stops at five times the default, so `/speed 5` to `/speed 10` are the same on foot; flying goes up to ten times. `features.speed.max-speed` sets the highest number you can enter.
 
@@ -159,14 +138,16 @@ Game mode arguments: `0` / `s` / `survival` = Survival, `1` / `c` / `creative` =
 
 ### Ban System Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/ban <player> [reason]` | Permanently ban a player (alias: `/eban`) | `ultiessentials.ban` | Player + Console |
-| `/tempban <player> <duration> [reason]` | Temporarily ban a player (alias: `/tban`) | `ultiessentials.ban.temp` | Player + Console |
-| `/unban <player>` | Unban a player | `ultiessentials.unban` | Player + Console |
-| `/banip <ip> [reason]` | Permanently ban an IP address and kick the online players who use it | `ultiessentials.banip` | Player + Console |
-| `/unbanip <ip>` | Lift an IP ban | `ultiessentials.unbanip` | Player + Console |
-| `/banlist [page]` | View the ban list (alias: `/bans`) | `ultiessentials.banlist` | Player + Console |
+These commands can be run by players and from the console.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/ban <player> [reason]` | Permanently ban a player (alias: `/eban`) | `ultiessentials.ban` |
+| `/tempban <player> <duration> [reason]` | Temporarily ban a player (alias: `/tban`) | `ultiessentials.ban.temp` |
+| `/unban <player>` | Unban a player | `ultiessentials.unban` |
+| `/banip <ip> [reason]` | Permanently ban an IP address and kick the online players who use it | `ultiessentials.banip` |
+| `/unbanip <ip>` | Lift an IP ban | `ultiessentials.unbanip` |
+| `/banlist [page]` | View the ban list (alias: `/bans`) | `ultiessentials.banlist` |
 
 - You can only ban a player who has joined this server. A name that has never joined is refused.
 - A reason can contain several words without quotes, for example `/ban Steve griefing the market`. Without a reason, "No reason" is recorded.
@@ -175,28 +156,32 @@ Game mode arguments: `0` / `s` / `survival` = Survival, `1` / `c` / `creative` =
 
 ### Management Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/invsee <player>` | Open a player's inventory; you can take and add items | `ultiessentials.invsee` | Player only |
-| `/endersee <player>` or `/echest <player>` | Open a player's ender chest; you can take and add items | `ultiessentials.endersee` | Player only |
-| `/armorsee <player>` | View a player's armor and offhand (read-only) | `ultiessentials.armorsee` | Player only |
-| `/lock` | Lock the container you are looking at | `ultiessentials.lock` | Player only |
-| `/unlock` | Unlock the container you are looking at | `ultiessentials.lock` | Player only |
-| `/unlock info` | View lock information for a container | `ultiessentials.lock` | Player only |
-| `/scoreboard` | Toggle scoreboard display | `ultiessentials.scoreboard` | Player only |
-| `/scoreboard on` | Enable scoreboard | `ultiessentials.scoreboard` | Player only |
-| `/scoreboard off` | Disable scoreboard | `ultiessentials.scoreboard` | Player only |
+These commands can only be run by players in the game.
+
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/invsee <player>` | Open a player's inventory; you can take and add items | `ultiessentials.invsee` |
+| `/endersee <player>` or `/echest <player>` | Open a player's ender chest; you can take and add items | `ultiessentials.endersee` |
+| `/armorsee <player>` | View a player's armor and offhand (read-only) | `ultiessentials.armorsee` |
+| `/lock` | Lock the container you are looking at | `ultiessentials.lock` |
+| `/unlock` | Unlock the container you are looking at | `ultiessentials.lock` |
+| `/unlock info` | View lock information for a container | `ultiessentials.lock` |
+| `/scoreboard` | Toggle scoreboard display | `ultiessentials.scoreboard` |
+| `/scoreboard on` | Enable scoreboard | `ultiessentials.scoreboard` |
+| `/scoreboard off` | Disable scoreboard | `ultiessentials.scoreboard` |
 
 ### Whitelist Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/wl add <player>` | Add player to whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl remove <player>` | Remove player from whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl list` | View whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl on` | Enable whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl off` | Disable whitelist | `ultiessentials.whitelist.manage` | Player + Console |
-| `/wl status` | View whitelist status | `ultiessentials.whitelist.manage` | Player + Console |
+These commands can be run by players and from the console and all need `ultiessentials.whitelist.manage`.
+
+| Command | Description |
+|---------|-------------|
+| `/wl add <player>` | Add player to whitelist |
+| `/wl remove <player>` | Remove player from whitelist |
+| `/wl list` | View whitelist |
+| `/wl on` | Enable whitelist |
+| `/wl off` | Disable whitelist |
+| `/wl status` | View whitelist status |
 
 ## Configuration
 
@@ -656,6 +641,41 @@ A: Built-ins such as `%online_players%` do not require PlaceholderAPI. Other exp
 **Q: Scheduled commands not executing?**
 
 A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is `interval_seconds:command` -- the number before the colon is seconds, and the text after is a console command (no `/` prefix needed). Check the console log for `Scheduled command` entries, or `已安排定时命令` if the console language is Chinese.
+
+## Upgrading an older installation
+
+1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
+2. Update UltiTools first, then replace the UltiEssentials JAR. An older UltiTools refuses to load the new module.
+3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
+4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
+
+### Upgrading to 4.0.1 or 4.0.2
+
+- **Nobody can join while the database is down** (since 4.0.2, with the ban feature on): if the ban records cannot be read, the login is refused, also for players who are not banned. Once the database is back, players just reconnect. See [Reload and runtime behavior](#reload-and-runtime-behavior).
+- **Operators are no longer limited to 100 homes**: a player who holds both `ultiessentials.home.unlimited` and a numbered limit now has no limit. To limit such a player, take `ultiessentials.home.unlimited` away; for an operator, set it to `false` in your permissions plugin.
+- **If you edited the home texts**: in your files in the `messages/` folder, change `<max:'0'>` to `<max>` in `essentials.homes.layout` and `<maximum:'0'>` to `<maximum>` in `essentials.home.count`, then run `/ul reload UltiEssentials`. If you leave them, players still see the right text, but the console warns `Invalid format for ultiessentials:essentials.homes.layout`.
+
+### Upgrading to 4.0.0
+
+- `/fly`, `/heal`, `/feed`, `/gm`, `/invsee`, `/endersee`, `/armorsee`, `/tpa` and `/tpahere` need the full name of an online player. Upper and lower case do not matter. Change scripts and menus that use shortened names.
+- `/ban` and `/tempban` refuse a player who has never joined this server, so you can no longer ban a name in advance.
+- Every part of a `/tempban` duration needs a unit. `1h30` is refused.
+- An existing `config/spawn.yml` stays as it is. Only a new installation starts without a spawn world. See [Spawn Config](#spawn-config-config-spawn-yml).
+- If you also use UltiMail, install UltiMail 4.0.0 or later. Older versions also claim `/recall`.
+
+### Upgrading from 2.0.0 or earlier
+
+- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
+- `/recall` is available since 3.0.0, and `features.recall.enabled` defaults to `true`. Set it to `false` if you do not want the command.
+- An old scheduled `broadcast` entry still runs as written. Use `say` unless another plugin supplies `/broadcast`.
+
+### Upgrading from 1.0.0
+
+Grant `ultiessentials.fly.other` separately to admins who should control another player's flight; `ultiessentials.fly` only grants self-flight. Use `/warp`, `/unban`, `/lock`, `/unlock` and `/scoreboard`: aliases `/w`, `/pardon`, `/l`, `/ul` and `/sb` were removed to avoid taking over vanilla private messages, vanilla unbanning, UltiLogin login, framework management and UltiSideBar respectively. `/ban`, `/banlist` and `/scoreboard` deliberately take over vanilla names; use `minecraft:ban`, `minecraft:banlist` and `minecraft:scoreboard` for vanilla operations.
+
+If an existing file lists `gmc`, `gms`, `gma` or `gmsp` under `features.commandalias.aliases`, those entries still send the commands to vanilla `/gamemode`, bypassing this module's `ultiessentials.gamemode.self` permission. Remove those four entries and run `/ul reload UltiEssentials` to use the module shortcuts. Existing values are never deleted automatically; a new alias map contains only `day` and `night`.
+
+Startup repairs old homes, warps, bans and locks saved without a primary key, so deletion, moving a home, unbanning and lock removal actually persist. For JSON storage, set `features.data-repair.enabled: false` before the first start to defer this module's repair, then enable it and restart after backing up. SQLite is repaired by the framework when opening tables regardless of the switch; MySQL cannot hold those records. There is no dry-run mode. Check per-type summaries and per-record warnings: unsafe records remain readable but may still resist deletion or update; identify them from the warnings and settle them after a backup. A failed write leaves every record of that type unchanged for the next startup to retry.
 
 ## Changelog
 

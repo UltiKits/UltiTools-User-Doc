@@ -2,6 +2,10 @@
 
 UltiBackup is a UltiTools module that backs up and restores player inventories on Minecraft servers. It can create inventory snapshots automatically when players die, quit, or at regular intervals, covering the main inventory, armor, off-hand, ender chest and experience. Each backup includes a SHA-256 checksum that is checked before a restore. If the check fails, a confirmation page lets you decide whether to force the restore. Most actions can be done in the menu or with commands, and admins can view and restore other players' backups.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Installation
 
 You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
@@ -23,39 +27,6 @@ Run in the server console or in-game, then restart the server:
 3. Restart the server
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`.
-
-## Upgrading
-
-::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
-:::
-
-1. Stop the server.
-2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
-3. Update UltiTools first, then replace the UltiBackup JAR file.
-4. Start the server and check with `/backup list` that the earlier backups are still listed.
-
-::: warning From 4.0.1 or earlier: check who may restore backups
-- Restoring now needs `ultibackup.restore`; `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups after the update. To let them keep it, grant `ultibackup.restore` as well.
-- A backup made in another world is no longer restored right away, see [Backups from another world](#backups-from-another-world).
-- Until 2026-12-25 this page recommended `ultibackup.use` for all players. Check your default group and take the permission back if players do not need it, also if you are not updating yet: up to 4.0.1, `ultibackup.use` alone is enough to restore. The command is in [Permissions](#permissions).
-:::
-
-::: warning From 4.0.0 or earlier: check the permissions of your staff
-Creating a backup of yourself in the menu needs `ultibackup.create`. If you gave some people only `ultibackup.use`, they can no longer use the "Create New Backup" button in the menu after the update. To let them keep it, grant `ultibackup.create` as well.
-:::
-
-If you are upgrading from 6.x, also note:
-
-- `lang/` files you edited on 6.x are no longer read. Move your changed texts to `plugins/UltiTools/pluginConfig/UltiBackup/messages/en.yml`. See [Custom language](/en/guide/essentials/language) for the format and the [migration table](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md) for the old and new keys.
-- A 6.x server cannot read items that were saved on 7.x.
-
-If one of several servers refuses to load UltiBackup while they are starting, restart that server. No data is affected.
-
-**Going back to 3.0.0**: if several servers share a database, you must stop all of them, restore the backup made before the upgrade, and go back on all of them together. If you change only the JAR, 3.0.0 lists and removes the backups of other servers.
-
-- If only UltiBackup goes back, restore only the `backup_metadata` table and each server's own `backups/` directory. **Do not restore the whole database.** With MySQL, all modules share one database, so that would also take the data of other modules, such as economy balances and remote bags, back to the time before the upgrade. For the steps, see [Going back with one module only](/en/guide/upgrade#restore-one).
-- Restore the whole database only if the whole server goes back to the time before the upgrade. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all).
 
 ## Quick Start
 
@@ -96,14 +67,16 @@ Command aliases: `/backup`, `/invbackup`, `/bk`
 
 ### Basic Commands
 
-| Command | Description | Example | Permission | Cooldown |
-|---------|-------------|---------|------------|----------|
-| `/backup` | Open the backup menu | `/backup` | `ultibackup.use` | None |
-| `/backup list` | List your 5 most recent backups | `/backup list` | `ultibackup.use` | None |
-| `/backup create` | Create a manual backup | `/backup create` | `ultibackup.use` and `ultibackup.create` | 30 seconds |
-| `/backup restore <number>` | Restore one of your own backups by number | `/backup restore 1` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `/backup restore 2 force` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup help` | Show help message | `/backup help` | `ultibackup.use` | None |
+| Command | Description | Permission | Cooldown |
+|---------|-------------|------------|----------|
+| `/backup` | Open the backup menu | `ultibackup.use` | None |
+| `/backup list` | List your 5 most recent backups | `ultibackup.use` | None |
+| `/backup create` | Create a manual backup | `ultibackup.use` and `ultibackup.create` | 30 seconds |
+| `/backup restore <number>` | Restore one of your own backups by number | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup help` | Show help message | `ultibackup.use` | None |
+
+For example: `/backup restore 1`, `/backup restore 2 force`.
 
 With `ultibackup.admin` you do not need `ultibackup.restore`. `/backup help` lists the two restore commands only for people who may restore.
 
@@ -111,11 +84,15 @@ Number 1 is the newest backup. Every new backup moves the earlier ones down by o
 
 ### Admin Commands
 
-| Command | Description | Example | Permission | Cooldown |
-|---------|-------------|---------|------------|----------|
-| `/backup saveall` | Back up all online players who have `ultibackup.auto` | `/backup saveall` | `ultibackup.use` and `ultibackup.admin` | 60 seconds |
-| `/backup admin <player>` | Open a player's backup menu | `/backup admin Steve` | `ultibackup.use` and `ultibackup.admin` | None |
-| `/backup admin create <player>` | Create a backup for a player, who must be online | `/backup admin create Steve` | `ultibackup.use` and `ultibackup.admin` | 30 seconds |
+These commands all need `ultibackup.use` and `ultibackup.admin`.
+
+| Command | Description | Cooldown |
+|---------|-------------|----------|
+| `/backup saveall` | Back up all online players who have `ultibackup.auto` | 60 seconds |
+| `/backup admin <player>` | Open a player's backup menu | None |
+| `/backup admin create <player>` | Create a backup for a player, who must be online | 30 seconds |
+
+For example: `/backup admin Steve`, `/backup admin create Steve`.
 
 While a player is offline, an admin can still open their backup menu to view, preview and delete backups. Creating and restoring have to wait until the player is online.
 
@@ -415,6 +392,39 @@ A: The backup file (YAML file in the `backups/` directory) was manually edited o
 
 A: When a player's backup count exceeds the `max_backups_per_player` setting (default 10), the oldest backups are deleted automatically. The reason does not matter, so death backups are pushed out as well. Raise the setting to keep backups longer.
 
+## Upgrading
+
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
+:::
+
+1. Stop the server.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+3. Update UltiTools first, then replace the UltiBackup JAR file.
+4. Start the server and check with `/backup list` that the earlier backups are still listed.
+
+::: warning From 4.0.1 or earlier: check who may restore backups
+- Restoring now needs `ultibackup.restore`; `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups after the update. To let them keep it, grant `ultibackup.restore` as well.
+- A backup made in another world is no longer restored right away, see [Backups from another world](#backups-from-another-world).
+- Until 2026-12-25 this page recommended `ultibackup.use` for all players. Check your default group and take the permission back if players do not need it, also if you are not updating yet: up to 4.0.1, `ultibackup.use` alone is enough to restore. The command is in [Permissions](#permissions).
+:::
+
+::: warning From 4.0.0 or earlier: check the permissions of your staff
+Creating a backup of yourself in the menu needs `ultibackup.create`. If you gave some people only `ultibackup.use`, they can no longer use the "Create New Backup" button in the menu after the update. To let them keep it, grant `ultibackup.create` as well.
+:::
+
+If you are upgrading from 6.x, also note:
+
+- `lang/` files you edited on 6.x are no longer read. Move your changed texts to `plugins/UltiTools/pluginConfig/UltiBackup/messages/en.yml`. See [Custom language](/en/guide/essentials/language) for the format and the [migration table](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md) for the old and new keys.
+- A 6.x server cannot read items that were saved on 7.x.
+
+If one of several servers refuses to load UltiBackup while they are starting, restart that server. No data is affected.
+
+**Going back to 3.0.0**: if several servers share a database, you must stop all of them, restore the backup made before the upgrade, and go back on all of them together. If you change only the JAR, 3.0.0 lists and removes the backups of other servers.
+
+- If only UltiBackup goes back, restore only the `backup_metadata` table and each server's own `backups/` directory. **Do not restore the whole database.** With MySQL, all modules share one database, so that would also take the data of other modules, such as economy balances and remote bags, back to the time before the upgrade. For the steps, see [Going back with one module only](/en/guide/upgrade#restore-one).
+- Restore the whole database only if the whole server goes back to the time before the upgrade. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all).
+
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
@@ -584,7 +594,6 @@ See [Upgrading](#upgrading) for the steps.
   `UltiBackup configuration reloaded!` (on `/ul reload` or `/ul reload UltiBackup`). Both were English literals, not
   language keys, so no language file changes. UltiTools 6.3.0 logs one reload line per module
   (`Module 'UltiBackup' reloaded.`) (UltiKits/UltiBackup#14).
-
 
 ### v1.0.0 (2026-02-15)
 

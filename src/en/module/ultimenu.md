@@ -2,6 +2,10 @@
 
 UltiMenu is a custom GUI menu module for the UltiTools framework, allowing server administrators to create any number of graphical menus through simple YAML configuration files. Each menu supports button command execution, economy costs, sub-menu navigation, item binding, and PlaceholderAPI variables -- no Java coding required.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 UltiMenu uses a "one menu, one file" design, with all menu definition files stored in the `menus/` directory. Each menu can be configured with 1-6 rows (9-54 slots), a custom title, permission controls, and item binding. Buttons offer rich functionality: you can set item icons (Material), display names, lore text, player commands and console commands, Vault economy costs, sub-menu navigation, independent permissions, and custom model data (CustomModelData for resource packs). All text content supports `&` color codes and PlaceholderAPI variables. Players can open a menu with `/menu <name>`, with the menu's own command such as `/shop`, by right-clicking a bound item, or through a button in another menu.
@@ -29,52 +33,7 @@ The sample menu is only created when the `menus` folder does not exist; an exist
 
 The language of the sample follows `fallback-language` in UltiTools: Chinese, including forms such as `zh-CN` and `zh_TW`, gives the Chinese sample, and any other language gives the English one. If it is `auto`, it follows `language`. If both are `auto`, the server's time zone decides; many cloud servers use UTC, which gives English. To choose, set `fallback-language` before the first start.
 
-## Upgrading
-
-1. Stop the server and back up the whole `plugins/UltiTools/` directory
-2. Upgrade UltiTools first, then replace the UltiMenu JAR and move the old one away
-3. Start the server and look for menu warnings in the console
-
-::: warning Upgrading from 4.0.1 or earlier: check every .yml file in menus/ first
-- **Commands that never ran will start to run.** 4.0.1 and earlier ignored `player-commands` or `console-commands` written as one line of text instead of a list. Now that command runs as soon as a player clicks the button, and `console-commands` run from the console. Delete the ones you do not want before you upgrade.
-- **Some buttons will disappear from the menu, free ones included.** If `price` is not a plain number, or the commands are written in a form that cannot be read, the whole button is skipped.
-- **A paid button may refuse clicks.** If the server does not have one of its commands, the click is refused: nothing is charged and no command runs.
-
-How to check: [Checking menu files before an upgrade](#checking-menu-files-before-an-upgrade).
-:::
-
-Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing configuration and menu files are not changed. After the upgrade, check the points for your previous version:
-
-- **From 3.0.0 or earlier**: the `position` of a button must be a whole number without quotes. Before, `11.0` was rounded down and `"11"` put the button in slot 0; now both skip the button with a warning
-- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see [Custom messages](#custom-messages)
-- **From 1.0.0**: every way of opening a menu requires `ultikits.menu.use`, including bound items. For players without it, right-clicking a bound item is blocked; see [Letting ordinary players open menus](#letting-ordinary-players-open-menus)
-- **If a menu file still has a top-level `command: servermenu`**: it never had an effect and causes a warning at every load. Just delete it. To give a menu its own command, use `open-command`
-
 The module has two names: installation and `/upm update` use `ultimenu`; reload and uninstall use `UltiTools-Menu`. `/upm uninstall UltiTools-Menu` takes effect at the next restart; until then `/menu` and bound items keep working.
-
-### Checking menu files before an upgrade
-
-In every `.yml` file in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`, search for `price:`, `player-commands:` and `console-commands:` and compare with this table:
-
-| In the file | After the upgrade | What to do |
-|---|---|---|
-| `price: "500"`, `price: $500`, `price: 1,000` | The button disappears | Write a plain number: `price: 500`, `price: 1000` |
-| `console-commands: "give {player} diamond 1"` | A click runs this command | Make sure you want it to run; if not, delete the line |
-| The command on the line below `console-commands:`, without a `-` in front | A click runs this command | Make sure you want it to run; if not, delete the key and the command |
-| `- say Rules: be nice` (a command in the list with a colon and a space, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules: be nice"` |
-| `- say Rules:` (a command in the list that ends with a colon, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules:"` |
-| `- /give {player} diamond 1`, a misspelled command, wrong capital letters, or a plugin that is not installed | A paid button refuses clicks | Remove the `/` and write the command as it really is |
-
-On Linux and macOS you can run these two commands in the server folder. The first lists all prices and the commands written on the same line as the key; `[]` is an empty list and needs no change. The second lists the list entries without quotes that contain a colon and a space or end with a colon; it also finds `lore` lines, which need quotes too:
-
-```bash
-grep -nE '^ *(price|player-commands|console-commands): *[^[:space:]]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
-grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
-```
-
-Neither command finds a command written on the line below the key without a `-`, and there is no warning after the upgrade. In every file, look at the line below each `player-commands:` and `console-commands:`.
-
-After the upgrade and the first start, search the console log for `Skipping button` (`跳过` if the console is in Chinese). Every button that disappeared has a line with the file, the button and the reason. Correct the file and run `/menu reload`; when the warning no longer appears, the file is right. Finally, click every paid button once: if a command does not exist, the console names it.
 
 ## Quick Start
 
@@ -135,13 +94,15 @@ The `permission` of a menu is an extra requirement; without it, `ultikits.menu.u
 
 Base command: `/menu`. Requires permission `ultikits.menu.use`. List and reload commands work from both players and console; opening menus is player-only.
 
-| Command | Description | Who Can Use | Example |
-|---------|-------------|-------------|---------|
-| `/menu <name>` | Quick-open a menu | Player only | `/menu shop` |
-| `/menu open <name>` | Explicitly open a menu | Player only | `/menu open shop` |
-| `/<open-command>` | Open the menu that sets this `open-command`; takes no arguments | Player only | `/shop` |
-| `/menu list` | List all loaded menus | Player / Console | `/menu list` |
-| `/menu reload` | Reload all menu configs (requires use and `ultikits.menu.admin`) | Player / Console | `/menu reload` |
+| Command | Description | Who Can Use |
+|---------|-------------|-------------|
+| `/menu <name>` | Quick-open a menu | Player only |
+| `/menu open <name>` | Explicitly open a menu | Player only |
+| `/<open-command>` | Open the menu that sets this `open-command`; takes no arguments | Player only |
+| `/menu list` | List all loaded menus | Player / Console |
+| `/menu reload` | Reload all menu configs (requires use and `ultikits.menu.admin`) | Player / Console |
+
+For example: `/menu shop`, `/menu open shop`. When the menu has `open-command: shop`, `/shop` works too.
 
 > The menu name is the YAML filename without the `.yml` extension, case-insensitive. For example, `Shop.yml` has the menu name `shop`. A menu named `list`, `open`, `reload` or `help` can only be opened with `/menu open <name>`.
 
@@ -591,6 +552,51 @@ Ensure the following conditions are met:
 
 Check that the `open-menu` value matches the target menu filename. For example, `open-menu: rules` requires a `menus/rules.yml` file to exist; the sample menu created by 4.0.0 and earlier has this button but the file is not included, so create it yourself. Menu names are case-insensitive.
 
+## Upgrading
+
+1. Stop the server and back up the whole `plugins/UltiTools/` directory
+2. Upgrade UltiTools first, then replace the UltiMenu JAR and move the old one away
+3. Start the server and look for menu warnings in the console
+
+::: warning Upgrading from 4.0.1 or earlier: check every .yml file in menus/ first
+- **Commands that never ran will start to run.** 4.0.1 and earlier ignored `player-commands` or `console-commands` written as one line of text instead of a list. Now that command runs as soon as a player clicks the button, and `console-commands` run from the console. Delete the ones you do not want before you upgrade.
+- **Some buttons will disappear from the menu, free ones included.** If `price` is not a plain number, or the commands are written in a form that cannot be read, the whole button is skipped.
+- **A paid button may refuse clicks.** If the server does not have one of its commands, the click is refused: nothing is charged and no command runs.
+
+How to check: [Checking menu files before an upgrade](#checking-menu-files-before-an-upgrade).
+:::
+
+Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. Existing configuration and menu files are not changed. After the upgrade, check the points for your previous version:
+
+- **From 3.0.0 or earlier**: the `position` of a button must be a whole number without quotes. Before, `11.0` was rounded down and `"11"` put the button in slot 0; now both skip the button with a warning
+- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see [Custom messages](#custom-messages)
+- **From 1.0.0**: every way of opening a menu requires `ultikits.menu.use`, including bound items. For players without it, right-clicking a bound item is blocked; see [Letting ordinary players open menus](#letting-ordinary-players-open-menus)
+- **If a menu file still has a top-level `command: servermenu`**: it never had an effect and causes a warning at every load. Just delete it. To give a menu its own command, use `open-command`
+
+### Checking menu files before an upgrade
+
+In every `.yml` file in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`, search for `price:`, `player-commands:` and `console-commands:` and compare with this table:
+
+| In the file | After the upgrade | What to do |
+|---|---|---|
+| `price: "500"`, `price: $500`, `price: 1,000` | The button disappears | Write a plain number: `price: 500`, `price: 1000` |
+| `console-commands: "give {player} diamond 1"` | A click runs this command | Make sure you want it to run; if not, delete the line |
+| The command on the line below `console-commands:`, without a `-` in front | A click runs this command | Make sure you want it to run; if not, delete the key and the command |
+| `- say Rules: be nice` (a command in the list with a colon and a space, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules: be nice"` |
+| `- say Rules:` (a command in the list that ends with a colon, without quotes) | The button disappears | Put quotes around the whole command: `- "say Rules:"` |
+| `- /give {player} diamond 1`, a misspelled command, wrong capital letters, or a plugin that is not installed | A paid button refuses clicks | Remove the `/` and write the command as it really is |
+
+On Linux and macOS you can run these two commands in the server folder. The first lists all prices and the commands written on the same line as the key; `[]` is an empty list and needs no change. The second lists the list entries without quotes that contain a colon and a space or end with a colon; it also finds `lore` lines, which need quotes too:
+
+```bash
+grep -nE '^ *(price|player-commands|console-commands): *[^[:space:]]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
+```
+
+Neither command finds a command written on the line below the key without a `-`, and there is no warning after the upgrade. In every file, look at the line below each `player-commands:` and `console-commands:`.
+
+After the upgrade and the first start, search the console log for `Skipping button` (`跳过` if the console is in Chinese). Every button that disappeared has a line with the file, the button and the reason. Correct the file and run `/menu reload`; when the warning no longer appears, the file is right. Finally, click every paid button once: if a command does not exist, the console names it.
+
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
@@ -742,7 +748,6 @@ Full notes: [4.0.1 release](https://github.com/UltiKits/UltiMenu/releases/tag/v4
   a matching bound item is swallowed on right-click — it performs no ordinary use — and its holder is
   told he lacks permission every time, which is the form this arrives in as a support question. The
   node is not declared in `plugin.yml`, so it defaults to operators only.
-
 
 ### v1.0.0 (2026-02-18)
 

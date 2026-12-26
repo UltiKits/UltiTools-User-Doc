@@ -2,6 +2,10 @@
 
 UltiSocial 是一个基于 UltiTools-API 的好友系统插件模块，提供完整的好友管理、私聊、传送和黑名单功能。
 
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
+
 ## 功能概述
 
 UltiSocial 为你的服务器添加一套完整的社交系统。玩家可以互相发送好友请求，成为好友后可以查看对方的在线状态、传送到对方身边、发送私聊消息，还能把不想打交道的玩家加入黑名单。
@@ -38,51 +42,11 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 3. 重启服务器
 4. 编辑配置文件 `plugins/UltiTools/pluginConfig/UltiSocial/config/social.yml`
 
-## 升级
-
-1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiSocial/` 目录和好友数据（数据库或数据文件）。
-2. 先更新 UltiTools，再更换 UltiSocial 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
-3. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。
-4. 从 6.x 升级且改过 `lang/` 里的文字时，手工把它们搬到新的位置，见[自定义消息](#自定义消息)。
-5. 如果自定义过 `social.gui.click.remove.offline` 这条消息，请修改文字：4.0.0 起右键点击离线好友不再删除好友。
-6. 从 4.0.1 或更早版本升级时，更新前就改过名的玩家要再进服一次，好友列表和黑名单里的名字才会更新。
-
-从 7.x 回退到 6.x 时，请恢复升级前的备份。
-
-旧文件里可能还留着 `notifications.friend_join_world`、`messages.player_blocked`、`messages.player_unblocked` 三个键。它们从未生效，删除后可消除启动和重载时的警告。要在好友进入你所在的世界时收到通知，请使用新的 [`notifications.friend_world_change`](#好友进入世界通知) 设置。
-
-### 自定义消息
-
-消息分两部分，修改的位置不同：
-
-- **好友列表标题和十条 `messages.*` 消息**：直接修改 `config/social.yml`，使用 `&` 颜色代码。没有改过的内置文字按每位玩家的语言显示，文件内容不会被改写；改过的文字对所有玩家都一样。
-- **其他消息**（例如拉黑和解除拉黑的回复、菜单按钮、好友进入世界通知）：创建 `plugins/UltiTools/pluginConfig/UltiSocial/messages/zh.yml`，只写要改的条目，使用 MiniMessage 标签和 `<player>` 这样的占位符。例如：
-
-```yaml
-social.player.blocked: "<red>你已拉黑 <player>"
-```
-
-保存后执行 `/ul reload UltiSocial`。通用做法见[自定义语言与国际化](/guide/essentials/language)，旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiSocial/blob/master/docs/migration-6x-to-7x.md)。
-
-UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来。也不要再设置 `language: zh-myserver`，它只会让所有玩家固定看到内置中文。
-
-### 菜单与收藏
-
-请求按钮在第 47 格（从 0 编号），不是中间页码书本；点击后关闭菜单，在聊天栏显示 `/friend requests` 的结果。没有待处理请求时，这一格显示为玻璃板，点击它没有反应。菜单打开期间最后一个请求过期或已处理时，点击按钮不会关闭菜单，按钮会变成玻璃板。250 毫秒内重复左键点击同一个图标，第二次会被忽略。备注仅显示已有数据，本模块没有设置备注的命令或菜单。
-
-收藏星标在存储失败或好友行已被其他服删除时，控制台会记录“更新好友数据失败”，玩家仍可能看到“已更新好友收藏状态！”。以刷新后看到的结果为准。拉黑好友时会另外提示“（已自动解除好友关系）”，对方在线与离线都一样。
-
-### 重载与卸载
-
-修改配置后执行 `/ul reload UltiSocial` 会重新读取文件，`tp_to_friend.enabled` 等设置对下一条命令生效，不必重启。
-
-`/upm uninstall UltiSocial` 在**下次重启时**才生效，重启前 `/friend` 仍可使用。重启前想撤销，执行 `/upm revoke UltiSocial`。
+## 快速开始
 
 命令权限 `ultisocial.use` 默认只有 OP 拥有，请用[下文的 LuckPerms 命令](#_3-权限怎么设置)授予普通玩家。
 
-## 快速开始
-
-安装完成后，玩家就可以在游戏中使用好友系统了。下面是一个典型的使用流程：
+授权后，玩家就可以在游戏中使用好友系统了。下面是一个典型的使用流程：
 
 1. 玩家 A 想和玩家 B 成为好友，执行 `/friend add B`
 2. 玩家 B 收到提示消息，执行 `/friend accept A` 接受请求
@@ -93,21 +57,23 @@ UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来
 
 ## 命令
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/friend` | 打开好友列表 GUI | `/friend` |
-| `/friend list` | 文字列出所有好友（含在线状态和收藏标记） | `/friend list` |
-| `/friend add <玩家>` | 向在线玩家发送好友请求 | `/friend add Steve` |
-| `/friend accept <玩家>` | 接受来自某玩家的好友请求 | `/friend accept Steve` |
-| `/friend deny <玩家>` | 拒绝来自某玩家的好友请求 | `/friend deny Steve` |
-| `/friend remove <玩家>` | 删除好友（双向解除） | `/friend remove Steve` |
-| `/friend requests` | 查看所有待处理的好友请求 | `/friend requests` |
-| `/friend tp <好友>` | 传送到在线好友的位置 | `/friend tp Steve` |
-| `/friend msg <好友> <消息>` | 向在线好友发送私聊消息 | `/friend msg Steve 你好!` |
-| `/friend block <玩家>` | 将玩家加入黑名单 | `/friend block Griefer` |
-| `/friend unblock <玩家>` | 将玩家从黑名单移除 | `/friend unblock Griefer` |
-| `/friend blocklist` | 打开黑名单管理 GUI | `/friend blocklist` |
-| `/friend help` | 显示帮助信息 | `/friend help` |
+| 命令 | 说明 |
+|------|------|
+| `/friend` | 打开好友列表 GUI |
+| `/friend list` | 文字列出所有好友（含在线状态和收藏标记） |
+| `/friend add <玩家>` | 向在线玩家发送好友请求 |
+| `/friend accept <玩家>` | 接受来自某玩家的好友请求 |
+| `/friend deny <玩家>` | 拒绝来自某玩家的好友请求 |
+| `/friend remove <玩家>` | 删除好友（双向解除） |
+| `/friend requests` | 查看所有待处理的好友请求 |
+| `/friend tp <好友>` | 传送到在线好友的位置 |
+| `/friend msg <好友> <消息>` | 向在线好友发送私聊消息 |
+| `/friend block <玩家>` | 将玩家加入黑名单 |
+| `/friend unblock <玩家>` | 将玩家从黑名单移除 |
+| `/friend blocklist` | 打开黑名单管理 GUI |
+| `/friend help` | 显示帮助信息 |
+
+例如 `/friend add Steve`、`/friend msg Steve 你好!`。
 
 所有命令仅限玩家执行（不支持控制台）。
 
@@ -250,6 +216,27 @@ messages:
 | `messages.already_friends` | text | `"&c你已经和 {PLAYER} 是好友了！"` | 非空文本 |
 | `messages.blocked` | text | `"&c无法与 {PLAYER} 进行好友操作，因为存在黑名单关系"` | 非空文本 |
 
+### 自定义消息
+
+消息分两部分，修改的位置不同：
+
+- **好友列表标题和十条 `messages.*` 消息**：直接修改 `config/social.yml`，使用 `&` 颜色代码。没有改过的内置文字按每位玩家的语言显示，文件内容不会被改写；改过的文字对所有玩家都一样。
+- **其他消息**（例如拉黑和解除拉黑的回复、菜单按钮、好友进入世界通知）：创建 `plugins/UltiTools/pluginConfig/UltiSocial/messages/zh.yml`，只写要改的条目，使用 MiniMessage 标签和 `<player>` 这样的占位符。例如：
+
+```yaml
+social.player.blocked: "<red>你已拉黑 <player>"
+```
+
+保存后执行 `/ul reload UltiSocial`。通用做法见[自定义语言与国际化](/guide/essentials/language)，旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiSocial/blob/master/docs/migration-6x-to-7x.md)。
+
+UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来。也不要再设置 `language: zh-myserver`，它只会让所有玩家固定看到内置中文。
+
+### 重载与卸载
+
+修改配置后执行 `/ul reload UltiSocial` 会重新读取文件，`tp_to_friend.enabled` 等设置对下一条命令生效，不必重启。
+
+`/upm uninstall UltiSocial` 在**下次重启时**才生效，重启前 `/friend` 仍可使用。重启前想撤销，执行 `/upm revoke UltiSocial`。
+
 ## GUI 界面说明
 
 ### 好友列表 GUI
@@ -292,6 +279,12 @@ messages:
 - 这位好友仍留在 `/friend list` 和好友菜单里，显示为离线。双方都不会收到对方的上下线通知。`/friend tp`、`msg` 的 Tab 补全不列出这位好友，`/friend remove` 仍会列出。
 - 双方的黑名单里都没有对方之后，两人之间一切恢复正常。如果互相拉黑了，需要双方都解除。
 - 想彻底解除好友关系，可以用 `/friend remove`，或在好友菜单中 Shift+右键点击。拉黑对方的一方也可以再执行一次 `/friend block`。
+
+### 菜单与收藏
+
+请求按钮在第 47 格（从 0 编号），不是中间页码书本；点击后关闭菜单，在聊天栏显示 `/friend requests` 的结果。没有待处理请求时，这一格显示为玻璃板，点击它没有反应。菜单打开期间最后一个请求过期或已处理时，点击按钮不会关闭菜单，按钮会变成玻璃板。250 毫秒内重复左键点击同一个图标，第二次会被忽略。备注仅显示已有数据，本模块没有设置备注的命令或菜单。
+
+收藏星标在存储失败或好友行已被其他服删除时，控制台会记录“更新好友数据失败”，玩家仍可能看到“已更新好友收藏状态！”。以刷新后看到的结果为准。拉黑好友时会另外提示“（已自动解除好友关系）”，对方在线与离线都一样。
 
 ### 黑名单管理 GUI
 
@@ -420,6 +413,19 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 
 好友请求不持久化，存储在内存中，服务器重启后清空。过期请求由定时任务每 60 秒自动清理。
 
+## 升级
+
+1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiSocial/` 目录和好友数据（数据库或数据文件）。
+2. 先更新 UltiTools，再更换 UltiSocial 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+3. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。
+4. 从 6.x 升级且改过 `lang/` 里的文字时，手工把它们搬到新的位置，见[自定义消息](#自定义消息)。
+5. 如果自定义过 `social.gui.click.remove.offline` 这条消息，请修改文字：4.0.0 起右键点击离线好友不再删除好友。
+6. 从 4.0.1 或更早版本升级时，更新前就改过名的玩家要再进服一次，好友列表和黑名单里的名字才会更新。
+
+从 7.x 回退到 6.x 时，请恢复升级前的备份。
+
+旧文件里可能还留着 `notifications.friend_join_world`、`messages.player_blocked`、`messages.player_unblocked` 三个键。它们从未生效，删除后可消除启动和重载时的警告。要在好友进入你所在的世界时收到通知，请使用新的 [`notifications.friend_world_change`](#好友进入世界通知) 设置。
+
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiSocial/releases)。
@@ -535,7 +541,6 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 - 移除本模块自身的控制台行 `UltiSocial has been disabled!`（卸载时）和 `UltiSocial configuration reloaded!`（`/ul reload UltiSocial` 或 `/ul reload` 时）。两者均为英文字面量而非语言键；同时从两个语言文件中移除描述卸载行但从未被使用的 `social_disabled` 语言键。UltiTools 6.3.0 会为每个模块输出一行重载日志（`Module 'UltiSocial' reloaded.`）（UltiKits/UltiSocial#13）。
 
 - 移除 `config/social.yml` 中的 `notifications.friend_join_world` 设置项（默认 `false`，说明为"好友进入你所在世界时通知"）。它在任何版本中都从未生效：没有任何代码读取它，本模块也根本没有"好友进入你所在世界"的通知，因此开启或关闭它从未改变玩家看到的任何内容。该通知已作为功能请求记录在 UltiKits/UltiSocial#21——删除设置并不代表否决该功能。从旧版本升级的服务器，其 `social.yml` 中仍会保留该键，因为框架从不删除服主配置文件中的键；直接删除该键即可，保留它也不会改变玩家看到的任何内容（UltiKits/UltiSocial#15）。
-
 
 ### v1.0.0 (2026-02-15)
 

@@ -2,6 +2,10 @@
 
 UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供虚拟云存储（远程背包）功能。玩家可以随时随地打开自己的远程背包存取物品，支持多页背包，每页默认 45 个储物格，服主可以设为 9 到 54 格。模块支持 Vault 经济系统，玩家可以花钱购买更多背包页。管理员可以查看、创建、删除、清空任意玩家的背包。同一页背包同一时间只能由一个人编辑，所有者正在使用时，管理员自动进入只读模式。打开、保存、购买和出错时有音效。
 
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
+
 ## 安装
 
 需要 UltiTools 7.8.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
@@ -25,39 +29,6 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 可选依赖：如果需要使用购买背包功能，请安装 [Vault](https://www.spigotmc.org/resources/vault.34315/) 和一个经济插件（如 EssentialsX）。
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`。
-
-## 升级
-
-::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiRemoteBag，**全部换好之后**再启动。不要让新旧版本同时运行。
-:::
-
-**从 4.0.0、4.0.1 或 4.0.2 升级**：停服，替换 UltiRemoteBag 的 JAR 文件，再启动即可，已存的背包和设置的值不变。多台服务器共用一个数据库时，先全部停服，逐台换好后再启动。
-
-从更早的版本升级时，按下面的步骤操作：
-
-1. 停止共用数据库的全部服务器。
-2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份，并确认里面有：
-   - 数据库中的三张表：`remote_bags`（背包内容）、`remote_bag_refunds` 和 `remote_bag_claims`
-   - **每台**服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/` 目录。其中的 `pending-deposits/` 可能存有玩家的物品，它不在共用的数据库里
-
-   从 3.0.0 或更早版本升级时，可能还没有退款表和 `pending-deposits/`。
-3. 在每台服务器上先更新 UltiTools，再替换 UltiRemoteBag 的 JAR 文件。
-4. 全部换好后，启动服务器。新的数据表会自动创建，已有的背包不需要手动迁移。
-
-::: warning 更新前请检查以前的 MySQL 备份
-如果你以前按模块 README 里的表名 `ulti_remote_bag` 单独备份过 MySQL，这张表并不存在，备份里可能没有背包数据。背包内容在 `remote_bags` 表中，请在更新前重新做一份备份。
-:::
-
-从 4.0.1 或更早版本升级后，玩家关闭背包页时会听到 `sound.close` 设置的音效。不想要声音时，可以用 `sound.enabled: false` 关闭本模块的全部音效。
-
-从 6.x 升级时，改过的文字需要搬到新的位置，见[自定义文字](#自定义文字)。
-
-**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。多台服务器共用数据库时，要全部停服、一起换回，不要只换其中一台。要让整台服务器回到升级前，见升级指南的[退回旧版本](/guide/upgrade#rollback)。
-
-`remote_bag_refunds` 里有记录，不代表还有物品没还，请看 `delivery` 列，见[物品归还与恢复](#物品归还与恢复)。
-
-**不要换回 2.0.0**：2.0.0 每页只显示和保存前 45 格。第 6 行放过物品的页，会在 2.0.0 的下一次保存时丢失第 6 行的物品。
 
 ## 快速开始
 
@@ -253,25 +224,31 @@ remotebag.bag_name: "<gold>我的仓库 #<page>"
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/bag` | 打开背包主页 GUI | `/bag` | `ultibag.use` |
-| `/bag <页码>` | 直接打开指定页码的背包 | `/bag 2` | `ultibag.use` |
-| `/bag save` | 等待写入完成，并告诉你保存结果 | `/bag save` | `ultibag.use` |
-| `/bag help` | 显示帮助 | `/bag help` | `ultibag.use` |
+下面的命令都需要 `ultibag.use`。
+
+| 命令 | 说明 |
+|------|------|
+| `/bag` | 打开背包主页 GUI |
+| `/bag <页码>` | 直接打开指定页码的背包 |
+| `/bag save` | 等待写入完成，并告诉你保存结果 |
+| `/bag help` | 显示帮助 |
+
+例如 `/bag 2`。
 
 ### 管理员命令
 
 下面的命令需要**同时**拥有 `ultibag.use` 和表中的权限。
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `/bag see Steve` | `ultibag.admin.see` |
-| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `/bag see Steve 3` | `ultibag.admin.see` |
-| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `/bag create Steve` | `ultibag.admin.create` |
-| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `/bag delete Steve 3` | `ultibag.admin.delete` |
-| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `/bag clear Steve 2` | `ultibag.admin.clear` |
-| `/bag list <玩家>` | 列出玩家的所有背包 | `/bag list Steve` | `ultibag.admin.list` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `ultibag.admin.see` |
+| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `ultibag.admin.see` |
+| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `ultibag.admin.create` |
+| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `ultibag.admin.delete` |
+| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `ultibag.admin.clear` |
+| `/bag list <玩家>` | 列出玩家的所有背包 | `ultibag.admin.list` |
+
+例如 `/bag see Steve`、`/bag see Steve 3`、`/bag create Steve`。
 
 - 玩家名要写完整。可以管理当前在线的玩家，以及曾经进过服的玩家。
 - `/bag create` 创建的页如果超出玩家的页数上限，玩家只能从 `/bag` 主页打开它，不能用 `/bag <页码>` 打开。
@@ -532,6 +509,39 @@ A: `/bag clear` 清空背包页的内容（物品全部删除），但保留这�
 **Q: 怎么卸载？**
 
 A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前背包照常可用。如果还要处理数据表，请先停服并备份。
+
+## 升级
+
+::: warning 多台服务器共用一个数据库时，必须一起升级
+先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiRemoteBag，**全部换好之后**再启动。不要让新旧版本同时运行。
+:::
+
+**从 4.0.0、4.0.1 或 4.0.2 升级**：停服，替换 UltiRemoteBag 的 JAR 文件，再启动即可，已存的背包和设置的值不变。多台服务器共用一个数据库时，先全部停服，逐台换好后再启动。
+
+从更早的版本升级时，按下面的步骤操作：
+
+1. 停止共用数据库的全部服务器。
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份，并确认里面有：
+   - 数据库中的三张表：`remote_bags`（背包内容）、`remote_bag_refunds` 和 `remote_bag_claims`
+   - **每台**服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/` 目录。其中的 `pending-deposits/` 可能存有玩家的物品，它不在共用的数据库里
+
+   从 3.0.0 或更早版本升级时，可能还没有退款表和 `pending-deposits/`。
+3. 在每台服务器上先更新 UltiTools，再替换 UltiRemoteBag 的 JAR 文件。
+4. 全部换好后，启动服务器。新的数据表会自动创建，已有的背包不需要手动迁移。
+
+::: warning 更新前请检查以前的 MySQL 备份
+如果你以前按模块 README 里的表名 `ulti_remote_bag` 单独备份过 MySQL，这张表并不存在，备份里可能没有背包数据。背包内容在 `remote_bags` 表中，请在更新前重新做一份备份。
+:::
+
+从 4.0.1 或更早版本升级后，玩家关闭背包页时会听到 `sound.close` 设置的音效。不想要声音时，可以用 `sound.enabled: false` 关闭本模块的全部音效。
+
+从 6.x 升级时，改过的文字需要搬到新的位置，见[自定义文字](#自定义文字)。
+
+**换回 3.0.0**：先让玩家领完待归还的物品，确认 `remote_bag_refunds` 中没有待归还的物品，并且每台服务器的 `pending-deposits/` 目录都是空的。3.0.0 不读取这两处，留在里面的物品不会发给玩家。多台服务器共用数据库时，要全部停服、一起换回，不要只换其中一台。要让整台服务器回到升级前，见升级指南的[退回旧版本](/guide/upgrade#rollback)。
+
+`remote_bag_refunds` 里有记录，不代表还有物品没还，请看 `delivery` 列，见[物品归还与恢复](#物品归还与恢复)。
+
+**不要换回 2.0.0**：2.0.0 每页只显示和保存前 45 格。第 6 行放过物品的页，会在 2.0.0 的下一次保存时丢失第 6 行的物品。
 
 ## 更新日志
 

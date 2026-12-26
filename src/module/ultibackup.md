@@ -2,6 +2,10 @@
 
 UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供玩家背包的备份与恢复。它可以在玩家死亡、退出或按固定间隔时自动创建背包快照，内容包括主背包、护甲、副手、末影箱和经验值。每个备份都带有 SHA-256 校验和，恢复前会先核对；校验不通过时会弹出确认页面，由你决定是否强制恢复。大部分操作既可以在菜单里完成，也可以用命令完成；管理员还可以查看和恢复其他玩家的备份。
 
+::: warning 从旧版本升级？
+先看[升级](#升级)。升级前要先停服并备份。
+:::
+
 ## 安装
 
 需要 UltiTools 7.8.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
@@ -23,39 +27,6 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 3. 重启服务器
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`。
-
-## 升级
-
-::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
-:::
-
-1. 停止服务器。
-2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
-3. 先更新 UltiTools，再替换 UltiBackup 的 JAR 文件。
-4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
-
-::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份
-- 恢复备份现在需要 `ultibackup.restore`，`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家，更新后不能再恢复自己的备份。要照旧，请同时授予 `ultibackup.restore`。
-- 在别的世界创建的备份不再直接恢复，见[备份来自别的世界](#备份来自别的世界)。
-- 2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`。请检查默认组，玩家用不着就收回。暂时不升级也要检查：在 4.0.1 及更早版本里，只要有 `ultibackup.use` 就能恢复。命令见[权限](#权限)。
-:::
-
-::: warning 从 4.0.0 或更早版本升级：检查管理人员的权限
-在菜单里为自己创建备份，需要 `ultibackup.create`。如果你只给了某些人 `ultibackup.use`，更新后他们不能再用菜单里的「创建新备份」按钮。要保留这个功能，请同时授予 `ultibackup.create`。
-:::
-
-从 6.x 升级时还要注意：
-
-- 在 6.x 上改过的 `lang/` 文件不再读取。请把改过的文字搬到 `plugins/UltiTools/pluginConfig/UltiBackup/messages/zh.yml`，写法见[自定义语言](/guide/essentials/language)，新旧键名对照见[迁移表](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md)。
-- 物品在 7.x 上保存之后，6.x 的服务器无法读取。
-
-如果多台服务器启动时，其中一台拒绝加载 UltiBackup，重启那一台即可，数据不受影响。
-
-**换回 3.0.0**：多台服务器共用数据库时，必须全部停服、还原升级前的备份，再一起换回。只换 JAR 的话，3.0.0 会列出并清理其他服务器的备份。
-
-- 只换回 UltiBackup 时，只还原 `backup_metadata` 表和每台服务器自己的 `backups/` 目录，**不要还原整个数据库**。使用 MySQL 时所有模块共用一个数据库，整个还原会让经济余额、远程背包等其他模块的数据也回到升级前。步骤见[只退回一个模块](/guide/upgrade#restore-one)。
-- 整台服务器都要回到升级前时，才还原整个数据库，步骤见[整体还原](/guide/upgrade#restore-all)。
 
 ## 快速开始
 
@@ -96,14 +67,16 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 ### 基础命令
 
-| 命令 | 说明 | 示例 | 权限 | 冷却 |
-|------|------|------|------|------|
-| `/backup` | 打开备份菜单 | `/backup` | `ultibackup.use` | 无 |
-| `/backup list` | 列出最近 5 个备份 | `/backup list` | `ultibackup.use` | 无 |
-| `/backup create` | 手动创建一个备份 | `/backup create` | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
-| `/backup restore <编号>` | 恢复自己指定编号的备份 | `/backup restore 1` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `/backup restore 2 force` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup help` | 显示帮助信息 | `/backup help` | `ultibackup.use` | 无 |
+| 命令 | 说明 | 权限 | 冷却 |
+|------|------|------|------|
+| `/backup` | 打开备份菜单 | `ultibackup.use` | 无 |
+| `/backup list` | 列出最近 5 个备份 | `ultibackup.use` | 无 |
+| `/backup create` | 手动创建一个备份 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
+| `/backup restore <编号>` | 恢复自己指定编号的备份 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup help` | 显示帮助信息 | `ultibackup.use` | 无 |
+
+例如 `/backup restore 1`、`/backup restore 2 force`。
 
 有 `ultibackup.admin` 时不需要 `ultibackup.restore`。`/backup help` 只对可以恢复的人列出两条恢复命令。
 
@@ -111,11 +84,15 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 | 权限 | 冷却 |
-|------|------|------|------|------|
-| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | `/backup saveall` | `ultibackup.use` 和 `ultibackup.admin` | 60 秒 |
-| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | `/backup admin Steve` | `ultibackup.use` 和 `ultibackup.admin` | 无 |
-| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | `/backup admin create Steve` | `ultibackup.use` 和 `ultibackup.admin` | 30 秒 |
+下面的命令都需要 `ultibackup.use` 和 `ultibackup.admin`。
+
+| 命令 | 说明 | 冷却 |
+|------|------|------|
+| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | 60 秒 |
+| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | 无 |
+| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | 30 秒 |
+
+例如 `/backup admin Steve`、`/backup admin create Steve`。
 
 玩家离线时，管理员仍可以打开他的备份菜单，查看、预览和删除备份；创建和恢复都要等玩家上线。
 
@@ -415,6 +392,39 @@ A: 备份文件（`backups/` 目录下的 YAML 文件）被手动编辑或已损
 
 A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（默认 10），系统会自动删除最旧的备份，不区分备份原因，死亡备份也会被挤掉。需要保留更久时，请调高这个值。
 
+## 升级
+
+::: warning 多台服务器共用一个数据库时，必须一起升级
+先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
+:::
+
+1. 停止服务器。
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
+3. 先更新 UltiTools，再替换 UltiBackup 的 JAR 文件。
+4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
+
+::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份
+- 恢复备份现在需要 `ultibackup.restore`，`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家，更新后不能再恢复自己的备份。要照旧，请同时授予 `ultibackup.restore`。
+- 在别的世界创建的备份不再直接恢复，见[备份来自别的世界](#备份来自别的世界)。
+- 2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`。请检查默认组，玩家用不着就收回。暂时不升级也要检查：在 4.0.1 及更早版本里，只要有 `ultibackup.use` 就能恢复。命令见[权限](#权限)。
+:::
+
+::: warning 从 4.0.0 或更早版本升级：检查管理人员的权限
+在菜单里为自己创建备份，需要 `ultibackup.create`。如果你只给了某些人 `ultibackup.use`，更新后他们不能再用菜单里的「创建新备份」按钮。要保留这个功能，请同时授予 `ultibackup.create`。
+:::
+
+从 6.x 升级时还要注意：
+
+- 在 6.x 上改过的 `lang/` 文件不再读取。请把改过的文字搬到 `plugins/UltiTools/pluginConfig/UltiBackup/messages/zh.yml`，写法见[自定义语言](/guide/essentials/language)，新旧键名对照见[迁移表](https://github.com/UltiKits/UltiBackup/blob/master/docs/migration-6x-to-7x.md)。
+- 物品在 7.x 上保存之后，6.x 的服务器无法读取。
+
+如果多台服务器启动时，其中一台拒绝加载 UltiBackup，重启那一台即可，数据不受影响。
+
+**换回 3.0.0**：多台服务器共用数据库时，必须全部停服、还原升级前的备份，再一起换回。只换 JAR 的话，3.0.0 会列出并清理其他服务器的备份。
+
+- 只换回 UltiBackup 时，只还原 `backup_metadata` 表和每台服务器自己的 `backups/` 目录，**不要还原整个数据库**。使用 MySQL 时所有模块共用一个数据库，整个还原会让经济余额、远程背包等其他模块的数据也回到升级前。步骤见[只退回一个模块](/guide/upgrade#restore-one)。
+- 整台服务器都要回到升级前时，才还原整个数据库，步骤见[整体还原](/guide/upgrade#restore-all)。
+
 ## 更新日志
 
 完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
@@ -553,7 +563,6 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 - 移除本模块自身的控制台行 `UltiBackup has been disabled!`（卸载时）和
   `UltiBackup configuration reloaded!`（`/ul reload` 或 `/ul reload UltiBackup` 时）。两者均为英文字面量而非语言键，
   因此语言文件没有变化。UltiTools 6.3.0 会为每个模块输出一行重载日志（`Module 'UltiBackup' reloaded.`）（UltiKits/UltiBackup#14）。
-
 
 ### v1.0.0 (2026-02-15)
 

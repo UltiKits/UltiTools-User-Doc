@@ -2,6 +2,10 @@
 
 UltiEconomy is a UltiTools framework module that provides a full Vault economy implementation. It uses a dual-wallet design where players have both a cash balance and a bank balance. Cash is used for everyday transactions through Vault, while bank savings earn interest over time. The module includes player-to-player transfers, deposit/withdrawal, a wealth leaderboard, and admin economy commands. As a Vault Economy Provider, it integrates seamlessly with all Vault-compatible plugins (shops, claims, lotteries, etc.). PlaceholderAPI support lets you display balances and rankings on scoreboards, tab lists, and chat formats.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading-to-the-latest-version) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Installation
 
 There are two ways to install:
@@ -34,54 +38,6 @@ After installation, the configuration files `config.yml` and `currencies.yml` ar
 The primary currency is the one marked `primary: true` in `currencies.yml`, `coins` by default. It cannot be changed once there is a player account, and every player gets one on the first join. If you want a different one, edit `currencies.yml` before you open the server. See [Currency file and commands](#currency-file-and-commands).
 :::
 
-## Upgrading to the latest version
-
-Whatever version you run now, go straight to the latest one; you do not need to install the versions in between. Update UltiTools-API to 7.8.0 or later first, then install the module; on an older framework `/upm install` cannot give you the latest version.
-
-1. Stop the server. If several servers share one database, stop all of them.
-2. Back up all of these from the same moment: the economy database (with JSON storage, `plugins/UltiTools/data/`), the whole `plugins/UltiTools/` folder, the player data and the worlds. Money notes are items stored in player and world data, so they belong to the same backup.
-3. With JSON storage, move copies ending in `.json` (for example `<id> - copy.json`) out of the data folder and keep the original files. The module does not start while such a copy is there.
-4. If the server ever ran 2.0.0, read “Servers that once ran 2.0.0” below first.
-5. Update UltiTools-API to 7.8.0 or later, then replace the UltiEconomy JAR. Do this on every server that shares the database. Do not overwrite your configuration files with a complete new example.
-6. Start the server and check the console for errors.
-
-**Do not change the primary currency or add a currency in this same restart.** Add new currencies after the new version has started normally once.
-
-To go back to the old version, restore the whole backup, not only the database.
-
-:::warning Coming from 5.0.2 or earlier with the bank off and interest on?
-If `config.yml` has `bank.enabled: false` together with `interest.enabled: true`, the primary currency stops earning interest after the update. Money already in the bank is kept.
-
-To keep paying interest on the primary currency, set `bank.enabled` back to `true` and run `/ul reload UltiTools-Economy`. Players can then also deposit and withdraw.
-:::
-
-### Servers that once ran 2.0.0
-
-2.0.0 gave every player a second primary-currency wallet. The new version merges it into the player's account wallet at start. The log names each merged player and ends with a total line beginning `Primary-currency wallet merge finished`.
-
-If you upgrade directly from 2.0.0, or that total says `N player(s) left unmerged` with N above 0, UltiEconomy may refuse to start and say `UltiEconomy did not start. No balance was changed.` in the console. You then have to tell it which currency the accounts are in:
-
-- **The primary currency was never changed**: add one line at the top level of `currencies.yml` (no indentation) with the id of the primary currency, normally `coins`, and restart. You can also add it before upgrading.
-
-  ```yaml
-  account-currency: coins
-  ```
-
-- **The primary currency was changed**: set the original one back to `primary: true` first, without adding `account-currency`, then start. If it still refuses to start and asks for that line, add `account-currency: <id of the original primary currency>` and restart. A wrong value here mixes the balances of two currencies for good. If you are not sure, do not start yet.
-
-The line is read once; you can remove it after a successful start. Do not connect 2.0.0 to this database again after upgrading.
-
-### Check old settings when coming from 2.0.0 or earlier
-
-- `interest.enabled: true`: the files of 1.0.0 and 2.0.0 had this by default, but no interest was paid then. Now it really pays, by default 3% every 1800 seconds, which creates money. Set it to `false` if you do not want that.
-- `tax.enabled: false`: 2.0.0 wrote this into the file, but it had no effect then. Now it stops all taxes, both the transfer tax and the wealth tax. Set it to `true` to keep taxing.
-- `interest.interval` and `leaderboard.update-interval` must be from 1 to 107374182 seconds. Otherwise the whole module does not start and the Vault economy is unavailable, even when interest is off.
-
-### Database changes that come with UltiTools
-
-- SQLite: since UltiTools 7.8.0 the default is `sqlite.synchronous: NORMAL`. Balance changes survive a crash of the server process, but a power loss or operating system crash can lose the last few. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
-- MySQL: since UltiTools 7.8.0 the server waits at most 30 seconds for a reply (`mysql.socketTimeout`). After a timeout error the write may still have been completed, so check the balance before trying again.
-
 ## Quick Start
 
 No extra configuration is needed after installation. The plugin automatically registers as the Vault economy provider. Players get an account with 1000 starting cash (configurable) when they first join the server.
@@ -111,13 +67,15 @@ All commands are player-only unless noted as "console-compatible".
 
 ### Player Commands
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/money` | View your cash, bank balance, and total wealth | `/money` | `ultieconomy.money` |
-| `/bank` | View your bank balance | `/bank` | `ultieconomy.bank` |
-| `/pay <player> <amount>` | Transfer cash to another online player | `/pay Steve 500` | `ultieconomy.pay` |
-| `/deposit <amount>` | Deposit cash into your bank | `/deposit 1000` | `ultieconomy.deposit` |
-| `/withdraw <amount>` | Withdraw cash from your bank | `/withdraw 500` | `ultieconomy.withdraw` |
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/money` | View your cash, bank balance, and total wealth | `ultieconomy.money` |
+| `/bank` | View your bank balance | `ultieconomy.bank` |
+| `/pay <player> <amount>` | Transfer cash to another online player | `ultieconomy.pay` |
+| `/deposit <amount>` | Deposit cash into your bank | `ultieconomy.deposit` |
+| `/withdraw <amount>` | Withdraw cash from your bank | `ultieconomy.withdraw` |
+
+For example: `/pay Steve 500`, `/deposit 1000`, `/withdraw 500`.
 
 Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (same as `/withdraw`)
 
@@ -129,12 +87,16 @@ Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (s
 
 These commands work from both in-game and the console, and support offline players.
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/eco give <player> <amount>` | Give cash to a player | `/eco give Steve 1000` | `ultieconomy.admin` |
-| `/eco take <player> <amount>` | Take cash from a player | `/eco take Steve 500` | `ultieconomy.admin` |
-| `/eco set <player> <amount>` | Set a player's cash balance | `/eco set Steve 5000` | `ultieconomy.admin` |
-| `/eco check <player>` | View a player's cash, bank, and total wealth | `/eco check Steve` | `ultieconomy.admin` |
+These commands all need `ultieconomy.admin`.
+
+| Command | Description |
+|---------|-------------|
+| `/eco give <player> <amount>` | Give cash to a player |
+| `/eco take <player> <amount>` | Take cash from a player |
+| `/eco set <player> <amount>` | Set a player's cash balance |
+| `/eco check <player>` | View a player's cash, bank, and total wealth |
+
+For example: `/eco give Steve 1000`, `/eco check Steve`.
 
 If the player is offline and the server has not cached the name, these four commands look it up in the background and reply a moment later. A panel or RCON client that only shows immediate output may not show that reply. Check with `/eco check` or the console log instead of simply repeating the command.
 
@@ -285,12 +247,14 @@ For example, to add a second currency `gems` below `coins`:
 
 `/money` and `/bank` accept a currency id. `/pay`, `/deposit`, `/withdraw` and admin give/take/set/check also accept a final currency id, for example `/money coins` and `/pay Steve 100 coins`. Use the id, not the display name; upper and lower case matter. The primary coins currency shares the same wallet as calls without a currency and Vault. Unknown currencies are refused before changing balances.
 
-| Command | Example | Permission | Sender |
-|---|---|---|---|
-| `/note <amount> [currency]` | `/note 100 coins` | `ultieconomy.note` | Player |
-| `/note redeem` | `/note redeem` | `ultieconomy.note` | Player holding a note |
-| `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | Player or console |
-| `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | Player or console |
+| Command | Permission | Sender |
+|---|---|---|
+| `/note <amount> [currency]` | `ultieconomy.note` | Player |
+| `/note redeem` | `ultieconomy.note` | Player holding a note |
+| `/eco treasury` | `ultieconomy.admin` | Player or console |
+| `/eco treasury withdraw <amount> [currency]` | `ultieconomy.admin` | Player or console |
+
+For example: `/note 100 coins`, `/eco treasury withdraw 100 coins`.
 
 Notes can also be redeemed by right-clicking while holding them. The right click does not check `ultieconomy.note`, so any player who holds a note can redeem it. `/note` is refused, without taking money, when the inventory is full. A note for a removed currency is refused but kept; restoring the currency makes it redeemable again. A note shows the currency's display name; stored data identifies old notes, so an old name on them does not prevent redemption. Transfer tax defaults to 5%; a payer with `ultieconomy.tax.exempt` is exempt. With defaults, `/pay Steve 100` from a player without the exemption credits 95, and both players see the actual credited amount. Operators are exempt by default, so the same command from an operator credits 100. A treasury withdrawal only reduces treasury funds; it does not automatically credit the sender's wallet.
 
@@ -485,6 +449,54 @@ Back up the whole database, not just one of these tables.
 **Q: How do I uninstall it?**
 
 A: Run `/upm uninstall UltiTools-Economy`. It takes effect at the next restart; the module keeps working until then.
+
+## Upgrading to the latest version
+
+Whatever version you run now, go straight to the latest one; you do not need to install the versions in between. Update UltiTools-API to 7.8.0 or later first, then install the module; on an older framework `/upm install` cannot give you the latest version.
+
+1. Stop the server. If several servers share one database, stop all of them.
+2. Back up all of these from the same moment: the economy database (with JSON storage, `plugins/UltiTools/data/`), the whole `plugins/UltiTools/` folder, the player data and the worlds. Money notes are items stored in player and world data, so they belong to the same backup.
+3. With JSON storage, move copies ending in `.json` (for example `<id> - copy.json`) out of the data folder and keep the original files. The module does not start while such a copy is there.
+4. If the server ever ran 2.0.0, read “Servers that once ran 2.0.0” below first.
+5. Update UltiTools-API to 7.8.0 or later, then replace the UltiEconomy JAR. Do this on every server that shares the database. Do not overwrite your configuration files with a complete new example.
+6. Start the server and check the console for errors.
+
+**Do not change the primary currency or add a currency in this same restart.** Add new currencies after the new version has started normally once.
+
+To go back to the old version, restore the whole backup, not only the database.
+
+:::warning Coming from 5.0.2 or earlier with the bank off and interest on?
+If `config.yml` has `bank.enabled: false` together with `interest.enabled: true`, the primary currency stops earning interest after the update. Money already in the bank is kept.
+
+To keep paying interest on the primary currency, set `bank.enabled` back to `true` and run `/ul reload UltiTools-Economy`. Players can then also deposit and withdraw.
+:::
+
+### Servers that once ran 2.0.0
+
+2.0.0 gave every player a second primary-currency wallet. The new version merges it into the player's account wallet at start. The log names each merged player and ends with a total line beginning `Primary-currency wallet merge finished`.
+
+If you upgrade directly from 2.0.0, or that total says `N player(s) left unmerged` with N above 0, UltiEconomy may refuse to start and say `UltiEconomy did not start. No balance was changed.` in the console. You then have to tell it which currency the accounts are in:
+
+- **The primary currency was never changed**: add one line at the top level of `currencies.yml` (no indentation) with the id of the primary currency, normally `coins`, and restart. You can also add it before upgrading.
+
+  ```yaml
+  account-currency: coins
+  ```
+
+- **The primary currency was changed**: set the original one back to `primary: true` first, without adding `account-currency`, then start. If it still refuses to start and asks for that line, add `account-currency: <id of the original primary currency>` and restart. A wrong value here mixes the balances of two currencies for good. If you are not sure, do not start yet.
+
+The line is read once; you can remove it after a successful start. Do not connect 2.0.0 to this database again after upgrading.
+
+### Check old settings when coming from 2.0.0 or earlier
+
+- `interest.enabled: true`: the files of 1.0.0 and 2.0.0 had this by default, but no interest was paid then. Now it really pays, by default 3% every 1800 seconds, which creates money. Set it to `false` if you do not want that.
+- `tax.enabled: false`: 2.0.0 wrote this into the file, but it had no effect then. Now it stops all taxes, both the transfer tax and the wealth tax. Set it to `true` to keep taxing.
+- `interest.interval` and `leaderboard.update-interval` must be from 1 to 107374182 seconds. Otherwise the whole module does not start and the Vault economy is unavailable, even when interest is off.
+
+### Database changes that come with UltiTools
+
+- SQLite: since UltiTools 7.8.0 the default is `sqlite.synchronous: NORMAL`. Balance changes survive a crash of the server process, but a power loss or operating system crash can lose the last few. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
+- MySQL: since UltiTools 7.8.0 the server waits at most 30 seconds for a reply (`mysql.socketTimeout`). After a timeout error the write may still have been completed, so check the balance before trying again.
 
 ## Changelog
 

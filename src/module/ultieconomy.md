@@ -2,6 +2,10 @@
 
 UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济系统实现。它使用双钱包设计：玩家同时拥有现金（cash）和银行存款（bank）两个独立余额。现金用于日常交易，银行存款可以产生利息。模块内置了转账、存取款、财富排行榜、管理员经济操作等功能，同时作为 Vault 经济提供者（Economy Provider），与所有支持 Vault 的插件（商店、领地、抽奖等）无缝兼容。支持 PlaceholderAPI，可以在记分板、Tab 列表等地方显示玩家余额和排名。
 
+::: warning 从旧版本升级？
+先看[升级](#升级到最新版)。升级前要先停服并备份。
+:::
+
 ## 安装方式
 
 有两种安装方式：
@@ -34,54 +38,6 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 主货币就是 `currencies.yml` 里写着 `primary: true` 的那一个，默认是 `coins`。有玩家账户以后就不能再换了，而玩家第一次进服就会建立账户。想用别的主货币，请在开服之前改好 `currencies.yml`，见[多货币文件与命令](#多货币文件与命令)。
 :::
 
-## 升级到最新版
-
-不管现在用的是哪个版本，都直接升到最新版，不需要先装中间版本。先把 UltiTools-API 更新到 7.8.0 或更高版本，再装模块；在更旧的框架上，`/upm install` 装不到最新版。
-
-1. 停止服务器。几台服务器共用一个数据库时，全部停掉。
-2. 在同一时间点备份这些内容：经济数据库（使用 JSON 存储的，备份 `plugins/UltiTools/data/`）、整个 `plugins/UltiTools/` 文件夹、玩家数据和世界数据。纸币是物品，存在玩家和世界数据里，所以要一起备份。
-3. 使用 JSON 存储的，把数据文件夹里以 `.json` 结尾的副本（例如 `<id> - 副本.json`）移到别处，保留原文件。有这种副本时模块不会启动。
-4. 服务器曾经运行过 2.0.0 的，先看下面的“曾经运行过 2.0.0 的服务器”。
-5. 把 UltiTools-API 更新到 7.8.0 或更高版本，再替换 UltiEconomy 的 JAR。共用数据库的服务器要全部换好。不要用整份新配置覆盖原来的配置文件。
-6. 启动服务器，看控制台有没有报错。
-
-**不要在这次重启里更换主货币，也不要新增货币。** 需要新增货币的，等新版本正常启动过一次再加。
-
-升级后想退回旧版本，请还原整份备份，不要只还原数据库。
-
-:::warning 从 5.0.2 或更早版本升级：关着银行又开着利息的服务器请注意
-`config.yml` 里 `bank.enabled: false`、同时 `interest.enabled: true` 时，升级后主货币不再发利息。已经存在银行里的钱会保留。
-
-想继续发主货币的利息，请把 `bank.enabled` 改回 `true`，再执行 `/ul reload UltiTools-Economy`。这样玩家也能存款和取款了。
-:::
-
-### 曾经运行过 2.0.0 的服务器
-
-2.0.0 给每位玩家多建过一个主货币钱包。新版本启动时会把它并入玩家的账户钱包，日志里会逐个写出玩家，最后有一行以“主货币钱包合并完成”开头的总计。
-
-如果是从 2.0.0 直接升级，或者总计里写着“N 位玩家未合并”且 N 大于 0，UltiEconomy 可能会拒绝启动，并在控制台写明“UltiEconomy 未启动，余额没有改动。”这时要告诉它账户里的钱是哪种货币：
-
-- **主货币从来没有换过**：在 `currencies.yml` 的顶层（不缩进）加一行，填主货币的 ID，一般是 `coins`，然后重启。也可以在升级前就加好。
-
-  ```yaml
-  account-currency: coins
-  ```
-
-- **主货币换过**：先把原来的主货币改回 `primary: true`，不加 `account-currency`，再启动。如果仍然拒绝启动，并要求加这一行，再加上 `account-currency: <原来的主货币 ID>` 并重启。这里填错会把两种货币的余额永久混在一起，拿不准就先不要启动。
-
-这一行只读取一次，启动成功后可以删掉。升级之后不要再让 2.0.0 连接这个数据库。
-
-### 从 2.0.0 或更早版本升级时检查旧配置
-
-- `interest.enabled: true`：1.0.0 和 2.0.0 的配置文件默认写着它，但当时并不付息。现在会真的付息，默认每 1800 秒发 3%，会产生新货币。不想付息就改成 `false`。
-- `tax.enabled: false`：2.0.0 会写入这一项，但当时不起作用。现在它会停掉所有税，包括转账税和财富税。想继续收税就改成 `true`。
-- `interest.interval` 和 `leaderboard.update-interval` 必须在 1 到 107374182 秒之间，否则整个模块不启动，Vault 经济也不可用，即使利息是关闭的。
-
-### 升级 UltiTools 带来的数据库变化
-
-- SQLite：UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`。服务器进程崩溃不会丢余额变动，但断电或操作系统崩溃可能丢掉最后几次。想要每次变动都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
-- MySQL：UltiTools 7.8.0 起等数据库回复最多 30 秒（`mysql.socketTimeout`）。超时报错后，那次写入仍可能已经完成，请先核对余额再重试。
-
 ## 快速上手
 
 安装后无需额外配置，插件会自动注册为 Vault 经济提供者。玩家首次进入服务器时会自动创建账户，初始现金为 1000（可在配置中修改）。
@@ -111,13 +67,15 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/money` | 查看现金余额、银行存款和总资产 | `/money` | `ultieconomy.money` |
-| `/bank` | 查看银行存款余额 | `/bank` | `ultieconomy.bank` |
-| `/pay <玩家> <金额>` | 转账现金给其他在线玩家 | `/pay Steve 500` | `ultieconomy.pay` |
-| `/deposit <金额>` | 将现金存入银行 | `/deposit 1000` | `ultieconomy.deposit` |
-| `/withdraw <金额>` | 从银行取出现金 | `/withdraw 500` | `ultieconomy.withdraw` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/money` | 查看现金余额、银行存款和总资产 | `ultieconomy.money` |
+| `/bank` | 查看银行存款余额 | `ultieconomy.bank` |
+| `/pay <玩家> <金额>` | 转账现金给其他在线玩家 | `ultieconomy.pay` |
+| `/deposit <金额>` | 将现金存入银行 | `ultieconomy.deposit` |
+| `/withdraw <金额>` | 从银行取出现金 | `ultieconomy.withdraw` |
+
+例如 `/pay Steve 500`、`/deposit 1000`、`/withdraw 500`。
 
 命令别名：`/bal`（等同于 `/money`）、`/ck`（等同于 `/deposit`）、`/qk`（等同于 `/withdraw`）
 
@@ -129,12 +87,16 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 以下命令均支持控制台执行，目标玩家不需要在线。
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/eco give <玩家> <金额>` | 给予玩家现金 | `/eco give Steve 1000` | `ultieconomy.admin` |
-| `/eco take <玩家> <金额>` | 扣除玩家现金 | `/eco take Steve 500` | `ultieconomy.admin` |
-| `/eco set <玩家> <金额>` | 设置玩家现金余额 | `/eco set Steve 5000` | `ultieconomy.admin` |
-| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 | `/eco check Steve` | `ultieconomy.admin` |
+下面的命令都需要 `ultieconomy.admin`。
+
+| 命令 | 说明 |
+|------|------|
+| `/eco give <玩家> <金额>` | 给予玩家现金 |
+| `/eco take <玩家> <金额>` | 扣除玩家现金 |
+| `/eco set <玩家> <金额>` | 设置玩家现金余额 |
+| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 |
+
+例如 `/eco give Steve 1000`、`/eco check Steve`。
 
 目标玩家不在线、服务器也没有缓存他的名字时，这四个命令会在后台查名字，稍后才回复。只显示即时输出的面板或 RCON 客户端可能看不到这条回复，请用 `/eco check` 或控制台日志核对，不要直接重复执行。
 
@@ -285,12 +247,14 @@ currencies:
 
 `/money`、`/bank` 可追加货币 ID，`/pay`、`/deposit`、`/withdraw` 和管理员 give/take/set/check 也可在末尾追加货币 ID，如 `/money coins`、`/pay Steve 100 coins`。这里要填 ID，不是显示名称，而且区分大小写。coins 主货币与不带货币参数及 Vault 看到的是同一钱包。未知货币会在余额变动前被拒绝。
 
-| 命令 | 示例 | 权限 | 执行者 |
-|---|---|---|---|
-| `/note <amount> [currency]` | `/note 100 coins` | `ultieconomy.note` | 玩家 |
-| `/note redeem` | `/note redeem` | `ultieconomy.note` | 玩家，手持纸币 |
-| `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | 玩家或控制台 |
-| `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | 玩家或控制台 |
+| 命令 | 权限 | 执行者 |
+|---|---|---|
+| `/note <amount> [currency]` | `ultieconomy.note` | 玩家 |
+| `/note redeem` | `ultieconomy.note` | 玩家，手持纸币 |
+| `/eco treasury` | `ultieconomy.admin` | 玩家或控制台 |
+| `/eco treasury withdraw <amount> [currency]` | `ultieconomy.admin` | 玩家或控制台 |
+
+例如 `/note 100 coins`、`/eco treasury withdraw 100 coins`。
 
 纸币也可手持右键兑换；右键兑换不检查 `ultieconomy.note` 权限，任何拿到纸币的玩家都能兑换。背包满时 `/note` 会被拒绝，不扣钱。移除货币后其纸币不能兑换但会保留，加回货币后可再次兑换；纸币上写的是货币的显示名；旧纸币按存储数据识别，上面的旧名称不妨碍兑换。转账税默认 5%，付款人有 `ultieconomy.tax.exempt` 时免税；没有免税权限的玩家执行 `/pay Steve 100`，收款人实际得 95，双方提示实际到账额。OP 默认免税，所以由 OP 执行时收款人得 100。国库取款只减少国库余额，不是自动存入执行者的钱包。
 
@@ -485,6 +449,54 @@ A: 玩家账户数据存储在 UltiTools-API 配置的数据库中（SQLite、My
 **Q: 怎么卸载？**
 
 A: 执行 `/upm uninstall UltiTools-Economy`，下次重启时生效。重启之前模块继续工作。
+
+## 升级到最新版
+
+不管现在用的是哪个版本，都直接升到最新版，不需要先装中间版本。先把 UltiTools-API 更新到 7.8.0 或更高版本，再装模块；在更旧的框架上，`/upm install` 装不到最新版。
+
+1. 停止服务器。几台服务器共用一个数据库时，全部停掉。
+2. 在同一时间点备份这些内容：经济数据库（使用 JSON 存储的，备份 `plugins/UltiTools/data/`）、整个 `plugins/UltiTools/` 文件夹、玩家数据和世界数据。纸币是物品，存在玩家和世界数据里，所以要一起备份。
+3. 使用 JSON 存储的，把数据文件夹里以 `.json` 结尾的副本（例如 `<id> - 副本.json`）移到别处，保留原文件。有这种副本时模块不会启动。
+4. 服务器曾经运行过 2.0.0 的，先看下面的“曾经运行过 2.0.0 的服务器”。
+5. 把 UltiTools-API 更新到 7.8.0 或更高版本，再替换 UltiEconomy 的 JAR。共用数据库的服务器要全部换好。不要用整份新配置覆盖原来的配置文件。
+6. 启动服务器，看控制台有没有报错。
+
+**不要在这次重启里更换主货币，也不要新增货币。** 需要新增货币的，等新版本正常启动过一次再加。
+
+升级后想退回旧版本，请还原整份备份，不要只还原数据库。
+
+:::warning 从 5.0.2 或更早版本升级：关着银行又开着利息的服务器请注意
+`config.yml` 里 `bank.enabled: false`、同时 `interest.enabled: true` 时，升级后主货币不再发利息。已经存在银行里的钱会保留。
+
+想继续发主货币的利息，请把 `bank.enabled` 改回 `true`，再执行 `/ul reload UltiTools-Economy`。这样玩家也能存款和取款了。
+:::
+
+### 曾经运行过 2.0.0 的服务器
+
+2.0.0 给每位玩家多建过一个主货币钱包。新版本启动时会把它并入玩家的账户钱包，日志里会逐个写出玩家，最后有一行以“主货币钱包合并完成”开头的总计。
+
+如果是从 2.0.0 直接升级，或者总计里写着“N 位玩家未合并”且 N 大于 0，UltiEconomy 可能会拒绝启动，并在控制台写明“UltiEconomy 未启动，余额没有改动。”这时要告诉它账户里的钱是哪种货币：
+
+- **主货币从来没有换过**：在 `currencies.yml` 的顶层（不缩进）加一行，填主货币的 ID，一般是 `coins`，然后重启。也可以在升级前就加好。
+
+  ```yaml
+  account-currency: coins
+  ```
+
+- **主货币换过**：先把原来的主货币改回 `primary: true`，不加 `account-currency`，再启动。如果仍然拒绝启动，并要求加这一行，再加上 `account-currency: <原来的主货币 ID>` 并重启。这里填错会把两种货币的余额永久混在一起，拿不准就先不要启动。
+
+这一行只读取一次，启动成功后可以删掉。升级之后不要再让 2.0.0 连接这个数据库。
+
+### 从 2.0.0 或更早版本升级时检查旧配置
+
+- `interest.enabled: true`：1.0.0 和 2.0.0 的配置文件默认写着它，但当时并不付息。现在会真的付息，默认每 1800 秒发 3%，会产生新货币。不想付息就改成 `false`。
+- `tax.enabled: false`：2.0.0 会写入这一项，但当时不起作用。现在它会停掉所有税，包括转账税和财富税。想继续收税就改成 `true`。
+- `interest.interval` 和 `leaderboard.update-interval` 必须在 1 到 107374182 秒之间，否则整个模块不启动，Vault 经济也不可用，即使利息是关闭的。
+
+### 升级 UltiTools 带来的数据库变化
+
+- SQLite：UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`。服务器进程崩溃不会丢余额变动，但断电或操作系统崩溃可能丢掉最后几次。想要每次变动都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
+- MySQL：UltiTools 7.8.0 起等数据库回复最多 30 秒（`mysql.socketTimeout`）。超时报错后，那次写入仍可能已经完成，请先核对余额再重试。
 
 ## 更新日志
 

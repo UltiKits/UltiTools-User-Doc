@@ -2,7 +2,11 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR. Coming from an older version, read [Upgrading](#upgrading) first.
+UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR.
+
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
 
 ## Feature Overview
 
@@ -71,31 +75,37 @@ This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read 
 
 ### Player Commands
 
-| Command | Description | Example | Player Only |
-|---------|-------------|---------|-------------|
-| `/mail` | Show help information | `/mail` | Yes |
-| `/mail inbox` | View inbox as text list | `/mail inbox` | Yes |
-| `/mail read` | Open inbox GUI | `/mail read` | Yes |
-| `/mail read <number>` | Read a specific mail by number (run `/mail inbox` first) | `/mail read 3` | Yes |
-| `/mail sent` | View sentbox as text list; there is no command to delete mail from the sentbox | `/mail sent` | Yes |
-| `/mail sentgui` | Open sentbox GUI | `/mail sentgui` | Yes |
-| `/mail claim <number>` | Claim item attachments from a mail (run `/mail inbox` first) | `/mail claim 1` | Yes |
-| `/mail delete <number>` | Delete a mail (run `/mail inbox` first; must claim attachments first) | `/mail delete 2` | Yes |
-| `/mail delall` | Delete all mail (skips mail with unclaimed attachments) | `/mail delall` | Yes |
-| `/mail delread` | Delete all read mail (skips mail with unclaimed attachments) | `/mail delread` | Yes |
-| `/sendmail <player> <subject>` | Send a text mail (enters content input mode) | `/sendmail Steve Hello` | Yes |
-| `/sendmail <player> <subject> attach` | Send mail with item attachment | `/sendmail Steve Gift attach` | Yes |
+These commands can only be run by players in the game.
+
+| Command | Description |
+|---------|-------------|
+| `/mail` | Show help information |
+| `/mail inbox` | View inbox as text list |
+| `/mail read` | Open inbox GUI |
+| `/mail read <number>` | Read a specific mail by number (run `/mail inbox` first) |
+| `/mail sent` | View sentbox as text list; there is no command to delete mail from the sentbox |
+| `/mail sentgui` | Open sentbox GUI |
+| `/mail claim <number>` | Claim item attachments from a mail (run `/mail inbox` first) |
+| `/mail delete <number>` | Delete a mail (run `/mail inbox` first; must claim attachments first) |
+| `/mail delall` | Delete all mail (skips mail with unclaimed attachments) |
+| `/mail delread` | Delete all read mail (skips mail with unclaimed attachments) |
+| `/sendmail <player> <subject>` | Send a text mail (enters content input mode) |
+| `/sendmail <player> <subject> attach` | Send mail with item attachment |
+
+For example: `/mail read 3`, `/mail claim 1`, `/sendmail Steve Hello`, `/sendmail Steve Gift attach`.
 
 Command aliases: `/mail` and `/inbox` are equivalent; `/sendmail` and `/sm` are equivalent.
 
 ### Admin Commands
 
-| Command | Description | Example | Player Only |
-|---------|-------------|---------|-------------|
-| `/mail sendall <content>` | Broadcast text mail to all other players who have joined the server | `/mail sendall Server maintenance tomorrow` | Yes |
-| `/mail sendall <content> items` | Broadcast mail with attachments (opens item selection GUI) | `/mail sendall Holiday gifts items` | Yes |
-| `/mail recall` | Send an in-game recall mail to the players who are offline | `/mail recall` | No |
-| `/mail recall <message>` | Send a recall mail with your own text | `/mail recall New update is here, come and see` | No |
+| Command | Description | Player Only |
+|---------|-------------|-------------|
+| `/mail sendall <content>` | Broadcast text mail to all other players who have joined the server | Yes |
+| `/mail sendall <content> items` | Broadcast mail with attachments (opens item selection GUI) | Yes |
+| `/mail recall` | Send an in-game recall mail to the players who are offline | No |
+| `/mail recall <message>` | Send a recall mail with your own text | No |
+
+For example: `/mail sendall Server maintenance tomorrow`, `/mail sendall Holiday gifts items`, `/mail recall New update is here, come and see`.
 
 `/callback` and `/callback <message>` do the same as `/mail recall`. `/recall` is not part of UltiMail: it is an UltiEssentials command that brings one online player to you.
 
@@ -660,7 +670,6 @@ Settings and stored mail need no change. Full notes: [GitHub Release](https://gi
   module logs one warning for it at startup and on every reload of this module, naming the file,
   the key and the language entry that now holds the text, and the key can simply be deleted
   (UltiKits/UltiMail#23).
-
 
 ### v1.1.0 (2026-02-18)
 

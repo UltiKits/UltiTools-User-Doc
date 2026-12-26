@@ -2,6 +2,10 @@
 
 服务器基础功能模块 -- 传送、玩家管理、封禁、箱子锁、计分板等一站式解决方案。
 
+::: warning 从旧版本升级？
+先看[升级](#从旧版本升级)。升级前要先停服并备份。
+:::
+
 ## 功能概述
 
 UltiEssentials 是 UltiTools 框架下功能最丰富的基础插件模块，涵盖了 Minecraft 服务器日常运营所需的绝大多数工具。传送方面支持出生点、主城、随机野外传送、管理员召回玩家（`/recall`）、回到上一次传送点、家系统（多个家）、地标系统（Warp）以及 TPA 玩家间传送请求；玩家状态方面提供飞行开关、生命值/饱食度恢复、移动速度调整、游戏模式切换及快捷命令、隐身模式；管理工具包括查看他人背包/末影箱/装备、白名单管理、封禁系统（永久封禁、临时封禁、IP 封禁、解封、封禁列表）；服务器自定义则涵盖 MOTD 定制、Tab 栏自定义、头顶称号显示、命令别名、定时命令执行、箱子锁、死亡惩罚和计分板（Scoreboard）。所有功能均可在配置中独立开关。
@@ -23,41 +27,6 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 3. 重启服务器
 
 PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更高。
-
-## 从旧版本升级
-
-1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
-2. 先更新 UltiTools，再更换 UltiEssentials 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
-3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
-4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
-
-### 升级到 4.0.1 或 4.0.2
-
-- **数据库中断时谁都进不了服**（4.0.2 起，开启封禁功能时）：查不到封禁记录就先不让进，没有被封禁的玩家也一样。数据库恢复后玩家重新连接即可，见[重载与运行行为](#重载与运行行为)。
-- **OP 的家不再限制为 100 个**：同时拥有 `ultiessentials.home.unlimited` 和数字上限的玩家，现在按不限数量处理。想限制这类玩家，请收回 `ultiessentials.home.unlimited`；对 OP 则在权限插件里把它设为 `false`。
-- **改过家的提示文字时**：在 `messages/` 目录的文件里，把 `essentials.homes.layout` 中的 `<max:'0'>` 改成 `<max>`，把 `essentials.home.count` 中的 `<maximum:'0'>` 改成 `<maximum>`，再执行 `/ul reload UltiEssentials`。不改的话玩家看到的文字仍然正确，但控制台会警告 `Invalid format for ultiessentials:essentials.homes.layout`。
-
-### 升级到 4.0.0
-
-- `/fly`、`/heal`、`/feed`、`/gm`、`/invsee`、`/endersee`、`/armorsee`、`/tpa`、`/tpahere` 必须填写在线玩家的完整名字（不分大小写）。请修改使用简写的脚本和菜单。
-- `/ban` 和 `/tempban` 拒绝从未进过本服的玩家，不能再预先封禁某个名字。
-- `/tempban` 的时长每一段都要带单位，`1h30` 这样的写法会被拒绝。
-- 已有的 `config/spawn.yml` 保持原样。只有新安装才默认不指定出生点世界，见[出生点配置](#出生点配置-config-spawn-yml)。
-- 同时安装 UltiMail 时，请使用 UltiMail 4.0.0 或更高版本，旧版也会占用 `/recall`。
-
-### 从 2.0.0 或更早的版本升级
-
-- UltiTools 7.x 不再读取 `lang/` 文件夹。改过的文字需要手工搬到 `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<语言>.yml`，旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md)。
-- `/recall` 自 3.0.0 起可用，`features.recall.enabled` 默认为 `true`。不想开放时设为 `false`。
-- 旧定时命令里的 `broadcast` 会原样执行。没有提供该命令的插件时，请改用 `say`。
-
-### 从 1.0.0 升级
-
-给需要控制他人飞行的管理员单独授予 `ultiessentials.fly.other`，自己的 `ultiessentials.fly` 不再授予这项能力。请使用 `/warp`、`/unban`、`/lock`、`/unlock`、`/scoreboard`：旧别名 `/w`、`/pardon`、`/l`、`/ul`、`/sb` 已删除，分别避免抢占原版私聊、原版解封、UltiLogin 登录、框架管理、UltiSideBar 侧边栏。`/ban`、`/banlist`、`/scoreboard` 则有意接管同名原版命令；原版用 `minecraft:ban`、`minecraft:banlist`、`minecraft:scoreboard`。
-
-旧文件若含 `features.commandalias.aliases` 下的 `gmc`、`gms`、`gma`、`gmsp`，它们仍会把命令转发到原版 `/gamemode`，不受本模块的 `ultiessentials.gamemode.self` 控制。要使用模块快捷命令，逐行删掉这四条后执行 `/ul reload UltiEssentials`；已有配置不会自动删改。新的默认别名表只有 `day` 与 `night`。
-
-启动会修复旧版缺少主键的家、地标、封禁和锁记录，让删除、移动家、解封和拆锁真正写入。JSON 存储可在首次启动前设置 `features.data-repair.enabled: false` 暂缓本模块修复，备份完成后再开启并重启；SQLite 由框架打开表时修复，不受此开关控制，MySQL 不会存有这种记录。没有试运行模式。检查逐类型汇总与逐条警告：无法安全修复的记录原样保留，仍可读但删除或更新可能继续失败；按警告定位，备份后由管理员处理。某次写入失败会使该类型全部保持原样，下次启动重试。
 
 ## 快速入门
 
@@ -90,68 +59,78 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 
 ### 传送类命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/back` | 返回上一个传送位置（仅记录命令触发的传送） | `ultiessentials.back` | 仅玩家 |
-| `/spawn` | 传送到出生点。新安装后要先用 `/setspawn` 设置，否则提示“出生点世界不存在” | `ultiessentials.spawn.teleport` | 仅玩家 |
-| `/setspawn` | 将当前位置设为出生点 | `ultiessentials.spawn.set` | 仅玩家 |
-| `/lobby` 或 `/hub` | 传送到主城。使用 `/setlobby` 之前，会传送到 `world` 世界的 0, 64, 0 | `ultiessentials.lobby.teleport` | 仅玩家 |
-| `/setlobby` 或 `/sethub` | 将当前位置设为主城 | `ultiessentials.lobby.set` | 仅玩家 |
-| `/wild` 或 `/rtp` | 以你当前的位置为圆心，随机传送到野外安全位置（默认 60 秒冷却，可配置）。最多尝试 10 个地点，都不合适时提示稍后再试 | `ultiessentials.wild` | 仅玩家 |
-| `/recall <玩家>` | 把一名在线玩家立即传送到你身边，不需要对方同意 | `ultiessentials.recall.other` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/back` | 返回上一个传送位置（仅记录命令触发的传送） | `ultiessentials.back` |
+| `/spawn` | 传送到出生点。新安装后要先用 `/setspawn` 设置，否则提示“出生点世界不存在” | `ultiessentials.spawn.teleport` |
+| `/setspawn` | 将当前位置设为出生点 | `ultiessentials.spawn.set` |
+| `/lobby` 或 `/hub` | 传送到主城。使用 `/setlobby` 之前，会传送到 `world` 世界的 0, 64, 0 | `ultiessentials.lobby.teleport` |
+| `/setlobby` 或 `/sethub` | 将当前位置设为主城 | `ultiessentials.lobby.set` |
+| `/wild` 或 `/rtp` | 以你当前的位置为圆心，随机传送到野外安全位置（默认 60 秒冷却，可配置）。最多尝试 10 个地点，都不合适时提示稍后再试 | `ultiessentials.wild` |
+| `/recall <玩家>` | 把一名在线玩家立即传送到你身边，不需要对方同意 | `ultiessentials.recall.other` |
 
 ### 家系统命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/home` 或 `/h` | 传送到默认的家（名为 "home"），若无则传送到第一个家 | `ultiessentials.home` | 仅玩家 |
-| `/home <名称>` | 传送到指定名称的家 | `ultiessentials.home` | 仅玩家 |
-| `/sethome` 或 `/sh` | 设置默认家（名为 "home"） | `ultiessentials.sethome` | 仅玩家 |
-| `/sethome <名称>` | 设置一个带名称的家。已有同名的家时，把它移到当前位置 | `ultiessentials.sethome` | 仅玩家 |
-| `/delhome <名称>` | 删除一个家（别名：`/deletehome`、`/rmhome`） | `ultiessentials.delhome` | 仅玩家 |
-| `/homes` 或 `/homelist` | 列出所有家及坐标 | `ultiessentials.homes` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/home` 或 `/h` | 传送到默认的家（名为 "home"），若无则传送到第一个家 | `ultiessentials.home` |
+| `/home <名称>` | 传送到指定名称的家 | `ultiessentials.home` |
+| `/sethome` 或 `/sh` | 设置默认家（名为 "home"） | `ultiessentials.sethome` |
+| `/sethome <名称>` | 设置一个带名称的家。已有同名的家时，把它移到当前位置 | `ultiessentials.sethome` |
+| `/delhome <名称>` | 删除一个家（别名：`/deletehome`、`/rmhome`） | `ultiessentials.delhome` |
+| `/homes` 或 `/homelist` | 列出所有家及坐标 | `ultiessentials.homes` |
 
 家的名称最长 32 个字符，不分大小写。
 
 ### TPA 传送请求命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/tpa <玩家>` | 请求传送到某玩家身边 | `ultiessentials.tpa` | 仅玩家 |
-| `/tpahere <玩家>` 或 `/tphere <玩家>` | 请求某玩家传送到你身边 | `ultiessentials.tpahere` | 仅玩家 |
-| `/tpaccept` | 接受传送请求（别名：`/tpyes`、`/tpok`） | `ultiessentials.tpaccept` | 仅玩家 |
-| `/tpdeny` | 拒绝传送请求（别名：`/tpno`、`/tpcancel`） | `ultiessentials.tpdeny` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/tpa <玩家>` | 请求传送到某玩家身边 | `ultiessentials.tpa` |
+| `/tpahere <玩家>` 或 `/tphere <玩家>` | 请求某玩家传送到你身边 | `ultiessentials.tpahere` |
+| `/tpaccept` | 接受传送请求（别名：`/tpyes`、`/tpok`） | `ultiessentials.tpaccept` |
+| `/tpdeny` | 拒绝传送请求（别名：`/tpno`、`/tpcancel`） | `ultiessentials.tpdeny` |
 
 ### 地标系统命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/warp <名称>` | 传送到地标点 | `ultiessentials.warp.use` | 仅玩家 |
-| `/warps` | 列出所有可用的地标点（别名：`/warplist`、`/listwarp`） | `ultiessentials.warp.list` | 仅玩家 |
-| `/setwarp <名称> [权限]` | 在当前位置创建地标点，可选指定访问权限（别名：`/swarp`、`/addwarp`） | `ultiessentials.warp.set` | 仅玩家 |
-| `/delwarp <名称>` | 删除地标点（别名：`/deletewarp`、`/rmwarp`、`/removewarp`） | `ultiessentials.warp.delete` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/warp <名称>` | 传送到地标点 | `ultiessentials.warp.use` |
+| `/warps` | 列出所有可用的地标点（别名：`/warplist`、`/listwarp`） | `ultiessentials.warp.list` |
+| `/setwarp <名称> [权限]` | 在当前位置创建地标点，可选指定访问权限（别名：`/swarp`、`/addwarp`） | `ultiessentials.warp.set` |
+| `/delwarp <名称>` | 删除地标点（别名：`/deletewarp`、`/rmwarp`、`/removewarp`） | `ultiessentials.warp.delete` |
 
 地标点名称最长 32 个字符，不分大小写。已有同名地标点时，`/setwarp` 会拒绝；想移动它，先用 `/delwarp` 删除再重新创建。
 
 ### 玩家状态命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/fly` | 切换自己的飞行模式 | `ultiessentials.fly` | 仅玩家 |
-| `/fly <玩家>` | 切换其他玩家的飞行模式 | `ultiessentials.fly.other` | 仅玩家 |
-| `/heal` | 恢复自己的生命值到满 | `ultiessentials.heal.self` | 仅玩家 |
-| `/heal <玩家>` | 恢复其他玩家的生命值 | `ultiessentials.heal.other` | 仅玩家 |
-| `/feed` | 恢复自己的饱食度到满 | `ultiessentials.heal.self` | 仅玩家 |
-| `/feed <玩家>` | 恢复其他玩家的饱食度 | `ultiessentials.heal.other` | 仅玩家 |
-| `/speed <0-10>` | 设置移动速度（0 为重置，1-10 为倍数） | `ultiessentials.speed` | 仅玩家 |
-| `/speed reset` | 重置移动速度为默认值 | `ultiessentials.speed` | 仅玩家 |
-| `/gm <模式>` | 切换自己的游戏模式 | `ultiessentials.gamemode.self` | 仅玩家 |
-| `/gm <模式> <玩家>` | 切换其他玩家的游戏模式 | `ultiessentials.gamemode.other` | 仅玩家 |
-| `/gms` | 快捷切换到生存模式 | `ultiessentials.gamemode.self` | 仅玩家 |
-| `/gmc` | 快捷切换到创造模式 | `ultiessentials.gamemode.self` | 仅玩家 |
-| `/gma` | 快捷切换自己到冒险模式 | `ultiessentials.gamemode.self` | 仅玩家 |
-| `/gmsp` | 快捷切换到旁观模式 | `ultiessentials.gamemode.self` | 仅玩家 |
-| `/hide` 或 `/vanish` | 切换隐身模式（对其他玩家不可见） | `ultiessentials.hide` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/fly` | 切换自己的飞行模式 | `ultiessentials.fly` |
+| `/fly <玩家>` | 切换其他玩家的飞行模式 | `ultiessentials.fly.other` |
+| `/heal` | 恢复自己的生命值到满 | `ultiessentials.heal.self` |
+| `/heal <玩家>` | 恢复其他玩家的生命值 | `ultiessentials.heal.other` |
+| `/feed` | 恢复自己的饱食度到满 | `ultiessentials.heal.self` |
+| `/feed <玩家>` | 恢复其他玩家的饱食度 | `ultiessentials.heal.other` |
+| `/speed <0-10>` | 设置移动速度（0 为重置，1-10 为倍数） | `ultiessentials.speed` |
+| `/speed reset` | 重置移动速度为默认值 | `ultiessentials.speed` |
+| `/gm <模式>` | 切换自己的游戏模式 | `ultiessentials.gamemode.self` |
+| `/gm <模式> <玩家>` | 切换其他玩家的游戏模式 | `ultiessentials.gamemode.other` |
+| `/gms` | 快捷切换到生存模式 | `ultiessentials.gamemode.self` |
+| `/gmc` | 快捷切换到创造模式 | `ultiessentials.gamemode.self` |
+| `/gma` | 快捷切换自己到冒险模式 | `ultiessentials.gamemode.self` |
+| `/gmsp` | 快捷切换到旁观模式 | `ultiessentials.gamemode.self` |
+| `/hide` 或 `/vanish` | 切换隐身模式（对其他玩家不可见） | `ultiessentials.hide` |
 
 `/speed` 的数字是默认速度的倍数。步行速度最高只到 5 倍，所以 `/speed 5` 到 `/speed 10` 走起来一样快，飞行速度可以到 10 倍。能填的最大数字由 `features.speed.max-speed` 决定。
 
@@ -159,14 +138,16 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 
 ### 封禁系统命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/ban <玩家> [原因]` | 永久封禁玩家（别名：`/eban`） | `ultiessentials.ban` | 玩家 + 控制台 |
-| `/tempban <玩家> <时长> [原因]` | 临时封禁玩家（别名：`/tban`） | `ultiessentials.ban.temp` | 玩家 + 控制台 |
-| `/unban <玩家>` | 解除玩家封禁 | `ultiessentials.unban` | 玩家 + 控制台 |
-| `/banip <IP> [原因]` | 永久封禁一个 IP 地址，并踢出使用该地址的在线玩家 | `ultiessentials.banip` | 玩家 + 控制台 |
-| `/unbanip <IP>` | 解除 IP 封禁 | `ultiessentials.unbanip` | 玩家 + 控制台 |
-| `/banlist [页码]` | 查看封禁列表（别名：`/bans`） | `ultiessentials.banlist` | 玩家 + 控制台 |
+下面的命令玩家和控制台都能执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/ban <玩家> [原因]` | 永久封禁玩家（别名：`/eban`） | `ultiessentials.ban` |
+| `/tempban <玩家> <时长> [原因]` | 临时封禁玩家（别名：`/tban`） | `ultiessentials.ban.temp` |
+| `/unban <玩家>` | 解除玩家封禁 | `ultiessentials.unban` |
+| `/banip <IP> [原因]` | 永久封禁一个 IP 地址，并踢出使用该地址的在线玩家 | `ultiessentials.banip` |
+| `/unbanip <IP>` | 解除 IP 封禁 | `ultiessentials.unbanip` |
+| `/banlist [页码]` | 查看封禁列表（别名：`/bans`） | `ultiessentials.banlist` |
 
 - 只能封禁进过本服的玩家。从未进过服的名字会被拒绝。
 - 原因可以写多个词，不用加引号，例如 `/ban Steve 多次破坏 他人建筑`。不写原因时记为“无理由”。
@@ -175,28 +156,32 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 
 ### 管理工具命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/invsee <玩家>` | 打开目标玩家的背包，可以直接取放物品 | `ultiessentials.invsee` | 仅玩家 |
-| `/endersee <玩家>` 或 `/echest <玩家>` | 打开目标玩家的末影箱，可以直接取放物品 | `ultiessentials.endersee` | 仅玩家 |
-| `/armorsee <玩家>` | 查看目标玩家的装备栏和副手（只读） | `ultiessentials.armorsee` | 仅玩家 |
-| `/lock` | 锁定你正在看向的容器（箱子等） | `ultiessentials.lock` | 仅玩家 |
-| `/unlock` | 解锁你正在看向的容器 | `ultiessentials.lock` | 仅玩家 |
-| `/unlock info` | 查看容器的锁定信息 | `ultiessentials.lock` | 仅玩家 |
-| `/scoreboard` | 切换计分板显示 | `ultiessentials.scoreboard` | 仅玩家 |
-| `/scoreboard on` | 开启计分板 | `ultiessentials.scoreboard` | 仅玩家 |
-| `/scoreboard off` | 关闭计分板 | `ultiessentials.scoreboard` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 描述 | 权限 |
+|------|------|------|
+| `/invsee <玩家>` | 打开目标玩家的背包，可以直接取放物品 | `ultiessentials.invsee` |
+| `/endersee <玩家>` 或 `/echest <玩家>` | 打开目标玩家的末影箱，可以直接取放物品 | `ultiessentials.endersee` |
+| `/armorsee <玩家>` | 查看目标玩家的装备栏和副手（只读） | `ultiessentials.armorsee` |
+| `/lock` | 锁定你正在看向的容器（箱子等） | `ultiessentials.lock` |
+| `/unlock` | 解锁你正在看向的容器 | `ultiessentials.lock` |
+| `/unlock info` | 查看容器的锁定信息 | `ultiessentials.lock` |
+| `/scoreboard` | 切换计分板显示 | `ultiessentials.scoreboard` |
+| `/scoreboard on` | 开启计分板 | `ultiessentials.scoreboard` |
+| `/scoreboard off` | 关闭计分板 | `ultiessentials.scoreboard` |
 
 ### 白名单管理命令
 
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/wl add <玩家>` | 添加玩家到白名单 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
-| `/wl remove <玩家>` | 从白名单移除玩家 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
-| `/wl list` | 查看白名单列表 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
-| `/wl on` | 启用白名单 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
-| `/wl off` | 禁用白名单 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
-| `/wl status` | 查看白名单状态 | `ultiessentials.whitelist.manage` | 玩家 + 控制台 |
+下面的命令玩家和控制台都能执行，都需要 `ultiessentials.whitelist.manage`。
+
+| 命令 | 描述 |
+|------|------|
+| `/wl add <玩家>` | 添加玩家到白名单 |
+| `/wl remove <玩家>` | 从白名单移除玩家 |
+| `/wl list` | 查看白名单列表 |
+| `/wl on` | 启用白名单 |
+| `/wl off` | 禁用白名单 |
+| `/wl status` | 查看白名单状态 |
 
 ## 配置文件
 
@@ -656,6 +641,41 @@ A: `%online_players%` 等内置变量无需 PlaceholderAPI；其他扩展变量�
 **Q: 定时命令不执行？**
 
 A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 `间隔秒数:命令`，冒号前是数字，冒号后是控制台命令（不需要加 `/`）。查看控制台日志是否有“已安排定时命令”，控制台语言为英文时是 `Scheduled command`。
+
+## 从旧版本升级
+
+1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
+2. 先更新 UltiTools，再更换 UltiEssentials 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
+4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
+
+### 升级到 4.0.1 或 4.0.2
+
+- **数据库中断时谁都进不了服**（4.0.2 起，开启封禁功能时）：查不到封禁记录就先不让进，没有被封禁的玩家也一样。数据库恢复后玩家重新连接即可，见[重载与运行行为](#重载与运行行为)。
+- **OP 的家不再限制为 100 个**：同时拥有 `ultiessentials.home.unlimited` 和数字上限的玩家，现在按不限数量处理。想限制这类玩家，请收回 `ultiessentials.home.unlimited`；对 OP 则在权限插件里把它设为 `false`。
+- **改过家的提示文字时**：在 `messages/` 目录的文件里，把 `essentials.homes.layout` 中的 `<max:'0'>` 改成 `<max>`，把 `essentials.home.count` 中的 `<maximum:'0'>` 改成 `<maximum>`，再执行 `/ul reload UltiEssentials`。不改的话玩家看到的文字仍然正确，但控制台会警告 `Invalid format for ultiessentials:essentials.homes.layout`。
+
+### 升级到 4.0.0
+
+- `/fly`、`/heal`、`/feed`、`/gm`、`/invsee`、`/endersee`、`/armorsee`、`/tpa`、`/tpahere` 必须填写在线玩家的完整名字（不分大小写）。请修改使用简写的脚本和菜单。
+- `/ban` 和 `/tempban` 拒绝从未进过本服的玩家，不能再预先封禁某个名字。
+- `/tempban` 的时长每一段都要带单位，`1h30` 这样的写法会被拒绝。
+- 已有的 `config/spawn.yml` 保持原样。只有新安装才默认不指定出生点世界，见[出生点配置](#出生点配置-config-spawn-yml)。
+- 同时安装 UltiMail 时，请使用 UltiMail 4.0.0 或更高版本，旧版也会占用 `/recall`。
+
+### 从 2.0.0 或更早的版本升级
+
+- UltiTools 7.x 不再读取 `lang/` 文件夹。改过的文字需要手工搬到 `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<语言>.yml`，旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md)。
+- `/recall` 自 3.0.0 起可用，`features.recall.enabled` 默认为 `true`。不想开放时设为 `false`。
+- 旧定时命令里的 `broadcast` 会原样执行。没有提供该命令的插件时，请改用 `say`。
+
+### 从 1.0.0 升级
+
+给需要控制他人飞行的管理员单独授予 `ultiessentials.fly.other`，自己的 `ultiessentials.fly` 不再授予这项能力。请使用 `/warp`、`/unban`、`/lock`、`/unlock`、`/scoreboard`：旧别名 `/w`、`/pardon`、`/l`、`/ul`、`/sb` 已删除，分别避免抢占原版私聊、原版解封、UltiLogin 登录、框架管理、UltiSideBar 侧边栏。`/ban`、`/banlist`、`/scoreboard` 则有意接管同名原版命令；原版用 `minecraft:ban`、`minecraft:banlist`、`minecraft:scoreboard`。
+
+旧文件若含 `features.commandalias.aliases` 下的 `gmc`、`gms`、`gma`、`gmsp`，它们仍会把命令转发到原版 `/gamemode`，不受本模块的 `ultiessentials.gamemode.self` 控制。要使用模块快捷命令，逐行删掉这四条后执行 `/ul reload UltiEssentials`；已有配置不会自动删改。新的默认别名表只有 `day` 与 `night`。
+
+启动会修复旧版缺少主键的家、地标、封禁和锁记录，让删除、移动家、解封和拆锁真正写入。JSON 存储可在首次启动前设置 `features.data-repair.enabled: false` 暂缓本模块修复，备份完成后再开启并重启；SQLite 由框架打开表时修复，不受此开关控制，MySQL 不会存有这种记录。没有试运行模式。检查逐类型汇总与逐条警告：无法安全修复的记录原样保留，仍可读但删除或更新可能继续失败；按警告定位，备份后由管理员处理。某次写入失败会使该类型全部保持原样，下次启动重试。
 
 ## 更新日志
 

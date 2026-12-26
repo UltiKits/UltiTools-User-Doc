@@ -2,6 +2,10 @@
 
 UltiChat is a standalone chat module for the UltiTools framework, providing comprehensive chat management features. It integrates eight major functions: auto-reply, chat formatting, join/quit messages, scheduled broadcasts, @mentions, chat channels, anti-spam, and custom emojis. All features are fully configurable through YAML files, allowing you to build a personalized chat experience without writing any code.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 UltiChat was extracted from UltiEssentials as an independent module with significant enhancements. The auto-reply system supports three matching modes (exact, contains, and regex), with each rule supporting multi-line responses and console command execution. All rules share one cooldown. Chat formatting supports PlaceholderAPI variables, letting you freely design how chat messages appear. The channel system allows creating multiple channels (global, local, staff, etc.) with distance-based range and cross-world controls. The anti-spam system provides message cooldowns, duplicate detection and uppercase ratio limits. By default a failed check only rejects the current message. You can also turn on automatic muting, so that a player who trips the checks several times in a short period cannot chat for a while.
@@ -81,22 +85,26 @@ With an account that is **not an operator**, type "server IP" in chat. You shoul
 
 Base command: `/uchat`. Requires permission `ultichat.admin`. Usable by both players and console.
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/uchat reload` | Reload all configuration files | `/uchat reload` |
-| `/uchat autoreply list` | List all auto-reply rules | `/uchat autoreply list` |
-| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (contains mode; the rule name is used as the keyword at first) | `/uchat autoreply add faq Server address is play.example.com` |
-| `/uchat autoreply setkeyword <name> <keyword...>` | Change the keyword to a word or phrase other than the rule name | `/uchat autoreply setkeyword faq server IP` |
-| `/uchat autoreply remove <name>` | Remove an auto-reply rule | `/uchat autoreply remove faq` |
+| Command | Description |
+|---------|-------------|
+| `/uchat reload` | Reload all configuration files |
+| `/uchat autoreply list` | List all auto-reply rules |
+| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (contains mode; the rule name is used as the keyword at first) |
+| `/uchat autoreply setkeyword <name> <keyword...>` | Change the keyword to a word or phrase other than the rule name |
+| `/uchat autoreply remove <name>` | Remove an auto-reply rule |
+
+For example: `/uchat autoreply add faq Server address is play.example.com`, `/uchat autoreply setkeyword faq server IP`, `/uchat autoreply remove faq`.
 
 ### Channel Commands
 
 Base command: `/ch` or `/channel`. Requires permission `ultichat.channel`. Both switching and listing are player-only in practice; console receives the players-only refusal.
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/ch list` | List all channels you have permission to join | `/ch list` |
-| `/ch <channel>` | Switch to a specific channel | `/ch local` |
+| Command | Description |
+|---------|-------------|
+| `/ch list` | List all channels you have permission to join |
+| `/ch <channel>` | Switch to a specific channel |
+
+For example: `/ch local`.
 
 > The channel system is controlled by `channels.enabled` in `config/channels.yml`. When disabled, channel commands will be unavailable. **Restart the server** after changing this switch; `/uchat reload` neither enables nor disables the channel commands.
 
@@ -215,6 +223,8 @@ YAML reads a text without quotes that contains a colon followed by a space, such
 
 `cooldown` is counted for each player but shared by all rules: after triggering any rule, a player has to wait before another one answers. A single rule cannot have its own cooldown.
 
+A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands write only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. If the rules are written on one line, such as `rules: {one: {keyword: hi, ...}}`, the commands refuse to save: back up the file, put each rule name and each of its settings on its own indented line, then run `/uchat reload`. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
+
 ### channels.yml - Channel Configuration
 
 ```yaml
@@ -252,6 +262,8 @@ The `permission` of a channel is also checked when messages are sent and receive
 
 The `permission` also decides whether DiscordSRV forwards the chat of the channel: with a `permission` it is not forwarded, with an empty one it is forwarded as usual. For the rules and exceptions, see [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders). If you remove the `permission` to keep forwarding a channel, every player can join it.
 
+Shipped channels set no `format`; their chat lines are the channel display name followed by the global chat format. A channel's own `format` applies only when both `channels.enabled` and `chat.format-enabled` are true. The three channel formats shipped by old versions are not used even if they are still in the file. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. If a reload removes a player's channel, the player is moved to a channel they may use, by the rules in [Channel Configuration](#channels-yml-channel-configuration), and told about it.
+
 ### announcements.yml - Scheduled Broadcast Configuration
 
 ```yaml
@@ -287,6 +299,8 @@ announcements:
       - "&6Welcome!||&7Enjoy your stay"
 ```
 
+All three announcement intervals follow the configured values, in seconds, 1-107374182. Reload keeps their cycle position. An invalid interval stops the module from loading at startup; a reload ignores it and keeps the running interval. Other settings with a range, such as the anti-spam numbers, are different: a single value out of range makes the whole reload fail, so correct it and reload again. `/uchat reload` reports partial completion or the failure cause.
+
 ### emojis.yml - Emoji Configuration
 
 ```yaml
@@ -311,57 +325,6 @@ The announcements, the join, quit and welcome texts, the display names of the sh
 - Change the keyword and the response of an example rule together. Once either is changed, the whole rule follows the file: if you only edit `response`, the only keyword left is the `server IP` in the file, and `服务器IP` no longer triggers it.
 - With `language: auto`, the English and the Chinese keyword both trigger an example rule. With a fixed language, only the keyword of that language does.
 - Other messages, such as command replies and anti-spam notices, are not in these configuration files. To change them, create `en.yml` in `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/` as described in [Custom languages](/en/guide/essentials/language).
-
-### Upgrading an older installation
-
-1. Stop the server and back up the UltiChat JAR and the `plugins/UltiTools/pluginConfig/UltiTools-Chat/` directory.
-2. Update UltiTools first, then replace the UltiChat JAR and start the server.
-3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
-4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
-
-::: warning Upgrading from 4.0.5 or earlier with your own auto-reply rules: check config/autoreply.yml first
-**Console commands that never ran may start to run.** Before you upgrade, read through the `commands` of every rule and delete the ones you do not want:
-
-- **`commands` with a single value instead of a list**, such as `commands: say hello`: it used to be ignored and now runs.
-- **Placeholders such as `commands: none` or `commands: no`**: they now run as a command too. If a rule needs no command, delete its `commands` key.
-- **An item without quotes that contains a colon and a space**, such as `- say hi: there`: it used to stop the items after it. Now only that item is skipped, and the commands after it run. If it is in `response`, the reply lines after it and all commands of that rule now work as well. To have the item itself sent or run, put quotes around it: `- "say hi: there"`.
-
-After the upgrade and the first start, look for warnings about auto-reply rules in the console.
-:::
-
-::: warning Upgrading from 4.0.4 or earlier with DiscordSRV: check your channels and the DiscordSRV version first
-- **Channels with a `permission`, including the shipped `staff`**: their chat is no longer forwarded to Discord. To keep forwarding a channel, remove its `permission`, but every player can then join it. Otherwise use something other than DiscordSRV's chat forwarding for it.
-- **DiscordSRV before 1.26.0**: no player chat is forwarded any more while `channels.enabled` is `true`. Update DiscordSRV to 1.26.0 or a later 1.x version.
-- **A DiscordSRV without the 1.x API, such as DiscordSRV 2**: a channel's `permission` has no effect on it, and it may still forward the chat of every channel. Only one warning is logged. Use 1.26.0 or a later 1.x version.
-- **`channels.enabled` is `true`, but the channel players are in is not defined, for example because `channels.channels` is empty**: their chat is no longer forwarded. Define the channel, or set `channels.enabled` to `false`.
-- **Messages that were already forwarded**: they stay in Discord. Delete the ones that should not be read there yourself.
-:::
-
-::: warning Upgrading from 4.0.3 or earlier: check two files first
-**`config/emojis.yml`**
-
-- If a mapping has no `&r`, its color no longer carries on into the text after the emoji. If you used that to color the rest of the message, it stops working.
-- A plain `&` straight before `0`-`9`, `a`-`f`, `k`-`o` or `r` (upper or lower case) is read as a color code. In `R&D`, for example, the `&D` is no longer shown. There is no way to escape it; put a space after the `&`: `R & D`.
-
-**`config/autoreply.yml`**
-
-- An unquoted number or `yes`/`no` in a `response` or `commands` list used to stop the replies and commands after it. They are now sent and run. Read these rules one by one, above all the `commands`, which the console runs, and delete what you do not want to run.
-- A rule whose keyword holds the color code of a mapping, such as `&c❤`, no longer triggers. Change the `&` to `§` and use lower-case letters: `§c❤`.
-:::
-
-When you upgrade from 4.0.2 or earlier, also look at `channels.default-channel` in `config/channels.yml`. If it names a channel that needs a permission, players without that permission are now placed in another channel they may use. To let them into the default channel, grant the permission or choose a default channel without one.
-
-Also when you upgrade from 4.0.2 or earlier, check `config/autoreply.yml`: if a `response` or `commands` list has an empty item (only a `-`), the replies and commands after it did not run before. They are now sent and run. Delete the ones you do not want before you upgrade.
-
-Do not overwrite your existing file with a complete example. The first start adds missing settings, such as `anti-spam.auto-mute` (off by default), and keeps your values. An existing `chat.format` is not changed either; edit it yourself to use `{world}`.
-
-When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry; history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor the auto-reply cooldown. The old `anti-spam.mute-duration` has no effect, and removing it silences its warning; automatic muting is controlled only by `anti-spam.auto-mute`.
-
-All three announcement intervals follow the configured values, in seconds, 1-107374182. Reload keeps their cycle position. An invalid interval stops the module from loading at startup; a reload ignores it and keeps the running interval. Other settings with a range, such as the anti-spam numbers, are different: a single value out of range makes the whole reload fail, so correct it and reload again. `/uchat reload` reports partial completion or the failure cause.
-
-Shipped channels set no `format`; their chat lines are the channel display name followed by the global chat format. A channel's own `format` applies only when both `channels.enabled` and `chat.format-enabled` are true. The three channel formats shipped by old versions are not used even if they are still in the file. Custom formats should contain `{player}` or `{displayname}` and `{message}`; `{display}` is the channel display name. An undefined default channel warns and falls back to an open global channel, then the first permission-free channel in file order. Without one, the undefined name remains and its chat has no world or range filtering. If a reload removes a player's channel, the player is moved to a channel they may use, by the rules in [Channel Configuration](#channels-yml-channel-configuration), and told about it.
-
-A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands write only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. If the rules are written on one line, such as `rules: {one: {keyword: hi, ...}}`, the commands refuse to save: back up the file, put each rule name and each of its settings on its own indented line, then run `/uchat reload`. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
 
 ## Usage Tutorials
 
@@ -608,6 +571,51 @@ Adjust the anti-spam parameters in `config/chat.yml`:
 - Grant trusted players the `ultichat.spam.bypass` permission
 
 Test the result with an account that is **not an operator**; operators are not limited by anti-spam by default.
+
+## Upgrading an older installation
+
+1. Stop the server and back up the UltiChat JAR and the `plugins/UltiTools/pluginConfig/UltiTools-Chat/` directory.
+2. Update UltiTools first, then replace the UltiChat JAR and start the server.
+3. If you edited texts in `lang/`, move them by hand to `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<language>.yml`. UltiTools 7.x no longer reads `lang/`. The [migration notes](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
+4. If you use DiscordSRV or another chat forwarder, check the settings in [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders).
+
+::: warning Upgrading from 4.0.5 or earlier with your own auto-reply rules: check config/autoreply.yml first
+**Console commands that never ran may start to run.** Before you upgrade, read through the `commands` of every rule and delete the ones you do not want:
+
+- **`commands` with a single value instead of a list**, such as `commands: say hello`: it used to be ignored and now runs.
+- **Placeholders such as `commands: none` or `commands: no`**: they now run as a command too. If a rule needs no command, delete its `commands` key.
+- **An item without quotes that contains a colon and a space**, such as `- say hi: there`: it used to stop the items after it. Now only that item is skipped, and the commands after it run. If it is in `response`, the reply lines after it and all commands of that rule now work as well. To have the item itself sent or run, put quotes around it: `- "say hi: there"`.
+
+After the upgrade and the first start, look for warnings about auto-reply rules in the console.
+:::
+
+::: warning Upgrading from 4.0.4 or earlier with DiscordSRV: check your channels and the DiscordSRV version first
+- **Channels with a `permission`, including the shipped `staff`**: their chat is no longer forwarded to Discord. To keep forwarding a channel, remove its `permission`, but every player can then join it. Otherwise use something other than DiscordSRV's chat forwarding for it.
+- **DiscordSRV before 1.26.0**: no player chat is forwarded any more while `channels.enabled` is `true`. Update DiscordSRV to 1.26.0 or a later 1.x version.
+- **A DiscordSRV without the 1.x API, such as DiscordSRV 2**: a channel's `permission` has no effect on it, and it may still forward the chat of every channel. Only one warning is logged. Use 1.26.0 or a later 1.x version.
+- **`channels.enabled` is `true`, but the channel players are in is not defined, for example because `channels.channels` is empty**: their chat is no longer forwarded. Define the channel, or set `channels.enabled` to `false`.
+- **Messages that were already forwarded**: they stay in Discord. Delete the ones that should not be read there yourself.
+:::
+
+::: warning Upgrading from 4.0.3 or earlier: check two files first
+**`config/emojis.yml`**
+
+- If a mapping has no `&r`, its color no longer carries on into the text after the emoji. If you used that to color the rest of the message, it stops working.
+- A plain `&` straight before `0`-`9`, `a`-`f`, `k`-`o` or `r` (upper or lower case) is read as a color code. In `R&D`, for example, the `&D` is no longer shown. There is no way to escape it; put a space after the `&`: `R & D`.
+
+**`config/autoreply.yml`**
+
+- An unquoted number or `yes`/`no` in a `response` or `commands` list used to stop the replies and commands after it. They are now sent and run. Read these rules one by one, above all the `commands`, which the console runs, and delete what you do not want to run.
+- A rule whose keyword holds the color code of a mapping, such as `&c❤`, no longer triggers. Change the `&` to `§` and use lower-case letters: `§c❤`.
+:::
+
+When you upgrade from 4.0.2 or earlier, also look at `channels.default-channel` in `config/channels.yml`. If it names a channel that needs a permission, players without that permission are now placed in another channel they may use. To let them into the default channel, grant the permission or choose a default channel without one.
+
+Also when you upgrade from 4.0.2 or earlier, check `config/autoreply.yml`: if a `response` or `commands` list has an empty item (only a `-`), the replies and commands after it did not run before. They are now sent and run. Delete the ones you do not want before you upgrade.
+
+Do not overwrite your existing file with a complete example. The first start adds missing settings, such as `anti-spam.auto-mute` (off by default), and keeps your values. An existing `chat.format` is not changed either; edit it yourself to use `{world}`.
+
+When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really applies and makes slow repeats easier to pass. Set it to `0` and run `/uchat reload` for counting without window expiry; history still clears after 24 hours idle. Reconnecting resets neither anti-spam history nor the auto-reply cooldown. The old `anti-spam.mute-duration` has no effect, and removing it silences its warning; automatic muting is controlled only by `anti-spam.auto-mute`.
 
 ## Changelog
 
@@ -944,7 +952,6 @@ This entry describes the behavior of 2.0.0 when it was released. The parts about
   auto-reply listeners from firing. Previously this
   module's empty unload method replaced the framework's, so after `/upm uninstall` its commands and
   listeners stayed active until the server restarted (UltiKits/UltiChat#23).
-
 
 ### v1.0.0 (2026-02-18)
 

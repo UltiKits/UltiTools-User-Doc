@@ -5,6 +5,7 @@ const themeConfig: DefaultTheme.Config = {
     search: {
         provider: 'local',
         options: {
+            detailedView: true,
             miniSearch: {
                 options: {tokenize}
             },

@@ -4,6 +4,10 @@ UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-
 
 需要 **UltiTools-API 7.8.0 或更高版本**、Paper 26.3 build 258 和 Java 25。UltiTools 7.x 不能加载为 6.x 做的旧版 UltiLogin，请先更新框架，再装最新版模块。
 
+::: warning 从旧版本升级？
+先看[升级](#从旧版本升级)。升级前要先停服并备份。
+:::
+
 ## 功能概述
 
 UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器后必须先注册或登录。登录前会阻止移动、聊天、破坏和放置方块、攻击实体、使用物品和打开背包等操作，还可以给未登录玩家添加失明效果。默认使用聊天栏命令登录（输入 `/login <密码>`）；数字键盘（GUI）模式是可选的，默认关闭。密码使用 SHA-256 加盐（salt）哈希加密存储。此外还支持 IP 会话保持（短时间重连免登录）、登录失败锁定（防暴力破解）、同一 IP 注册数量限制等安全措施。管理员可以重置玩家密码、强制登录、删除账号和查看账号信息。另外还支持绑定邮箱、用邮箱找回密码，以及通过 UltiCloud 网页面板登录。
@@ -33,21 +37,6 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 如果模块没有加载成功，玩家进服时不会被要求登录。请先解决控制台里的报错，再开放服务器。每次更新模块或改完配置重启后，也这样检查一遍。
 
-### 从旧版本升级
-
-1. 停止服务器。
-2. 备份账号数据库和整个 `plugins/UltiTools/pluginConfig/UltiLogin/` 文件夹。其中的 `pending-returns/` 记着还没登录的玩家原来的位置，也要一起备份。
-3. 更新 UltiTools-API，再替换 UltiLogin 的 JAR。
-4. 启动服务器，按上面的方法检查。
-
-:::warning 从 4.0.1 或更早版本升级，请检查这两个文件
-- **`config/login.yml` 的 `allowed-commands`**：条目不再区分大小写。以前因为写了大写字母而没有生效的条目，升级后会开始放行。请看一遍列表，删掉不想在登录前放行的命令。
-- **`config/email.yml` 的 `reward.commands`**：已有文件里的命令不会自动修改。如果里面还是 `givemoney %player% 500`，请自己改成 `eco give %player% 500`（需要 [UltiEconomy](./ultieconomy)），或改成你的经济插件的发钱命令，再执行 `/ul reload UltiLogin`。
-- 如果以前因为这两个文件里有留空的文字或超出范围的数字，模块没有启动，升级后它会启动，写错的键改用内置默认值。请按控制台列出的键改正文件。
-:::
-
-如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
-
 ## 快速开始
 
 安装后，UltiLogin 会以默认配置自动启用：
@@ -64,27 +53,31 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 ### 玩家命令
 
-| 命令 | 别名 | 说明 | 权限 | 执行者 |
-|------|------|------|------|--------|
-| `/login <密码>` | `/l` | 登录账号 | 无需权限 | 仅玩家 |
-| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 | 仅玩家 |
-| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` | 仅玩家 |
-| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 | 仅玩家 |
-| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 | 仅玩家 |
-| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` | 仅玩家 |
-| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` | 仅玩家 |
-| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` | 仅玩家 |
-| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` | 仅玩家 |
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 别名 | 说明 | 权限 |
+|------|------|------|------|
+| `/login <密码>` | `/l` | 登录账号 | 无需权限 |
+| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 |
+| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` |
+| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 |
+| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 |
+| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` |
+| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` |
+| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` |
+| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` |
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） | `/logadmin reset Steve abc123` |
-| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 | `/logadmin forcelogin Steve` |
-| `/logadmin unregister <玩家>` | 删除玩家账号 | `/logadmin unregister Steve` |
-| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 | `/logadmin unbindemail Steve` |
-| `/logadmin info <玩家>` | 查看玩家账号详细信息 | `/logadmin info Steve` |
+| 命令 | 说明 |
+|------|------|
+| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） |
+| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 |
+| `/logadmin unregister <玩家>` | 删除玩家账号 |
+| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 |
+| `/logadmin info <玩家>` | 查看玩家账号详细信息 |
+
+例如 `/logadmin reset Steve abc123`、`/logadmin info Steve`。
 
 管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
 
@@ -340,7 +333,6 @@ messages:
 | `messages.admin.player-not-found` | text | `"&c找不到玩家 {PLAYER}"` | 玩家不存在 |
 | `messages.admin.account-not-found` | text | `"&c玩家 {PLAYER} 尚未注册"` | 账号不存在 |
 
-
 ### 邮箱配置
 
 文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
@@ -407,7 +399,6 @@ reward:
 | `max-accounts-per-email` | number | `1` | 每个邮箱最多绑定账号数；范围：1-10 |
 | `reward.enabled` | boolean | `false` | 启用绑定邮箱奖励 |
 | `reward.commands` | list | `["eco give %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要 UltiEconomy，见上文 |
-
 
 ## 使用教程
 
@@ -704,6 +695,21 @@ spawn-location:
 - 会话自动登录也算已在游戏内登录。共用公网 IP 的服务器请关闭会话（`session-enabled: false`），并让玩家尽早关联自己的名字。
 - 数据库写入出错时，`/login` 登录或邮箱绑定会停下，玩家会看到出错提示。请先解决控制台里的数据库报错，再让玩家重试。
 - 更新 JAR 必须重启；`/ul reload UltiLogin` 只重读配置和提示文字。
+
+## 从旧版本升级
+
+1. 停止服务器。
+2. 备份账号数据库和整个 `plugins/UltiTools/pluginConfig/UltiLogin/` 文件夹。其中的 `pending-returns/` 记着还没登录的玩家原来的位置，也要一起备份。
+3. 更新 UltiTools-API，再替换 UltiLogin 的 JAR。
+4. 启动服务器，按[装完一定要检查](#装完一定要检查)里的方法检查。
+
+:::warning 从 4.0.1 或更早版本升级，请检查这两个文件
+- **`config/login.yml` 的 `allowed-commands`**：条目不再区分大小写。以前因为写了大写字母而没有生效的条目，升级后会开始放行。请看一遍列表，删掉不想在登录前放行的命令。
+- **`config/email.yml` 的 `reward.commands`**：已有文件里的命令不会自动修改。如果里面还是 `givemoney %player% 500`，请自己改成 `eco give %player% 500`（需要 [UltiEconomy](./ultieconomy)），或改成你的经济插件的发钱命令，再执行 `/ul reload UltiLogin`。
+- 如果以前因为这两个文件里有留空的文字或超出范围的数字，模块没有启动，升级后它会启动，写错的键改用内置默认值。请按控制台列出的键改正文件。
+:::
+
+如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
 
 ## 更新日志
 

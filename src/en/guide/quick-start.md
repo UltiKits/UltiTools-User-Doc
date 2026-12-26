@@ -60,7 +60,11 @@ The install name of UltiKits is `ultikits.kits`. For every other module it is th
 
 Download the latest JAR from the module's releases page, linked in the [module overview](/en/module/), place it in `plugins/UltiTools/plugins/`, and restart the server. Current modules need UltiTools 7.8.0 or later. A module that needs a newer UltiTools than the one you installed is refused.
 
-After the restart, run `/ul list` to check that the module loaded.
+After the restart, run `/ul list` to check that the module loaded. When it did, you see its name and version. For example, with only UltiEssentials installed (your version may be newer):
+
+```
+UltiEssentials 4.0.2
+```
 
 ### 4. Basic Configuration
 

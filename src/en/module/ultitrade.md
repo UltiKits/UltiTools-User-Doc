@@ -2,6 +2,10 @@
 
 A player-to-player trading module for items, money and experience, with dual confirmation, BossBar countdown, trade logging, player blacklists and PlaceholderAPI integration.
 
+::: warning Upgrading from an older version?
+Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+:::
+
 ## Feature Overview
 
 Two players start a trade with a command or by Shift+right-clicking each other. The recipient sees clickable [Accept]/[Deny] buttons in chat along with a BossBar countdown at the top of the screen. Once the request is accepted, both players open a trade window: the left side holds the items you offer, and the right side shows in real time what the other player has placed, with 16 slots each. Besides items, players can trade money (requires Vault and an economy plugin) and experience: click the money or experience icon in the window and enter the amount in the form that opens. The trade completes automatically after both players confirm. If the combined money or experience reaches a configurable threshold, an extra confirmation screen helps to prevent accidental trades. Each player can switch their own trading on or off and keep a blacklist of players they don't want to trade with.
@@ -30,31 +34,6 @@ Run this command, then restart the server:
 3. Restart the server
 
 After installation, the configuration file is generated at `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`.
-
-## Upgrading
-
-::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
-:::
-
-1. Ask players to finish all trades, then stop every server that shares the database.
-2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
-3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
-4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
-5. Start the servers.
-
-When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.
-
-If you are upgrading from 6.x, let players collect their pending item returns on the original server **before** the upgrade, see [Before upgrading](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#before-upgrading). Texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
-
-**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start the newer version you are using once more so that it can recover the items before you change the JAR. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
-
-### Keeping Your Data Safe
-
-- `plugins/UltiTools/UltiTrade/server-id` holds an ID for this server. Back it up with the server and **never copy it to another server**. Without it, items from a trade cut short by a crash are not returned automatically.
-- When the server stops, the module returns the items of open trades and waits for the database to finish writing. Set the stop timeout of your panel, container or service to **at least two minutes**, and do not kill the server earlier.
-- With SQLite, a power loss or system crash can undo the last few writes. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
-- With JSON storage, changes are saved only at the next flush (`datasource.flushRate`). A crash before that loses the latest changes.
 
 ## Quick Start
 
@@ -226,16 +205,18 @@ If you are upgrading from 6.x, the old `lang/` files are no longer read. Use the
 
 Aliases: `/trade` and `/t`. The commands below need `ultitrade.use` and are player-only. For the admin commands, see [Handling Pending Returns](#handling-pending-returns).
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/trade` | Show the help and whether your own trading is on | `/trade` |
-| `/trade <player>` | Send a trade request to the specified player. If that player has already sent you a request, it auto-matches and starts the trade | `/trade Steve` |
-| `/trade accept` | Accept an incoming trade request | `/trade accept` |
-| `/trade deny` | Deny an incoming trade request | `/trade deny` |
-| `/trade cancel` | Cancel the current trade in progress; items are returned | `/trade cancel` |
-| `/trade toggle` | Toggle your own trading on/off. When it is off, other players cannot send you requests, and you cannot send any either | `/trade toggle` |
-| `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request | `/trade block Griefer123` |
-| `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) | `/trade unblock Griefer123` |
+| Command | Description |
+|---------|-------------|
+| `/trade` | Show the help and whether your own trading is on |
+| `/trade <player>` | Send a trade request to the specified player. If that player has already sent you a request, it auto-matches and starts the trade |
+| `/trade accept` | Accept an incoming trade request |
+| `/trade deny` | Deny an incoming trade request |
+| `/trade cancel` | Cancel the current trade in progress; items are returned |
+| `/trade toggle` | Toggle your own trading on/off. When it is off, other players cannot send you requests, and you cannot send any either |
+| `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request |
+| `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) |
+
+For example: `/trade Steve`, `/trade block Griefer123`.
 
 When you turn trading on or off or change your blacklist, the reply comes only after the database has confirmed the change. Do not switch servers before you get it.
 
@@ -346,6 +327,13 @@ If several servers share a database and their server folders have the same name,
 | Placeholder | Description |
 |-------------|-------------|
 | `{PLAYER}` | The other player's name |
+
+### Keeping Your Data Safe
+
+- `plugins/UltiTools/UltiTrade/server-id` holds an ID for this server. Back it up with the server and **never copy it to another server**. Without it, items from a trade cut short by a crash are not returned automatically.
+- When the server stops, the module returns the items of open trades and waits for the database to finish writing. Set the stop timeout of your panel, container or service to **at least two minutes**, and do not kill the server earlier.
+- With SQLite, a power loss or system crash can undo the last few writes. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
+- With JSON storage, changes are saved only at the next flush (`datasource.flushRate`). A crash before that loses the latest changes.
 
 ## Usage Tutorials
 
@@ -508,6 +496,24 @@ Trade logs are stored in the database chosen in the UltiTools settings. The defa
 ### 9. How do I uninstall it?
 
 Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading keeps working until then. Deal with all pending returns before you uninstall.
+
+## Upgrading
+
+::: warning Servers that share a database must be upgraded together
+**Stop every server** that shares the database, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+:::
+
+1. Ask players to finish all trades, then stop every server that shares the database.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
+3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
+4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
+5. Start the servers.
+
+When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.
+
+If you are upgrading from 6.x, let players collect their pending item returns on the original server **before** the upgrade, see [Before upgrading](https://github.com/UltiKits/UltiTrade/blob/master/docs/migration-6x-to-7x.md#before-upgrading). Texts you changed have to be moved to a new place, see [Custom Text](#custom-text).
+
+**Going back to 3.0.0**: finish all trades and stop the servers normally first. If there was a crash, start the newer version you are using once more so that it can recover the items before you change the JAR. If several servers share a database, stop all of them and go back on all of them together, not on just one. To take the whole server back to the time before the upgrade, see [Going back to an older version](/en/guide/upgrade#rollback) in the upgrade guide.
 
 ## Changelog
 
