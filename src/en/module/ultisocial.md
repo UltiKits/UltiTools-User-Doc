@@ -93,21 +93,23 @@ After installation, players can immediately use the friend system in-game. Here 
 
 ## Commands
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/friend` | Open friend list GUI | `/friend` |
-| `/friend list` | List all friends in chat (with online status and favorite markers) | `/friend list` |
-| `/friend add <player>` | Send a friend request to an online player | `/friend add Steve` |
-| `/friend accept <player>` | Accept a friend request from a player | `/friend accept Steve` |
-| `/friend deny <player>` | Deny a friend request from a player | `/friend deny Steve` |
-| `/friend remove <player>` | Remove a friend (bidirectional) | `/friend remove Steve` |
-| `/friend requests` | View all pending friend requests | `/friend requests` |
-| `/friend tp <friend>` | Teleport to an online friend | `/friend tp Steve` |
-| `/friend msg <friend> <message>` | Send a private message to an online friend | `/friend msg Steve Hello!` |
-| `/friend block <player>` | Add a player to your blacklist | `/friend block Griefer` |
-| `/friend unblock <player>` | Remove a player from your blacklist | `/friend unblock Griefer` |
-| `/friend blocklist` | Open the blacklist management GUI | `/friend blocklist` |
-| `/friend help` | Show help information | `/friend help` |
+| Command | Description |
+|---------|-------------|
+| `/friend` | Open friend list GUI |
+| `/friend list` | List all friends in chat (with online status and favorite markers) |
+| `/friend add <player>` | Send a friend request to an online player |
+| `/friend accept <player>` | Accept a friend request from a player |
+| `/friend deny <player>` | Deny a friend request from a player |
+| `/friend remove <player>` | Remove a friend (bidirectional) |
+| `/friend requests` | View all pending friend requests |
+| `/friend tp <friend>` | Teleport to an online friend |
+| `/friend msg <friend> <message>` | Send a private message to an online friend |
+| `/friend block <player>` | Add a player to your blacklist |
+| `/friend unblock <player>` | Remove a player from your blacklist |
+| `/friend blocklist` | Open the blacklist management GUI |
+| `/friend help` | Show help information |
+
+For example: `/friend add Steve`, `/friend msg Steve Hello!`.
 
 All commands are player-only (cannot be used from console).
 

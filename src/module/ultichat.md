@@ -81,22 +81,26 @@ autoreply:
 
 基础命令：`/uchat`，别名无。需要权限 `ultichat.admin`。玩家和控制台均可执行。
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/uchat reload` | 重新加载所有配置文件 | `/uchat reload` |
-| `/uchat autoreply list` | 列出所有自动回复规则 | `/uchat autoreply list` |
-| `/uchat autoreply add <名称> <回复内容>` | 添加一条自动回复规则（包含匹配模式，关键词先等于规则名称） | `/uchat autoreply add faq 服务器地址是 play.example.com` |
-| `/uchat autoreply setkeyword <名称> <关键词...>` | 把关键词改成规则名称以外的词或词组 | `/uchat autoreply setkeyword faq 服务器IP` |
-| `/uchat autoreply remove <名称>` | 移除一条自动回复规则 | `/uchat autoreply remove faq` |
+| 命令 | 说明 |
+|------|------|
+| `/uchat reload` | 重新加载所有配置文件 |
+| `/uchat autoreply list` | 列出所有自动回复规则 |
+| `/uchat autoreply add <名称> <回复内容>` | 添加一条自动回复规则（包含匹配模式，关键词先等于规则名称） |
+| `/uchat autoreply setkeyword <名称> <关键词...>` | 把关键词改成规则名称以外的词或词组 |
+| `/uchat autoreply remove <名称>` | 移除一条自动回复规则 |
+
+例如 `/uchat autoreply add faq 服务器地址是 play.example.com`、`/uchat autoreply setkeyword faq 服务器IP`、`/uchat autoreply remove faq`。
 
 ### 频道命令
 
 基础命令：`/ch` 或 `/channel`。需要权限 `ultichat.channel`。频道切换和列表均只向玩家提供功能，控制台会收到仅限玩家的提示。
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/ch list` | 列出你有权限加入的所有频道 | `/ch list` |
-| `/ch <频道名>` | 切换到指定频道 | `/ch local` |
+| 命令 | 说明 |
+|------|------|
+| `/ch list` | 列出你有权限加入的所有频道 |
+| `/ch <频道名>` | 切换到指定频道 |
+
+例如 `/ch local`。
 
 > 频道系统受 `config/channels.yml` 中 `channels.enabled` 控制，关闭后频道命令将不可用。修改这个开关后必须**重启服务器**，`/uchat reload` 不会启用或停用频道命令。
 

@@ -81,22 +81,26 @@ With an account that is **not an operator**, type "server IP" in chat. You shoul
 
 Base command: `/uchat`. Requires permission `ultichat.admin`. Usable by both players and console.
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/uchat reload` | Reload all configuration files | `/uchat reload` |
-| `/uchat autoreply list` | List all auto-reply rules | `/uchat autoreply list` |
-| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (contains mode; the rule name is used as the keyword at first) | `/uchat autoreply add faq Server address is play.example.com` |
-| `/uchat autoreply setkeyword <name> <keyword...>` | Change the keyword to a word or phrase other than the rule name | `/uchat autoreply setkeyword faq server IP` |
-| `/uchat autoreply remove <name>` | Remove an auto-reply rule | `/uchat autoreply remove faq` |
+| Command | Description |
+|---------|-------------|
+| `/uchat reload` | Reload all configuration files |
+| `/uchat autoreply list` | List all auto-reply rules |
+| `/uchat autoreply add <name> <response>` | Add an auto-reply rule (contains mode; the rule name is used as the keyword at first) |
+| `/uchat autoreply setkeyword <name> <keyword...>` | Change the keyword to a word or phrase other than the rule name |
+| `/uchat autoreply remove <name>` | Remove an auto-reply rule |
+
+For example: `/uchat autoreply add faq Server address is play.example.com`, `/uchat autoreply setkeyword faq server IP`, `/uchat autoreply remove faq`.
 
 ### Channel Commands
 
 Base command: `/ch` or `/channel`. Requires permission `ultichat.channel`. Both switching and listing are player-only in practice; console receives the players-only refusal.
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/ch list` | List all channels you have permission to join | `/ch list` |
-| `/ch <channel>` | Switch to a specific channel | `/ch local` |
+| Command | Description |
+|---------|-------------|
+| `/ch list` | List all channels you have permission to join |
+| `/ch <channel>` | Switch to a specific channel |
+
+For example: `/ch local`.
 
 > The channel system is controlled by `channels.enabled` in `config/channels.yml`. When disabled, channel commands will be unavailable. **Restart the server** after changing this switch; `/uchat reload` neither enables nor disables the channel commands.
 

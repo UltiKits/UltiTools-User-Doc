@@ -71,15 +71,17 @@ On first run, the plugin automatically generates an example kit configuration fi
 
 ## Commands
 
-| Command | Description | Who Can Run | Example |
-|---------|-------------|-------------|---------|
-| `/kits` | Open the kit browser GUI | Player only | `/kits` |
-| `/kits claim <name>` | Claim a specific kit; Tab suggests only the kits you see in `/kits list` | Player only | `/kits claim starter` |
-| `/kits list` | List the kits; players see only those they have permission for | Player / Console | `/kits list` |
-| `/kits create <name>` | Copy the items in your inventory into a new kit | Player only | `/kits create vip` |
-| `/kits edit <name>` | Open the kit content editor | Player only | `/kits edit starter` |
-| `/kits delete <name>` | Delete a kit | Player / Console | `/kits delete oldkit` |
-| `/kits reload` | Reload all kit configurations | Player / Console | `/kits reload` |
+| Command | Description | Who Can Run |
+|---------|-------------|-------------|
+| `/kits` | Open the kit browser GUI | Player only |
+| `/kits claim <name>` | Claim a specific kit; Tab suggests only the kits you see in `/kits list` | Player only |
+| `/kits list` | List the kits; players see only those they have permission for | Player / Console |
+| `/kits create <name>` | Copy the items in your inventory into a new kit | Player only |
+| `/kits edit <name>` | Open the kit content editor | Player only |
+| `/kits delete <name>` | Delete a kit | Player / Console |
+| `/kits reload` | Reload all kit configurations | Player / Console |
+
+For example: `/kits claim starter`, `/kits create vip`.
 
 Command aliases: both `/kit` and `/kits` work.
 

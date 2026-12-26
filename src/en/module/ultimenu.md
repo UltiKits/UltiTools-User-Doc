@@ -135,13 +135,15 @@ The `permission` of a menu is an extra requirement; without it, `ultikits.menu.u
 
 Base command: `/menu`. Requires permission `ultikits.menu.use`. List and reload commands work from both players and console; opening menus is player-only.
 
-| Command | Description | Who Can Use | Example |
-|---------|-------------|-------------|---------|
-| `/menu <name>` | Quick-open a menu | Player only | `/menu shop` |
-| `/menu open <name>` | Explicitly open a menu | Player only | `/menu open shop` |
-| `/<open-command>` | Open the menu that sets this `open-command`; takes no arguments | Player only | `/shop` |
-| `/menu list` | List all loaded menus | Player / Console | `/menu list` |
-| `/menu reload` | Reload all menu configs (requires use and `ultikits.menu.admin`) | Player / Console | `/menu reload` |
+| Command | Description | Who Can Use |
+|---------|-------------|-------------|
+| `/menu <name>` | Quick-open a menu | Player only |
+| `/menu open <name>` | Explicitly open a menu | Player only |
+| `/<open-command>` | Open the menu that sets this `open-command`; takes no arguments | Player only |
+| `/menu list` | List all loaded menus | Player / Console |
+| `/menu reload` | Reload all menu configs (requires use and `ultikits.menu.admin`) | Player / Console |
+
+For example: `/menu shop`, `/menu open shop`. When the menu has `open-command: shop`, `/shop` works too.
 
 > The menu name is the YAML filename without the `.yml` extension, case-insensitive. For example, `Shop.yml` has the menu name `shop`. A menu named `list`, `open`, `reload` or `help` can only be opened with `/menu open <name>`.
 

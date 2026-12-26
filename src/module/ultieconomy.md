@@ -111,13 +111,15 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/money` | 查看现金余额、银行存款和总资产 | `/money` | `ultieconomy.money` |
-| `/bank` | 查看银行存款余额 | `/bank` | `ultieconomy.bank` |
-| `/pay <玩家> <金额>` | 转账现金给其他在线玩家 | `/pay Steve 500` | `ultieconomy.pay` |
-| `/deposit <金额>` | 将现金存入银行 | `/deposit 1000` | `ultieconomy.deposit` |
-| `/withdraw <金额>` | 从银行取出现金 | `/withdraw 500` | `ultieconomy.withdraw` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/money` | 查看现金余额、银行存款和总资产 | `ultieconomy.money` |
+| `/bank` | 查看银行存款余额 | `ultieconomy.bank` |
+| `/pay <玩家> <金额>` | 转账现金给其他在线玩家 | `ultieconomy.pay` |
+| `/deposit <金额>` | 将现金存入银行 | `ultieconomy.deposit` |
+| `/withdraw <金额>` | 从银行取出现金 | `ultieconomy.withdraw` |
+
+例如 `/pay Steve 500`、`/deposit 1000`、`/withdraw 500`。
 
 命令别名：`/bal`（等同于 `/money`）、`/ck`（等同于 `/deposit`）、`/qk`（等同于 `/withdraw`）
 
@@ -129,12 +131,14 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 以下命令均支持控制台执行，目标玩家不需要在线。
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/eco give <玩家> <金额>` | 给予玩家现金 | `/eco give Steve 1000` | `ultieconomy.admin` |
-| `/eco take <玩家> <金额>` | 扣除玩家现金 | `/eco take Steve 500` | `ultieconomy.admin` |
-| `/eco set <玩家> <金额>` | 设置玩家现金余额 | `/eco set Steve 5000` | `ultieconomy.admin` |
-| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 | `/eco check Steve` | `ultieconomy.admin` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/eco give <玩家> <金额>` | 给予玩家现金 | `ultieconomy.admin` |
+| `/eco take <玩家> <金额>` | 扣除玩家现金 | `ultieconomy.admin` |
+| `/eco set <玩家> <金额>` | 设置玩家现金余额 | `ultieconomy.admin` |
+| `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 | `ultieconomy.admin` |
+
+例如 `/eco give Steve 1000`、`/eco check Steve`。
 
 目标玩家不在线、服务器也没有缓存他的名字时，这四个命令会在后台查名字，稍后才回复。只显示即时输出的面板或 RCON 客户端可能看不到这条回复，请用 `/eco check` 或控制台日志核对，不要直接重复执行。
 
@@ -285,12 +289,14 @@ currencies:
 
 `/money`、`/bank` 可追加货币 ID，`/pay`、`/deposit`、`/withdraw` 和管理员 give/take/set/check 也可在末尾追加货币 ID，如 `/money coins`、`/pay Steve 100 coins`。这里要填 ID，不是显示名称，而且区分大小写。coins 主货币与不带货币参数及 Vault 看到的是同一钱包。未知货币会在余额变动前被拒绝。
 
-| 命令 | 示例 | 权限 | 执行者 |
-|---|---|---|---|
-| `/note <amount> [currency]` | `/note 100 coins` | `ultieconomy.note` | 玩家 |
-| `/note redeem` | `/note redeem` | `ultieconomy.note` | 玩家，手持纸币 |
-| `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | 玩家或控制台 |
-| `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | 玩家或控制台 |
+| 命令 | 权限 | 执行者 |
+|---|---|---|
+| `/note <amount> [currency]` | `ultieconomy.note` | 玩家 |
+| `/note redeem` | `ultieconomy.note` | 玩家，手持纸币 |
+| `/eco treasury` | `ultieconomy.admin` | 玩家或控制台 |
+| `/eco treasury withdraw <amount> [currency]` | `ultieconomy.admin` | 玩家或控制台 |
+
+例如 `/note 100 coins`、`/eco treasury withdraw 100 coins`。
 
 纸币也可手持右键兑换；右键兑换不检查 `ultieconomy.note` 权限，任何拿到纸币的玩家都能兑换。背包满时 `/note` 会被拒绝，不扣钱。移除货币后其纸币不能兑换但会保留，加回货币后可再次兑换；纸币上写的是货币的显示名；旧纸币按存储数据识别，上面的旧名称不妨碍兑换。转账税默认 5%，付款人有 `ultieconomy.tax.exempt` 时免税；没有免税权限的玩家执行 `/pay Steve 100`，收款人实际得 95，双方提示实际到账额。OP 默认免税，所以由 OP 执行时收款人得 100。国库取款只减少国库余额，不是自动存入执行者的钱包。
 

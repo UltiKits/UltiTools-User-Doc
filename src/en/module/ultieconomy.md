@@ -111,13 +111,15 @@ All commands are player-only unless noted as "console-compatible".
 
 ### Player Commands
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/money` | View your cash, bank balance, and total wealth | `/money` | `ultieconomy.money` |
-| `/bank` | View your bank balance | `/bank` | `ultieconomy.bank` |
-| `/pay <player> <amount>` | Transfer cash to another online player | `/pay Steve 500` | `ultieconomy.pay` |
-| `/deposit <amount>` | Deposit cash into your bank | `/deposit 1000` | `ultieconomy.deposit` |
-| `/withdraw <amount>` | Withdraw cash from your bank | `/withdraw 500` | `ultieconomy.withdraw` |
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/money` | View your cash, bank balance, and total wealth | `ultieconomy.money` |
+| `/bank` | View your bank balance | `ultieconomy.bank` |
+| `/pay <player> <amount>` | Transfer cash to another online player | `ultieconomy.pay` |
+| `/deposit <amount>` | Deposit cash into your bank | `ultieconomy.deposit` |
+| `/withdraw <amount>` | Withdraw cash from your bank | `ultieconomy.withdraw` |
+
+For example: `/pay Steve 500`, `/deposit 1000`, `/withdraw 500`.
 
 Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (same as `/withdraw`)
 
@@ -129,12 +131,14 @@ Command aliases: `/bal` (same as `/money`), `/ck` (same as `/deposit`), `/qk` (s
 
 These commands work from both in-game and the console, and support offline players.
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/eco give <player> <amount>` | Give cash to a player | `/eco give Steve 1000` | `ultieconomy.admin` |
-| `/eco take <player> <amount>` | Take cash from a player | `/eco take Steve 500` | `ultieconomy.admin` |
-| `/eco set <player> <amount>` | Set a player's cash balance | `/eco set Steve 5000` | `ultieconomy.admin` |
-| `/eco check <player>` | View a player's cash, bank, and total wealth | `/eco check Steve` | `ultieconomy.admin` |
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/eco give <player> <amount>` | Give cash to a player | `ultieconomy.admin` |
+| `/eco take <player> <amount>` | Take cash from a player | `ultieconomy.admin` |
+| `/eco set <player> <amount>` | Set a player's cash balance | `ultieconomy.admin` |
+| `/eco check <player>` | View a player's cash, bank, and total wealth | `ultieconomy.admin` |
+
+For example: `/eco give Steve 1000`, `/eco check Steve`.
 
 If the player is offline and the server has not cached the name, these four commands look it up in the background and reply a moment later. A panel or RCON client that only shows immediate output may not show that reply. Check with `/eco check` or the console log instead of simply repeating the command.
 
@@ -285,12 +289,14 @@ For example, to add a second currency `gems` below `coins`:
 
 `/money` and `/bank` accept a currency id. `/pay`, `/deposit`, `/withdraw` and admin give/take/set/check also accept a final currency id, for example `/money coins` and `/pay Steve 100 coins`. Use the id, not the display name; upper and lower case matter. The primary coins currency shares the same wallet as calls without a currency and Vault. Unknown currencies are refused before changing balances.
 
-| Command | Example | Permission | Sender |
-|---|---|---|---|
-| `/note <amount> [currency]` | `/note 100 coins` | `ultieconomy.note` | Player |
-| `/note redeem` | `/note redeem` | `ultieconomy.note` | Player holding a note |
-| `/eco treasury` | `/eco treasury` | `ultieconomy.admin` | Player or console |
-| `/eco treasury withdraw <amount> [currency]` | `/eco treasury withdraw 100 coins` | `ultieconomy.admin` | Player or console |
+| Command | Permission | Sender |
+|---|---|---|
+| `/note <amount> [currency]` | `ultieconomy.note` | Player |
+| `/note redeem` | `ultieconomy.note` | Player holding a note |
+| `/eco treasury` | `ultieconomy.admin` | Player or console |
+| `/eco treasury withdraw <amount> [currency]` | `ultieconomy.admin` | Player or console |
+
+For example: `/note 100 coins`, `/eco treasury withdraw 100 coins`.
 
 Notes can also be redeemed by right-clicking while holding them. The right click does not check `ultieconomy.note`, so any player who holds a note can redeem it. `/note` is refused, without taking money, when the inventory is full. A note for a removed currency is refused but kept; restoring the currency makes it redeemable again. A note shows the currency's display name; stored data identifies old notes, so an old name on them does not prevent redemption. Transfer tax defaults to 5%; a payer with `ultieconomy.tax.exempt` is exempt. With defaults, `/pay Steve 100` from a player without the exemption credits 95, and both players see the actual credited amount. Operators are exempt by default, so the same command from an operator credits 100. A treasury withdrawal only reduces treasury funds; it does not automatically credit the sender's wallet.
 

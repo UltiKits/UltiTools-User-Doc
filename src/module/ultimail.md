@@ -71,31 +71,35 @@ UltiMail 提供了一套完整的游戏内邮件系统。玩家可以向在线�
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 仅玩家 |
-|------|------|------|--------|
-| `/mail` | 显示帮助信息 | `/mail` | 是 |
-| `/mail inbox` | 以文字列表查看收件箱 | `/mail inbox` | 是 |
-| `/mail read` | 打开收件箱 GUI | `/mail read` | 是 |
-| `/mail read <编号>` | 阅读指定编号的邮件（先执行 `/mail inbox`） | `/mail read 3` | 是 |
-| `/mail sent` | 以文字列表查看发件箱；没有删除发件箱邮件的命令 | `/mail sent` | 是 |
-| `/mail sentgui` | 打开发件箱 GUI | `/mail sentgui` | 是 |
-| `/mail claim <编号>` | 领取指定邮件的附件物品（先执行 `/mail inbox`） | `/mail claim 1` | 是 |
-| `/mail delete <编号>` | 删除指定邮件（先执行 `/mail inbox`；需先领取附件） | `/mail delete 2` | 是 |
-| `/mail delall` | 删除所有邮件（跳过有未领取附件的） | `/mail delall` | 是 |
-| `/mail delread` | 删除所有已读邮件（跳过有未领取附件的） | `/mail delread` | 是 |
-| `/sendmail <玩家> <标题>` | 发送文字邮件（会进入正文输入模式） | `/sendmail Steve 你好呀` | 是 |
-| `/sendmail <玩家> <标题> attach` | 发送带物品附件的邮件 | `/sendmail Steve 礼物 attach` | 是 |
+| 命令 | 说明 | 仅玩家 |
+|------|------|--------|
+| `/mail` | 显示帮助信息 | 是 |
+| `/mail inbox` | 以文字列表查看收件箱 | 是 |
+| `/mail read` | 打开收件箱 GUI | 是 |
+| `/mail read <编号>` | 阅读指定编号的邮件（先执行 `/mail inbox`） | 是 |
+| `/mail sent` | 以文字列表查看发件箱；没有删除发件箱邮件的命令 | 是 |
+| `/mail sentgui` | 打开发件箱 GUI | 是 |
+| `/mail claim <编号>` | 领取指定邮件的附件物品（先执行 `/mail inbox`） | 是 |
+| `/mail delete <编号>` | 删除指定邮件（先执行 `/mail inbox`；需先领取附件） | 是 |
+| `/mail delall` | 删除所有邮件（跳过有未领取附件的） | 是 |
+| `/mail delread` | 删除所有已读邮件（跳过有未领取附件的） | 是 |
+| `/sendmail <玩家> <标题>` | 发送文字邮件（会进入正文输入模式） | 是 |
+| `/sendmail <玩家> <标题> attach` | 发送带物品附件的邮件 | 是 |
+
+例如 `/mail read 3`、`/mail claim 1`、`/sendmail Steve 你好呀`、`/sendmail Steve 礼物 attach`。
 
 命令别名：`/mail` 和 `/inbox` 等效；`/sendmail` 和 `/sm` 等效。
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 | 仅玩家 |
-|------|------|------|--------|
-| `/mail sendall <内容>` | 向其他所有进过服务器的玩家群发文字邮件 | `/mail sendall 服务器明天维护` | 是 |
-| `/mail sendall <内容> items` | 群发带附件邮件（打开物品选择 GUI） | `/mail sendall 节日礼物 items` | 是 |
-| `/mail recall` | 向当前不在线的玩家发送游戏内召回邮件 | `/mail recall` | 否 |
-| `/mail recall <消息>` | 用自定义正文发送召回邮件 | `/mail recall 新版本上线了，快回来看看` | 否 |
+| 命令 | 说明 | 仅玩家 |
+|------|------|--------|
+| `/mail sendall <内容>` | 向其他所有进过服务器的玩家群发文字邮件 | 是 |
+| `/mail sendall <内容> items` | 群发带附件邮件（打开物品选择 GUI） | 是 |
+| `/mail recall` | 向当前不在线的玩家发送游戏内召回邮件 | 否 |
+| `/mail recall <消息>` | 用自定义正文发送召回邮件 | 否 |
+
+例如 `/mail sendall 服务器明天维护`、`/mail sendall 节日礼物 items`、`/mail recall 新版本上线了，快回来看看`。
 
 `/callback` 和 `/callback <消息>` 与 `/mail recall` 作用相同。`/recall` 不属于 UltiMail：它是 UltiEssentials 的命令，用来把一名在线玩家带到你身边。
 

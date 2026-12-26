@@ -96,14 +96,16 @@ Command aliases: `/backup`, `/invbackup`, `/bk`
 
 ### Basic Commands
 
-| Command | Description | Example | Permission | Cooldown |
-|---------|-------------|---------|------------|----------|
-| `/backup` | Open the backup menu | `/backup` | `ultibackup.use` | None |
-| `/backup list` | List your 5 most recent backups | `/backup list` | `ultibackup.use` | None |
-| `/backup create` | Create a manual backup | `/backup create` | `ultibackup.use` and `ultibackup.create` | 30 seconds |
-| `/backup restore <number>` | Restore one of your own backups by number | `/backup restore 1` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `/backup restore 2 force` | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup help` | Show help message | `/backup help` | `ultibackup.use` | None |
+| Command | Description | Permission | Cooldown |
+|---------|-------------|------------|----------|
+| `/backup` | Open the backup menu | `ultibackup.use` | None |
+| `/backup list` | List your 5 most recent backups | `ultibackup.use` | None |
+| `/backup create` | Create a manual backup | `ultibackup.use` and `ultibackup.create` | 30 seconds |
+| `/backup restore <number>` | Restore one of your own backups by number | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup help` | Show help message | `ultibackup.use` | None |
+
+For example: `/backup restore 1`, `/backup restore 2 force`.
 
 With `ultibackup.admin` you do not need `ultibackup.restore`. `/backup help` lists the two restore commands only for people who may restore.
 
@@ -111,11 +113,13 @@ Number 1 is the newest backup. Every new backup moves the earlier ones down by o
 
 ### Admin Commands
 
-| Command | Description | Example | Permission | Cooldown |
-|---------|-------------|---------|------------|----------|
-| `/backup saveall` | Back up all online players who have `ultibackup.auto` | `/backup saveall` | `ultibackup.use` and `ultibackup.admin` | 60 seconds |
-| `/backup admin <player>` | Open a player's backup menu | `/backup admin Steve` | `ultibackup.use` and `ultibackup.admin` | None |
-| `/backup admin create <player>` | Create a backup for a player, who must be online | `/backup admin create Steve` | `ultibackup.use` and `ultibackup.admin` | 30 seconds |
+| Command | Description | Permission | Cooldown |
+|---------|-------------|------------|----------|
+| `/backup saveall` | Back up all online players who have `ultibackup.auto` | `ultibackup.use` and `ultibackup.admin` | 60 seconds |
+| `/backup admin <player>` | Open a player's backup menu | `ultibackup.use` and `ultibackup.admin` | None |
+| `/backup admin create <player>` | Create a backup for a player, who must be online | `ultibackup.use` and `ultibackup.admin` | 30 seconds |
+
+For example: `/backup admin Steve`, `/backup admin create Steve`.
 
 While a player is offline, an admin can still open their backup menu to view, preview and delete backups. Creating and restoring have to wait until the player is online.
 

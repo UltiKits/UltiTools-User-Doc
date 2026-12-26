@@ -62,13 +62,13 @@ smart:
 
 所有命令的别名为 `/clean`、`/cleaner`，权限节点统一为 `ulticleaner.clean`。玩家和控制台均可执行。
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/clean items` | 立即清理地面物品，跳过 `worlds.blacklist` 中的世界 | `/clean items` |
-| `/clean entities` | 立即清理配置的实体类型，跳过 `worlds.blacklist` 中的世界 | `/clean entities` |
-| `/clean all` | 同时清理物品和实体，跳过 `worlds.blacklist` 中的世界 | `/clean all` |
-| `/clean check` | 显示服务器实体统计：地面物品数、可清理生物数、总实体数、已加载区块数、当前 TPS | `/clean check` |
-| `/clean status` | 显示清理状态：下次物品/实体清理倒计时、当前是否正在清理、TPS 状态 | `/clean status` |
+| 命令 | 说明 |
+|------|------|
+| `/clean items` | 立即清理地面物品，跳过 `worlds.blacklist` 中的世界 |
+| `/clean entities` | 立即清理配置的实体类型，跳过 `worlds.blacklist` 中的世界 |
+| `/clean all` | 同时清理物品和实体，跳过 `worlds.blacklist` 中的世界 |
+| `/clean check` | 显示服务器实体统计：地面物品数、可清理生物数、总实体数、已加载区块数、当前 TPS |
+| `/clean status` | 显示清理状态：下次物品/实体清理倒计时、当前是否正在清理、TPS 状态 |
 
 - `/clean check` 的物品数和生物数包含受保护的目标，也包含黑名单世界，所以实际清理的数量可能少得多。
 - 关闭定时清理后，`/clean status` 对应的一行显示「定时物品清理: 已关闭」或「定时实体清理: 已关闭」。

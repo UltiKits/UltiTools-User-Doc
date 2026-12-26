@@ -120,12 +120,12 @@ The result is an egg named "Golden Egg" with a custom lore description.
 
 ## Commands
 
-| Command | Description | Example | Player/Console |
-|---------|-------------|---------|----------------|
-| `/recipe list` | List all registered custom recipes | `/recipe list` | Both |
-| `/recipe reload` | Reload recipe configuration (removes old recipes, registers new ones) | `/recipe reload` | Both |
-| `/recipe count` | Show the number of currently registered recipes | `/recipe count` | Both |
-| `/recipe help` | Show the command help | `/recipe help` | Both |
+| Command | Description | Player/Console |
+|---------|-------------|----------------|
+| `/recipe list` | List all registered custom recipes | Both |
+| `/recipe reload` | Reload recipe configuration (removes old recipes, registers new ones) | Both |
+| `/recipe count` | Show the number of currently registered recipes | Both |
+| `/recipe help` | Show the command help | Both |
 
 Command aliases: `/recipe` and `/ultirecipe` are equivalent.
 

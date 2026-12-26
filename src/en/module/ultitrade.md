@@ -226,16 +226,18 @@ If you are upgrading from 6.x, the old `lang/` files are no longer read. Use the
 
 Aliases: `/trade` and `/t`. The commands below need `ultitrade.use` and are player-only. For the admin commands, see [Handling Pending Returns](#handling-pending-returns).
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/trade` | Show the help and whether your own trading is on | `/trade` |
-| `/trade <player>` | Send a trade request to the specified player. If that player has already sent you a request, it auto-matches and starts the trade | `/trade Steve` |
-| `/trade accept` | Accept an incoming trade request | `/trade accept` |
-| `/trade deny` | Deny an incoming trade request | `/trade deny` |
-| `/trade cancel` | Cancel the current trade in progress; items are returned | `/trade cancel` |
-| `/trade toggle` | Toggle your own trading on/off. When it is off, other players cannot send you requests, and you cannot send any either | `/trade toggle` |
-| `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request | `/trade block Griefer123` |
-| `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) | `/trade unblock Griefer123` |
+| Command | Description |
+|---------|-------------|
+| `/trade` | Show the help and whether your own trading is on |
+| `/trade <player>` | Send a trade request to the specified player. If that player has already sent you a request, it auto-matches and starts the trade |
+| `/trade accept` | Accept an incoming trade request |
+| `/trade deny` | Deny an incoming trade request |
+| `/trade cancel` | Cancel the current trade in progress; items are returned |
+| `/trade toggle` | Toggle your own trading on/off. When it is off, other players cannot send you requests, and you cannot send any either |
+| `/trade block <player>` | Add a player to your trade blacklist (player must be online). Neither of you can then send the other a trade request |
+| `/trade unblock <player>` | Remove a player from your trade blacklist (player must be online) |
+
+For example: `/trade Steve`, `/trade block Griefer123`.
 
 When you turn trading on or off or change your blacklist, the reply comes only after the database has confirmed the change. Do not switch servers before you get it.
 

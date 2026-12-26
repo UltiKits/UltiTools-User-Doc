@@ -135,13 +135,15 @@ buttons:
 
 基础命令：`/menu`。需要权限 `ultikits.menu.use`。玩家和控制台均可执行列表和重载命令，打开菜单仅限玩家。
 
-| 命令 | 说明 | 执行者 | 示例 |
-|------|------|--------|------|
-| `/menu <菜单名>` | 快捷打开指定菜单 | 仅玩家 | `/menu shop` |
-| `/menu open <菜单名>` | 显式打开指定菜单 | 仅玩家 | `/menu open shop` |
-| `/<open-command>` | 打开设置了 `open-command` 的菜单，不带参数 | 仅玩家 | `/shop` |
-| `/menu list` | 列出所有已加载的菜单 | 玩家/控制台 | `/menu list` |
-| `/menu reload` | 重新加载所有菜单配置（需要 use 与 `ultikits.menu.admin` 权限） | 玩家/控制台 | `/menu reload` |
+| 命令 | 说明 | 执行者 |
+|------|------|--------|
+| `/menu <菜单名>` | 快捷打开指定菜单 | 仅玩家 |
+| `/menu open <菜单名>` | 显式打开指定菜单 | 仅玩家 |
+| `/<open-command>` | 打开设置了 `open-command` 的菜单，不带参数 | 仅玩家 |
+| `/menu list` | 列出所有已加载的菜单 | 玩家/控制台 |
+| `/menu reload` | 重新加载所有菜单配置（需要 use 与 `ultikits.menu.admin` 权限） | 玩家/控制台 |
+
+例如 `/menu shop`、`/menu open shop`。菜单里写了 `open-command: shop` 时，也可以用 `/shop`。
 
 > 菜单名是 YAML 文件名（不含 `.yml` 后缀），不区分大小写。例如文件 `Shop.yml` 的菜单名是 `shop`。名为 `list`、`open`、`reload` 或 `help` 的菜单只能用 `/menu open <菜单名>` 打开。
 

@@ -102,14 +102,14 @@ Save the file and run `/sidebar reload`. All online players' sidebars will updat
 
 ## Commands
 
-| Command | Description | Permission | Executor | Example |
-|---------|-------------|------------|----------|---------|
-| `/sidebar` | Show help information | `ultisidebar.toggle` | Player / Console | `/sidebar` |
-| `/sidebar help` | Same as `/sidebar` | `ultisidebar.toggle` | Player / Console | `/sidebar help` |
-| `/sidebar toggle` | Toggle sidebar display | `ultisidebar.toggle` | Player only | `/sidebar toggle` |
-| `/sidebar on` | Enable sidebar | `ultisidebar.toggle` | Player only | `/sidebar on` |
-| `/sidebar off` | Disable sidebar | `ultisidebar.toggle` | Player only | `/sidebar off` |
-| `/sidebar reload` | Reload configuration | `ultisidebar.toggle` and `ultisidebar.admin` | Player / Console | `/sidebar reload` |
+| Command | Description | Permission | Executor |
+|---------|-------------|------------|----------|
+| `/sidebar` | Show help information | `ultisidebar.toggle` | Player / Console |
+| `/sidebar help` | Same as `/sidebar` | `ultisidebar.toggle` | Player / Console |
+| `/sidebar toggle` | Toggle sidebar display | `ultisidebar.toggle` | Player only |
+| `/sidebar on` | Enable sidebar | `ultisidebar.toggle` | Player only |
+| `/sidebar off` | Disable sidebar | `ultisidebar.toggle` | Player only |
+| `/sidebar reload` | Reload configuration | `ultisidebar.toggle` and `ultisidebar.admin` | Player / Console |
 
 Command alias: `/sb` (e.g., `/sb toggle` is equivalent to `/sidebar toggle`). The reload line in the help is shown only to those with `ultisidebar.admin`. The console cannot run toggle, on or off and gets an unknown command reply.
 

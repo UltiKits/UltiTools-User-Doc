@@ -62,13 +62,13 @@ Save and run `/ul reload UltiCleaner` to apply.
 
 All commands use the aliases `/clean`, `/cleaner`. The permission node for all commands is `ulticleaner.clean`. Both players and console can execute them.
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/clean items` | Immediately clean ground items, except in the worlds in `worlds.blacklist` | `/clean items` |
-| `/clean entities` | Immediately clean configured entity types, except in the worlds in `worlds.blacklist` | `/clean entities` |
-| `/clean all` | Clean both items and entities, except in the worlds in `worlds.blacklist` | `/clean all` |
-| `/clean check` | Show server entity stats: ground item count, cleanable mob count, total entities, loaded chunks, current TPS | `/clean check` |
-| `/clean status` | Show cleanup status: next item/entity cleanup countdown, whether cleaning is in progress, TPS status | `/clean status` |
+| Command | Description |
+|---------|-------------|
+| `/clean items` | Immediately clean ground items, except in the worlds in `worlds.blacklist` |
+| `/clean entities` | Immediately clean configured entity types, except in the worlds in `worlds.blacklist` |
+| `/clean all` | Clean both items and entities, except in the worlds in `worlds.blacklist` |
+| `/clean check` | Show server entity stats: ground item count, cleanable mob count, total entities, loaded chunks, current TPS |
+| `/clean status` | Show cleanup status: next item/entity cleanup countdown, whether cleaning is in progress, TPS status |
 
 - The item and mob counts in `/clean check` include protected targets and blacklisted worlds, so the number actually removed can be much smaller.
 - With scheduled cleanup switched off, the line in `/clean status` reads `Scheduled item cleanup: Off` or `Scheduled entity cleanup: Off`.

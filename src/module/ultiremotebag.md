@@ -253,25 +253,29 @@ remotebag.bag_name: "<gold>我的仓库 #<page>"
 
 ### 玩家命令
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/bag` | 打开背包主页 GUI | `/bag` | `ultibag.use` |
-| `/bag <页码>` | 直接打开指定页码的背包 | `/bag 2` | `ultibag.use` |
-| `/bag save` | 等待写入完成，并告诉你保存结果 | `/bag save` | `ultibag.use` |
-| `/bag help` | 显示帮助 | `/bag help` | `ultibag.use` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/bag` | 打开背包主页 GUI | `ultibag.use` |
+| `/bag <页码>` | 直接打开指定页码的背包 | `ultibag.use` |
+| `/bag save` | 等待写入完成，并告诉你保存结果 | `ultibag.use` |
+| `/bag help` | 显示帮助 | `ultibag.use` |
+
+例如 `/bag 2`。
 
 ### 管理员命令
 
 下面的命令需要**同时**拥有 `ultibag.use` 和表中的权限。
 
-| 命令 | 说明 | 示例 | 权限 |
-|------|------|------|------|
-| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `/bag see Steve` | `ultibag.admin.see` |
-| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `/bag see Steve 3` | `ultibag.admin.see` |
-| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `/bag create Steve` | `ultibag.admin.create` |
-| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `/bag delete Steve 3` | `ultibag.admin.delete` |
-| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `/bag clear Steve 2` | `ultibag.admin.clear` |
-| `/bag list <玩家>` | 列出玩家的所有背包 | `/bag list Steve` | `ultibag.admin.list` |
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `ultibag.admin.see` |
+| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `ultibag.admin.see` |
+| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `ultibag.admin.create` |
+| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `ultibag.admin.delete` |
+| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `ultibag.admin.clear` |
+| `/bag list <玩家>` | 列出玩家的所有背包 | `ultibag.admin.list` |
+
+例如 `/bag see Steve`、`/bag see Steve 3`、`/bag create Steve`。
 
 - 玩家名要写完整。可以管理当前在线的玩家，以及曾经进过服的玩家。
 - `/bag create` 创建的页如果超出玩家的页数上限，玩家只能从 `/bag` 主页打开它，不能用 `/bag <页码>` 打开。

@@ -78,13 +78,15 @@ To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the c
 
 ### Admin Commands
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/logadmin reset <player> [password]` | Reset player password (random if omitted) | `/logadmin reset Steve abc123` |
-| `/logadmin forcelogin <player>` | Force-login an online player | `/logadmin forcelogin Steve` |
-| `/logadmin unregister <player>` | Delete a player's account | `/logadmin unregister Steve` |
-| `/logadmin unbindemail <player>` | Clear a player's bound email address and keep the account | `/logadmin unbindemail Steve` |
-| `/logadmin info <player>` | View player account details | `/logadmin info Steve` |
+| Command | Description |
+|---------|-------------|
+| `/logadmin reset <player> [password]` | Reset player password (random if omitted) |
+| `/logadmin forcelogin <player>` | Force-login an online player |
+| `/logadmin unregister <player>` | Delete a player's account |
+| `/logadmin unbindemail <player>` | Clear a player's bound email address and keep the account |
+| `/logadmin info <player>` | View player account details |
+
+For example: `/logadmin reset Steve abc123`, `/logadmin info Steve`.
 
 Admin command alias: `/loginadmin`. All admin commands require `ultilogin.admin` permission and can be run from both in-game and the console.
 

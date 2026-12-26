@@ -93,21 +93,23 @@ UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来
 
 ## 命令
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/friend` | 打开好友列表 GUI | `/friend` |
-| `/friend list` | 文字列出所有好友（含在线状态和收藏标记） | `/friend list` |
-| `/friend add <玩家>` | 向在线玩家发送好友请求 | `/friend add Steve` |
-| `/friend accept <玩家>` | 接受来自某玩家的好友请求 | `/friend accept Steve` |
-| `/friend deny <玩家>` | 拒绝来自某玩家的好友请求 | `/friend deny Steve` |
-| `/friend remove <玩家>` | 删除好友（双向解除） | `/friend remove Steve` |
-| `/friend requests` | 查看所有待处理的好友请求 | `/friend requests` |
-| `/friend tp <好友>` | 传送到在线好友的位置 | `/friend tp Steve` |
-| `/friend msg <好友> <消息>` | 向在线好友发送私聊消息 | `/friend msg Steve 你好!` |
-| `/friend block <玩家>` | 将玩家加入黑名单 | `/friend block Griefer` |
-| `/friend unblock <玩家>` | 将玩家从黑名单移除 | `/friend unblock Griefer` |
-| `/friend blocklist` | 打开黑名单管理 GUI | `/friend blocklist` |
-| `/friend help` | 显示帮助信息 | `/friend help` |
+| 命令 | 说明 |
+|------|------|
+| `/friend` | 打开好友列表 GUI |
+| `/friend list` | 文字列出所有好友（含在线状态和收藏标记） |
+| `/friend add <玩家>` | 向在线玩家发送好友请求 |
+| `/friend accept <玩家>` | 接受来自某玩家的好友请求 |
+| `/friend deny <玩家>` | 拒绝来自某玩家的好友请求 |
+| `/friend remove <玩家>` | 删除好友（双向解除） |
+| `/friend requests` | 查看所有待处理的好友请求 |
+| `/friend tp <好友>` | 传送到在线好友的位置 |
+| `/friend msg <好友> <消息>` | 向在线好友发送私聊消息 |
+| `/friend block <玩家>` | 将玩家加入黑名单 |
+| `/friend unblock <玩家>` | 将玩家从黑名单移除 |
+| `/friend blocklist` | 打开黑名单管理 GUI |
+| `/friend help` | 显示帮助信息 |
+
+例如 `/friend add Steve`、`/friend msg Steve 你好!`。
 
 所有命令仅限玩家执行（不支持控制台）。
 

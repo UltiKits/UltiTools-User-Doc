@@ -102,14 +102,14 @@ default-enabled: true
 
 ## 命令
 
-| 命令 | 说明 | 权限 | 执行者 | 示例 |
-|------|------|------|--------|------|
-| `/sidebar` | 显示帮助信息 | `ultisidebar.toggle` | 玩家 / 控制台 | `/sidebar` |
-| `/sidebar help` | 与 `/sidebar` 相同 | `ultisidebar.toggle` | 玩家 / 控制台 | `/sidebar help` |
-| `/sidebar toggle` | 切换侧边栏显示 | `ultisidebar.toggle` | 仅玩家 | `/sidebar toggle` |
-| `/sidebar on` | 开启侧边栏 | `ultisidebar.toggle` | 仅玩家 | `/sidebar on` |
-| `/sidebar off` | 关闭侧边栏 | `ultisidebar.toggle` | 仅玩家 | `/sidebar off` |
-| `/sidebar reload` | 重载配置文件 | `ultisidebar.toggle` 和 `ultisidebar.admin` | 玩家 / 控制台 | `/sidebar reload` |
+| 命令 | 说明 | 权限 | 执行者 |
+|------|------|------|--------|
+| `/sidebar` | 显示帮助信息 | `ultisidebar.toggle` | 玩家 / 控制台 |
+| `/sidebar help` | 与 `/sidebar` 相同 | `ultisidebar.toggle` | 玩家 / 控制台 |
+| `/sidebar toggle` | 切换侧边栏显示 | `ultisidebar.toggle` | 仅玩家 |
+| `/sidebar on` | 开启侧边栏 | `ultisidebar.toggle` | 仅玩家 |
+| `/sidebar off` | 关闭侧边栏 | `ultisidebar.toggle` | 仅玩家 |
+| `/sidebar reload` | 重载配置文件 | `ultisidebar.toggle` 和 `ultisidebar.admin` | 玩家 / 控制台 |
 
 命令别名：`/sb`（例如 `/sb toggle` 等价于 `/sidebar toggle`）。帮助里的重载一行只显示给有 `ultisidebar.admin` 的人。控制台不能执行 toggle、on、off，会提示未知命令。
 

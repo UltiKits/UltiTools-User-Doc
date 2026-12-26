@@ -96,14 +96,16 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 ### 基础命令
 
-| 命令 | 说明 | 示例 | 权限 | 冷却 |
-|------|------|------|------|------|
-| `/backup` | 打开备份菜单 | `/backup` | `ultibackup.use` | 无 |
-| `/backup list` | 列出最近 5 个备份 | `/backup list` | `ultibackup.use` | 无 |
-| `/backup create` | 手动创建一个备份 | `/backup create` | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
-| `/backup restore <编号>` | 恢复自己指定编号的备份 | `/backup restore 1` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `/backup restore 2 force` | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup help` | 显示帮助信息 | `/backup help` | `ultibackup.use` | 无 |
+| 命令 | 说明 | 权限 | 冷却 |
+|------|------|------|------|
+| `/backup` | 打开备份菜单 | `ultibackup.use` | 无 |
+| `/backup list` | 列出最近 5 个备份 | `ultibackup.use` | 无 |
+| `/backup create` | 手动创建一个备份 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
+| `/backup restore <编号>` | 恢复自己指定编号的备份 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup help` | 显示帮助信息 | `ultibackup.use` | 无 |
+
+例如 `/backup restore 1`、`/backup restore 2 force`。
 
 有 `ultibackup.admin` 时不需要 `ultibackup.restore`。`/backup help` 只对可以恢复的人列出两条恢复命令。
 
@@ -111,11 +113,13 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 | 权限 | 冷却 |
-|------|------|------|------|------|
-| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | `/backup saveall` | `ultibackup.use` 和 `ultibackup.admin` | 60 秒 |
-| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | `/backup admin Steve` | `ultibackup.use` 和 `ultibackup.admin` | 无 |
-| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | `/backup admin create Steve` | `ultibackup.use` 和 `ultibackup.admin` | 30 秒 |
+| 命令 | 说明 | 权限 | 冷却 |
+|------|------|------|------|
+| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | `ultibackup.use` 和 `ultibackup.admin` | 60 秒 |
+| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | `ultibackup.use` 和 `ultibackup.admin` | 无 |
+| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | `ultibackup.use` 和 `ultibackup.admin` | 30 秒 |
+
+例如 `/backup admin Steve`、`/backup admin create Steve`。
 
 玩家离线时，管理员仍可以打开他的备份菜单，查看、预览和删除备份；创建和恢复都要等玩家上线。
 

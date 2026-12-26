@@ -78,13 +78,15 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 ### 管理员命令
 
-| 命令 | 说明 | 示例 |
-|------|------|------|
-| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） | `/logadmin reset Steve abc123` |
-| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 | `/logadmin forcelogin Steve` |
-| `/logadmin unregister <玩家>` | 删除玩家账号 | `/logadmin unregister Steve` |
-| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 | `/logadmin unbindemail Steve` |
-| `/logadmin info <玩家>` | 查看玩家账号详细信息 | `/logadmin info Steve` |
+| 命令 | 说明 |
+|------|------|
+| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） |
+| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 |
+| `/logadmin unregister <玩家>` | 删除玩家账号 |
+| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 |
+| `/logadmin info <玩家>` | 查看玩家账号详细信息 |
+
+例如 `/logadmin reset Steve abc123`、`/logadmin info Steve`。
 
 管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
 

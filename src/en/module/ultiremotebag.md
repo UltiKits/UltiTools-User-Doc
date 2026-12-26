@@ -253,25 +253,29 @@ Command aliases: `/bag`, `/remotebag`, `/rb`, `/yunbag`
 
 ### Player Commands
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/bag` | Open the bag main page GUI | `/bag` | `ultibag.use` |
-| `/bag <page>` | Directly open a specific bag page | `/bag 2` | `ultibag.use` |
-| `/bag save` | Wait for pending writes and report the result | `/bag save` | `ultibag.use` |
-| `/bag help` | Show the help | `/bag help` | `ultibag.use` |
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/bag` | Open the bag main page GUI | `ultibag.use` |
+| `/bag <page>` | Directly open a specific bag page | `ultibag.use` |
+| `/bag save` | Wait for pending writes and report the result | `ultibag.use` |
+| `/bag help` | Show the help | `ultibag.use` |
+
+For example: `/bag 2`.
 
 ### Admin Commands
 
 These commands need **both** `ultibag.use` and the permission in the table.
 
-| Command | Description | Example | Permission |
-|---------|-------------|---------|------------|
-| `/bag see <player>` | View the player's stored page with the lowest number | `/bag see Steve` | `ultibag.admin.see` |
-| `/bag see <player> <page>` | View a player's specific bag page | `/bag see Steve 3` | `ultibag.admin.see` |
-| `/bag create <player>` | Create the player's next bag page for free, regardless of the page limit | `/bag create Steve` | `ultibag.admin.create` |
-| `/bag delete <player> <page>` | Delete a player's bag page, including any [duplicate rows](#duplicate-rows) | `/bag delete Steve 3` | `ultibag.admin.delete` |
-| `/bag clear <player> <page>` | Clear a player's bag page contents | `/bag clear Steve 2` | `ultibag.admin.clear` |
-| `/bag list <player>` | List all of a player's bags | `/bag list Steve` | `ultibag.admin.list` |
+| Command | Description | Permission |
+|---------|-------------|------------|
+| `/bag see <player>` | View the player's stored page with the lowest number | `ultibag.admin.see` |
+| `/bag see <player> <page>` | View a player's specific bag page | `ultibag.admin.see` |
+| `/bag create <player>` | Create the player's next bag page for free, regardless of the page limit | `ultibag.admin.create` |
+| `/bag delete <player> <page>` | Delete a player's bag page, including any [duplicate rows](#duplicate-rows) | `ultibag.admin.delete` |
+| `/bag clear <player> <page>` | Clear a player's bag page contents | `ultibag.admin.clear` |
+| `/bag list <player>` | List all of a player's bags | `ultibag.admin.list` |
+
+For example: `/bag see Steve`, `/bag see Steve 3`, `/bag create Steve`.
 
 - Write the full player name. You can manage players who are online and players who have joined before.
 - If a page made with `/bag create` is above the player's page limit, the player can open it only from the `/bag` main page, not with `/bag <page>`.

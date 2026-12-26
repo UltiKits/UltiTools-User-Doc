@@ -71,15 +71,17 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 
 ## 命令
 
-| 命令 | 说明 | 执行者 | 示例 |
-|------|------|--------|------|
-| `/kits` | 打开礼包浏览 GUI | 仅玩家 | `/kits` |
-| `/kits claim <名称>` | 领取指定礼包；按 Tab 只补全自己在 `/kits list` 里能看到的礼包 | 仅玩家 | `/kits claim starter` |
-| `/kits list` | 列出礼包；玩家只看到自己有权限的 | 玩家/控制台 | `/kits list` |
-| `/kits create <名称>` | 把物品栏里的物品复制为新礼包 | 仅玩家 | `/kits create vip` |
-| `/kits edit <名称>` | 打开礼包内容编辑器 | 仅玩家 | `/kits edit starter` |
-| `/kits delete <名称>` | 删除指定礼包 | 玩家/控制台 | `/kits delete oldkit` |
-| `/kits reload` | 重新加载所有礼包配置 | 玩家/控制台 | `/kits reload` |
+| 命令 | 说明 | 执行者 |
+|------|------|--------|
+| `/kits` | 打开礼包浏览 GUI | 仅玩家 |
+| `/kits claim <名称>` | 领取指定礼包；按 Tab 只补全自己在 `/kits list` 里能看到的礼包 | 仅玩家 |
+| `/kits list` | 列出礼包；玩家只看到自己有权限的 | 玩家/控制台 |
+| `/kits create <名称>` | 把物品栏里的物品复制为新礼包 | 仅玩家 |
+| `/kits edit <名称>` | 打开礼包内容编辑器 | 仅玩家 |
+| `/kits delete <名称>` | 删除指定礼包 | 玩家/控制台 |
+| `/kits reload` | 重新加载所有礼包配置 | 玩家/控制台 |
+
+例如 `/kits claim starter`、`/kits create vip`。
 
 命令别名：`/kit` 和 `/kits` 均可使用。
 
