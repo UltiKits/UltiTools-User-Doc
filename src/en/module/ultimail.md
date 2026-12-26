@@ -294,7 +294,7 @@ A: It won't happen. If a mail has unclaimed item attachments, the delete operati
 
 ### Q: What if my inventory is full when claiming attachments?
 
-A: The system checks for sufficient inventory space before claiming. If there isn't enough room, it tells you how many empty slots are needed and does not drop any items.
+A: The system checks for sufficient inventory space before claiming. If there isn't enough room, it tells you how many empty slots are needed and does not drop any items. When another plugin claims the attachment for you, what does not fit is kept in your mailbox, in a mail named `Returned items`.
 
 ### Q: Does the recall feature require UltiLogin?
 
@@ -311,7 +311,7 @@ Attachments are returned in these cases:
 - The mail is refused, for example because its item data is too large
 - Items above the limit at confirmation
 
-Returned items go back into the inventory, and what does not fit drops at the player's feet. If it cannot be dropped (for example because another plugin prevents it), or the player has left or the server is stopping, the items that do not fit are kept in the player's own mailbox, in a mail named `Returned items`. A player who is online is told; `/mail inbox` shows the number, and `/mail claim <number>` claims the items.
+Returned items go back into the inventory, and what does not fit drops at the player's feet. With UltiTools 7.10.1 or later, only that player can pick these items up, so we recommend updating UltiTools. If they cannot be dropped (for example because another plugin prevents it), or the player has left or the server is stopping, the items that do not fit are kept in the player's own mailbox, in a mail named `Returned items`. A player who is online is told; `/mail inbox` shows the number, and `/mail claim <number>` claims the items.
 
 **In two cases attachments are not returned**:
 
@@ -390,6 +390,14 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v4.0.3 (2026-12-26)
+
+Requires UltiTools 7.8.0 or later. When updating from 4.0.2, replace the JAR and restart; settings and stored mail need no change. From an earlier version, see [Upgrading](#upgrading). Full notes: [GitHub Release](https://github.com/UltiKits/UltiMail/releases/tag/v4.0.3).
+
+- When another plugin claims an attachment for a player and the inventory has no room for all of it, the rest is now kept in the player's own mailbox, in a mail named `Returned items`, and the player is told. Only if storage rejects that mail do the items still drop at the player's feet, and only that player can pick them up. `/mail claim` and the inbox work as before: they check for empty slots first
+- The texts `mail.returned.content` and `mail.returned.kept` no longer mention a drop. If you override them in `messages/<locale>.yml`, update your texts yourself
+- For plugin developers: call `MailService.claimAttachment` and `claimItems` on the server thread. A claim that does not fit creates a new unclaimed mail, so process only the list of mails that you got before the first claim. The result now always names every item of the mail with its full amount
 
 ### v4.0.2 (2026-12-25)
 
