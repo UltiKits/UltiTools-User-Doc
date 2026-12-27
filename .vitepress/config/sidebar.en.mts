@@ -45,6 +45,7 @@ const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
             {text: 'Directory Structure', link: '/en/guide/essentials/directory-structure'},
             {text: 'Modules', link: '/en/guide/essentials/module'},
             {text: 'Configuration', link: '/en/guide/essentials/config'},
+            {text: 'Player Settings Page', link: '/en/guide/essentials/player-settings'},
             {text: 'Web Panel', link: '/en/guide/essentials/restful-api'},
             {text: 'Account Binding', link: '/en/guide/essentials/account-bind'},
             {text: 'Database & Sync', link: '/en/guide/essentials/database'},

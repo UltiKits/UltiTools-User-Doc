@@ -45,6 +45,7 @@ const sidebarGuideZH: DefaultTheme.SidebarItem[] = [
             {text: '目录结构', link: '/guide/essentials/directory-structure'},
             {text: '功能模块', link: '/guide/essentials/module'},
             {text: '配置文件', link: '/guide/essentials/config'},
+            {text: '个人设置页', link: '/guide/essentials/player-settings'},
             {text: '网页面板', link: '/guide/essentials/restful-api'},
             {text: '账号绑定', link: '/guide/essentials/account-bind'},
             {text: '数据库与多端同步', link: '/guide/essentials/database'},

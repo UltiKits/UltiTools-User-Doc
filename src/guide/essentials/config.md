@@ -121,10 +121,16 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `email.enable` | 启用可选的 SMTP 邮件服务 | `false` |
 | `email.smtp` / `email.from` | SMTP 连接与发件人设置 | 见上方示例 |
 | `logging.redact-sensitive-commands` | 服务器日志里隐藏敏感命令后面的内容（7.10.0 起），见[下文](#redact-sensitive-commands) | `true` |
+| `snapshots.enabled` | 自动保存数据的副本（7.14.0 起），见[数据快照](/guide/essentials/database#data-snapshots) | `true` |
+| `player-settings.enabled` | 提供玩家的个人设置页（7.14.0 起），见[个人设置页](/guide/essentials/player-settings) | `true` |
+| `player-settings.command` | 打开个人设置页的命令（7.14.0 起） | `settings` |
+| `player-settings.fixed` | 替所有有权限的玩家固定的开关（7.14.0 起），见[固定某一项](/guide/essentials/player-settings#fixed) | 空（没有） |
 | `ultipanel.logging` | 错误报告与面板操作日志，见[日志设置](#日志设置) | 见上方示例 |
 | `ultipanel.commands.blocklist` | 面板不能执行的命令 | 见上方示例 |
 | `ultipanel.files.editable-roots` | 面板可以访问的目录，相对服务器根目录 | `plugins`、`logs` |
 | `ultipanel.capabilities` | 面板各项功能的开关，见[网页面板](/guide/essentials/restful-api#功能与开关) | 见上方示例 |
+
+7.14.0 新增的 `snapshots` 和 `player-settings` 不会自动写进旧文件，没有它们时按上面的默认值处理，要改时自己加上。
 
 绑定面板请在服务器控制台执行 `ulticloud login`；自带配置没有 `account.username` 或 `account.password` 设置。
 
@@ -208,6 +214,8 @@ logging:
 | `email.smtp`、`email.debug` | 重启服务器 |
 | `ultipanel.commands.blocklist` | 重启服务器 |
 | `ultipanel.files.editable-roots` | 重启服务器 |
+| `player-settings.enabled`、`player-settings.command` | 重启服务器 |
+| `player-settings.fixed`、`snapshots.enabled` | `/ul reload` 或重启 |
 | `language`、`fallback-language` | `/ul reload` 或重启 |
 | `email.enable`、`email.from` | `/ul reload` 或重启 |
 | `logging.redact-sensitive-commands` | `/ul reload` 或重启 |

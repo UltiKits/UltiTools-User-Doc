@@ -151,6 +151,10 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
 | 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
 | 7.13.1 | If the mail server uses a certificate that Java does not trust, such as a self-signed one, UltiTools cannot send email over SSL or STARTTLS | **Before upgrading**, use the Java that runs the server: copy `<Java folder>/lib/security/cacerts` (on Windows `<Java folder>\lib\security\cacerts`) into the server folder as `mail-truststore`, and make the copy writable if it is read-only (on Linux with `chmod u+w mail-truststore`). In the server folder, run `keytool -importcert -alias mail -file mail.cer -keystore mail-truststore -storepass changeit` to import the mail server's certificate `mail.cer`; `keytool` is in the `bin` folder of Java. Then add `-Djavax.net.ssl.trustStore=<full path of the copy>` before `-jar` in the start command |
+| 7.14.0 | Copies of the SQLite and JSON data are saved automatically and use about 5 times the size of the data | Check the free disk space before upgrading. The first start after an update saves the data before opening it, and can take longer. To turn it off, see [Data Snapshots](/en/guide/essentials/database#data-snapshots) |
+| 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
+| 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
+| 7.14.0 | Modules and plugins can keep a player's inventory and experience during a game | Nothing. Before you go back to an older version, end all games; see [Troubleshooting](/en/guide/essentials/troubleshoot#player-holds) |
 
 ## Servers that share a database {#shared-database}
 

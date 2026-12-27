@@ -83,6 +83,22 @@ If this happens right after an upgrade to 7.10.0, your server may have been usin
 
 Servers that share one MySQL database also share these records. The items are delivered on the next server the player joins, which may not be the server that owes them.
 
+### The Log Says Things Were Given Back or Cannot Be Read {#player-holds}
+
+From 7.14.0, modules and plugins can keep a player's inventory and experience for the length of a game and give them back unchanged. The things are stored in the player's own save file. If no module or plugin uses this, none of the following appears.
+
+**The log has `Gave <player> back what <module or plugin> had taken on <time>`**: the game did not end normally before the last stop, for example because the server crashed. The player got their own things back on this join. The numbers say how many items were given back and how many items of the game they replaced. You need not do anything. The player is not moved back; if they are stuck in the arena, teleport them out.
+
+**A player reads "this server is not saving your inventory"**: `players.disable-saving` is `true` in `spigot.yml`. A crash would lose the things, so UltiTools refuses to keep them, and the console has a warning. Set it to `false` and restart the server.
+
+**A player reads "Your things are being kept, but could not be given back"**: UltiTools cannot read what is stored. It changed nothing, and no command removes the record. On every join of this player, the log names the save file (`players/data/<player UUID>.dat` in the main world folder) and which case it is:
+- `can only be read by a newer version`: a newer version of UltiTools or Minecraft stored the things. Go back to the version that was used then and let the player join again.
+- `is damaged`: the record is damaged. Stop the server, keep a copy of the file, and restore the file from a backup, which also takes the player's inventory and location back to that time. Without a backup, you can remove `ultitools:player_hold` from `BukkitValues` with an NBT editor. The player can then play again, but the kept things are gone.
+
+::: warning End all games before a downgrade
+Before you go back to a version below 7.14.0, let all players leave their games or the server, and stop the server normally. An older version does not give the kept things back. After a later upgrade, they replace the items the player gained under the older version.
+:::
+
 ### Commands Not Working
 
 **Symptoms:** `/ul` or `/upm` commands don't respond or show errors.
