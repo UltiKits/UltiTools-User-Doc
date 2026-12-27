@@ -50,6 +50,8 @@ UltiTools saves a checked copy of the SQLite and JSON data that it manages. Use 
 | Once a day while the server runs, first checked 5 minutes after startup | The 3 newest |
 | After an update of a module, a plugin or UltiTools, before its data is first opened | The 2 newest for each module or plugin |
 
+A daily snapshot (`-daily`) contains all data used since the server started. A snapshot from before an update (`-upgrade`) contains the data of one module or plugin only. If you update one module, the others get none. If you update UltiTools, each module and plugin gets its own.
+
 If a data file is damaged, empty or missing later, the last good copy of it is kept longer. After you change the storage type (`datasource.type`), the last good copy of the data in the old storage stays until you delete it.
 
 ### What Is Not Included
@@ -83,7 +85,7 @@ Restoring is done by hand with the server stopped. The `RESTORE.txt` in each sna
 7. If something is wrong, stop the server and move the files from step 3 back. If all is well, delete that folder after a few days.
 
 ::: danger Think before you restore
-Worlds and inventories do not go back with the data, so money that players have since turned into items exists twice. Restore modules that belong together, such as an economy and a shop, from the same snapshot. `UltiTools.db` holds items still owed to players and what players switched on or off: after restoring it, items already handed over can be handed over again, and players find their old choices.
+Worlds and inventories do not go back with the data, so money that players have since turned into items exists twice. Restore modules that belong together, such as an economy and a shop, at the same time: from one `-daily` snapshot, or from the `-upgrade` snapshots of the same start if each of them has one. `UltiTools.db` holds items still owed to players and what players switched on or off: after restoring it, items already handed over can be handed over again, and players find their old choices.
 :::
 
 ### Turning It Off
