@@ -50,7 +50,7 @@ UltiTools saves a checked copy of the SQLite and JSON data that it manages. Use 
 | Once a day while the server runs, first checked 5 minutes after startup | The 3 newest |
 | After an update of a module, a plugin or UltiTools, before its data is first opened | The 2 newest for each module or plugin |
 
-A daily snapshot (`-daily`) contains all data used since the server started. A snapshot from before an update (`-upgrade`) contains the data of one module or plugin only. If you update one module, the others get none. If you update UltiTools, each module and plugin gets its own.
+A daily snapshot (`-daily`) contains all data used since the server started. A snapshot from before an update (`-upgrade`) contains the data of one module or plugin only. If you update one module, the others get none. If you update UltiTools, each module and plugin gets its own. The first start after an update of UltiTools therefore takes a little longer: about 0.1 seconds for each data file, about 4.5 seconds for 40 files, and more on a slow disk.
 
 If a data file is damaged, empty or missing later, the last good copy of it is kept longer. After you change the storage type (`datasource.type`), the last good copy of the data in the old storage stays until you delete it.
 
@@ -71,6 +71,8 @@ Snapshots are in `plugins/UltiTools/snapshots/`, in one folder each. The folder 
 Together they use about 5 times the size of the data, and about 6 times while one is being saved: about 500 MB for 100 MB of data. Good copies that stay longer because newer ones failed or are empty, and folders you renamed, come on top. If the free disk space is less than twice the data, nothing is saved and the console says so. On a hosting panel, watch the space limit of your plan, because UltiTools cannot see it.
 
 To keep a snapshot for good, rename its folder.
+
+The file manager of the UltiCloud panel cannot open this folder, and no setting allows it. Copy a snapshot from the server itself.
 
 ### Restoring
 
