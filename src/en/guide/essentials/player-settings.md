@@ -14,7 +14,7 @@ If no module or plugin uses this feature, there is no `/settings` command.
 
 ## Fixing a Toggle {#fixed}
 
-You can fix a toggle for all players, so that they cannot change it:
+You can fix a toggle for all players who may use it, so that they cannot change it:
 
 1. Find the ID of the toggle in the startup log. It starts with `module:` or `plugin:`, for example `module:MyTree/fell-tree`.
 2. Add the ID with `on` or `off` to `plugins/UltiTools/config.yml`:

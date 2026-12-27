@@ -153,6 +153,7 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 | 7.14.0 | 自动保存 SQLite 和 JSON 数据的副本，约占数据大小的 5 倍 | 升级前看一眼硬盘剩余空间。更新后第一次启动会先保存再打开数据，可能更慢。不想要就关掉，见[数据快照](/guide/essentials/database#data-snapshots) |
 | 7.14.0 | 使用 MySQL 时不会自动保存副本 | 每次更新前自己导出数据库 |
 | 7.14.0 | 模块或插件提供开关时，玩家可以用 `/settings` 自己开关 | 不用处理。要固定某一项、改名或关闭，见[个人设置页](/guide/essentials/player-settings) |
+| 7.14.0 | 模块或插件可以在游戏期间替玩家保管背包和经验 | 平时不用处理。退回旧版本之前先结束所有游戏，见[故障排除](/guide/essentials/troubleshoot#player-holds) |
 
 ## 共用数据库的服务器 {#shared-database}
 

@@ -14,7 +14,7 @@
 
 ## 固定某一项 {#fixed}
 
-你可以替所有玩家固定某个开关，玩家改不了：
+你可以替所有有权限用它的玩家固定某个开关，玩家改不了：
 
 1. 在启动日志里找到开关的编号。它以 `module:` 或 `plugin:` 开头，例如 `module:MyTree/fell-tree`。
 2. 在 `plugins/UltiTools/config.yml` 里加上编号和 `on` 或 `off`：

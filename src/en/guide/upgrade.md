@@ -153,6 +153,7 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.14.0 | Copies of the SQLite and JSON data are saved automatically and use about 5 times the size of the data | Check the free disk space before upgrading. The first start after an update saves the data before opening it, and can take longer. To turn it off, see [Data Snapshots](/en/guide/essentials/database#data-snapshots) |
 | 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
 | 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
+| 7.14.0 | Modules and plugins can keep a player's inventory and experience during a game | Nothing. Before you go back to an older version, end all games; see [Troubleshooting](/en/guide/essentials/troubleshoot#player-holds) |
 
 ## Servers that share a database {#shared-database}
 

@@ -124,7 +124,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | `snapshots.enabled` | Save copies of the data automatically (from 7.14.0); see [Data Snapshots](/en/guide/essentials/database#data-snapshots) | `true` |
 | `player-settings.enabled` | Offer players a page for their personal settings (from 7.14.0); see [Player Settings Page](/en/guide/essentials/player-settings) | `true` |
 | `player-settings.command` | The command that opens this page (from 7.14.0) | `settings` |
-| `player-settings.fixed` | Toggles set for all players (from 7.14.0); see [Fixing a Toggle](/en/guide/essentials/player-settings#fixed) | `{}` (none) |
+| `player-settings.fixed` | Toggles set for all players who may use them (from 7.14.0); see [Fixing a Toggle](/en/guide/essentials/player-settings#fixed) | `{}` (none) |
 | `ultipanel.logging` | Error reports and the panel action log; see [Logging Settings](#logging-settings) | See example above |
 | `ultipanel.commands.blocklist` | Commands the panel cannot run | See example above |
 | `ultipanel.files.editable-roots` | Directories the panel can access, relative to the server root | `plugins`, `logs` |

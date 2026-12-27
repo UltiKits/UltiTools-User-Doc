@@ -50,7 +50,7 @@ UltiTools saves a checked copy of the SQLite and JSON data that it manages. Use 
 | Once a day while the server runs, first checked 5 minutes after startup | The 3 newest |
 | After an update of a module, a plugin or UltiTools, before its data is first opened | The 2 newest for each module or plugin |
 
-If a data file is damaged, empty or missing later, the last good copy of it is kept longer.
+If a data file is damaged, empty or missing later, the last good copy of it is kept longer. After you change the storage type (`datasource.type`), the last good copy of the data in the old storage stays until you delete it.
 
 ### What Is Not Included
 
@@ -66,7 +66,7 @@ They are on the same disk as the data, so a broken disk loses both. Keep [backin
 
 Snapshots are in `plugins/UltiTools/snapshots/`, in one folder each. The folder name is the date, the time and the kind, for example `2027-01-15_040000-daily` or `2027-01-15_201500-upgrade` (before an update).
 
-Together they use about 5 times the size of the data, and about 6 times while one is being saved: about 500 MB for 100 MB of data. If the free disk space is less than twice the data, nothing is saved and the console says so. On a hosting panel, watch the space limit of your plan, because UltiTools cannot see it.
+Together they use about 5 times the size of the data, and about 6 times while one is being saved: about 500 MB for 100 MB of data. Good copies that stay longer because newer ones failed or are empty, and folders you renamed, come on top. If the free disk space is less than twice the data, nothing is saved and the console says so. On a hosting panel, watch the space limit of your plan, because UltiTools cannot see it.
 
 To keep a snapshot for good, rename its folder.
 
@@ -83,12 +83,12 @@ Restoring is done by hand with the server stopped. The `RESTORE.txt` in each sna
 7. If something is wrong, stop the server and move the files from step 3 back. If all is well, delete that folder after a few days.
 
 ::: danger Think before you restore
-Worlds and inventories do not go back with the data, so money that players have since turned into items exists twice. Restore modules that belong together, such as an economy and a shop, from the same snapshot. `UltiTools.db` holds items still owed to players: after restoring it, items already handed over can be handed over again.
+Worlds and inventories do not go back with the data, so money that players have since turned into items exists twice. Restore modules that belong together, such as an economy and a shop, from the same snapshot. `UltiTools.db` holds items still owed to players and what players switched on or off: after restoring it, items already handed over can be handed over again, and players find their old choices.
 :::
 
 ### Turning It Off
 
-Add this to `plugins/UltiTools/config.yml` and run `/ul reload`. Existing snapshots stay; you can delete them yourself.
+Add this to `plugins/UltiTools/config.yml` and run `/ul reload`. Existing snapshots stay; you can delete them yourself. With MySQL, this also turns off the log line that reminds you to export the database after a version change.
 
 ```yaml
 snapshots:
