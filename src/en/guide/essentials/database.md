@@ -37,7 +37,63 @@ sqlite:
 
 Restart the server after a change.
 
-While running, SQLite keeps `-wal` and `-shm` files next to each `.db` file, and the latest data may still be in them. Stop the server before you back up `sqliteDB/`, then copy the whole directory. Files copied while the server is running can be incomplete or inconsistent.
+While running, SQLite keeps `-wal` and `-shm` files next to each `.db` file, and the latest data may still be in them. For your own backup, stop the server before you copy `sqliteDB/`, and copy the whole directory. Files copied while the server is running can be incomplete or inconsistent.
+
+From 7.14.0, UltiTools also saves copies of this data by itself; see [Data Snapshots](#data-snapshots) below.
+
+## Data Snapshots (from 7.14.0) {#data-snapshots}
+
+UltiTools saves a checked copy of the SQLite and JSON data that it manages. Use it to go back after an update damaged the data, or when a data file is broken.
+
+| When it is saved | How many are kept |
+|---|---|
+| Once a day while the server runs, first checked 5 minutes after startup | The 3 newest |
+| After an update of a module, a plugin or UltiTools, before its data is first opened | The 2 newest for each module or plugin |
+
+If a data file is damaged, empty or missing later, the last good copy of it is kept longer.
+
+### What Is Not Included
+
+- **MySQL data is not saved.** Export it yourself before an update, for example `mysqldump --single-transaction -h HOST -P PORT -u USER -p DATABASE > backup.sql`.
+- Worlds, inventories, data of other plugins, and files that a module or plugin writes itself are not saved.
+- Nothing is saved if the data is larger than 1 GB in total (before an update, that of the one module or plugin). The console says so. Stop the server regularly and make your own backup.
+
+::: warning Snapshots do not replace a server backup
+They are on the same disk as the data, so a broken disk loses both. Keep [backing up the whole server](/en/guide/upgrade#backup), and store the backup somewhere else.
+:::
+
+### Location and Disk Space
+
+Snapshots are in `plugins/UltiTools/snapshots/`, in one folder each. The folder name is the date, the time and the kind, for example `2027-01-15_040000-daily` or `2027-01-15_201500-upgrade` (before an update).
+
+Together they use about 5 times the size of the data, and about 6 times while one is being saved: about 500 MB for 100 MB of data. If the free disk space is less than twice the data, nothing is saved and the console says so. On a hosting panel, watch the space limit of your plan, because UltiTools cannot see it.
+
+To keep a snapshot for good, rename its folder.
+
+### Restoring
+
+Restoring is done by hand with the server stopped. The `RESTORE.txt` in each snapshot has the full steps and lists where each file belongs. Read it to the end before you start:
+
+1. Run `stop` and wait until the server process has ended.
+2. Open `snapshot.json` in the snapshot. Check the time, the versions and the number of rows of each table. If `status` is `incomplete`, the files named under `problem` cannot be read in this snapshot either; an older one may still have them.
+3. Create an empty folder, for example `plugins/UltiTools/before-restore`, and move the present data file there. Do not delete it. Files beside it with the same name plus `-wal`, `-shm` or `-journal` must move too; if one stays behind, the restored data can be wrong. With JSON storage, move the whole data folder, including the hidden `.ultitools-journal` in it. Do not start the server before the next step is done.
+4. **Copy** the file from the snapshot to the place that `RESTORE.txt` gives, and give it the name shown there. On Linux, give it the same owner as the files beside it. Unpack a `.json.zip` file into a new, empty data folder.
+5. If a new version of a module or plugin damaged the data, put its previous JAR back as well.
+6. Start the server and check that the log has no database error. Check a value you remember in the game, change it and restart. The change must still be there.
+7. If something is wrong, stop the server and move the files from step 3 back. If all is well, delete that folder after a few days.
+
+::: danger Think before you restore
+Worlds and inventories do not go back with the data, so money that players have since turned into items exists twice. Restore modules that belong together, such as an economy and a shop, from the same snapshot. `UltiTools.db` holds items still owed to players: after restoring it, items already handed over can be handed over again.
+:::
+
+### Turning It Off
+
+Add this to `plugins/UltiTools/config.yml` and run `/ul reload`. Existing snapshots stay; you can delete them yourself.
+
+```yaml
+snapshots:
+  enabled: false
+```
 
 ## MySQL Setup
 

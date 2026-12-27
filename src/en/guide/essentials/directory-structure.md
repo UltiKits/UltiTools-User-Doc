@@ -49,6 +49,10 @@ Appears only when a module adds content such as data packs or enchantments to th
 
 With SQLite selected, UltiTools creates `sqliteDB/` when a module first requests SQLite storage. Opening the module's database creates `sqliteDB/<module-name>.db` under `plugins/UltiTools/`. Each module uses its own database file. There is no shared `ultitools.db`. The `-wal` and `-shm` files next to a database are part of it, so stop the server and back up the whole directory.
 
+### snapshots/
+
+From 7.14.0, copies of the data that UltiTools saves by itself, in one folder each, with the restore steps in `RESTORE.txt`. UltiTools removes old copies. See [Data Snapshots](/en/guide/essentials/database#data-snapshots).
+
 ### config.yml
 
 The core configuration file. Contains settings for:

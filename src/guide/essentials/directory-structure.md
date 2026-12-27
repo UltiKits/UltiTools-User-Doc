@@ -49,6 +49,10 @@ plugins/UltiTools/
 
 选用 SQLite 时，UltiTools 会在模块首次请求 SQLite 存储时创建 `sqliteDB/`。打开模块数据库时，会在 `plugins/UltiTools/` 下创建 `sqliteDB/<模块名>.db`。各模块使用各自的数据库文件，没有共用的 `ultitools.db`。旁边的 `-wal` 和 `-shm` 文件也是数据库的一部分，请在停服后备份整个目录。
 
+### snapshots/
+
+7.14.0 起，UltiTools 自动保存的数据副本，每份一个文件夹，里面有恢复步骤 `RESTORE.txt`。旧的副本由 UltiTools 自行清理。见[数据快照](/guide/essentials/database#data-snapshots)。
+
 ### config.yml
 
 UltiTools 的核心配置文件，包含以下设置：

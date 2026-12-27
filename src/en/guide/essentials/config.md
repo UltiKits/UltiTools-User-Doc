@@ -121,10 +121,16 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | `email.enable` | Enable the optional SMTP email service | `false` |
 | `email.smtp` / `email.from` | SMTP connection and sender settings | See example above |
 | `logging.redact-sensitive-commands` | Hide what follows a sensitive command in the server log (from 7.10.0); see [below](#redact-sensitive-commands) | `true` |
+| `snapshots.enabled` | Save copies of the data automatically (from 7.14.0); see [Data Snapshots](/en/guide/essentials/database#data-snapshots) | `true` |
+| `player-settings.enabled` | Offer players a page for their personal settings (from 7.14.0); see [Player Settings Page](/en/guide/essentials/player-settings) | `true` |
+| `player-settings.command` | The command that opens this page (from 7.14.0) | `settings` |
+| `player-settings.fixed` | Toggles set for all players (from 7.14.0); see [Fixing a Toggle](/en/guide/essentials/player-settings#fixed) | `{}` (none) |
 | `ultipanel.logging` | Error reports and the panel action log; see [Logging Settings](#logging-settings) | See example above |
 | `ultipanel.commands.blocklist` | Commands the panel cannot run | See example above |
 | `ultipanel.files.editable-roots` | Directories the panel can access, relative to the server root | `plugins`, `logs` |
 | `ultipanel.capabilities` | Switches for the panel features; see [Web Panel](/en/guide/essentials/restful-api#features-and-switches) | See example above |
+
+`snapshots` and `player-settings`, new in 7.14.0, are not added to an older file. Without them, the defaults above apply. Add them yourself if you want to change them.
 
 Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
 
@@ -208,6 +214,8 @@ Only `/ul reload` without a module name reads the core `plugins/UltiTools/config
 | `email.smtp`, `email.debug` | Restart the server |
 | `ultipanel.commands.blocklist` | Restart the server |
 | `ultipanel.files.editable-roots` | Restart the server |
+| `player-settings.enabled`, `player-settings.command` | Restart the server |
+| `player-settings.fixed`, `snapshots.enabled` | `/ul reload` or restart |
 | `language`, `fallback-language` | `/ul reload` or restart |
 | `email.enable`, `email.from` | `/ul reload` or restart |
 | `logging.redact-sensitive-commands` | `/ul reload` or restart |

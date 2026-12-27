@@ -150,6 +150,9 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 | 7.10.0 | 使用 MySQL 时，已有的列比模块需要的窄，控制台会给出警告和一条 `ALTER TABLE` 语句 | UltiTools 不会自己执行它。要执行的话，先停服备份，并和 `SHOW CREATE TABLE` 的结果对照，补上要保留的字符集、默认值等设置 |
 | 7.10.0 | `/upm uninstall` 的名字同时对应一个没有加载的模块和一个等待安装的模块时，不做任何改动 | 按提示里列出的命令，先撤销等待中的安装，再卸载 |
 | 7.10.0 | 从面板成功踢出玩家后，面板显示已完成；以前会误报踢出被取消 | 不用处理 |
+| 7.14.0 | 自动保存 SQLite 和 JSON 数据的副本，约占数据大小的 5 倍 | 升级前看一眼硬盘剩余空间。更新后第一次启动会先保存再打开数据，可能更慢。不想要就关掉，见[数据快照](/guide/essentials/database#data-snapshots) |
+| 7.14.0 | 使用 MySQL 时不会自动保存副本 | 每次更新前自己导出数据库 |
+| 7.14.0 | 模块或插件提供开关时，玩家可以用 `/settings` 自己开关 | 不用处理。要固定某一项、改名或关闭，见[个人设置页](/guide/essentials/player-settings) |
 
 ## 共用数据库的服务器 {#shared-database}
 

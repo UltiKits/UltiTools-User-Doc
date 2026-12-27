@@ -150,6 +150,9 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.10.0 | On MySQL, the console warns about an existing column that is narrower than the module needs, and gives an `ALTER TABLE` statement | UltiTools never runs it. If you want to, stop the server and back up first, compare it with the result of `SHOW CREATE TABLE`, and add the character set, default and other settings you want to keep |
 | 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
 | 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
+| 7.14.0 | Copies of the SQLite and JSON data are saved automatically and use about 5 times the size of the data | Check the free disk space before upgrading. The first start after an update saves the data before opening it, and can take longer. To turn it off, see [Data Snapshots](/en/guide/essentials/database#data-snapshots) |
+| 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
+| 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
 
 ## Servers that share a database {#shared-database}
 
