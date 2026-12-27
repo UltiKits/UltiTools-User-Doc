@@ -150,6 +150,7 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 | 7.10.0 | 使用 MySQL 时，已有的列比模块需要的窄，控制台会给出警告和一条 `ALTER TABLE` 语句 | UltiTools 不会自己执行它。要执行的话，先停服备份，并和 `SHOW CREATE TABLE` 的结果对照，补上要保留的字符集、默认值等设置 |
 | 7.10.0 | `/upm uninstall` 的名字同时对应一个没有加载的模块和一个等待安装的模块时，不做任何改动 | 按提示里列出的命令，先撤销等待中的安装，再卸载 |
 | 7.10.0 | 从面板成功踢出玩家后，面板显示已完成；以前会误报踢出被取消 | 不用处理 |
+| 7.13.1 | 邮件服务器使用 Java 不信任的证书（例如自签名证书）时，UltiTools 通过 SSL 或 STARTTLS 发不出邮件 | **升级前**用运行服务器的那个 Java 处理：把 `<Java 目录>/lib/security/cacerts`（Windows 上是 `<Java 目录>\lib\security\cacerts`）复制到服务器目录，命名为 `mail-truststore`，副本只读时改为可写（Linux 上执行 `chmod u+w mail-truststore`）；在服务器目录执行 Java `bin` 目录里的 `keytool -importcert -alias mail -file mail.cer -keystore mail-truststore -storepass changeit`，导入邮件服务器的证书 `mail.cer`；再在启动命令的 `-jar` 之前加上 `-Djavax.net.ssl.trustStore=<副本的完整路径>` |
 
 ## 共用数据库的服务器 {#shared-database}
 
