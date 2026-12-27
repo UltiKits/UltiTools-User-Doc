@@ -77,10 +77,10 @@ To keep a snapshot for good, rename its folder.
 Restoring is done by hand with the server stopped. The `RESTORE.txt` in each snapshot has the full steps and lists where each file belongs. Read it to the end before you start:
 
 1. Run `stop` and wait until the server process has ended.
-2. Open `snapshot.json` in the snapshot. Check the time, the versions and the number of rows of each table. If `status` is `incomplete`, the files named under `problem` cannot be read in this snapshot either; an older one may still have them.
+2. Open `snapshot.json` in the snapshot. Check the time, the versions and the number of rows of each table. If `status` is `incomplete`, the files named under `problem` cannot be read in this snapshot either; an older one may still have them. In a snapshot from before an update (`-upgrade`), `from` under `upgrades` is the version that wrote the data; `null` means that it is not known.
 3. Create an empty folder, for example `plugins/UltiTools/before-restore`, and move the present data file there. Do not delete it. Files beside it with the same name plus `-wal`, `-shm` or `-journal` must move too; if one stays behind, the restored data can be wrong. With JSON storage, move the whole data folder, including the hidden `.ultitools-journal` in it. Do not start the server before the next step is done.
 4. **Copy** the file from the snapshot to the place that `RESTORE.txt` gives, and give it the name shown there. On Linux, give it the same owner as the files beside it. Unpack a `.json.zip` file into a new, empty data folder.
-5. If a new version of a module or plugin damaged the data, put its previous JAR back as well.
+5. If a new version of a module or plugin damaged the data, put its previous JAR back as well. With an `-upgrade` snapshot, that is the version in `from`.
 6. Start the server and check that the log has no database error. Check a value you remember in the game, change it and restart. The change must still be there.
 7. If something is wrong, stop the server and move the files from step 3 back. If all is well, delete that folder after a few days.
 
