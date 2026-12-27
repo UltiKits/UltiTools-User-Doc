@@ -124,7 +124,7 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `snapshots.enabled` | 自动保存数据的副本（7.14.0 起），见[数据快照](/guide/essentials/database#data-snapshots) | `true` |
 | `player-settings.enabled` | 提供玩家的个人设置页（7.14.0 起），见[个人设置页](/guide/essentials/player-settings) | `true` |
 | `player-settings.command` | 打开个人设置页的命令（7.14.0 起） | `settings` |
-| `player-settings.fixed` | 替所有有权限的玩家固定的开关（7.14.0 起），见[固定某一项](/guide/essentials/player-settings#fixed) | `{}`（没有） |
+| `player-settings.fixed` | 替所有有权限的玩家固定的开关（7.14.0 起），见[固定某一项](/guide/essentials/player-settings#fixed) | 空（没有） |
 | `ultipanel.logging` | 错误报告与面板操作日志，见[日志设置](#日志设置) | 见上方示例 |
 | `ultipanel.commands.blocklist` | 面板不能执行的命令 | 见上方示例 |
 | `ultipanel.files.editable-roots` | 面板可以访问的目录，相对服务器根目录 | `plugins`、`logs` |

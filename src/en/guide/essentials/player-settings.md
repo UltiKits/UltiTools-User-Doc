@@ -17,13 +17,15 @@ If no module or plugin uses this feature, there is no `/settings` command.
 You can fix a toggle for all players who may use it, so that they cannot change it:
 
 1. Find the ID of the toggle in the startup log. It starts with `module:` or `plugin:`, for example `module:MyTree/fell-tree`.
-2. Add the ID with `on` or `off` to `plugins/UltiTools/config.yml`:
+2. Open `plugins/UltiTools/config.yml`. On the line directly below `fixed:`, write four spaces, the ID and `on` or `off`. Use one line for each toggle, all with the same indentation:
 
 ```yaml
 player-settings:
   fixed:
     module:MyTree/fell-tree: off
 ```
+
+You can also use the example in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
 
 3. Run `/ul reload`.
 

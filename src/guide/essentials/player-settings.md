@@ -17,13 +17,15 @@
 你可以替所有有权限用它的玩家固定某个开关，玩家改不了：
 
 1. 在启动日志里找到开关的编号。它以 `module:` 或 `plugin:` 开头，例如 `module:MyTree/fell-tree`。
-2. 在 `plugins/UltiTools/config.yml` 里加上编号和 `on` 或 `off`：
+2. 打开 `plugins/UltiTools/config.yml`，在 `fixed:` 紧接着的下一行写上编号和 `on` 或 `off`，前面空四格。每个开关写一行，各行对齐：
 
 ```yaml
 player-settings:
   fixed:
     module:MyTree/fell-tree: off
 ```
+
+也可以直接用文件里自带的例子：去掉它前面的 `#` 和 `#` 后面的一个空格。如果你的文件里写的是 `fixed: {}`，先删掉 `{}`。
 
 3. 执行 `/ul reload`。
 
