@@ -69,8 +69,6 @@ If this happens right after an upgrade to 7.10.0, your server may have been usin
 
 **Solution:** Correct the setting at the file and key named in the reply, then reload again.
 
-From 7.14.1, `removed files that are no longer in use:` (`已删除、不再使用的文件：` in Chinese) in the reply lists files that you deleted, and you do not need to do anything. After `new files that could not be loaded and are not in use` (`新增但无法载入、没有使用的文件` in Chinese), correct the listed files using the reasons in the console, then reload again.
-
 ### The Log Mentions Unfinished Deliveries of Owed Items {#owed-items}
 
 **Symptoms:** The startup log contains `deliveries of items owed to players did not finish` and mentions `/ul owed list`.
