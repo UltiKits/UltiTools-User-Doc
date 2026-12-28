@@ -69,6 +69,8 @@ UltiTools 没有启动时，包括登录保护在内的模块功能都不生效�
 
 **解决方法**：按提示里的文件名和键名改正设置，再重载一次。
 
+7.14.1 起，提示里出现 `已删除、不再使用的文件：`（英文为 `removed files that are no longer in use:`）时，后面是你删掉的文件，不用处理。出现 `新增但无法载入、没有使用的文件`（英文为 `new files that could not be loaded and are not in use`）时，按控制台写的原因改好这些文件，再重载一次。
+
 ### 日志提示有未完成的欠物品发放 {#owed-items}
 
 **现象**：启动日志里有 `deliveries of items owed to players did not finish`，并提到 `/ul owed list`。
