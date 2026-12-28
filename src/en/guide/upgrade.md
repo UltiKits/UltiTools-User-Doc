@@ -155,6 +155,9 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
 | 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
 | 7.14.0 | Modules and plugins can keep a player's inventory and experience during a game | Nothing. Before you go back to an older version, end all games; see [Troubleshooting](/en/guide/essentials/troubleshoot#player-holds) |
+| 7.14.1 | If a text in a configuration file is not in quotes and YAML reads it as something else, the console shows a warning. For example, `12:00` is read as `720` and `yes` as `true`. Earlier versions read it the same way, but without a warning | Search the log for `not in quotes` and put the listed texts in quotes |
+| 7.14.1 | Some modules keep several configuration files in one folder. After you add or delete `.yml` files there, `/ul reload` loads the new files and stops using the deleted ones. Before, this needed a restart | After you delete a file, or when a new file cannot be loaded, the reply says that the module reloaded only partially and lists these files. This is normal for deleted files. Correct a file that could not be loaded, using the reason in the console, and reload again. If the module does not pick up the change, restart the server. Files that come with a module can be created again at the next start |
+| 7.14.1 | If a module or plugin offers toggles, a player's choices are read while the player logs in. If the database is slow or cannot be reached, logging in takes up to 2 seconds longer, and the player can still join | Nothing |
 
 ## Servers that share a database {#shared-database}
 
