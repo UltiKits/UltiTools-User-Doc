@@ -2,7 +2,7 @@
 
 UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-mode）服务器提供安全的注册和登录系统。
 
-需要 **UltiTools-API 7.8.0 或更高版本**、Paper 26.3 build 258 和 Java 25。UltiTools 7.x 不能加载为 6.x 做的旧版 UltiLogin，请先更新框架，再装最新版模块。
+需要 UltiTools-API 7.15.0 或更高版本。UltiTools 7.x 不能加载为 6.x 做的旧版 UltiLogin，请先更新框架，再装最新版模块。
 
 ::: warning 从旧版本升级？
 先看[升级](#从旧版本升级)。升级前要先停服并备份。
@@ -10,7 +10,7 @@ UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-
 
 ## 功能概述
 
-UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器后必须先注册或登录。登录前会阻止移动、聊天、破坏和放置方块、攻击实体、使用物品和打开背包等操作，还可以给未登录玩家添加失明效果。默认使用聊天栏命令登录（输入 `/login <密码>`）；数字键盘（GUI）模式是可选的，默认关闭。密码使用 SHA-256 加盐（salt）哈希加密存储。此外还支持 IP 会话保持（短时间重连免登录）、登录失败锁定（防暴力破解）、同一 IP 注册数量限制等安全措施。管理员可以重置玩家密码、强制登录、删除账号和查看账号信息。另外还支持绑定邮箱、用邮箱找回密码，以及通过 UltiCloud 网页面板登录。
+UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器后必须先注册或登录。登录前会阻止移动、聊天、破坏和放置方块、攻击实体、使用物品和打开背包等操作，还可以给未登录玩家添加失明效果。默认使用聊天栏命令登录（输入 `/login <密码>`）；数字键盘和登录对话框都默认关闭。密码使用 SHA-256 加盐（salt）哈希加密存储。此外还支持 IP 会话保持（短时间重连免登录）、登录失败锁定（防暴力破解）、同一 IP 注册数量限制等安全措施。管理员可以重置玩家密码、强制登录、删除账号和查看账号信息。另外还支持绑定邮箱、用邮箱找回密码，以及通过 UltiCloud 网页面板登录。
 
 ## 安装
 
@@ -26,7 +26,7 @@ UltiLogin 为服务器提供完整的账号保护方案。玩家进入服务器�
 
 ### 方法二：手动安装
 
-1. 先安装 UltiTools-API 7.8.0 或更高版本，再从 [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases) 下载最新版 UltiLogin 的 JAR
+1. 先安装 UltiTools-API 7.15.0 或更高版本，再从 [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases) 下载最新版 UltiLogin 的 JAR
 2. 将 JAR 文件放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
@@ -135,6 +135,9 @@ session-timeout: 30
 # 同一IP最大注册账户数（0为不限制）
 # 范围：0-100
 max-register-per-ip: 0
+
+# 登录和注册对话框（数字键盘优先）
+dialog-enabled: false
 
 # ==================== GUI 模式设置 ====================
 
@@ -293,6 +296,7 @@ messages:
 | `session-enabled` | boolean | `true` | 启用会话功能（同一IP短期内无需重新登录） |
 | `session-timeout` | number | `30` | 会话过期时间（分钟）；范围：1-1440 |
 | `max-register-per-ip` | number | `0` | 同一IP最大注册账户数（0为不限制，默认值）。许多玩家可能共用同一个公网 IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），设为大于 0 的值可能导致正常玩家无法注册。设置后也适用于通过 /panel 在网页上创建的账号；范围：0-100 |
+| `dialog-enabled` | boolean | `false` | 关闭数字键盘时，弹出登录或注册对话框 |
 | `gui-mode.enabled` | boolean | `false` | 启用GUI登录模式（数字键盘界面） |
 | `gui-mode.password-length` | number | `4` | GUI模式密码位数（推荐4-6位，每一位是 0-9）；范围：1-9 |
 | `gui-mode.title-login` | text | `"&6请输入密码"` | GUI登录界面标题 |
@@ -417,6 +421,18 @@ reward:
 3. 看到 `登录成功！欢迎回来！` 提示后即可正常游戏
 
 密码请不要以英文双引号 `"` 开头：开头的双引号会被当成“引住一段文字”的符号，不算密码的一部分，少了结尾的引号命令还会被拒绝。以前的密码如果以双引号开头而登录不了，请管理员执行 `/logadmin reset <玩家>`。
+
+### 用对话框登录和注册
+
+在 `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml` 中把顶层的 `dialog-enabled` 改为 `true`，保留 `gui-mode.enabled: false`，再执行 `/ul reload UltiLogin`。两项都开启时，数字键盘优先。在 `allowed-commands` 里保留 `login` 和 `register`。
+
+加载服务器材质包后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+
+![登录面板中的改用命令按钮、明文提示和空密码框](/images/modules/ultilogin-login-panel-zh.webp "登录输入一次密码，注册时输入两次。")
+
+**客户端无法遮挡输入的密码。** 请避免共享屏幕，并关闭服务器 DEBUG 日志，以免记录密码。进服时登录窗可能会盖住材质包询问，可以先登录再处理询问。如果材质包正在加载，等加载完成再输入，以免窗口刷新。
+
+按 Esc 或点「离开」，窗口会再次弹出。点「改用命令」会清空输入并在聊天栏列出可用命令。重新连接或凭据改变前，窗口不会再弹出，登录限制和超时仍然有效。
 
 ### GUI 数字键盘模式（可选）
 
@@ -559,7 +575,7 @@ spawn-location:
 - JAR 文件放在 `plugins/UltiTools/plugins/` 目录下（不是 `plugins/` 根目录）
 - 服务器已完全重启（不是 `/reload`）
 - 控制台没有报错信息
-- UltiTools-API 是 7.8.0 或更高版本，服务端是 Paper 26.3 build 258，Java 是 25
+- 确认已安装 UltiTools-API 7.15.0 或更高版本
 
 本模块不检查 `server.properties` 里的 `online-mode`。不要为了用它而关闭正版验证。
 

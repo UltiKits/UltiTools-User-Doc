@@ -2,7 +2,7 @@
 
 UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
 
-It requires **UltiTools-API 7.8.0 or later**, Paper 26.3 build 258 and Java 25. UltiTools 7.x cannot load old UltiLogin versions built for 6.x, so update the framework first, then install the latest module.
+Requires UltiTools-API 7.15.0 or later. UltiTools 7.x cannot load old UltiLogin versions built for 6.x, so update the framework first, then install the latest module.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and make a backup before you upgrade.
@@ -10,7 +10,7 @@ Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and ma
 
 ## Feature Overview
 
-UltiLogin provides a complete account protection system for your server. Players must first register or log in. Until then, actions such as moving, chatting, breaking and placing blocks, attacking entities, using items and opening inventories are blocked. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). A numeric keypad (GUI mode) is optional and off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
+UltiLogin provides a complete account protection system for your server. Players must first register or log in. Until then, actions such as moving, chatting, breaking and placing blocks, attacking entities, using items and opening inventories are blocked. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). The numeric keypad and login dialog are both off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
 
 ## Installation
 
@@ -26,7 +26,7 @@ Restart the server afterwards; the module is only loaded at the next start.
 
 ### Method 2: Manual Installation
 
-1. Install UltiTools-API 7.8.0 or later first, then download the latest UltiLogin JAR from [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases)
+1. Install UltiTools-API 7.15.0 or later first, then download the latest UltiLogin JAR from [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases)
 2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
@@ -137,6 +137,9 @@ session-timeout: 30
 # Maximum registrations per IP (0 = unlimited)
 # Range: 0-100
 max-register-per-ip: 0
+
+# Login and registration dialogs (the keypad takes priority)
+dialog-enabled: false
 
 # ==================== GUI Mode Settings ====================
 
@@ -295,6 +298,7 @@ messages:
 | `session-enabled` | boolean | `true` | Enable sessions (the same IP does not need to log in again for a short time) |
 | `session-timeout` | number | `30` | Session expiry in minutes; Range: 1-1440 |
 | `max-register-per-ip` | number | `0` | Maximum accounts that can be registered from one IP (0 = unlimited, the default). Many players can share one public IP (carrier-grade NAT, common in mainland China and on mobile and campus networks), so a limit above 0 can stop legitimate players from registering. When set, it also applies to accounts created on the web through /panel; Range: 0-100 |
+| `dialog-enabled` | boolean | `false` | Show a login or registration dialog when the keypad is off |
 | `gui-mode.enabled` | boolean | `false` | Enable the GUI login mode (number-pad interface) |
 | `gui-mode.password-length` | number | `4` | Password length in GUI mode (4-6 recommended; each digit is 0-9); Range: 1-9 |
 | `gui-mode.title-login` | text | `"&6Enter Password"` | Title of the GUI login screen |
@@ -419,6 +423,18 @@ The basic login flow where players type commands:
 3. See `Login successful! Welcome back!` and you can play normally
 
 Do not start a password with a double quote `"`. A leading double quote opens a quoted text and is not part of the password, and without a closing quote the command is refused. If an old password starts with a double quote and no longer works, an admin can run `/logadmin reset <player>`.
+
+### Log in and register with a dialog
+
+In `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`, set the top-level `dialog-enabled` to `true`, leave `gui-mode.enabled: false` and run `/ul reload UltiLogin`. The keypad takes priority if both are enabled. Keep `login` and `register` in `allowed-commands`.
+
+Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+
+![Login panel with Use commands, a visibility warning and an empty password field](/images/modules/ultilogin-login-panel-en.webp "Enter the password once to log in and twice to register.")
+
+**The client cannot mask the password as you type.** Avoid screen sharing and turn off server DEBUG logging to keep passwords out of logs. If the login window covers the resource pack prompt when you join, log in first and answer the prompt afterwards. If the pack is already loading, wait until it finishes before typing because the form may refresh.
+
+Esc and **Leave** bring the form back. **Use commands** discards your input and lists available commands in chat. The form stays closed until you reconnect or your credentials change. Login restrictions and the timeout still apply.
 
 ### GUI Numeric Keypad Mode (Optional)
 
@@ -561,7 +577,7 @@ Check the following:
 - The JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
 - The server has been fully restarted (not just `/reload`)
 - There are no errors in the console
-- UltiTools-API is 7.8.0 or later, the server is Paper 26.3 build 258 and Java is 25
+- Check that UltiTools-API 7.15.0 or later is installed
 
 The module does not check `online-mode` in `server.properties`. Do not turn online mode off just to use it.
 

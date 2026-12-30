@@ -8,7 +8,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Installation
 
-You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
+Requires UltiTools-API 7.15.0 or later.
 
 **Option 1: Via UltiTools Plugin Manager**
 
@@ -40,11 +40,11 @@ Using bags needs the `ultibag.use` permission, which only operators have by defa
 
 By default, normal players can only use page 1. To let them buy more pages, also grant a page permission. See [Scenario 5](#scenario-5-controlling-bag-pages-with-permissions).
 
-1. Type `/bag` to open the bag main page and see all your bags
-2. Click a bag icon to open it, then store items as you would in a chest
+1. Type `/bag` to open the bag main page and see all your bags. Players who load the server resource pack see the list as a panel. Without it, a plain dialog offers the same actions.
+2. Select a bag page to open its chest and move items in or out
 3. Every item move is saved at once, so just close the window when you are done
 
-Below your page limit, the main page shows "Buy New Bag". If the economy is off or unavailable, it shows the free "Create New Bag" instead.
+Below your page limit, the main page shows "Purchase New Bag". If the economy is off or unavailable, it shows the free "Create New Bag" instead.
 
 ```
 /bag           # Open the bag main page (view all bags)
@@ -86,9 +86,9 @@ For what server owners should do about items that were not stored, see [Item Ret
 ### Page Numbers and Purchases
 
 - Your own main page always shows page 1. A new page is always your highest page number plus one, and gaps are not filled: with pages 1 and 3, the next one is page 4, and the price and the limit are those of page 4.
-- With more than 45 pages, the main page is split into screens. Use the arrows to switch.
-- When you click to buy, the page number and the price are checked again. If they differ from the menu, you are not charged and the menu refreshes.
-- If another server creates the same page at the same moment, the purchase is cancelled and refunded. **If the refund fails**, the console names the player, the page and the amount, and the server owner has to repay it through the economy plugin.
+- The list shows up to 8 entries per screen, including the purchase or creation option on the last screen. Stored pages remain accessible from the list after a limit reduction.
+- Confirmation checks the page number and price again. If either changes, the old offer expires without a charge. Check the refreshed offer.
+- If another server creates the same page at the same moment, the purchase is cancelled and refunded. **If the refund fails**, the console names the player, the page and the amount, and the server owner has to repay it through the economy plugin. If the write outcome is unknown, check the transaction log and the stored pages before issuing a refund.
 
 ## Item Returns and Recovery
 
@@ -363,8 +363,8 @@ lock:
 You just joined the server and want to try the remote bag feature:
 
 1. Type `/bag` to open the bag main page
-2. You will see a chest icon representing your first bag
-3. Click the chest icon to open it, and store items just like in a regular chest
+2. Find page 1 in the list
+3. Select it to store items in a chest
 4. Items are saved as soon as you put them in, so just close the window
 5. Next time, type `/bag` or `/bag 1` to reopen it
 
@@ -375,9 +375,10 @@ You just joined the server and want to try the remote bag feature:
 Your first bag is almost full and you want more storage space:
 
 1. Type `/bag` to open the main page
-2. At the end, you will see a "Buy New Bag" button showing the price and your balance
-3. If you can afford it (green text), click to purchase
-4. If you cannot afford it (red text), you need to earn more money first
+2. Choose **Purchase New Bag** on the last screen.
+3. Check the page number, price and balance. Choose **Purchase New Bag** again to pay or **Back** to cancel.
+
+![Purchase confirmation with bag number, price and balance](/images/modules/ultiremotebag-confirm-panel-en.webp "Check the page number and price before paying.")
 
 If you do not see this button, read the [FAQ](#faq).
 
@@ -446,7 +447,7 @@ Only one person can edit a bag page at a time.
 **Q: What if the plugin doesn't work after installation?**
 
 A: Check the following:
-1. Make sure UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+1. Check that UltiTools-API 7.15.0 or later is installed
 2. Confirm the JAR file is placed in `plugins/UltiTools/plugins/`, not the `plugins/` root directory
 3. A server restart is required after installation; `/ul reload` only reloads configuration, it cannot load new module JARs
 4. Check the server console for error messages, for example about a value out of range

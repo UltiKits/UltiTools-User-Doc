@@ -2,7 +2,7 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-UltiMail 4.x needs **UltiTools 7.8.0 or later**. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR.
+Requires UltiTools-API 7.15.0 or later. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -22,7 +22,7 @@ UltiMail provides a complete in-game mail system for your server. Players can se
 
 **Method 2: Manual Installation**
 
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). The server must run Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest).
 2. Download the latest JAR file from the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases/latest)
 3. Place the JAR file in the `plugins/UltiTools/plugins/` directory
 4. Restart the server
@@ -69,7 +69,7 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 /mail read
 ```
 
-This opens a paginated GUI. Unread mail appears as a "Writable Book" icon, read mail as a "Book" icon. Click a mail to see its full text in chat and claim its attachments.
+Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ## Commands
 
@@ -237,7 +237,7 @@ You want to give a diamond sword to Alex:
 4. Type something like `Use this sword to slay the dragon!`
 5. The mail along with the item is sent successfully
 
-When Alex receives the mail, they run `/mail inbox` to see its number and then `/mail claim 1` (assuming it is number 1) to receive the sword. They can also run `/mail read` and click the mail.
+When Alex receives the mail, they run `/mail inbox` to see its number and then `/mail claim 1` (assuming it is number 1) to receive the sword. They can also run `/mail read` and open the message, then choose **Claim attachments**.
 
 ### Scenario 3: Admin Broadcasting a Maintenance Notice
 
@@ -253,19 +253,18 @@ If you also want to include compensation items for everyone, use:
 /mail sendall Maintenance compensation items
 ```
 
-A 45-slot selector opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
+A 45-slot chest for selecting attachments opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
 
 ![The page for choosing attachments; its title says how many fit. Diamonds, golden apples and steak have been put in. In the last row the emerald confirms and the redstone two slots to its right cancels; the pointer is on cancel.](/images/modules/ultimail-attach-en.webp "UltiMail 4.0.3: the selector that opens for a broadcast with items. Put the items in, then click the emerald to confirm. Admins with the ultimail.admin.multiattach permission get the same page when they attach items with /sendmail.")
 
 ### Scenario 4: Managing Mail via GUI
 
-1. `/mail read` opens the inbox GUI
-2. Unread mail shows as a "Writable Book" icon, read mail shows as a "Book" icon
-3. Click a mail entry: its full text appears in chat and it is marked as read; if it has attachments and you have inventory space, items are claimed automatically
-4. Use the pagination buttons at the bottom to browse pages, and the close button to exit
-5. `/mail sentgui` opens the sentbox GUI to check the status of mail you have sent
+1. Open your inbox with `/mail read` or your read-only sent folder with `/mail sentgui`. Each page holds up to 8 messages.
+2. Hover for the time and a preview. A bundle marks unclaimed attachments. The plain dialog uses ✉.
+3. Open a message and page through long text and attachment lists. Make room in your inventory, then choose **Claim attachments** in the inbox message.
+4. **Back to list** returns to the same page. To read in chat, get the number from `/mail inbox` and run `/mail read <number>`.
 
-![The inbox with four mails: a book and quill is unread, a plain book is read. The pointer is on “A sword for you” from Alex; the tooltip shows the sender, the time, the start of the text, and that a click claims the attached item.](/images/modules/ultimail-inbox-en.webp "UltiMail 4.0.3: the inbox that /mail read opens. A click on a mail reads it and claims its attachment.")
+![First page of the expedition journal with navigation and Back to list](/images/modules/ultimail-long-panel-en.webp "Choose Next to keep reading the same message.")
 
 ### Scenario 5: Recalling Inactive Players
 
@@ -282,7 +281,7 @@ The players who are currently offline receive an in-game mail; online players ar
 ### Q: What if the plugin doesn't work after installation?
 
 A: Check the following:
-- Confirm UltiTools is recent enough: UltiMail 4.x needs 7.8.0 or later
+- Check that UltiTools-API 7.15.0 or later is installed
 - Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 - Check the server log for a `UltiMail enabled!` message
 - If installed via `/upm install`, a server restart is required for it to take effect
@@ -365,7 +364,7 @@ Until the mail is created, these items exist only in memory and cannot be recove
 
 Other plugins can attach commands to a mail, which run when it is read:
 
-- On a click in the inbox GUI, the attachments are claimed first and the commands then run in order
+- Opening an inbox message triggers pending commands even if you leave the items unclaimed
 - A command that fails or does not exist is logged, does not stop the later ones and is not retried
 - The module records "claimed" or "executed" before it hands out items or runs commands. If that record fails, nothing is given or run; the player is told and can try again
 - If the player leaves before the commands run, they run the next time the mail is read
