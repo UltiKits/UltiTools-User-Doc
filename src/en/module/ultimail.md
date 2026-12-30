@@ -69,7 +69,7 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 /mail read
 ```
 
-Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ## Commands
 

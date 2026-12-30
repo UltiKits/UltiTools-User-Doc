@@ -240,7 +240,7 @@ UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by
 
 ### Friend List GUI
 
-`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ![Online friend details with Favorite, Remove friend, Messaging and Teleport](/images/modules/ultisocial-detail-panel-en.webp "Choose Messaging for instructions on sending a private message.")
 

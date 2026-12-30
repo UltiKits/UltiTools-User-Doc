@@ -52,7 +52,7 @@ Try it out with an admin account:
 /backup            # Open the backup menu
 ```
 
-`/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+`/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ![Backup details with Back, Preview, Delete and Restore buttons](/images/modules/ultibackup-detail-panel-en.webp "Preview the items before deciding whether to restore.")
 
@@ -237,7 +237,7 @@ A player reports that items are missing, and an admin needs to go back to an ear
 4. Type `/backup admin PlayerName` again to open the player's backup menu
 5. Browse the backup list and find a suitable point in time
 6. Select the backup and choose **Preview** to check the items.
-7. Return to the menu and choose **Restore** on that backup. Check the time and world before confirming.
+7. Return to the backup details, check the world and choose **Restore**. Verify the player and time before confirming. Only cross-world restores list both worlds on the confirmation screen.
 
 The player sees "Admin XXX has restored your inventory backup." Everything the player gained after that point is replaced. If needed, the backup from step 3 brings it back.
 

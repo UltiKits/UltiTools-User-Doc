@@ -54,7 +54,13 @@ All UPM commands require OP permission. Command prefix: `/upm`.
 2. Place it in `plugins/UltiTools/plugins/`
 3. Restart the server
 
-Current modules need UltiTools 7.8.0 or later. A module that needs a newer UltiTools than the one you installed is refused; update UltiTools first.
+Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. A module that needs a newer UltiTools than the one you installed is refused; update UltiTools first.
+
+## When players get the panel resource pack {#dialog-panel}
+
+In the default `auto` mode, UltiTools records the first time anyone on the server opens a component page or a non-form dialog. Standalone forms alone do not trigger this. Eligible players can receive the pack offer on subsequent joins. If you see a plain dialog on first use, rejoin and accept the pack. Declining keeps the same actions in a plain dialog.
+
+If your server requires its own resource pack, UltiTools skips the separate panel pack offer. Copy the entire `assets/ultitools` directory from the panel pack into your server pack and distribute the updated pack. Then set `mode: merged` under the top-level `dialog-panel` section in `plugins/UltiTools/config.yml` and run `/ul reload`. Setting the mode alone can leave parts of the panel blank.
 
 ## Listing Installed Modules
 

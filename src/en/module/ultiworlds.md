@@ -59,7 +59,7 @@ After installation, follow these steps to get started quickly:
    /world wizard
 ```
 
-`/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+`/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ![First page of the world list showing environments and player counts for 8 worlds](/images/modules/ultiworlds-list-panel-en.webp "Hover to check a shortened name before teleporting.")
 

@@ -40,11 +40,11 @@ Using bags needs the `ultibag.use` permission, which only operators have by defa
 
 By default, normal players can only use page 1. To let them buy more pages, also grant a page permission. See [Scenario 5](#scenario-5-controlling-bag-pages-with-permissions).
 
-1. Type `/bag` to open the bag main page and see all your bags. Players who load the server resource pack see the list as a panel. Without it, a plain dialog offers the same actions.
+1. Type `/bag` to open the bag main page and see all your bags. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the list as a panel. Without it, a plain dialog offers the same actions.
 2. Select a bag page to open its chest and move items in or out
 3. Every item move is saved at once, so just close the window when you are done
 
-Below your page limit, the main page shows "Purchase New Bag". If the economy is off or unavailable, it shows the free "Create New Bag" instead.
+Below your page limit, the main page shows **Buy New Bag** with the page number. If the economy is off or unavailable, it shows the free "Create New Bag" instead.
 
 ```
 /bag           # Open the bag main page (view all bags)
@@ -375,10 +375,10 @@ You just joined the server and want to try the remote bag feature:
 Your first bag is almost full and you want more storage space:
 
 1. Type `/bag` to open the main page
-2. Choose **Purchase New Bag** on the last screen.
-3. Check the page number, price and balance. Choose **Purchase New Bag** again to pay or **Back** to cancel.
+2. On the last screen, choose **Buy New Bag** followed by the page number (for example, **Buy New Bag #2**).
+3. Check the page number, price and balance. Choose **Purchase New Bag** to pay or **Back** to cancel.
 
-![Purchase confirmation with bag number, price and balance](/images/modules/ultiremotebag-confirm-panel-en.webp "Check the page number and price before paying.")
+![Purchase confirmation with bag number, price and balance](/images/modules/ultiremotebag-confirm-panel-en.webp "This server uses a custom price of $10,000 for page 2.")
 
 If you do not see this button, read the [FAQ](#faq).
 

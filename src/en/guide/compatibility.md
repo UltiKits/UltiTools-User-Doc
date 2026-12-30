@@ -9,7 +9,7 @@
 
 When you download a release, check the Paper build and Java version in its release notes. The release notes take precedence.
 
-If you run Paper 1.21 with Java 21, use 6.5.0 and check your modules' own requirements: current modules all need UltiTools 7.8.0 or later, and 6.x can only run the older module releases made for it (mostly 2.x; 3.x for UltiEconomy). 6.x gets no more updates. Do not stay on 6.3.0: the download addresses its `/upm` commands use are gone, and only 6.3.1 and later still work. Read the [upgrade guide](/en/guide/upgrade) before moving to 7.x.
+If you run Paper 1.21 with Java 21, use 6.5.0 and check your modules' own requirements: the minimum varies by module and is currently as high as 7.15.0. Check each module’s page. 6.x can only run the older module releases made for it (mostly 2.x; 3.x for UltiEconomy). 6.x gets no more updates. Do not stay on 6.3.0: the download addresses its `/upm` commands use are gone, and only 6.3.1 and later still work. Read the [upgrade guide](/en/guide/upgrade) before moving to 7.x.
 
 ## Server Software
 

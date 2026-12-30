@@ -228,7 +228,7 @@ consoleCommands:
 items: ""
 ```
 
-Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ![The kit list shows availability, cooldowns, level and balance requirements, and claimed kits](/images/modules/ultikits-list-panel-en.webp "Select a kit to see its items, price, cooldown and requirements.")
 

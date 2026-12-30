@@ -228,7 +228,7 @@ consoleCommands:
 items: ""
 ```
 
-加载服务器材质包后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
 ![礼包列表显示可领取、冷却中、等级不足、余额不足和已领取等状态](/images/modules/ultikits-list-panel-zh.webp "选中礼包查看物品、价格、冷却时间和领取条件。")
 

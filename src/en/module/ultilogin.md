@@ -428,7 +428,7 @@ Do not start a password with a double quote `"`. A leading double quote opens a 
 
 In `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`, set the top-level `dialog-enabled` to `true`, leave `gui-mode.enabled: false` and run `/ul reload UltiLogin`. The keypad takes priority if both are enabled. Keep `login` and `register` in `allowed-commands`.
 
-Players who load the server resource pack see the panel shown here. Without it, a plain dialog offers the same actions.
+Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
 ![Login panel with Use commands, a visibility warning and an empty password field](/images/modules/ultilogin-login-panel-en.webp "Enter the password once to log in and twice to register.")
 

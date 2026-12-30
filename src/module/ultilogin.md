@@ -426,7 +426,7 @@ reward:
 
 在 `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml` 中把顶层的 `dialog-enabled` 改为 `true`，保留 `gui-mode.enabled: false`，再执行 `/ul reload UltiLogin`。两项都开启时，数字键盘优先。在 `allowed-commands` 里保留 `login` 和 `register`。
 
-加载服务器材质包后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
 ![登录面板中的改用命令按钮、明文提示和空密码框](/images/modules/ultilogin-login-panel-zh.webp "登录输入一次密码，注册时输入两次。")
 
