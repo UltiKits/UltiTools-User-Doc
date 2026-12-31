@@ -4,9 +4,9 @@ UltiKits is the kit/gift package management module for UltiTools, allowing you t
 
 <div class="module-gallery">
 
-![Eight kits including claimed, cooling down and available entries](/images/modules/gallery/ultikits-1-list-en.webp "Players can check prices, claim status and remaining cooldowns in the kit list.")
+![Eight kits including claimed, cooling down and available entries](/images/modules/gallery/ultikits-1-list-en.webp "The kit list shows prices, claim status and remaining cooldowns.")
 
-![The first Expedition page shows a diamond sword, diamond pickaxe and iron chestplate](/images/modules/gallery/ultikits-2-content-en.webp "Players can browse the Expedition kit page by page to check items and quantities before claiming it.")
+![The first Expedition page shows a diamond sword, diamond pickaxe and iron chestplate](/images/modules/gallery/ultikits-2-content-en.webp "The Expedition kit preview lists items and quantities across several pages.")
 
 ![A barrier, book and emerald across the bottom of the kit editor](/images/modules/gallery/ultikits-3-editor-en.webp "Server owners can arrange equipment, food and supplies in the kit editor.")
 

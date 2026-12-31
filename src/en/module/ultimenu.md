@@ -32,7 +32,7 @@ Run in the server console or in-game:
 
 ### Method 2: Manual Installation
 
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu needs UltiTools-API 7.15.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu needs UltiTools-API 7.15.0 or later; see the [version requirements](/en/guide/compatibility)
 2. Download the latest JAR file from the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 4. On first launch, the sample menus `example.yml` and `quick.yml` are generated in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`

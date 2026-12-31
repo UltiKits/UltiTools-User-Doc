@@ -4,9 +4,9 @@ Multi-world management module -- world creation, teleportation, protection, inve
 
 <div class="module-gallery">
 
-![A gold lock marks one of five worlds](/images/modules/gallery/ultiworlds-1-list-en.webp "Players can see the type, population and lock status of five worlds on one page.")
+![A gold lock marks one of five worlds](/images/modules/gallery/ultiworlds-1-list-en.webp "The list shows the type, population and lock status of five worlds on one page.")
 
-![A teleport message and pink petals in hand among cherry trees](/images/modules/gallery/ultiworlds-2-teleport-en.webp "Selecting Blossom takes the player to a designated spawn among the cherry trees.")
+![A teleport message and pink petals in hand among cherry trees](/images/modules/gallery/ultiworlds-2-teleport-en.webp "The teleport to Blossom ends among the cherry trees.")
 
 ![Side-by-side inventories containing ores in one and plants in the other](/images/modules/gallery/ultiworlds-3-inventory-en.webp "With inventory isolation enabled, the same player keeps mining gear in one world and gathering tools in another.")
 

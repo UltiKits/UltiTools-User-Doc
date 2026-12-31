@@ -32,7 +32,7 @@ UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存
 
 ### 方式二：手动安装
 
-1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，服务端需要 Paper 26.3 build 258 和 Java 25，详见[版本要求](/guide/compatibility)
+1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，详见[版本要求](/guide/compatibility)
 2. 从 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 4. 首次启动后会在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录生成 `example.yml` 和 `quick.yml` 示例菜单

@@ -8,7 +8,7 @@ UltiSocial 是一个基于 UltiTools-API 的好友系统插件模块，提供完
 
 ![Luna 的名片显示生存模式和传送按钮](/images/modules/gallery/ultisocial-2-detail-zh.webp "好友名片显示所在世界和游戏模式，并提供传送与私聊指引。")
 
-![黑名单分两列列出六名玩家和时间](/images/modules/gallery/ultisocial-3-blocklist-zh.webp "玩家可以在黑名单中查看已屏蔽的玩家和各自的屏蔽时间。")
+![黑名单分两列列出六名玩家和时间](/images/modules/gallery/ultisocial-3-blocklist-zh.webp "黑名单列出已屏蔽的玩家和各自的屏蔽时间。")
 
 </div>
 

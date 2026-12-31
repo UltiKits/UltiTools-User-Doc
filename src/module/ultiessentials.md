@@ -4,9 +4,9 @@
 
 <div class="module-gallery">
 
-![四个家分两列显示名称和坐标，右上角标有 4/5](/images/modules/gallery/ultiessentials-1-homes-zh.webp "普通玩家已设置 4 个家，还能再设置 1 个。")
+![四个家分两列显示名称和坐标，右上角标有 4/5](/images/modules/gallery/ultiessentials-1-homes-zh.webp "图中已用 4 个家的名额，还剩 1 个。")
 
-![五个地标中包括集市和竞技场](/images/modules/gallery/ultiessentials-2-warps-zh.webp "玩家可以从 5 个公共地标中选择目的地。")
+![五个地标中包括集市和竞技场](/images/modules/gallery/ultiessentials-2-warps-zh.webp "地标列表提供 5 个公共目的地。")
 
 ![樱花树下的玩家头顶有称号，右侧是计分板](/images/modules/gallery/ultiessentials-3-hud-zh.webp "侧边栏、头顶称号和 Tab 列表同时显示在线玩家与角色信息。")
 
@@ -32,7 +32,7 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 
 **方法二：手动安装**
 
-1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
+1. 确认已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
 2. 从 [UltiEssentials 发布页](https://github.com/UltiKits/UltiEssentials/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiEssentials 的 JAR，先把它移走
 3. 重启服务器
 
@@ -634,7 +634,7 @@ features:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools 为 7.15.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
+A: 请确认以下几点：(1) UltiTools-API 为 7.15.0 或更高版本；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
 
 **Q: 改了配置文件没效果？**
 

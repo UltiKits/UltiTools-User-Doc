@@ -8,7 +8,7 @@
 
 ![核对页分上下两栏列出给出的物品和收到的物品](/images/modules/gallery/ultitrade-2-review-zh.webp "大额交易确认前，双方可以核对物品、金币、税额和实际到账金额。")
 
-![雪地中的 Luna 发来交易请求，聊天栏显示接受和拒绝](/images/modules/gallery/ultitrade-3-request-zh.webp "玩家可在倒计时结束前点击聊天消息中的按钮接受或拒绝交易。")
+![雪地中的 Luna 发来交易请求，聊天栏显示接受和拒绝](/images/modules/gallery/ultitrade-3-request-zh.webp "倒计时结束前，聊天栏里的交易请求提供接受和拒绝两个选项。")
 
 </div>
 
@@ -22,7 +22,7 @@
 
 ## 安装
 
-需要 UltiTools-API 7.15.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
+需要 UltiTools-API 7.15.0 或更高版本。
 
 **方式一：通过 UPM 在线安装**
 
@@ -455,7 +455,7 @@ max-distance: 50            # 最大 50 格距离
 
 检查以下几点：
 - 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
-- 确认 UltiTools 是 7.15.0 或更高版本，服务端是 Paper 26.3 build 258，Java 版本是 25
+- 确认 UltiTools-API 是 7.15.0 或更高版本
 - 重启服务器（不是 `/ul reload`，新模块需要完整重启）
 - 查看控制台是否有「UltiTrade 已启用！」日志。控制台语言为英文时，显示的是 `UltiTrade enabled!`
 - 如果金币交易不工作，检查是否安装了 Vault 和一个经济插件（如 EssentialsX）

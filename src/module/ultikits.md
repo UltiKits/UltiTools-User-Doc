@@ -4,9 +4,9 @@ UltiKits 是 UltiTools 的礼包（Kit）管理模块，让你可以创建、管
 
 <div class="module-gallery">
 
-![八个礼包中有已领取、冷却中和可领取的礼包](/images/modules/gallery/ultikits-1-list-zh.webp "玩家可以在礼包列表中查看价格、领取状态和剩余冷却时间。")
+![八个礼包中有已领取、冷却中和可领取的礼包](/images/modules/gallery/ultikits-1-list-zh.webp "礼包列表显示价格、领取状态和剩余冷却时间。")
 
-![远征行囊第一页列出钻石剑、钻石镐和铁胸甲](/images/modules/gallery/ultikits-2-content-zh.webp "领取远征行囊前，玩家可以翻页查看每件物品和数量。")
+![远征行囊第一页列出钻石剑、钻石镐和铁胸甲](/images/modules/gallery/ultikits-2-content-zh.webp "远征行囊的详情页分页列出物品和数量。")
 
 ![编辑器底行从左到右是屏障、书和绿宝石](/images/modules/gallery/ultikits-3-editor-zh.webp "服主可以在礼包编辑器中摆放装备、食物和消耗品。")
 

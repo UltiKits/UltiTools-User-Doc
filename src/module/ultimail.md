@@ -6,9 +6,9 @@ UltiMail 是 UltiTools 生态的邮件系统模块，为 Minecraft 服务器提�
 
 ![六封邮件中有两封未读，部分邮件标有待领取](/images/modules/gallery/ultimail-1-inbox-zh.webp "收件箱同时标出未读邮件和待领取的附件。")
 
-![Luna 的信下方列出橡木原木、灯笼和绿宝石](/images/modules/gallery/ultimail-2-read-zh.webp "玩家读完 Luna 的来信后，可以一次领取三件附件。")
+![Luna 的信下方列出橡木原木、灯笼和绿宝石](/images/modules/gallery/ultimail-2-read-zh.webp "Luna 的来信下方有一次领取三组附件的按钮。")
 
-![附件区放有三组物品，底行中央是纸张](/images/modules/gallery/ultimail-3-attach-zh.webp "发信时，玩家可以从背包选取多组物品作为附件。")
+![附件区放有三组物品，底行中央是纸张](/images/modules/gallery/ultimail-3-attach-zh.webp "用 /sendmail 选择多组附件需要 ultimail.admin.multiattach 权限，默认仅 OP 拥有。")
 
 </div>
 

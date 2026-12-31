@@ -6,9 +6,9 @@ UltiRemoteBag is a UltiTools framework module that provides virtual cloud storag
 
 ![Three capacity bars above an offer to buy bag four](/images/modules/gallery/ultiremotebag-1-list-en.webp "The bag list shows how much space each page uses and the price of the next page.")
 
-![Tools, minerals and blocks arranged in rows in bag one](/images/modules/gallery/ultiremotebag-2-open-en.webp "Players can organize gear, minerals and building supplies in separate rows.")
+![Tools, minerals and blocks arranged in rows in bag one](/images/modules/gallery/ultiremotebag-2-open-en.webp "Gear, minerals and building supplies occupy separate rows.")
 
-![Balances before and after payment for bag four](/images/modules/gallery/ultiremotebag-3-buy-en.webp "Players can check the extra slots, price and remaining balance before buying a page.")
+![Balances before and after payment for bag four](/images/modules/gallery/ultiremotebag-3-buy-en.webp "The purchase dialog shows the extra slots, price and remaining balance.")
 
 </div>
 
@@ -84,7 +84,7 @@ For what server owners should do about items that were not stored, see [Item Ret
 ### Slots per Page
 
 - `content_rows` sets how many storage rows a page has, from 1 to 6. The default is 5 rows, which is 45 slots. The bottom row of the window holds buttons and cannot store items.
-- Close is third from the left in the bottom row. Save is at the far right. Admins see a feather for editing or a book for read-only access. Screen arrows appear on either side of the mode icon when needed.
+- Close is third from the left in the bottom row. Save is at the far right. A feather in the center means you can edit the bag. A book means it is read-only. Screen arrows appear on either side of the mode icon when needed.
 - Six rows give 54 slots on two screens. Switch between them with "Previous content screen" and "Next content screen" in the bottom row.
 - Lowering the value loses no items: rows that hold items are kept, and the player gets a message. The page shrinks after the extra rows are emptied and the page is opened again.
 - After a change and a reload, only windows opened from then on use the new value.

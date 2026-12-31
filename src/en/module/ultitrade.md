@@ -8,7 +8,7 @@ A player-to-player trading module for items, money and experience, with dual con
 
 ![Outgoing and incoming offers in separate sections above the confirmation buttons](/images/modules/gallery/ultitrade-2-review-en.webp "Before confirming a high-value trade, check both offers, the tax and the net amount each player receives.")
 
-![Luna in a snowy village with Accept and Deny actions in chat](/images/modules/gallery/ultitrade-3-request-en.webp "Players can accept or decline a trade in chat before the timer runs out.")
+![Luna in a snowy village with Accept and Deny actions in chat](/images/modules/gallery/ultitrade-3-request-en.webp "The trade request in chat offers Accept and Deny until the timer runs out.")
 
 </div>
 
@@ -22,7 +22,7 @@ Two players start a trade with a command or by Shift+right-clicking each other. 
 
 ## Installation
 
-You need UltiTools-API 7.15.0 or later, Paper 26.3 build 258, and Java 25.
+You need UltiTools-API 7.15.0 or later.
 
 **Method 1: Install via UPM**
 
@@ -457,7 +457,7 @@ A placeholder can be empty for a while:
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools is version 7.15.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+- Confirm that UltiTools-API is version 7.15.0 or later
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
 - Check the console for the "UltiTrade enabled!" log message. If the console language is Chinese, it reads `UltiTrade 已启用！`
 - If money trading doesn't work, verify that Vault and an economy plugin (e.g. EssentialsX) are installed

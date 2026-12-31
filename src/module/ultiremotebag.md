@@ -6,9 +6,9 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 ![三页背包各有容量条，最下方可购买第 4 页](/images/modules/gallery/ultiremotebag-1-list-zh.webp "背包列表显示每页的占用情况和下一页的价格。")
 
-![背包第 1 页分行摆放工具、矿物和方块](/images/modules/gallery/ultiremotebag-2-open-zh.webp "玩家可以按用途分行存放装备、矿物和建筑材料。")
+![背包第 1 页分行摆放工具、矿物和方块](/images/modules/gallery/ultiremotebag-2-open-zh.webp "装备、矿物和建筑材料按用途分行存放。")
 
-![第 4 页的购买窗口列出付款前后的余额](/images/modules/gallery/ultiremotebag-3-buy-zh.webp "确认扩容前，玩家可以核对新增格数、价格和购买后的余额。")
+![第 4 页的购买窗口列出付款前后的余额](/images/modules/gallery/ultiremotebag-3-buy-zh.webp "扩容确认页列出新增格数、价格和购买后的余额。")
 
 </div>
 
@@ -84,7 +84,7 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 ### 每页的格数
 
 - `content_rows` 设置每页有几行储物格，可填 1 到 6，默认 5 行，也就是 45 格。窗口底行是按钮，不能存放物品。
-- 底行左起第三格是关闭，最右侧是保存。管理员可看中间的羽毛（可编辑）或书（只读）判断模式。需要翻屏时，箭头在模式图标两侧。
+- 底行左起第三格是关闭，最右侧是保存。中间的羽毛表示可编辑，书表示只读。需要翻屏时，箭头在模式图标两侧。
 - 设为 6 行时共 54 格，分成两屏显示，用底行的「上一内容屏」和「下一内容屏」切换。
 - 调小这个值不会丢失物品：有物品的行会保留，并提示玩家。取出多余行里的物品，再重新打开这一页，格数才会减少。
 - 修改并重载后，只对之后打开的窗口生效。

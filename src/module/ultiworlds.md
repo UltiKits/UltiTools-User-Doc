@@ -4,9 +4,9 @@
 
 <div class="module-gallery">
 
-![五个世界中有一个标着金色锁图标](/images/modules/gallery/ultiworlds-1-list-zh.webp "玩家可以在同一页查看 5 个世界的类型、在线人数和锁定状态。")
+![五个世界中有一个标着金色锁图标](/images/modules/gallery/ultiworlds-1-list-zh.webp "世界列表在同一页显示 5 个世界的类型、在线人数和锁定状态。")
 
-![樱花林中的传送成功消息和手持的粉红色花簇](/images/modules/gallery/ultiworlds-2-teleport-zh.webp "在列表中选择樱花山谷，玩家就会抵达预设的林间出生点。")
+![樱花林中的传送成功消息和手持的粉红色花簇](/images/modules/gallery/ultiworlds-2-teleport-zh.webp "传送到樱花山谷后，落脚点就在樱花林中。")
 
 ![并排的两个背包分别装有矿物和花木](/images/modules/gallery/ultiworlds-3-inventory-zh.webp "开启背包隔离后，同一玩家在主服世界保留采矿装备，在樱花林使用另一套采集工具。")
 

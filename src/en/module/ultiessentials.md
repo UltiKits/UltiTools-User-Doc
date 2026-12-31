@@ -6,7 +6,7 @@ Essential server commands module -- teleportation, player management, bans, ches
 
 ![Four homes with coordinates in two columns and a 4/5 counter](/images/modules/gallery/ultiessentials-1-homes-en.webp "This player has used four of five home slots and can still set one more home.")
 
-![Five warp destinations including the market and arena](/images/modules/gallery/ultiessentials-2-warps-en.webp "Players can choose from five public warps.")
+![Five warp destinations including the market and arena](/images/modules/gallery/ultiessentials-2-warps-en.webp "The warp list offers five public destinations.")
 
 ![Player titles under cherry trees with a scoreboard on the right](/images/modules/gallery/ultiessentials-3-hud-en.webp "The sidebar, name tags and Tab list show player details together.")
 
@@ -32,7 +32,7 @@ UPM picks the latest version that is compatible with your UltiTools. Restart the
 
 **Method 2: Manual installation**
 
-1. Make sure the server runs Paper 26.3 build 258 and Java 25, with the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiEssentials needs UltiTools-API 7.15.0 or later
+1. Make sure you have the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiEssentials needs UltiTools-API 7.15.0 or later
 2. Download the latest JAR from the [UltiEssentials releases page](https://github.com/UltiKits/UltiEssentials/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory. If an older UltiEssentials JAR is there, move it away first
 3. Restart the server
 
@@ -634,7 +634,7 @@ These permission nodes have no declared default grant and are operators-only by 
 
 **Q: What if the plugin doesn't work after installation?**
 
-A: Check the following: (1) UltiTools is 7.15.0 or later, on Paper 26.3 build 258 and Java 25; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server (not just `/ul reload` -- new modules require a full restart). Check the server console for `UltiEssentials enabled!`, or `UltiEssentials 已启用！` if the console language is Chinese.
+A: Check the following: (1) UltiTools-API is 7.15.0 or later; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server (not just `/ul reload` -- new modules require a full restart). Check the server console for `UltiEssentials enabled!`, or `UltiEssentials 已启用！` if the console language is Chinese.
 
 **Q: Config changes not taking effect?**
 

@@ -6,9 +6,9 @@ UltiMail is the mail system module for the UltiTools ecosystem, providing a full
 
 ![Six messages with two unread and claim markers on some rows](/images/modules/gallery/ultimail-1-inbox-en.webp "The inbox marks unread messages and attachments waiting to be claimed.")
 
-![Oak logs, lanterns and emeralds below Luna’s letter](/images/modules/gallery/ultimail-2-read-en.webp "Players can claim all three attachments after reading Luna’s letter.")
+![Oak logs, lanterns and emeralds below Luna’s letter](/images/modules/gallery/ultimail-2-read-en.webp "The button below Luna’s letter claims all three stacks at once.")
 
-![Three stacks in the attachment area and a paper icon in the bottom row](/images/modules/gallery/ultimail-3-attach-en.webp "Players can attach several stacks of items from their inventory to a message.")
+![Three stacks in the attachment area and a paper icon in the bottom row](/images/modules/gallery/ultimail-3-attach-en.webp "Selecting multiple stacks with /sendmail requires ultimail.admin.multiattach, granted to operators by default.")
 
 </div>
 
