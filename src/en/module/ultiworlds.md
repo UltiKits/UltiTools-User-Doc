@@ -745,6 +745,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
 
+### v5.1.0 (2027-01-01)
+
+Hover over a blocked world in `/world` to see “⛔ Blocked” in brighter red by default, with or without the resource pack. Custom text and colors stay unchanged. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiWorlds/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. The world dialog lists up to eight worlds per page. Select one to request a teleport. [Full release notes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).

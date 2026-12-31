@@ -111,6 +111,8 @@ max-distance: 0
 
 By default an open trade window has no time limit. Use `window-timeout` to set one, for example `120` for two minutes. When the time is up, the trade is cancelled, both players get their own items back, and money and experience do not change.
 
+The large-trade review has its own 10-minute response limit. Even with `window-timeout: 0`, leaving it unanswered for 10 minutes cancels the trade and returns the items. If the review cannot open, you return to the trade window without confirming.
+
 - Both players see the duration when the trade opens and one reminder in the last 10 seconds. Changing the offer does not restart the clock.
 - After changing the setting, run `/ul reload UltiTrade`. It applies only to trades opened afterwards.
 - The old `trade-timeout` still has no effect, and its value is not copied to the new setting. The console warns about it; simply delete the line.
@@ -253,7 +255,7 @@ Config file path: `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`
 ```yaml
 # ==================== Basic Settings ====================
 request-timeout: 30                          # Trade request timeout (seconds, range: 5-600)
-window-timeout: 0                            # Trade window time limit (seconds, range: 0-600, 0 means no limit)
+window-timeout: 0                            # Trade window time limit (seconds, range: 0-600, 0 leaves the trade window untimed, review still limited to 10 minutes)
 max-distance: 50                             # Maximum trade distance (blocks, range: 0-1000, 0 removes only the same-world distance limit)
 allow-cross-world: false                     # Allow cross-world trading
 
@@ -308,7 +310,7 @@ With `enable-trade-log: false`, old log entries are no longer cleaned up either.
 | Key | Type | Default | Constraint |
 |---|---|---|---|
 | `request-timeout` | number | `30` | 5–600 s |
-| `window-timeout` | number | `0` | 0–600 s; 0 = no limit |
+| `window-timeout` | number | `0` | 0–600 s; 0 = no trade window limit, review still limited to 10 minutes |
 | `max-distance` | number | `50` | 0–1000 blocks; 0 = no distance limit within the same world |
 | `allow-cross-world` | bool | `false` | on / off |
 | `enable-money-trade` | bool | `true` | on / off |
@@ -389,6 +391,8 @@ When the combined money or combined experience meets the `confirm-threshold` (de
 3. Choose **Confirm trade** to accept the current offer. If either offer changes, review it again.
 4. Choose **Back to trade** or press Esc to return without cancelling the trade.
 5. The trade only completes after both players confirm on the confirmation screen
+
+For tipped arrows and lingering potions, return to the trade window to check the original tooltip. The review shows the base potion duration, which may exceed the actual effect.
 
 ### Scenario 5: Managing Your Blacklist
 
@@ -486,7 +490,7 @@ Having only Vault without an economy provider won't work.
 
 ### 5. What happens when I close the trade window?
 
-Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can take it. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can take it. Pressing Esc in the amount form or on the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
 ### 6. What if a player dies during a trade?
 
@@ -532,6 +536,10 @@ If you are upgrading from 6.x, let players collect their pending item returns on
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v5.1.0 (2027-01-01)
+
+The large-trade review shows both offers, tax and net amounts together. Review again if either offer changes. Leaving the review unanswered for 10 minutes cancels the trade and returns the items even with `window-timeout: 0`. The trade window now has a summary in the bottom center and a confirmation emerald at bottom right. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiTrade/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

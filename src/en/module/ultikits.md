@@ -246,6 +246,8 @@ If your client cannot display dialogs, use `/kits list` to see kits and `/kits c
 
 The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
 
+The kit details panel currently shows items without custom names in English. Hover to see the item name in your client language. Enchantment names on enchanted books and potion effect names appear in English in both the panel and the tooltip.
+
 If the price or items change, reopen `/kits` to check the new offer. The old offer will be rejected.
 
 In the plain dialog, hover over a kit name for its price and status.
@@ -368,6 +370,10 @@ Before you upgrade, check the points for your current version:
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v5.1.0 (2027-01-01)
+
+**Save and Cancel have switched places in `/kits edit`. Cancel is at bottom left and Save at bottom right.** The editor title is dark blue. Hover over the center book to see the full kit name. Plain dialogs use white buttons and detail text, including kit descriptions and custom item names. Custom kit names and list tooltips keep their colors. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiKits/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

@@ -745,6 +745,10 @@ shared_worlds:
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
 
+### v5.1.0 (2027-01-01)
+
+在 `/world` 列表中悬停查看已封禁的世界时，「⛔ 已禁止」默认改用亮红色，有无材质包都生效。自定义文字和颜色不变。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiWorlds/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。世界列表每页显示最多 8 个世界，点选即可尝试传送。详见[完整更新说明](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

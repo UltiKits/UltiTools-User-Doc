@@ -81,6 +81,8 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 
 Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
+In both the inbox and sent mail, the message panel currently shows attachments without custom names in English. Hover to see the item name in your client language.
+
 If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. Reading a message marks it as read and runs pending commands without confirmation. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
 
 ## Commands
@@ -413,6 +415,10 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v5.1.0 (2027-01-01)
+
+In the attachment selector, cancel at bottom left to get your items back or confirm at bottom right. Repeated clicks confirm only once. The paper in the center shows the selected stack count, the limit and how many excess stacks must be returned. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiMail/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

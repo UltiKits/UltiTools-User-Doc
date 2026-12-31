@@ -168,6 +168,8 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 
 `/armorsee` 在只读对话框里列出四个护甲位和副手，空位显示「无」。悬停可查看物品详情。对话框打不开时，如果双方仍在线、查看者存活且仍有权限、查看功能仍开启，就会改用只读箱子。
 
+`/armorsee` 面板暂时用英文显示未自定义名称的物品，悬停可查看客户端语言对应的物品名。
+
 下面的命令只能由玩家在游戏里执行。
 
 | 命令 | 描述 | 权限 |
@@ -700,6 +702,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v5.1.0 (2027-01-01)
+
+`/armorsee` 的只读面板标明五个装备位置，空位显示「无」。悬停可查看详情。对话框打不开时改用只读箱子。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiEssentials/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
 
 ### v5.0.0 (2026-12-31)
 

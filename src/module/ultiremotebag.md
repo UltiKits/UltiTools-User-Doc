@@ -559,6 +559,10 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 
 完整的更新内容见 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases)。
 
+### v5.1.0 (2027-01-01)
+
+底栏左起第三格是关闭，最右侧是保存。翻屏箭头分列羽毛或书本两侧。背包默认标题改为深色，普通对话框的背包列表和购买确认正文改用白字。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiRemoteBag/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。背包列表改用对话框。购买新页前可核对报价。详见[完整更新说明](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

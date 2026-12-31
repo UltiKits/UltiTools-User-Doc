@@ -168,6 +168,8 @@ These commands can be run by players and from the console.
 
 `/armorsee` opens a read-only dialog with four armor slots and the offhand. Empty slots show “None”. Hover for details. If the dialog cannot be opened, a read-only chest opens instead, provided both players are online, the viewer is alive and still has permission, and inspection is enabled.
 
+The `/armorsee` panel currently shows items without custom names in English. Hover to see the item name in your client language.
+
 These commands can only be run by players in the game.
 
 | Command | Description | Permission |
@@ -700,6 +702,10 @@ Startup repairs old homes, warps, bans and locks saved without a primary key, so
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiEssentials/releases) for the full notes.
+
+### v5.1.0 (2027-01-01)
+
+The read-only `/armorsee` panel labels all five equipment positions and shows “None” for empty slots. Hover for details. If the dialog cannot be opened, a read-only chest opens instead. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiEssentials/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

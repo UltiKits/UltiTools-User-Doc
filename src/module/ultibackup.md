@@ -443,6 +443,10 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 
 完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
 
+### v5.1.0 (2027-01-01)
+
+恢复前可在只读面板查看背包全部 36 格，快捷栏在底部。未加载材质包时，每页最多列出 9 组物品。预览会区分空背包、读取失败和未备份。普通对话框的恢复警告改用白字，备份数量、原因和操作结果不再显示自定义颜色。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiBackup/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。备份列表每页最多显示 8 份备份。从菜单恢复或删除前都要确认。详见[完整更新说明](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

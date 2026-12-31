@@ -559,6 +559,10 @@ A row in `remote_bag_refunds` does not mean that items are still owed. Check its
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
 
+### v5.1.0 (2027-01-01)
+
+Close is third from the left in the bottom row. Save is at the far right. Screen arrows flank the feather or book. Default bag titles are darker, and plain dialogs use white text for the bag list and purchase details. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. The bag list now opens in a dialog. Check the quoted price before buying a page. [Full release notes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).

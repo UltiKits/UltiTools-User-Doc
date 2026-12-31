@@ -443,6 +443,10 @@ If one of several servers refuses to load UltiBackup while they are starting, re
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
 
+### v5.1.0 (2027-01-01)
+
+Before restoring, inspect all 36 inventory slots in a read-only panel with the hotbar at the bottom. Without the resource pack, the list shows up to nine stacks per page. The preview distinguishes empty, unreadable and unsaved sections. Plain dialogs show restore warnings in white and omit custom colors from backup counts, reasons and action results. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiBackup/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. The dialog lists up to eight backups per page. Restoring or deleting from the menu requires confirmation. [Full release notes](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).

@@ -734,6 +734,10 @@ spawn-location:
 
 ## 更新日志
 
+### v5.1.0 (2027-01-01)
+
+登录和注册键盘的数字居中排列，青金石表示 1 到 9，末影珍珠表示 0。底栏从左到右是退出、清空、输入进度和确认。默认标题改为深色，自定义标题格式不变。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiLogin/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。新增登录和注册对话框，默认关闭。输入的密码会明文显示，请关闭服务器 DEBUG 日志。详见[完整更新说明](https://github.com/UltiKits/UltiLogin/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

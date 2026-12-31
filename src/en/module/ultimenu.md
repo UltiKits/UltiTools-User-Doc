@@ -630,6 +630,10 @@ After the upgrade and the first start, search the console log for `Skipping butt
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
 
+### v5.1.0 (2027-01-01)
+
+New classic examples use the default chest title color and shorter titles (`Menu - {player}` or `菜单 - {player}`) to leave more room for player names. Existing menus and custom colors stay unchanged. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiMenu/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. Set `style: modern` per menu for paginated dialogs. Existing chest menus keep their slots. Paid buttons charge immediately on click. [Full release notes](https://github.com/UltiKits/UltiMenu/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).

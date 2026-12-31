@@ -413,6 +413,10 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiSocial/releases)。
 
+### v5.1.0 (2027-01-01)
+
+好友和黑名单的普通对话框默认用白字显示标题、详情和按钮。面板配色不变。自定义好友列表标题和文案仍用原来的翻译键。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiSocial/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。好友和黑名单改用对话框，原有箱子菜单的鼠标快捷操作已停用。详见[完整更新说明](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

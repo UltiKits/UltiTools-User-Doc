@@ -736,6 +736,10 @@ If you changed messages in `lang/`, see [Custom messages](#custom-messages). Wit
 
 ## Changelog
 
+### v5.1.0 (2027-01-01)
+
+Login and registration keypads now center the digits, using lapis lazuli for 1 to 9 and an ender pearl for 0. The bottom row shows Exit, Clear, masked progress and Confirm from left to right. Default titles are darker. Custom title formatting stays intact. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiLogin/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. Optional login and registration dialogs are off by default. Passwords are visible as you type. Keep server DEBUG logging off. [Full release notes](https://github.com/UltiKits/UltiLogin/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).

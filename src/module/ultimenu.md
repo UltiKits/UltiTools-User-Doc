@@ -630,6 +630,10 @@ grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiT
 
 这里只列服主看得到的变化，完整说明见 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases)。
 
+### v5.1.0 (2027-01-01)
+
+新生成的经典示例菜单使用箱子默认标题颜色，标题缩短为 `菜单 - {player}` 或 `Menu - {player}`，为玩家名留出更多空间。已有菜单和自定义颜色不变。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiMenu/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
+
 ### v5.0.0 (2026-12-31)
 
 需要 UltiTools-API 7.15.0 或更高版本。单个菜单可用 `style: modern` 开启自动分页的对话框。原有箱子菜单不变。付费按钮点击后直接扣款。详见[完整更新说明](https://github.com/UltiKits/UltiMenu/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。

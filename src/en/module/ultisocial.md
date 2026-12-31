@@ -413,6 +413,10 @@ Old files may still contain the keys `notifications.friend_join_world`, `message
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
 
+### v5.1.0 (2027-01-01)
+
+Plain friend and blocklist dialogs now use white headings, details and button labels by default. Panel colors stay the same. Keep using the existing translation keys for custom friend list titles and messages. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiSocial/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
+
 ### v5.0.0 (2026-12-31)
 
 Requires UltiTools-API 7.15.0 or later. Friend and block lists now use dialogs. The old chest menu mouse shortcuts no longer apply. [Full release notes](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
