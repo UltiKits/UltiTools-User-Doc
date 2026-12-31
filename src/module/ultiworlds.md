@@ -2,7 +2,7 @@
 
 多世界管理模块 -- 世界创建、传送、保护、背包隔离和精细化世界规则配置。
 
-本模块需要 **UltiTools 7.8.0 或更高版本**，服务端和 Java 的要求见[兼容性](/guide/compatibility)。新 JAR 安装与替换后完整重启；`/ul reload` 只重载配置，不加载 JAR。
+需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -58,6 +58,12 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 6. 使用创建向导（交互式引导）
    /world wizard
 ```
+
+`/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/world list` 查看可见世界。服务器开启传送命令后，可用 `/world tp <世界>` 传送。确认移出世界仍需对话框。
+
+![世界列表第一页显示 8 个世界的环境和在线人数](/images/modules/ultiworlds-list-panel-zh.webp "名字显示不全时，先悬停核对再传送。")
 
 ::: tip 让新世界在重启后自动加载
 创建或加载的世界不会自动写入启动列表。请在 `config/worlds.yml` 中添加：
@@ -342,11 +348,23 @@ world_isolation:
 /world set myworld weather false       -- 不再下雨和打雷（正在下的雨不会停）
 /world set myworld displayname "我的世界"  -- 设置显示名称
 /world set myworld description "这是一个和平的世界"  -- 设置描述
-/world set myworld icon DIAMOND_BLOCK  -- 设置 GUI 图标
+/world set myworld icon EMERALD  -- 设置 GUI 图标
 /world difficulty myworld PEACEFUL     -- 设置难度为和平
 ```
 
 显示名称可以使用 `&a` 等颜色代码，在世界列表和聊天（传送提示、`/world list`）中都会显示为颜色。
+
+用 `/world set myworld icon EMERALD` 设置图标。面板会按下表替换部分物品。从 UltiTools 7.15.2 起，面板图标没有对应图像时会显示替代纹理。在 7.15.0 和 7.15.1 上，这些图标可能留空。
+
+| 配置的物品 | 面板图标 |
+| --- | --- |
+| `GRASS_BLOCK` | `OAK_SAPLING` |
+| `CHEST`, `TRAPPED_CHEST`, `BARREL` | `BUNDLE` |
+| `ENDER_CHEST` | `ENDER_PEARL` |
+| `TNT` | `FIRE_CHARGE` |
+| `COMPASS`, `CLOCK` | `MAP` |
+| `SHIELD` | `IRON_HELMET` |
+| `PLAYER_HEAD` | `LEATHER_HELMET` |
 
 #### PVP 设置怎么生效 {#pvp-rule}
 
@@ -542,7 +560,7 @@ world_isolation:
 如果还在使用 2.0.0，此命令会永久删除存档。确认前请检查已安装的版本，并先备份。
 :::
 
-**在游戏内**：执行 `/world delete myworld`，在 30 秒内点击确认窗口的绿色 `OK` 按钮。点击红色 `取消` 或关闭窗口会取消请求。
+**在游戏内**执行 `/world delete myworld`，核对世界名后，在 30 秒内点面板上的「确认移出」（普通对话框为「确认移出 myworld」）。取消或关闭窗口不会移出世界。
 
 **在服务器控制台**：执行 `world delete myworld`，30 秒内再执行一次完全相同的命令（大小写也要相同）。
 
@@ -604,7 +622,7 @@ Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools 版本为 7.8.0 或更高；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 完整重启了服务器。查看控制台是否有「UltiWorlds 已启用！」字样（控制台语言为英文时是 `UltiWorlds has been enabled!`）。如果控制台报告配置值无效，见[配置文件](#配置文件)。
+A: 请确认以下几点：(1) UltiTools-API 版本为 7.15.0 或更高；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 完整重启了服务器。查看控制台是否有「UltiWorlds 已启用！」字样（控制台语言为英文时是 `UltiWorlds has been enabled!`）。如果控制台报告配置值无效，见[配置文件](#配置文件)。
 
 **Q: 改了配置文件没效果？**
 
@@ -642,10 +660,12 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 ## 升级
 
+对话框不再使用 `worlds.gui.click_to_tp`、`worlds.gui.first` 和 `worlds.gui.last`。详见[翻译变更](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 ### 没有启用背包隔离
 
 1. 停止服务器，按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。
-2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+2. 移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
 3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
 4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
 5. 从 4.0.2 或更早版本升级时，如果某个世界自身的出生点会伤人，玩家的落点会和以前不同，见[传送落点](#arrival)。
@@ -656,10 +676,10 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 ### 已经启用背包隔离
 
 1. 停止**所有**共用同一个数据库的服务器。
-2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。其中三样东西必须来自同一次停服：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录（包括 `config/worlds.yml`）。玩家数据在 Paper 26.3 上是 `world/players/data`；还没有用 26.3 启动过的旧存档是 `world/playerdata`，第一次用 26.3 启动时会移到新位置。两个目录都在时，都要备份。
+2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。其中三样东西必须来自同一次停服：数据库、主世界文件夹（例如 `world`，玩家数据在里面）、每台服务器的 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录（包括 `config/worlds.yml`）。检查 `world/players/data` 和旧存档的 `world/playerdata`。两个目录都在时，都要备份。
 3. 从 3.0.0 或更早版本升级时，检查 `worlds.yml` 的 `shared_worlds`。不要调整各组的顺序，也不要自己加标识：第一次启动会按当前顺序分配标识。如果两项之间有单独一行的注释，先把它移到 `shared_worlds:` 的上方。
 4. 从 3.0.0 或更早版本升级，或者以前这样升级过、之后还有玩家没进过服时，要做下面的[老玩家第一次进服前](#first-join)。其中的设置必须在**启动服务器之前**改好。
-5. 在所有服务器上更新 UltiTools 和 UltiWorlds。启动后先不要让玩家进来，例如开启白名单。
+5. 在所有服务器上移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR。启动后先不要让玩家进来，例如开启白名单。
 6. 启动后打开 `worlds.yml`，确认每组前面都有 `group_0=` 这样的标识，并查看控制台有没有报错。所有服务器都更新并检查完，再开放给玩家。
 7. 从 4.0.2 或更早版本升级时，还要看上面[没有启用背包隔离](#没有启用背包隔离)的第 4、5 步；从 4.0.3 或更早版本升级时，看第 6 步。
 8. 从 4.0.3 或更早版本升级、并且开启了 `separate_health` 时，请看[最大生命偏高](#max-health)。
@@ -682,7 +702,7 @@ shared_worlds:
 ```
 
 ::: danger 退回旧版本要还原全部三份备份
-4.0.0 或更新版本启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。数据库、玩家数据和 `worlds.yml` 必须用同一次的备份一起还原，步骤见升级指南的[整体还原](/guide/upgrade#restore-all)，备份之后的变化会丢失。玩家数据要随整个主世界文件夹一起还原，因为 Paper 26.3 不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
+4.0.0 或更新版本启动过之后，只换回旧 JAR 是不够的：旧版读不懂新的分组写法，每组的第一个世界会被排除在组外；开启 `separate_effects` 后保存的背包，旧版也无法切换。数据库、玩家数据和 `worlds.yml` 必须用同一次的备份一起还原，步骤见升级指南的[整体还原](/guide/upgrade#restore-all)，备份之后的变化会丢失。玩家数据要随整个主世界文件夹一起还原，因为服务端不会读取单独放回去的 `playerdata`。另外，UltiTools 7.x 写入的物品数据，6.x 无法读取。
 :::
 
 #### 老玩家第一次进服前 {#first-join}
@@ -716,6 +736,10 @@ shared_worlds:
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。世界列表每页显示最多 8 个世界，点选即可尝试传送。详见[完整更新说明](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.4 (2026-12-26)
 

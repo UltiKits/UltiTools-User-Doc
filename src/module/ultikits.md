@@ -8,7 +8,7 @@ UltiKits 是 UltiTools 的礼包（Kit）管理模块，让你可以创建、管
 
 ## 功能概述
 
-UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通过命令快速创建礼包，也可以用可视化编辑器修改礼包内容。玩家可以通过分页 GUI 界面浏览所有可用礼包，点击即可领取。每个礼包支持独立的价格设定（需要 Vault 经济插件）、等级要求、权限节点、冷却时间和一次性领取限制。领取礼包时还可以自动执行指定的玩家命令和控制台命令。礼包配置采用每个礼包一个 YAML 文件的形式，方便管理。
+UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通过命令快速创建礼包，也可以用可视化编辑器修改礼包内容。玩家可以通过分页 GUI 界面浏览所有可用礼包，查看物品和条件后再领取。每个礼包支持独立的价格设定（需要 Vault 经济插件）、等级要求、权限节点、冷却时间和一次性领取限制。领取礼包时还可以自动执行指定的玩家命令和控制台命令。礼包配置采用每个礼包一个 YAML 文件的形式，方便管理。
 
 ## 安装
 
@@ -24,7 +24,7 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 
 ### 方法二：手动安装
 
-1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiKits 4.x 需要 UltiTools 7.8.0 或更高版本，服务端需要 Paper 26.3 build 258 和 Java 25，详见[版本要求](/guide/compatibility)
+1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。需要 UltiTools-API 7.15.0 或更高版本。
 2. 从 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
@@ -39,7 +39,7 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 1. **准备物品** - 在你的物品栏里放入想要包含在礼包里的物品
 2. **创建礼包** - 执行 `/kits create welcome`，插件会把物品栏 36 个储存格里的物品复制成一个名为 `welcome` 的礼包。穿着的盔甲和副手物品不算在内，原物品仍留在你的物品栏里
 3. **查看礼包** - 执行 `/kits` 打开 GUI 浏览器，你应该能看到刚创建的礼包
-4. **领取礼包** - 在 GUI 中点击礼包图标，或执行 `/kits claim welcome`
+4. **领取礼包** - 选中 `welcome`，查看物品后点「领取」，也可以执行 `/kits claim welcome`
 5. **编辑礼包** - 执行 `/kits edit welcome` 打开可视化编辑器，可以直接拖放物品来修改礼包内容
 
 用 `/kits create` 新建的礼包免费、没有权限要求，而且马上可以领取。收费礼包和 VIP 礼包请按[使用教程](#创建一个付费-vip-礼包)的步骤创建。
@@ -89,11 +89,11 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 # 启用礼包系统
 enabled: true
 
-# GUI 点击防抖毫秒数（防止连续点击重复领取）
+# 界面中两次领取的最短间隔（毫秒）
 # 范围：50-5000
 click_cooldown_ms: 200
 
-# 浏览界面每页显示的礼包数量
+# 每页礼包数，超过 8 时按 8 显示
 # 范围：7-28
 kits_per_page: 28
 ```
@@ -110,7 +110,7 @@ kits_per_page: 28
 # 礼包显示名称（支持颜色代码）
 displayName: "&a新手礼包"
 
-# 描述行（显示在 GUI 图标的 lore 中）
+# 礼包详情中的描述
 description:
   - "&7新手专属礼包"
   - "&7包含基础装备和工具"
@@ -228,7 +228,19 @@ consoleCommands:
 items: ""
 ```
 
-![礼包列表，四个图标是四个礼包。鼠标停在奖励礼包上，说明里写着介绍、价格 100、需要 10 级，以及现在可以领取。](/images/modules/ultikits-browse-zh.webp "UltiKits 4.0.3：用 /kits 打开的礼包列表，点击图标领取。图中是示例礼包和上面教程里的三个礼包，都已放入物品。")
+加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+
+从 UltiTools 7.15.2 起，面板图标没有对应图像时会显示替代纹理。在 7.15.0 和 7.15.1 上，这些图标可能留空。
+
+客户端无法显示对话框时，用 `/kits list` 查看礼包，用 `/kits claim <名称>` 领取。命令领取付费礼包会直接扣款，没有确认页。
+
+详情面板每页预览最多 3 组物品。点「领取」后，收费礼包会显示确认页。
+
+![Builder 礼包的取消和支付按钮](/images/modules/ultikits-confirm-panel-zh.webp "核对价格后再点「支付 10.0 coins 并领取」。")
+
+价格或物品变了，旧报价就会失效。请重新打开 `/kits` 核对。
+
+普通对话框里，悬停在礼包名上可查看价格和状态。
 
 ### 用 GUI 编辑器修改礼包内容
 
@@ -261,8 +273,8 @@ items: ""
 | 配置项 | 类型 | 默认值 | 行为 |
 |---|---|---|---|
 | `enabled` | 布尔值 | true | false 时命令、领取、保存和翻页拒绝；已有窗口不强制关闭 |
-| `kits_per_page` | 整数 | 28 | 7-28，一页礼包数与页数指示器一致；下次打开使用新值 |
-| `click_cooldown_ms` | 整数 | 200 | 50-5000 毫秒，过快的图标点击无提示地忽略 |
+| `kits_per_page` | 整数 | 28 | 可填 7–28。填 7 时每页 7 个，填 8–28 时每页最多 8 个 |
+| `click_cooldown_ms` | 整数 | 200 | 50–5000 毫秒，限制在界面中连续领取的频率 |
 
 修改这三项后 `/ul reload UltiTools-Kits`；礼包 YAML 文件修改后 `/kits reload`（先保证 enabled 为 true）。已打开浏览页若因礼包减少或每页数量改变而超出范围，会退回最后一页并保留翻页按钮。`price`、`cooldown`、`levelRequired` 使用未加引号的非负数字；负数、非数字以及 `.inf`、`.nan` 会记录警告并按 0 处理，礼包照常加载，因此可能变成免费或失去要求，务必修正。想暂时不让玩家领取某个礼包，请给它设置 `permission`，不要用极大的价格。缺少 displayName 时按语言显示 Kit / 礼包。
 
@@ -298,7 +310,7 @@ items: ""
 - JAR 文件放在 `plugins/UltiTools/plugins/` 目录下（不是 `plugins/` 根目录）
 - 服务器已完全重启（不是 `/reload`）
 - 控制台没有报错信息
-- UltiTools 版本满足要求：UltiKits 4.x 需要 7.8.0 或更高版本
+- 确认已安装 UltiTools-API 7.15.0 或更高版本
 
 ### 改了配置文件没效果？
 
@@ -334,7 +346,7 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 ## 升级
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 先升级 UltiTools，再把 UltiKits 换成新的 JAR，旧 JAR 移走
+2. 移走旧的 UltiTools 和 UltiKits JAR，放入新的 JAR
 3. 启动服务器，查看控制台有没有礼包相关的警告
 
 从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。
@@ -347,12 +359,16 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 升级前按你现在的版本检查：
 
 - **从 3.0.0 或更早版本升级**：礼包文件里的 `price`、`cooldown`、`levelRequired` 如果写成 `.inf` 或 `.nan`，从 4.0.0 起按 `0` 处理并记录警告。用 `price: .inf` 挡住玩家的礼包会因此变成免费，请在升级前改为设置 `permission`
-- **从 2.x 或更早版本升级**：旧的 `lang/` 自定义文字不再读取，见上面的「自定义提示文字」。在 Paper 26.3 上保存过的礼包物品，旧版服务端可能读不出来；要退回旧版本，请恢复升级前的备份
+- **从 2.x 或更早版本升级**：旧的 `lang/` 自定义文字不再读取，见上面的「自定义提示文字」。在新版服务端上保存过的礼包物品，旧版服务端可能读不出来；要退回旧版本，请恢复升级前的备份
 - **从 1.0.0 升级**：`enabled`、`kits_per_page`、`click_cooldown_ms` 从 2.0.0 起才真正生效。旧文件里如果写着 `enabled: false`，升级后整个礼包系统会关闭
 
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。礼包详情面板每页预览最多 3 组物品。在对话框中领取付费礼包时，玩家要先确认价格。详见[完整更新说明](https://github.com/UltiKits/UltiKits/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-26)
 

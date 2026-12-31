@@ -12,7 +12,7 @@ Find your situation first:
 A server whose log contains `Data store downgraded` (`数据存储降级` in Chinese) is really using JSON storage now. **If you upgrade it as it is, UltiTools refuses to start.** Do [Check which data store is in use](#check-datastore) first.
 :::
 
-The order is the same in every case: **stop → back up → replace UltiTools → replace the modules → start and check → let players in**. Current modules all need UltiTools 7.8.0 or later. If you replace only the modules, the old UltiTools refuses to load them. Nothing a module does works while it is not loaded. If UltiLogin is not loaded, for example, players are not asked to log in. So keep players out until your checks are done.
+The order is the same in every case: **stop → back up → replace UltiTools → replace the modules → start and check → let players in**. Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. If you replace only the modules, the old UltiTools refuses to load them. Nothing a module does works while it is not loaded. If UltiLogin is not loaded, for example, players are not asked to log in. So keep players out until your checks are done.
 
 ## Before you upgrade {#prepare}
 

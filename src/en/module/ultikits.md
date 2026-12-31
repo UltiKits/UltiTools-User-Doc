@@ -8,7 +8,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiKits provides a full-featured kit system. Admins can quickly create kits in-game from their inventory or use a visual editor to modify kit contents. Players browse available kits through a paginated GUI and claim them with a click. Each kit supports independent pricing (requires Vault economy plugin), level requirements, permission nodes, cooldown timers, and one-time claim restrictions. Kits can also trigger player commands and console commands on claim. Kit configurations are stored as individual YAML files for easy management.
+UltiKits provides a full-featured kit system. Admins can quickly create kits in-game from their inventory or use a visual editor to modify kit contents. Players browse available kits through a paginated GUI and check the items and requirements before claiming. Each kit supports independent pricing (requires Vault economy plugin), level requirements, permission nodes, cooldown timers, and one-time claim restrictions. Kits can also trigger player commands and console commands on claim. Kit configurations are stored as individual YAML files for easy management.
 
 ## Installation
 
@@ -24,7 +24,7 @@ The command picks a version that your UltiTools can load. Restart the server to 
 
 ### Method 2: Manual Installation
 
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiKits 4.x needs UltiTools 7.8.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Requires UltiTools-API 7.15.0 or later.
 2. Download the latest JAR file from the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
@@ -39,7 +39,7 @@ After installation, follow these steps to create your first kit:
 1. **Prepare items** - Place the items you want in the kit into your inventory
 2. **Create the kit** - Run `/kits create welcome` to copy the items in the 36 storage slots of your inventory into a kit named `welcome`. Worn armor and the off-hand item are not included, and the originals stay in your inventory
 3. **Browse kits** - Run `/kits` to open the GUI browser and see the kit you just created
-4. **Claim a kit** - Click the kit icon in the GUI, or run `/kits claim welcome`
+4. **Claim the kit** - Select `welcome`, check the items and choose **Claim**. You can also run `/kits claim welcome`.
 5. **Edit a kit** - Run `/kits edit welcome` to open the visual editor where you can drag and drop items
 
 A kit made with `/kits create` is free, needs no permission and can be claimed at once. For paid and VIP kits, follow the steps in the [tutorial](#creating-a-paid-vip-kit) instead.
@@ -89,11 +89,11 @@ File path: `plugins/UltiTools/pluginConfig/UltiTools-Kits/config/config.yml`
 # Enable the kit system
 enabled: true
 
-# GUI click debounce in milliseconds (prevents duplicate claims from rapid clicking)
+# Minimum interval between claim attempts in the dialog (milliseconds)
 # Range: 50-5000
 click_cooldown_ms: 200
 
-# Number of kits displayed per page in the browser GUI
+# Kits per page. Values above 8 display 8.
 # Range: 7-28
 kits_per_page: 28
 ```
@@ -110,7 +110,7 @@ Below is an annotated version of the bundled example `kits/starter.yml`. The key
 # Kit display name (supports color codes)
 displayName: "&aStarter Kit"
 
-# Description lines (displayed as lore on the GUI icon)
+# Description on the kit details page
 description:
   - "&7A kit for new players"
   - "&7Basic gear and tools"
@@ -228,7 +228,19 @@ consoleCommands:
 items: ""
 ```
 
-![The kit list, with one icon for each of four kits. The pointer is on the reward kit, and the tooltip shows its description, the price of 100, the required level 10, and that it can be claimed now.](/images/modules/ultikits-browse-en.webp "UltiKits 4.0.3: the kit list that /kits opens. Click an icon to claim the kit. It shows the example kit and the three kits of the tutorials above, all with items in them.")
+Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+
+UltiTools 7.15.2 and later use a substitute texture for panel icons without a matching image. On 7.15.0 and 7.15.1 these icons may appear blank.
+
+If your client cannot display dialogs, use `/kits list` to see kits and `/kits claim <name>` to claim one. The command charges for paid kits immediately without confirmation.
+
+The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
+
+![Cancel and pay buttons for the Builder kit](/images/modules/ultikits-confirm-panel-en.webp "Check the price before choosing Pay 10.0 coins and claim.")
+
+If the price or items change, reopen `/kits` to check the new offer. The old offer will be rejected.
+
+In the plain dialog, hover over a kit name for its price and status.
 
 ### Using the GUI Editor
 
@@ -261,8 +273,8 @@ The kit's other settings and the claim records stay as they were.
 | Key | Type | Default | Behavior |
 |---|---|---|---|
 | `enabled` | Boolean | true | false refuses commands, claims, saves and page turns; open windows are not force-closed |
-| `kits_per_page` | Integer | 28 | 7-28; page size and page indicator agree; new value applies on the next open |
-| `click_cooldown_ms` | Integer | 200 | 50-5000 milliseconds; too-fast icon clicks are silently ignored |
+| `kits_per_page` | Integer | 28 | Accepts 7–28. Set 7 for seven kits per page. Values of 8–28 show up to eight. |
+| `click_cooldown_ms` | Integer | 200 | 50–5000 ms between claim attempts in the dialog |
 
 After changing these keys run `/ul reload UltiTools-Kits`. After editing kit YAML run `/kits reload` (with enabled true). If fewer kits or a changed page size invalidates an open page, the browser shows the last real page with working arrows. Write `price`, `cooldown` and `levelRequired` as unquoted non-negative numbers. Negative or non-numeric values, and also `.inf` and `.nan`, count as 0 with a warning. The kit still loads, so a mistake can make it free or remove a requirement: correct it. To keep players from claiming a kit for a while, set a `permission` on it instead of a huge price. A missing displayName uses Kit / 礼包 according to language.
 
@@ -298,7 +310,7 @@ Check the following:
 - The JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
 - The server has been fully restarted (not just `/reload`)
 - There are no errors in the console
-- UltiTools is recent enough: UltiKits 4.x needs 7.8.0 or later
+- Check that UltiTools-API 7.15.0 or later is installed
 
 ### Config changes not taking effect?
 
@@ -334,7 +346,7 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Upgrade UltiTools first, then replace the UltiKits JAR and move the old one away
+2. Remove the old UltiTools and UltiKits JARs, then install the new ones
 3. Start the server and look for kit warnings in the console
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.
@@ -347,12 +359,16 @@ Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` 
 Before you upgrade, check the points for your current version:
 
 - **From 3.0.0 or earlier**: since 4.0.0, `price`, `cooldown` and `levelRequired` written as `.inf` or `.nan` in a kit file count as `0`, with a warning. A kit you closed off with `price: .inf` therefore becomes free. Set a `permission` on it before you upgrade
-- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see "Custom messages" above. An older server may not be able to load kit items that were saved on Paper 26.3; to go back to an old version, restore the backup from before the upgrade
+- **From 2.x or earlier**: custom texts in the old `lang/` files are no longer read, see "Custom messages" above. An older server may not be able to load kit items that were saved on a newer server; to go back to an old version, restore the backup from before the upgrade
 - **From 1.0.0**: `enabled`, `kits_per_page` and `click_cooldown_ms` only take effect since 2.0.0. If the old file says `enabled: false`, the whole kit system is off after the upgrade
 
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Kit panels preview up to three item stacks per page. Paid claims in the dialog require price confirmation. [Full release notes](https://github.com/UltiKits/UltiKits/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-26)
 

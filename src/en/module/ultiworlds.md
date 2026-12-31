@@ -2,7 +2,7 @@
 
 Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
 
-This module needs **UltiTools 7.8.0 or later**; see [Compatibility](/en/guide/compatibility) for the server and Java requirements. Fully restart after installing or replacing the JAR; `/ul reload` reloads configuration, not JARs.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -58,6 +58,12 @@ After installation, follow these steps to get started quickly:
 6. Use the creation wizard (interactive)
    /world wizard
 ```
+
+`/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+
+If your client cannot display dialogs, use `/world list` to see visible worlds and `/world tp <world>` to teleport if enabled. Confirming world removal requires dialogs.
+
+![First page of the world list showing environments and player counts for 8 worlds](/images/modules/ultiworlds-list-panel-en.webp "Hover to check a shortened name before teleporting.")
 
 ::: tip Loading new worlds automatically after a restart
 A created or loaded world is not added to the startup list automatically. Add it in `config/worlds.yml`:
@@ -342,11 +348,23 @@ After creating a world, you can customize its rules:
 /world set myworld weather false       -- no new rain or thunder (rain already falling continues)
 /world set myworld displayname "My World"  -- set display name
 /world set myworld description "A peaceful world"  -- set description
-/world set myworld icon DIAMOND_BLOCK  -- set GUI icon
+/world set myworld icon EMERALD  -- set GUI icon
 /world difficulty myworld PEACEFUL     -- set difficulty to peaceful
 ```
 
 A display name can use color codes such as `&a`. They are shown as colors both in the world list and in chat (teleport message, `/world list`).
+
+Use `/world set myworld icon EMERALD` to set an icon. The panel substitutes the items below. UltiTools 7.15.2 and later use a substitute texture for panel icons without a matching image. On 7.15.0 and 7.15.1 these icons may appear blank.
+
+| Configured item | Panel icon |
+| --- | --- |
+| `GRASS_BLOCK` | `OAK_SAPLING` |
+| `CHEST`, `TRAPPED_CHEST`, `BARREL` | `BUNDLE` |
+| `ENDER_CHEST` | `ENDER_PEARL` |
+| `TNT` | `FIRE_CHARGE` |
+| `COMPASS`, `CLOCK` | `MAP` |
+| `SHIELD` | `IRON_HELMET` |
+| `PLAYER_HEAD` | `LEATHER_HELMET` |
 
 #### How the PVP setting works {#pvp-rule}
 
@@ -542,7 +560,7 @@ Post-teleport commands run as the server console. Two teleports within 30 second
 If you still run 2.0.0, this command permanently deletes the save. Check the installed version and make a backup before confirming.
 :::
 
-**In the game**: run `/world delete myworld` and click the green `OK` button in the confirmation window within 30 seconds. The red `Cancel` button or closing the window cancels the request.
+**In game**, run `/world delete myworld`, check the name and choose **Remove world** on the panel (**Remove myworld** in the plain dialog) within 30 seconds. Cancelling or closing the dialog leaves the world in place.
 
 **In the server console**: run `world delete myworld`, then run exactly the same command again (including case) within 30 seconds.
 
@@ -604,7 +622,7 @@ These permission nodes have no declared default grant and are operators-only by 
 
 **Q: What if the plugin doesn't work after installation?**
 
-A: Check the following: (1) UltiTools version is 7.8.0 or later; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server. Check the console for the `UltiWorlds has been enabled!` message (`UltiWorlds 已启用！` when the console language is Chinese). If the console reports an invalid configuration value, see [Configuration](#configuration).
+A: Check the following: (1) UltiTools-API version is 7.15.0 or later; (2) The JAR is in `plugins/UltiTools/plugins/`, not in `plugins/`; (3) You fully restarted the server. Check the console for the `UltiWorlds has been enabled!` message (`UltiWorlds 已启用！` when the console language is Chinese). If the console reports an invalid configuration value, see [Configuration](#configuration).
 
 **Q: Config changes not taking effect?**
 
@@ -642,10 +660,12 @@ Do not edit the database by hand while the server is running.
 
 ## Upgrading
 
+Dialogs no longer use `worlds.gui.click_to_tp`, `worlds.gui.first` or `worlds.gui.last`. See the [translation changes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 ### Without inventory isolation
 
 1. Stop the server and make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup).
-2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+2. Remove the old UltiTools and UltiWorlds JARs, install the new ones and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
 3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
 4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
 5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
@@ -656,10 +676,10 @@ Existing configuration values and comments you wrote yourself are not replaced.
 ### With inventory isolation enabled
 
 1. Stop **all** servers that share the database.
-2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). The player data is in `world/players/data` on Paper 26.3. In an older save that has not been started on 26.3 yet it is in `world/playerdata`, and the first start on 26.3 moves it to the new place. If both folders exist, back up both.
+2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). Check `world/players/data` and the older `world/playerdata`. If both folders exist, back up both.
 3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
 4. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below. Its settings must be in place **before you start the servers**.
-5. Update UltiTools and UltiWorlds on all servers. Start them, but keep players out for now, for example with the whitelist.
+5. On all servers, remove the old UltiTools and UltiWorlds JARs, then install the new ones. Start them, but keep players out for now, for example with the whitelist.
 6. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors. Let players in only after all servers are updated and checked.
 7. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
 8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).
@@ -682,7 +702,7 @@ shared_worlds:
 ```
 
 ::: danger Going back to an old version means restoring all three backups
-Once 4.0.0 or later has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. The database, the player data and `worlds.yml` must be restored together from the same backup. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide; changes made since the backup are lost. Restore the player data with the whole main world folder, because Paper 26.3 does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
+Once 4.0.0 or later has started, putting the old JAR back is not enough: the old version does not understand the new group format and leaves the first world of each group out of the group, and it cannot switch inventories saved with `separate_effects` on. The database, the player data and `worlds.yml` must be restored together from the same backup. For the steps, see [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide; changes made since the backup are lost. Restore the player data with the whole main world folder, because the server does not read a `playerdata` folder that was put back on its own. Item data written on UltiTools 7.x also cannot be read on 6.x.
 :::
 
 #### Before players from the old version join {#first-join}
@@ -716,6 +736,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The world dialog lists up to eight worlds per page. Select one to request a teleport. [Full release notes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.4 (2026-12-26)
 

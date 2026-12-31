@@ -12,7 +12,7 @@ Two players start a trade with a command or by Shift+right-clicking each other. 
 
 ## Installation
 
-You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
+You need UltiTools-API 7.15.0 or later, Paper 26.3 build 258, and Java 25.
 
 **Method 1: Install via UPM**
 
@@ -74,7 +74,15 @@ Shortcut: Hold Shift and right-click another player to directly send a trade req
 
 ### Entering Money and Experience
 
-Clicking an icon opens an input form where you type the amount. If you do not submit it within 10 seconds, it closes and you return to the trade window. Enter `0` to withdraw an amount you set earlier; closing the form keeps the earlier amount. Experience must be a whole number.
+Players whose clients cannot display dialogs can still trade items but cannot enter money or experience amounts.
+
+Click the gold nugget on your side for money or the bottle for XP. Check the partner, current offer and available amount on the panel. Enter the new amount and choose **Submit**. The server checks the amount again. Use whole numbers for XP.
+
+![Money offer form](/images/modules/ultitrade-money-panel-en.webp "Submit 0 to withdraw your offer.")
+
+![XP offer form](/images/modules/ultitrade-xp-panel-en.webp "Enter XP points, not levels.")
+
+Submit `0` to withdraw an amount. Press Esc or wait 10 seconds without submitting to return to the trade with your offer unchanged. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
 
 ### Confirming
 
@@ -447,7 +455,7 @@ A placeholder can be empty for a while:
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+- Confirm that UltiTools is version 7.15.0 or later, the server is Paper 26.3 build 258, and Java is version 25
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
 - Check the console for the "UltiTrade enabled!" log message. If the console language is Chinese, it reads `UltiTrade 已启用！`
 - If money trading doesn't work, verify that Vault and an economy plugin (e.g. EssentialsX) are installed
@@ -504,13 +512,13 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Upgrading
 
 ::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+**Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
 :::
 
 1. Ask players to finish all trades, then stop every server that shares the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
 3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
-4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
+4. On every server, remove the old UltiTools and UltiTrade JARs, then install the new ones.
 5. Start the servers.
 
 When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.
@@ -522,6 +530,10 @@ If you are upgrading from 6.x, let players collect their pending item returns on
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Entering money or experience requires dialog support. Press Esc to return to the trade with your offer unchanged. [Full release notes](https://github.com/UltiKits/UltiTrade/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.1.1 (2026-12-26)
 

@@ -8,7 +8,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Installation
 
-You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
+Requires UltiTools-API 7.15.0 or later.
 
 **Option 1: Via UltiTools Plugin Manager**
 
@@ -52,16 +52,15 @@ Try it out with an admin account:
 /backup            # Open the backup menu
 ```
 
-![The UltiBackup menu, where each chest icon is one backup. The pointer is on a death backup: the tooltip shows its time, reason, world, position and level, and three actions: left-click to restore, Shift+left-click to preview, right-click to delete. The emerald at the bottom creates a new backup.](/images/modules/ultibackup-menu-en.webp "UltiBackup 4.0.2: the backup menu. A left click usually restores at once and a right click deletes at once, without a confirmation. When an administrator restores a backup from another world, a confirmation page opens first.")
+`/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
-In the menu:
-- Left-click a backup to **restore it immediately**. This needs `ultibackup.restore` or `ultibackup.admin`. A confirmation page opens only if the checksum check fails, or if you are an admin and the backup is [from another world](#backups-from-another-world). Read [Before restoring or deleting](#before-restoring-or-deleting) first
-- Shift+Left-click to preview backup contents (without restoring)
-- Right-click to **delete the backup immediately**, without a confirmation
-- Click the emerald "Create New Backup" at the bottom to create a backup right away. This needs `ultibackup.create` and shares a 30-second cooldown with `/backup create`
-- If there are many backups, use "Previous Page" and "Next Page" at the two ends of the bottom row
+If your client cannot display dialogs, use `/backup list` for up to five backups. At the limit, `/backup create` saves a new backup and deletes the oldest without confirmation. If the checksum is valid and the world matches, `/backup restore <number>` immediately overwrites your inventory without confirmation. The full list, preview, deletion and forced or cross-world restores require dialogs.
 
-![The preview of a backup. The upper part shows the saved items: weapons, tools, food, minerals and blocks. Three glass panes at the lower left switch between inventory, armor and ender chest, with the pointer on the armor tab; the red pane at the lower right closes the preview.](/images/modules/ultibackup-preview-en.webp "UltiBackup 4.0.2: the preview is only for looking. It restores nothing, and no item can be taken out.")
+![Backup details with Back, Preview, Delete and Restore buttons](/images/modules/ultibackup-detail-panel-en.webp "Preview the items before deciding whether to restore.")
+
+Choose **Preview** to open a read-only chest. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
+
+**Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 
 ## Commands
 
@@ -75,8 +74,8 @@ Command aliases: `/backup`, `/invbackup`, `/bk`
 |---------|-------------|------------|----------|
 | `/backup` | Open the backup menu | `ultibackup.use` | None |
 | `/backup list` | List your 5 most recent backups | `ultibackup.use` | None |
-| `/backup create` | Create a manual backup | `ultibackup.use` and `ultibackup.create` | 30 seconds |
-| `/backup restore <number>` | Restore one of your own backups by number | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup create` | Create a backup. At the limit, this deletes the oldest without confirmation | `ultibackup.use` and `ultibackup.create` | 30 seconds |
+| `/backup restore <number>` | Restore your backup immediately without confirmation if the checksum is valid and the world matches | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
 | `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
 | `/backup help` | Show help message | `ultibackup.use` | None |
 
@@ -135,7 +134,7 @@ If someone you trust should restore their own backups without being an admin, gr
 | `ultibackup.use` | Required for every `/backup` command. Open the menu, list and preview your own backups | OP | Staff |
 | `ultibackup.restore` | Restore your own backups, with the command or in the menu. Not needed with `ultibackup.admin` | OP | Only people you trust |
 | `ultibackup.create` | Create a backup of yourself. Both `/backup create` and the "Create New Backup" button in the menu need it, and they share a 30-second cooldown | OP | Staff |
-| `ultibackup.delete` | Delete backups with a right-click in the menu. Not needed with `ultibackup.admin` | OP | Staff |
+| `ultibackup.delete` | Delete backups after confirmation in the menu. Not needed with `ultibackup.admin` | OP | Staff |
 | `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
 
 ## Configuration
@@ -186,7 +185,7 @@ Death, quit, timed, manual and admin backups share one limit. With the default o
 ### Before restoring or deleting
 
 ::: warning A restore replaces, it does not merge
-A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. Usually there is no confirmation, and the state before the restore is not saved for you.
+A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. The menu asks for confirmation. If the checksum is valid and the world matches, `/backup restore <number>` replaces the contents immediately without confirmation. Neither method saves the previous state automatically.
 
 Before you restore, make a fresh backup of that player. If the player is at the backup limit, a new backup **automatically deletes** the oldest one, which may be the one you want to restore. Follow this order:
 
@@ -213,7 +212,6 @@ Every backup records the world it was made in. If that is not the world the play
 - **With `ultibackup.admin`**, a confirmation page opens. It shows the world the backup comes from and the world it will be restored in. Nothing is restored until you confirm.
 - **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
 
-![The confirmation page for a backup from another world; its title names the world to restore into. The pointer is on the paper, whose tooltip shows the time, the player, the world the backup came from and the world it will be restored in. The red glass pane below cancels; the green pane two slots to its right confirms and is covered by the tooltip here.](/images/modules/ultibackup-confirm-en.webp "UltiBackup 4.0.2: when a backup comes from another world, an administrator checks both world names here first. Red cancels, green confirms.")
 
 If the permission is taken away while the confirmation page is open, or the player whose backup it is changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
 
@@ -225,9 +223,9 @@ Steve falls into lava while exploring and loses everything. UltiBackup created a
 2. Run `/backup admin Steve` and see whether he is at the backup limit. If so, raise the limit and reload first, as described in [Before restoring or deleting](#before-restoring-or-deleting)
 3. Run `/backup admin create Steve` to save what he has now
 4. Run `/backup admin Steve` again and find the backup whose reason is "Death Backup"
-5. Shift+Left-click to preview it and check that the contents look correct
-6. Close the preview, open the menu again and left-click the backup to restore it
-7. If Steve died in another world, for example in the Nether, and is now in the overworld, a confirmation page opens. Check both world names, then confirm
+5. Select the backup and choose **Preview** to check the items.
+6. Close the preview, reopen the menu, select the same backup and choose **Restore**.
+7. Check the player, time and, for a cross-world restore, both world names before confirming.
 
 The preview has three tabs: Inventory, Armor, and Ender Chest. The off-hand item is in the last slot of the Armor tab.
 
@@ -240,8 +238,8 @@ A player reports that items are missing, and an admin needs to go back to an ear
 3. Type `/backup admin create PlayerName` to save what the player has now
 4. Type `/backup admin PlayerName` again to open the player's backup menu
 5. Browse the backup list and find a suitable point in time
-6. Shift+Left-click to preview and confirm the contents look correct
-7. Go back to the menu and left-click to restore. If the backup is from another world, check both world names on the confirmation page, then confirm
+6. Select the backup and choose **Preview** to check the items.
+7. Return to the backup details, check the world and choose **Restore**. Verify the player and time before confirming. Only cross-world restores list both worlds on the confirmation screen.
 
 The player sees "Admin XXX has restored your inventory backup." Everything the player gained after that point is replaced. If needed, the backup from step 3 brings it back.
 
@@ -285,7 +283,7 @@ Example output:
 ... and 2 more backups
 ```
 
-Then use `/backup restore 3` to restore the 3rd backup, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
+If the checksum is valid and the world matches, the command overwrites your inventory immediately without confirmation. Check the number before using `/backup restore 3` to restore the 3rd backup, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
 
 ## Backup Storage Details
 
@@ -355,7 +353,7 @@ Each backup file starts with a warning and a SHA-256 checksum used to verify tha
 **Q: What if the plugin doesn't work after installation?**
 
 A: Check the following:
-1. Make sure UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+1. Check that UltiTools-API 7.15.0 or later is installed
 2. Confirm the JAR file is placed in `plugins/UltiTools/plugins/`, not the `plugins/` root directory
 3. A server restart is required after installation; `/ul reload` only reloads configuration, it cannot load new module JARs
 4. Check the server console for any error messages
@@ -400,13 +398,15 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
 
 ## Upgrading
 
+Remove overrides for four retired `backup.gui.*` keys and delete `<world>` from the cross-world title and confirmation button. Both world names now appear in the body. See the [translation changes](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 ::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
+**Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
 :::
 
 1. Stop the server.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
-3. Update UltiTools first, then replace the UltiBackup JAR file.
+3. Remove the old UltiTools and UltiBackup JARs, then install the new ones.
 4. Start the server and check with `/backup list` that the earlier backups are still listed.
 
 ::: warning From 4.0.1 or earlier: check who may restore backups
@@ -434,6 +434,10 @@ If one of several servers refuses to load UltiBackup while they are starting, re
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The dialog lists up to eight backups per page. Restoring or deleting from the menu requires confirmation. [Full release notes](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.2 (2026-12-26)
 

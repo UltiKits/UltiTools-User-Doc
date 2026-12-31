@@ -22,7 +22,7 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 
 **方法二：手动安装**
 
-1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 4.x 需要 UltiTools 7.8.0 或更高版本
+1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
 2. 从 [UltiEssentials 发布页](https://github.com/UltiKits/UltiEssentials/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiEssentials 的 JAR，先把它移走
 3. 重启服务器
 
@@ -455,6 +455,12 @@ essentials.spawn.success: "<green>已回到出生点"
 /delhome mine            -- 删除 "mine"
 ```
 
+用 `/homes` 打开家的列表。悬停查看完整名称、世界和坐标，点一个家即可传送。每页最多 8 个家。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/home <名称>` 或 `/warp <名称>` 传送。
+
+![家的列表第二页显示 southpier](/images/modules/ultiessentials-homes-panel-zh.webp "点「上一页」查看前 8 项。")
+
 默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 默认不限数量，测试普通玩家的上限请用非 OP 账号。
 
 ### 教程三：使用 TPA 传送
@@ -480,6 +486,10 @@ Steve 输入: /tpaccept    -- Steve 被传送到你身边
 /warp shop                         -- 传送到 "shop" 地标点
 /delwarp shop                      -- 删除 "shop" 地标点
 ```
+
+用 `/warps` 查看有权使用的地标，每页最多 8 个。点击地标即可传送。和 `/homes` 一样，传送权限、等待时间和移动取消规则都与直接输入 `/warp <名称>` 或 `/home <名称>` 相同。
+
+![地标列表第二页显示南港灯塔](/images/modules/ultiessentials-warps-panel-zh.webp "点「上一页」查看前 8 项。")
 
 ### 教程五：配置定时命令
 
@@ -616,7 +626,7 @@ features:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools 为 7.8.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
+A: 请确认以下几点：(1) UltiTools 为 7.15.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
 
 **Q: 改了配置文件没效果？**
 
@@ -644,8 +654,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 
 ## 从旧版本升级
 
+旧的家和传送点列表翻译不影响新对话框。请改用 `essentials.destinations.*`。详见[翻译变更](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
-2. 先更新 UltiTools，再更换 UltiEssentials 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+2. 移走旧的 UltiTools 和 UltiEssentials JAR，放入新的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
 3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
 4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
 
@@ -680,6 +692,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。`/homes` 和 `/warps` 每页显示最多 8 个目的地，点选即可传送。详见[完整更新说明](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.2 (2026-12-25)
 

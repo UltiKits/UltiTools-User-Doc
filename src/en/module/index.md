@@ -4,7 +4,7 @@ UltiTools uses a modular architecture where all features are provided as indepen
 
 ## Module List
 
-There are 15 official modules. All of them need UltiTools 7.8.0 or later.
+There are 15 official modules. Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0.
 
 - The **install name** is for `/upm install` and `/upm versions`. Upper and lower case do not matter.
 - The **runtime name** is the one shown by `/ul list`. It is used by `/ul reload`, `/upm update`, the configuration folder and the SQLite database file. For `/upm update`, upper and lower case must match.

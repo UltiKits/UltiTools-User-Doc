@@ -12,7 +12,7 @@
 
 ## 安装
 
-需要 UltiTools 7.8.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
+需要 UltiTools-API 7.15.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
 
 **方式一：通过 UPM 在线安装**
 
@@ -74,7 +74,15 @@ Steve 会在聊天中看到可点击的 [接受]/[拒绝] 按钮。接受后双�
 
 ### 填写金币和经验
 
-点击图标后会弹出输入框，数额直接填在里面。10 秒内没有提交就会关闭，回到交易窗口。填 `0` 可以撤回已经填写的数额，直接关闭输入框则保持原来的数额。经验值必须是整数。
+客户端无法显示对话框时，玩家仍可交易物品，但不能填写金币或经验数额。
+
+点自己一侧的金粒填金币，点经验瓶填经验点数。先核对面板上的交易对象、当前报价和可用数额，再输入新数额，点「提交」。服务器会再次检查数额。经验点数必须是整数。
+
+![交易金币输入窗](/images/modules/ultitrade-money-panel-zh.webp "填 0 并提交可撤回报价。")
+
+![交易经验输入窗](/images/modules/ultitrade-xp-panel-zh.webp "填经验点数，不填等级。")
+
+填 `0` 并提交可撤回数额。按 Esc 或 10 秒内没有提交，都会回到交易窗口，原报价不变。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
 
 ### 确认
 
@@ -445,7 +453,7 @@ max-distance: 50            # 最大 50 格距离
 
 检查以下几点：
 - 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
-- 确认 UltiTools 是 7.8.0 或更高版本，服务端是 Paper 26.3 build 258，Java 版本是 25
+- 确认 UltiTools 是 7.15.0 或更高版本，服务端是 Paper 26.3 build 258，Java 版本是 25
 - 重启服务器（不是 `/ul reload`，新模块需要完整重启）
 - 查看控制台是否有「UltiTrade 已启用！」日志。控制台语言为英文时，显示的是 `UltiTrade enabled!`
 - 如果金币交易不工作，检查是否安装了 Vault 和一个经济插件（如 EssentialsX）
@@ -502,13 +510,13 @@ max-distance: 50            # 最大 50 格距离
 ## 升级
 
 ::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiTrade，**全部换好之后**再启动。不要让新旧版本同时运行。
+先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiTrade，**全部换好之后**再启动。不要让新旧版本同时运行。
 :::
 
 1. 请玩家结束所有交易，然后停止共用数据库的全部服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、玩家数据，以及 `plugins/UltiTools/UltiTrade/server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
 3. 从 3.0.0 或更早版本升级、并且已经在使用 MySQL 的，趁停服执行一次 [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql)，重复执行无害。不执行时交易仍能完成，但物品内容特别长的交易可能不会写入交易日志。新安装的 MySQL、SQLite 和 JSON 存储都不需要这一步。
-4. 在每台服务器上先更新 UltiTools，再替换 UltiTrade 的 JAR 文件。
+4. 在每台服务器上移走旧的 UltiTools 和 UltiTrade JAR，放入新的 JAR。
 5. 启动服务器。
 
 从 4.0.0 或更新的版本升级时，设置和已保存的数据不变，也不用执行第 3 步。
@@ -520,6 +528,10 @@ max-distance: 50            # 最大 50 格距离
 ## 更新日志
 
 完整的更新内容见 [UltiTrade 发布页](https://github.com/UltiKits/UltiTrade/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。输入金币或经验数额需要客户端支持对话框。按 Esc 可返回交易，原报价不变。详见[完整更新说明](https://github.com/UltiKits/UltiTrade/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.1.1 (2026-12-26)
 

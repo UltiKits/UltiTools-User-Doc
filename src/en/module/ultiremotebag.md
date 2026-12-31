@@ -8,7 +8,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Installation
 
-You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
+Requires UltiTools-API 7.15.0 or later.
 
 **Option 1: Via UltiTools Plugin Manager**
 
@@ -40,11 +40,13 @@ Using bags needs the `ultibag.use` permission, which only operators have by defa
 
 By default, normal players can only use page 1. To let them buy more pages, also grant a page permission. See [Scenario 5](#scenario-5-controlling-bag-pages-with-permissions).
 
-1. Type `/bag` to open the bag main page and see all your bags
-2. Click a bag icon to open it, then store items as you would in a chest
+1. Type `/bag` to open the bag main page and see all your bags. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the list as a panel. Without it, a plain dialog offers the same actions.
+2. Select a bag page to open its chest and move items in or out
 3. Every item move is saved at once, so just close the window when you are done
 
-Below your page limit, the main page shows "Buy New Bag". If the economy is off or unavailable, it shows the free "Create New Bag" instead.
+If your client cannot display dialogs, use `/bag <page>` to open an existing page within the current limit. Browsing and buying pages require dialogs.
+
+Below your page limit, the main page shows **Buy bag** with the page number. If the economy is off or unavailable, it shows the free **Create bag** instead.
 
 ```
 /bag           # Open the bag main page (view all bags)
@@ -86,9 +88,9 @@ For what server owners should do about items that were not stored, see [Item Ret
 ### Page Numbers and Purchases
 
 - Your own main page always shows page 1. A new page is always your highest page number plus one, and gaps are not filled: with pages 1 and 3, the next one is page 4, and the price and the limit are those of page 4.
-- With more than 45 pages, the main page is split into screens. Use the arrows to switch.
-- When you click to buy, the page number and the price are checked again. If they differ from the menu, you are not charged and the menu refreshes.
-- If another server creates the same page at the same moment, the purchase is cancelled and refunded. **If the refund fails**, the console names the player, the page and the amount, and the server owner has to repay it through the economy plugin.
+- The list shows up to 8 entries per screen, including the purchase or creation option on the last screen. Stored pages remain accessible from the list after a limit reduction.
+- Confirmation checks the page number and price again. If either changes, the old offer expires without a charge. Check the refreshed offer.
+- If another server creates the same page at the same moment, the purchase is cancelled and refunded. **If the refund fails**, the console names the player, the page and the amount, and the server owner has to repay it through the economy plugin. If the write outcome is unknown, check the transaction log and the stored pages before issuing a refund.
 
 ## Item Returns and Recovery
 
@@ -363,8 +365,8 @@ lock:
 You just joined the server and want to try the remote bag feature:
 
 1. Type `/bag` to open the bag main page
-2. You will see a chest icon representing your first bag
-3. Click the chest icon to open it, and store items just like in a regular chest
+2. Find page 1 in the list
+3. Select it to store items in a chest
 4. Items are saved as soon as you put them in, so just close the window
 5. Next time, type `/bag` or `/bag 1` to reopen it
 
@@ -372,12 +374,13 @@ You just joined the server and want to try the remote bag feature:
 
 ### Scenario 2: Purchasing More Bags
 
-Your first bag is almost full and you want more storage space:
+Suppose you have three bags and want to buy a fourth.
 
 1. Type `/bag` to open the main page
-2. At the end, you will see a "Buy New Bag" button showing the price and your balance
-3. If you can afford it (green text), click to purchase
-4. If you cannot afford it (red text), you need to earn more money first
+2. Select **Buy bag #4** on the last screen. The panel locks the button if you lack funds. After topping up, reopen the list or change pages.
+3. Check the page number, price and balance after purchase. On the panel, choose **Pay** to buy or **Cancel** to leave. In the plain dialog, choose **Purchase New Bag** to pay or **Back** to leave. It checks funds at payment.
+
+![Purchase confirmation for bag 4](/images/modules/ultiremotebag-confirm-panel-en.webp "The price is 13310, leaving 76690 after purchase.")
 
 If you do not see this button, read the [FAQ](#faq).
 
@@ -446,7 +449,7 @@ Only one person can edit a bag page at a time.
 **Q: What if the plugin doesn't work after installation?**
 
 A: Check the following:
-1. Make sure UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+1. Check that UltiTools-API 7.15.0 or later is installed
 2. Confirm the JAR file is placed in `plugins/UltiTools/plugins/`, not the `plugins/` root directory
 3. A server restart is required after installation; `/ul reload` only reloads configuration, it cannot load new module JARs
 4. Check the server console for error messages, for example about a value out of range
@@ -479,8 +482,8 @@ Admin permissions can be assigned as needed. Admins also need `ultibag.use`:
 
 A: There are several possible reasons:
 1. You have reached your page limit. **With the default settings the limit for normal players is 1 page, so they do not see the button.** It appears after you grant a permission such as `ultibag.pages.3` or raise `default_pages`
-2. With `economy.enabled: false`, the free "Create New Bag" is shown instead
-3. Without Vault or an economy plugin, "Create New Bag" is shown as well
+2. With `economy.enabled: false`, the free **Create bag** is shown instead
+3. Without Vault or an economy plugin, **Create bag** is shown as well
 
 **Q: Why is the admin view read-only?**
 
@@ -514,13 +517,13 @@ A: Run `/upm uninstall UltiRemoteBag`. It takes effect at the next restart, and 
 
 ## Upgrading
 
+Remove overrides for the five retired `remotebag.gui.lore.*` chest list hints. See the [translation changes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 ::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+**Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
 :::
 
-**Upgrading from 4.0.0, 4.0.1 or 4.0.2**: stop the server, replace the UltiRemoteBag JAR file and start it again. Stored bags and setting values do not change. If several servers share one database, stop all of them, replace the JAR on each, and then start them.
-
-To upgrade from an earlier version, follow these steps:
+Upgrades from 4.0.0 through 4.0.3 keep existing bags and settings. Follow these steps for all versions.
 
 1. Stop every server that shares the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup), and make sure that it contains:
@@ -528,7 +531,7 @@ To upgrade from an earlier version, follow these steps:
    - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of **every** server. Its `pending-deposits/` folder can hold players' items, which are not in the shared database
 
    If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
-3. On each server, update UltiTools first, then replace the UltiRemoteBag JAR file.
+3. On each server, remove the old UltiTools and UltiRemoteBag JARs, then install the new ones.
 4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
 
 ::: warning Check your earlier MySQL backups before updating
@@ -548,6 +551,10 @@ A row in `remote_bag_refunds` does not mean that items are still owed. Check its
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The bag list now opens in a dialog. Check the quoted price before buying a page. [Full release notes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-26)
 
