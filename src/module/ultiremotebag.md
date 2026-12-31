@@ -41,6 +41,8 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 默认情况下，普通玩家只能使用第 1 页。要让玩家购买更多页，需要再授予页数权限，见[场景五](#场景五-使用权限控制背包页数)。
 
 1. 输入 `/bag` 打开背包主页，可以看到你所有的背包。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，列表显示为面板。未加载时会打开普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/bag <页码>` 打开当前页数上限内的已有页。浏览列表和购买新页仍需对话框。
 2. 选中背包页，打开箱子界面存取物品
 3. 每次移动物品都会立即保存，用完直接关闭即可
 
@@ -515,13 +517,13 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 
 ## 升级
 
+请移除旧箱子列表中 5 个已停用的 `remotebag.gui.lore.*` 键的自定义翻译。详见[翻译变更](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 ::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiRemoteBag，**全部换好之后**再启动。不要让新旧版本同时运行。
+先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiRemoteBag，**全部换好之后**再启动。不要让新旧版本同时运行。
 :::
 
-**从 4.0.0、4.0.1 或 4.0.2 升级**：停服，替换 UltiRemoteBag 的 JAR 文件，再启动即可，已存的背包和设置的值不变。多台服务器共用一个数据库时，先全部停服，逐台换好后再启动。
-
-从更早的版本升级时，按下面的步骤操作：
+从 4.0.0 至 4.0.3 升级可保留原有背包和设置。所有版本都按以下步骤升级。
 
 1. 停止共用数据库的全部服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份，并确认里面有：
@@ -529,7 +531,7 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
    - **每台**服务器的 `plugins/UltiTools/pluginConfig/UltiRemoteBag/` 目录。其中的 `pending-deposits/` 可能存有玩家的物品，它不在共用的数据库里
 
    从 3.0.0 或更早版本升级时，可能还没有退款表和 `pending-deposits/`。
-3. 在每台服务器上先更新 UltiTools，再替换 UltiRemoteBag 的 JAR 文件。
+3. 在每台服务器上替换 UltiTools 和 UltiRemoteBag 的 JAR 文件。
 4. 全部换好后，启动服务器。新的数据表会自动创建，已有的背包不需要手动迁移。
 
 ::: warning 更新前请检查以前的 MySQL 备份
@@ -549,6 +551,10 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 ## 更新日志
 
 完整的更新内容见 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。背包列表改用对话框。购买新页前可核对报价。详见[完整更新说明](https://github.com/UltiKits/UltiRemoteBag/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-26)
 

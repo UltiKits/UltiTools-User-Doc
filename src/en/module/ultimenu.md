@@ -578,7 +578,7 @@ Check that the `open-menu` value matches the target menu filename. For example, 
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory
-2. Upgrade UltiTools first, then replace the UltiMenu JAR and move the old one away
+2. Replace both the UltiTools and UltiMenu JARs
 3. Start the server and look for menu warnings in the console
 
 ::: warning Upgrading from 4.0.1 or earlier: check every .yml file in menus/ first
@@ -623,6 +623,10 @@ After the upgrade and the first start, search the console log for `Skipping butt
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Set `style: modern` per menu for paginated dialogs. Existing chest menus keep their slots. Paid buttons charge immediately on click. [Full release notes](https://github.com/UltiKits/UltiMenu/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-25)
 

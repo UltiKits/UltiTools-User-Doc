@@ -455,7 +455,9 @@ essentials.spawn.success: "<green>已回到出生点"
 /delhome mine            -- 删除 "mine"
 ```
 
-用 `/homes` 打开家的列表。悬停查看完整名称、世界和坐标，点一个家即可传送。每页最多 8 个家。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。不支持对话框时，`/homes` 和 `/warps`会显示在聊天栏。
+用 `/homes` 打开家的列表。悬停查看完整名称、世界和坐标，点一个家即可传送。每页最多 8 个家。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/home <名称>` 或 `/warp <名称>` 传送。
 
 ![家的列表第二页显示 southpier](/images/modules/ultiessentials-homes-panel-zh.webp "点「上一页」查看前 8 项。")
 
@@ -652,8 +654,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 
 ## 从旧版本升级
 
+旧的家和传送点列表翻译不影响新对话框。请改用 `essentials.destinations.*`。详见[翻译变更](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
-2. 先更新 UltiTools，再更换 UltiEssentials 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+2. 替换 UltiTools 和 UltiEssentials 的 JAR 文件。更旧的 UltiTools 会拒绝加载新版模块。
 3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
 4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
 
@@ -688,6 +692,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。`/homes` 和 `/warps` 每页显示最多 8 个目的地，点选即可传送。详见[完整更新说明](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.2 (2026-12-25)
 

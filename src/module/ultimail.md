@@ -2,7 +2,7 @@
 
 UltiMail 是 UltiTools 生态的邮件系统模块，为 Minecraft 服务器提供完整的玩家间邮件收发功能。
 
-需要 UltiTools-API 7.15.0 或更高版本。先升级 UltiTools，再安装或更换 UltiMail 并完整重启；`/ul reload` 不加载新 JAR。
+需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，替换 UltiTools 和 UltiMail 的 JAR 文件，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -70,6 +70,8 @@ UltiMail 提供了一套完整的游戏内邮件系统。玩家可以向在线�
 ```
 
 选择邮件查看全文。打开收件箱里的邮件会标为已读，并触发尚未执行的附带命令。要拿到物品，请另点「领取附件」。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/mail inbox` 查编号，再用 `/mail read <编号>` 阅读或用 `/mail claim <编号>` 领取附件。`/mail sent` 可列出已发邮件，查看发件全文仍需对话框。
 
 ## 命令
 
@@ -381,6 +383,8 @@ A: 不需要。召回邮件会发给服务器认识的所有玩家，以及已�
 
 ## 升级
 
+请移除 `mail.gui.close` 和 3 个已停用的 `mail.lore.*` 键的自定义翻译。详见[翻译变更](https://github.com/UltiKits/UltiMail/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 :::warning 备份的是 `plugins/UltiTools/`，不是 `plugins/UltiMail/`
 UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail/`。使用默认的 SQLite 存储时，邮件在 `plugins/UltiTools/sqliteDB/UltiMail.db`。UltiMail 不使用 `plugins/UltiMail/`。以前照 3.0.0 或 4.0.0 的迁移指南只备份了那个目录的，备份里没有这些文件，请重新备份。
 
@@ -388,7 +392,7 @@ UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail
 :::
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 先升级 UltiTools，再把 UltiMail 换成新的 JAR，旧 JAR 移走
+2. 替换 UltiTools 和 UltiMail 的 JAR 文件
 3. 多台服务器共用一个数据库时，把所有服务器上的 UltiMail 一起升级，因为旧版本可能覆盖新版本写入的邮件改动
 4. 启动服务器，按控制台的警告清理不再使用的配置项
 
@@ -403,6 +407,10 @@ UltiMail 的配置和自定义文字在 `plugins/UltiTools/pluginConfig/UltiMail
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiMail 发布页](https://github.com/UltiKits/UltiMail/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。打开收件箱中的邮件会标记已读并执行待执行的命令，物品附件需单独领取。详见[完整更新说明](https://github.com/UltiKits/UltiMail/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-26)
 

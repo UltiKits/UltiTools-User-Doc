@@ -242,6 +242,8 @@ UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来
 
 `/friend` 每页最多显示 8 位好友。选中好友，查看添加时间和在线状态。在线时还会显示世界和游戏模式。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
+客户端无法显示对话框时，用 `/friend list` 查看文字好友列表。查看黑名单仍需对话框。
+
 ![在线好友详情，有收藏、删除好友、私聊指引和传送按钮](/images/modules/ultisocial-detail-panel-zh.webp "「私聊指引」会告诉你该用哪条命令。")
 
 点「收藏」或「取消收藏」调整排序。要解除好友关系，点「删除好友」，核对名字后再确认。开启好友传送时，可以点「传送」前往在线好友身边。
@@ -387,8 +389,10 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 
 ## 升级
 
+请移除 4.0.4 中 12 个已停用的 `social.gui.*` 键的自定义翻译。详见[翻译变更](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiSocial/` 目录和好友数据（数据库或数据文件）。
-2. 先更新 UltiTools，再更换 UltiSocial 的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
+2. 替换 UltiTools 和 UltiSocial 的 JAR 文件。更旧的 UltiTools 会拒绝加载新版模块。
 3. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。
 4. 从 6.x 升级且改过 `lang/` 里的文字时，手工把它们搬到新的位置，见[自定义消息](#自定义消息)。
 5. 从 4.0.1 或更早版本升级时，更新前就改过名的玩家要再进服一次，好友列表和黑名单里的名字才会更新。
@@ -400,6 +404,10 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiSocial/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。好友和黑名单改用对话框，原有箱子菜单的鼠标快捷操作已停用。详见[完整更新说明](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.4 (2026-12-26)
 

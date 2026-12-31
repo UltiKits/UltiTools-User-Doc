@@ -578,7 +578,7 @@ UltiMenu 的权限通过你使用的权限插件来管理。例如在 LuckPerms 
 ## 升级
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录
-2. 先升级 UltiTools，再把 UltiMenu 换成新的 JAR，旧 JAR 移走
+2. 替换 UltiTools 和 UltiMenu 的 JAR 文件
 3. 启动服务器，查看控制台有没有菜单相关的警告
 
 ::: warning 从 4.0.1 或更早版本升级：先检查 menus/ 里的每个 .yml 文件
@@ -623,6 +623,10 @@ grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiT
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。单个菜单可用 `style: modern` 开启自动分页的对话框。原有箱子菜单不变。付费按钮点击后直接扣款。详见[完整更新说明](https://github.com/UltiKits/UltiMenu/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-25)
 

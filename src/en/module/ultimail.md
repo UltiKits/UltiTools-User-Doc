@@ -2,7 +2,7 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-Requires UltiTools-API 7.15.0 or later. Upgrade UltiTools first, then install or replace UltiMail and restart fully; `/ul reload` does not load a new JAR.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiMail JARs, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -70,6 +70,8 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 ```
 
 Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+
+If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
 
 ## Commands
 
@@ -381,6 +383,8 @@ The final subject word `attach` and final broadcast-content word `items` are att
 
 ## Upgrading
 
+Remove overrides for `mail.gui.close` and the three retired `mail.lore.*` keys. See the [translation changes](https://github.com/UltiKits/UltiMail/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 :::warning Back up `plugins/UltiTools/`, not `plugins/UltiMail/`
 UltiMail's settings and custom messages are in `plugins/UltiTools/pluginConfig/UltiMail/`. With SQLite, the default storage, mail is in `plugins/UltiTools/sqliteDB/UltiMail.db`. UltiMail does not use `plugins/UltiMail/`. If you followed the migration guide of 3.0.0 or 4.0.0 and backed up only that folder, your backup does not contain these files, so make a new one.
 
@@ -388,7 +392,7 @@ Stop the server before you copy. While it runs, the newest mail may not be in `U
 :::
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Upgrade UltiTools first, then replace the UltiMail JAR and move the old one away
+2. Replace both the UltiTools and UltiMail JARs
 3. If several servers share one database, upgrade UltiMail on all of them together, because an older version can overwrite mail changes made by the new one
 4. Start the server and remove the settings that the console reports as no longer used
 
@@ -403,6 +407,10 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Opening an inbox message in the dialog marks it as read and runs pending commands. Claim items separately. [Full release notes](https://github.com/UltiKits/UltiMail/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-26)
 

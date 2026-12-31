@@ -2,7 +2,7 @@
 
 UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
 
-Requires UltiTools-API 7.15.0 or later. UltiTools 7.x cannot load old UltiLogin versions built for 6.x, so update the framework first, then install the latest module.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiLogin JARs, then start the server. UltiTools 7.x cannot load UltiLogin builds for 6.x.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and make a backup before you upgrade.
@@ -720,7 +720,7 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 
 1. Stop the server.
 2. Back up the account database and the whole `plugins/UltiTools/pluginConfig/UltiLogin/` folder. Its `pending-returns/` folder holds the original positions of players who have not logged in yet, so keep it in the backup.
-3. Update UltiTools-API, then replace the UltiLogin JAR.
+3. Replace both the UltiTools and UltiLogin JARs.
 4. Start the server and do the check in [Always check after installing](#always-check-after-installing).
 
 :::warning Coming from 4.0.1 or earlier? Check these two files
@@ -732,6 +732,10 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Changelog
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Optional login and registration dialogs are off by default. Passwords are visible as you type. Keep server DEBUG logging off. [Full release notes](https://github.com/UltiKits/UltiLogin/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-26)
 

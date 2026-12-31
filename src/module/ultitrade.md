@@ -508,13 +508,13 @@ max-distance: 50            # 最大 50 格距离
 ## 升级
 
 ::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiTrade，**全部换好之后**再启动。不要让新旧版本同时运行。
+先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiTrade，**全部换好之后**再启动。不要让新旧版本同时运行。
 :::
 
 1. 请玩家结束所有交易，然后停止共用数据库的全部服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、玩家数据，以及 `plugins/UltiTools/UltiTrade/server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
 3. 从 3.0.0 或更早版本升级、并且已经在使用 MySQL 的，趁停服执行一次 [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql)，重复执行无害。不执行时交易仍能完成，但物品内容特别长的交易可能不会写入交易日志。新安装的 MySQL、SQLite 和 JSON 存储都不需要这一步。
-4. 在每台服务器上先更新 UltiTools，再替换 UltiTrade 的 JAR 文件。
+4. 在每台服务器上替换 UltiTools 和 UltiTrade 的 JAR 文件。
 5. 启动服务器。
 
 从 4.0.0 或更新的版本升级时，设置和已保存的数据不变，也不用执行第 3 步。
@@ -526,6 +526,10 @@ max-distance: 50            # 最大 50 格距离
 ## 更新日志
 
 完整的更新内容见 [UltiTrade 发布页](https://github.com/UltiKits/UltiTrade/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。输入金币或经验数额需要客户端支持对话框。按 Esc 可返回交易，原报价不变。详见[完整更新说明](https://github.com/UltiKits/UltiTrade/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.1.1 (2026-12-26)
 

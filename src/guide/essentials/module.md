@@ -60,7 +60,14 @@ UltiTools 的所有功能以独立模块的形式提供。你可以通过 UPM（
 
 默认使用 `auto` 模式。全服第一次有人打开组件页面或非表单对话框时，UltiTools 会记下这次使用。单独打开普通表单不会触发记录。此后，符合条件的玩家进服时才可能收到下载询问。第一次看到普通对话框时，可以重新进服并接受材质包。拒绝下载仍可在普通对话框中使用相同功能。
 
-要让所有模块都用普通对话框，在 `plugins/UltiTools/config.yml` 顶层的 `dialog-panel` 下把 `mode` 改为 `"off"`，再执行 `/ul reload`。玩家重新进服时就不会收到面板包的下载询问。
+升级 UltiTools 不会自动补上 `dialog-panel`。如果旧配置里没有这一节，要关闭面板，请在 `plugins/UltiTools/config.yml` 顶层添加以下内容。
+
+```yaml
+dialog-panel:
+  mode: "off"
+```
+
+已有这一节时，把其中的 `mode` 改为 `"off"` 即可。执行 `/ul reload` 后，玩家重新进服时不会再收到面板包的下载询问，各模块使用普通对话框。
 
 如果服务器强制使用自己的材质包，UltiTools 不会单独询问是否下载面板包。请把面板包里的整个 `assets/ultitools` 目录复制到服务器材质包中并下发更新。然后在 `plugins/UltiTools/config.yml` 顶层的 `dialog-panel` 下设置 `mode: merged`，执行 `/ul reload`。只改模式而不合并文件，面板可能出现空白。
 

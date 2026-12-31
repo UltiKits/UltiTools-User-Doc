@@ -60,7 +60,14 @@ Minimum UltiTools versions vary by module. Check each module’s page before ins
 
 In the default `auto` mode, UltiTools records the first time anyone on the server opens a component page or a non-form dialog. Standalone forms alone do not trigger this. Eligible players can receive the pack offer on subsequent joins. If you see a plain dialog on first use, rejoin and accept the pack. Declining keeps the same actions in a plain dialog.
 
-To use plain dialogs across all modules, set `mode: "off"` under the top-level `dialog-panel` section of `plugins/UltiTools/config.yml` and run `/ul reload`. Players who rejoin will no longer be offered the panel pack.
+Upgrading UltiTools does not add `dialog-panel` to an existing configuration. If it is missing, add this top-level section to `plugins/UltiTools/config.yml` to disable panels.
+
+```yaml
+dialog-panel:
+  mode: "off"
+```
+
+If the section already exists, change its `mode` to `"off"`. Run `/ul reload`. Players who rejoin will get plain dialogs without a panel pack prompt.
 
 If your server requires its own resource pack, UltiTools skips the separate panel pack offer. Copy the entire `assets/ultitools` directory from the panel pack into your server pack and distribute the updated pack. Then set `mode: merged` under the top-level `dialog-panel` section in `plugins/UltiTools/config.yml` and run `/ul reload`. Setting the mode alone can leave parts of the panel blank.
 

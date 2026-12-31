@@ -54,6 +54,8 @@ Try it out with an admin account:
 
 `/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
+If your client cannot display dialogs, use `/backup list` for up to five backups, `/backup create` to save one or `/backup restore <number>` for a same-world restore with a valid checksum. The full list, preview, deletion and forced or cross-world restores require dialogs.
+
 ![Backup details with Back, Preview, Delete and Restore buttons](/images/modules/ultibackup-detail-panel-en.webp "Preview the items before deciding whether to restore.")
 
 Choose **Preview** to open a read-only chest. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
@@ -396,13 +398,15 @@ A: When a player's backup count exceeds the `max_backups_per_player` setting (de
 
 ## Upgrading
 
+Remove overrides for four retired `backup.gui.*` keys and delete `<world>` from the cross-world title and confirmation button. Both world names now appear in the body. See the [translation changes](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 ::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
+**Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
 :::
 
 1. Stop the server.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
-3. Update UltiTools first, then replace the UltiBackup JAR file.
+3. Replace both the UltiTools and UltiBackup JARs.
 4. Start the server and check with `/backup list` that the earlier backups are still listed.
 
 ::: warning From 4.0.1 or earlier: check who may restore backups
@@ -430,6 +434,10 @@ If one of several servers refuses to load UltiBackup while they are starting, re
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The dialog lists up to eight backups per page. Restoring or deleting from the menu requires confirmation. [Full release notes](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.2 (2026-12-26)
 

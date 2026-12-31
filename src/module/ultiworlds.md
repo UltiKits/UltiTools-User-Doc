@@ -2,7 +2,7 @@
 
 多世界管理模块 -- 世界创建、传送、保护、背包隔离和精细化世界规则配置。
 
-需要 UltiTools-API 7.15.0 或更高版本。新 JAR 安装与替换后完整重启；`/ul reload` 只重载配置，不加载 JAR。
+需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，替换 UltiTools 和 UltiWorlds 的 JAR 文件，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -60,6 +60,8 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 ```
 
 `/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+
+客户端无法显示对话框时，用 `/world list` 查看可见世界。服务器开启传送命令后，可用 `/world tp <世界>` 传送。确认移出世界仍需对话框。
 
 ![世界列表第一页显示 8 个世界的环境和在线人数](/images/modules/ultiworlds-list-panel-zh.webp "名字显示不全时，先悬停核对再传送。")
 
@@ -352,7 +354,7 @@ world_isolation:
 
 显示名称可以使用 `&a` 等颜色代码，在世界列表和聊天（传送提示、`/world list`）中都会显示为颜色。
 
-用 `/world set myworld icon EMERALD` 设置图标。面板会按下表替换部分物品。其他没有对应图像的物品会留空，换成 `EMERALD` 等平面物品即可。
+用 `/world set myworld icon EMERALD` 设置图标。面板会按下表替换部分物品。从 UltiTools 7.15.2 起，面板图标没有对应图像时会显示替代纹理。在 7.15.0 和 7.15.1 上，这些图标可能留空。
 
 | 配置的物品 | 面板图标 |
 | --- | --- |
@@ -658,10 +660,12 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 ## 升级
 
+对话框不再使用 `worlds.gui.click_to_tp`、`worlds.gui.first` 和 `worlds.gui.last`。详见[翻译变更](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 ### 没有启用背包隔离
 
 1. 停止服务器，按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。
-2. 先升级 UltiTools，再把旧的 UltiWorlds JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
+2. 替换 UltiTools 和 UltiWorlds 的 JAR 文件，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
 3. 从 UltiTools 6.x 升级时，旧 `lang/` 文件里的自定义文字不再读取，请按[自定义消息](#自定义消息)重新填写。旧的世界存档见[加载已有地图](#加载已有地图)。
 4. 从 4.0.0 或更早版本升级时，请看[在 X=0 处保存过出生点](#spawn-x0)。如果自定义过 `messages/` 中的 `worlds.wizard.error`，请删掉其中的 `<error>`，否则玩家会看到这几个字。创建失败的原因写在控制台。
 5. 从 4.0.2 或更早版本升级时，如果某个世界自身的出生点会伤人，玩家的落点会和以前不同，见[传送落点](#arrival)。
@@ -732,6 +736,10 @@ shared_worlds:
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。世界列表每页显示最多 8 个世界，点选即可尝试传送。详见[完整更新说明](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.4 (2026-12-26)
 

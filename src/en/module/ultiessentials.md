@@ -455,7 +455,9 @@ At shutdown the module reveals vanished players, stops scheduled commands and cl
 /delhome mine            -- delete "mine"
 ```
 
-Run `/homes` to see up to eight homes per page. Hover for the full name, world and coordinates. Select a home to teleport. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog. If dialogs are unavailable, `/homes` and `/warps` appear in chat.
+Run `/homes` to see up to eight homes per page. Hover for the full name, world and coordinates. Select a home to teleport. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
+
+If your client cannot display dialogs, use `/home <name>` or `/warp <name>` to teleport.
 
 By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
 
@@ -648,8 +650,10 @@ A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is
 
 ## Upgrading an older installation
 
+Old home and warp list translations do not affect dialogs. Use `essentials.destinations.*` instead. See the [translation changes](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
-2. Update UltiTools first, then replace the UltiEssentials JAR. An older UltiTools refuses to load the new module.
+2. Replace both the UltiTools and UltiEssentials JARs. An older UltiTools refuses to load the new module.
 3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
 4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
 
@@ -684,6 +688,10 @@ Startup repairs old homes, warps, bans and locks saved without a primary key, so
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiEssentials/releases) for the full notes.
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The `/homes` and `/warps` dialogs show up to eight destinations per page. Select one to teleport. [Full release notes](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.2 (2026-12-25)
 

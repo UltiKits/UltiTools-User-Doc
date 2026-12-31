@@ -242,6 +242,8 @@ UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by
 
 `/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
+If your client cannot display dialogs, use `/friend list` for a text list of friends. Viewing the blocklist requires dialogs.
+
 ![Online friend details with Favorite, Remove friend, Messaging and Teleport](/images/modules/ultisocial-detail-panel-en.webp "Choose Messaging for instructions on sending a private message.")
 
 Choose **Favorite** or **Unfavorite** to change the order. To end a friendship, choose **Remove friend**, check the name and confirm. When friend teleportation is enabled, choose **Teleport** to visit an online friend.
@@ -387,8 +389,10 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 
 ## Upgrading
 
+Remove overrides for the 12 retired `social.gui.*` keys from 4.0.4. See the [translation changes](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiSocial/` directory and the friendship data (the database or data files).
-2. Update UltiTools first, then replace the UltiSocial JAR. An older UltiTools refuses to load a newer module.
+2. Replace both the UltiTools and UltiSocial JARs. An older UltiTools refuses to load a newer module.
 3. Start the server. `/ul reload` cannot load a new JAR; a full restart is required.
 4. If you come from 6.x and edited texts in `lang/`, move them by hand to the new place. See [Custom messages](#custom-messages).
 5. If you come from 4.0.1 or earlier, players who changed their name before the update must join once more before their name in friend lists and blacklists is updated.
@@ -400,6 +404,10 @@ Old files may still contain the keys `notifications.friend_join_world`, `message
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Friend and block lists now use dialogs. The old chest menu mouse shortcuts no longer apply. [Full release notes](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.4 (2026-12-26)
 

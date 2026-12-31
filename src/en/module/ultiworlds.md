@@ -2,7 +2,7 @@
 
 Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
 
-Requires UltiTools-API 7.15.0 or later. Fully restart after installing or replacing the JAR; `/ul reload` reloads configuration, not JARs.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiWorlds JARs, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -60,6 +60,8 @@ After installation, follow these steps to get started quickly:
 ```
 
 `/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+
+If your client cannot display dialogs, use `/world list` to see visible worlds and `/world tp <world>` to teleport if enabled. Confirming world removal requires dialogs.
 
 ![First page of the world list showing environments and player counts for 8 worlds](/images/modules/ultiworlds-list-panel-en.webp "Hover to check a shortened name before teleporting.")
 
@@ -352,7 +354,7 @@ After creating a world, you can customize its rules:
 
 A display name can use color codes such as `&a`. They are shown as colors both in the world list and in chat (teleport message, `/world list`).
 
-Use `/world set myworld icon EMERALD` to set an icon. The panel substitutes the items below. Other items without a matching image leave a blank space. Try a flat item such as `EMERALD`.
+Use `/world set myworld icon EMERALD` to set an icon. The panel substitutes the items below. UltiTools 7.15.2 and later use a substitute texture for panel icons without a matching image. On 7.15.0 and 7.15.1 these icons may appear blank.
 
 | Configured item | Panel icon |
 | --- | --- |
@@ -658,10 +660,12 @@ Do not edit the database by hand while the server is running.
 
 ## Upgrading
 
+Dialogs no longer use `worlds.gui.click_to_tp`, `worlds.gui.first` or `worlds.gui.last`. See the [translation changes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
+
 ### Without inventory isolation
 
 1. Stop the server and make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup).
-2. Update UltiTools first, then replace the old UltiWorlds JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+2. Replace both the UltiTools and UltiWorlds JARs and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
 3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
 4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
 5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
@@ -732,6 +736,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. The world dialog lists up to eight worlds per page. Select one to request a teleport. [Full release notes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.4 (2026-12-26)
 

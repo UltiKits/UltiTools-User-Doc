@@ -230,6 +230,10 @@ items: ""
 
 Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
+UltiTools 7.15.2 and later use a substitute texture for panel icons without a matching image. On 7.15.0 and 7.15.1 these icons may appear blank.
+
+If your client cannot display dialogs, use `/kits list` to see kits and `/kits claim <name>` to claim one. The command charges for paid kits immediately without confirmation.
+
 The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
 
 ![Cancel and pay buttons for the Builder kit](/images/modules/ultikits-confirm-panel-en.webp "Check the price before choosing Pay 10.0 coins and claim.")
@@ -342,7 +346,7 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Upgrade UltiTools first, then replace the UltiKits JAR and move the old one away
+2. Replace both the UltiTools and UltiKits JARs
 3. Start the server and look for kit warnings in the console
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.
@@ -361,6 +365,10 @@ Before you upgrade, check the points for your current version:
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Kit panels preview up to three item stacks per page. Paid claims in the dialog require price confirmation. [Full release notes](https://github.com/UltiKits/UltiKits/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.0.3 (2026-12-26)
 

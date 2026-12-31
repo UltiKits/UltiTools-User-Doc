@@ -2,7 +2,7 @@
 
 UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-mode）服务器提供安全的注册和登录系统。
 
-需要 UltiTools-API 7.15.0 或更高版本。UltiTools 7.x 不能加载为 6.x 做的旧版 UltiLogin，请先更新框架，再装最新版模块。
+需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，替换 UltiTools 和 UltiLogin 的 JAR 文件，再启动服务器。UltiTools 7.x 无法加载为 6.x 编写的 UltiLogin。
 
 ::: warning 从旧版本升级？
 先看[升级](#从旧版本升级)。升级前要先停服并备份。
@@ -718,7 +718,7 @@ spawn-location:
 
 1. 停止服务器。
 2. 备份账号数据库和整个 `plugins/UltiTools/pluginConfig/UltiLogin/` 文件夹。其中的 `pending-returns/` 记着还没登录的玩家原来的位置，也要一起备份。
-3. 更新 UltiTools-API，再替换 UltiLogin 的 JAR。
+3. 替换 UltiTools 和 UltiLogin 的 JAR 文件。
 4. 启动服务器，按[装完一定要检查](#装完一定要检查)里的方法检查。
 
 :::warning 从 4.0.1 或更早版本升级，请检查这两个文件
@@ -730,6 +730,10 @@ spawn-location:
 如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
 
 ## 更新日志
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。新增登录和注册对话框，默认关闭。输入的密码会明文显示，请关闭服务器 DEBUG 日志。详见[完整更新说明](https://github.com/UltiKits/UltiLogin/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-26)
 

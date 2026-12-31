@@ -230,6 +230,10 @@ items: ""
 
 加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
+从 UltiTools 7.15.2 起，面板图标没有对应图像时会显示替代纹理。在 7.15.0 和 7.15.1 上，这些图标可能留空。
+
+客户端无法显示对话框时，用 `/kits list` 查看礼包，用 `/kits claim <名称>` 领取。命令领取付费礼包会直接扣款，没有确认页。
+
 详情面板每页预览最多 3 组物品。点「领取」后，收费礼包会显示确认页。
 
 ![Builder 礼包的取消和支付按钮](/images/modules/ultikits-confirm-panel-zh.webp "核对价格后再点「支付 10.0 coins 并领取」。")
@@ -342,7 +346,7 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 ## 升级
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 先升级 UltiTools，再把 UltiKits 换成新的 JAR，旧 JAR 移走
+2. 替换 UltiTools 和 UltiKits 的 JAR 文件
 3. 启动服务器，查看控制台有没有礼包相关的警告
 
 从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。
@@ -361,6 +365,10 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。礼包详情面板每页预览最多 3 组物品。在对话框中领取付费礼包时，玩家要先确认价格。详见[完整更新说明](https://github.com/UltiKits/UltiKits/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.3 (2026-12-26)
 

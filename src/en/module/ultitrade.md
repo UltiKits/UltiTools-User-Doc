@@ -510,13 +510,13 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 ## Upgrading
 
 ::: warning Servers that share a database must be upgraded together
-**Stop every server** that shares the database, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
+**Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiTrade on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
 :::
 
 1. Ask players to finish all trades, then stop every server that shares the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
 3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
-4. On every server, update UltiTools first, then replace the UltiTrade JAR file.
+4. On every server, replace both the UltiTools and UltiTrade JARs.
 5. Start the servers.
 
 When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.
@@ -528,6 +528,10 @@ If you are upgrading from 6.x, let players collect their pending item returns on
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v5.0.0 (2026-12-31)
+
+Requires UltiTools-API 7.15.0 or later. Entering money or experience requires dialog support. Press Esc to return to the trade with your offer unchanged. [Full release notes](https://github.com/UltiKits/UltiTrade/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### v4.1.1 (2026-12-26)
 

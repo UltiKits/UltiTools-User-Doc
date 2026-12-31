@@ -54,6 +54,8 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 `/backup` 每页列出最多 8 份备份。选一份查看时间、原因、世界、坐标和等级。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
+客户端无法显示对话框时，用 `/backup list` 查看最多 5 份备份，用 `/backup create` 创建备份，或用 `/backup restore <编号>` 恢复校验通过的同世界备份。完整列表、预览、删除、强制恢复和跨世界恢复仍需对话框。
+
 ![备份详情下方有返回、预览、删除和恢复按钮](/images/modules/ultibackup-detail-panel-zh.webp "先预览物品，再决定是否恢复。")
 
 点「预览」打开只读箱子，不能拿走物品。点「恢复」或「删除」后，还要在下一页确认。第一个按钮是「取消」。请先看[恢复与删除前要知道的事](#恢复与删除前要知道的事)。跨世界恢复时，管理员要核对正文中的来源世界和目标世界。
@@ -396,13 +398,15 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 
 ## 升级
 
+请移除 4 个已停用的 `backup.gui.*` 键的自定义翻译，并从跨世界恢复的标题和确认按钮中删掉不再替换的 `<world>`。两个世界的名称都在正文中。详见[翻译变更](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
+
 ::: warning 多台服务器共用一个数据库时，必须一起升级
-先把共用数据库的服务器**全部停服**，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
+先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
 :::
 
 1. 停止服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
-3. 先更新 UltiTools，再替换 UltiBackup 的 JAR 文件。
+3. 替换 UltiTools 和 UltiBackup 的 JAR 文件。
 4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
 
 ::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份
@@ -430,6 +434,10 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 ## 更新日志
 
 完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
+
+### v5.0.0 (2026-12-31)
+
+需要 UltiTools-API 7.15.0 或更高版本。备份列表每页最多显示 8 份备份。从菜单恢复或删除前都要确认。详见[完整更新说明](https://github.com/UltiKits/UltiBackup/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### v4.0.2 (2026-12-26)
 
