@@ -2,6 +2,16 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
+<div class="module-gallery">
+
+![Six messages with two unread and claim markers on some rows](/images/modules/gallery/ultimail-1-inbox-en.webp "The inbox marks unread messages and attachments waiting to be claimed.")
+
+![Oak logs, lanterns and emeralds below Luna’s letter](/images/modules/gallery/ultimail-2-read-en.webp "Players can claim all three attachments after reading Luna’s letter.")
+
+![Three stacks in the attachment area and a paper icon in the bottom row](/images/modules/gallery/ultimail-3-attach-en.webp "Players can attach several stacks of items from their inventory to a message.")
+
+</div>
+
 Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiMail JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
@@ -69,7 +79,7 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 /mail read
 ```
 
-Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
 If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. Reading a message marks it as read and runs pending commands without confirmation. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
 
@@ -257,16 +267,12 @@ If you also want to include compensation items for everyone, use:
 
 A 45-slot chest for selecting attachments opens, accepting at most `min(max-items, 45)` stacks (default 27). Shift-click or drag into the attachment area, then confirm to broadcast; with no items in it, a text-only mail is sent. With items, the module stores the first mail before it takes the items, and stores the others in the background. Leaving after you confirm does not affect the broadcast, but you will not see the final notice. If it does not reach everyone, see [A broadcast that did not reach everyone](#broadcast-stopped).
 
-![The page for choosing attachments; its title says how many fit. Diamonds, golden apples and steak have been put in. In the last row the emerald confirms and the redstone two slots to its right cancels; the pointer is on cancel.](/images/modules/ultimail-attach-en.webp "UltiMail 4.0.3: the selector that opens for a broadcast with items. Put the items in, then click the emerald to confirm. Admins with the ultimail.admin.multiattach permission get the same page when they attach items with /sendmail.")
-
 ### Scenario 4: Managing Mail via GUI
 
 1. Open your inbox with `/mail read` or your read-only sent folder with `/mail sentgui`. Each page holds up to 8 messages.
 2. Hover for the time and a preview. A bundle marks unclaimed attachments. The plain dialog uses ✉.
 3. Open a message and page through long text and attachment lists. Make room in your inventory, then choose **Claim attachments** in the inbox message.
 4. **Back to list** returns to the same page. To read in chat, get the number from `/mail inbox` and run `/mail read <number>`.
-
-![The Supplies message from CedarA with three item stacks](/images/modules/ultimail-letter-panel-en.webp "Choose Claim attachments to collect 3 diamonds, 5 apples and 12 emeralds.")
 
 ### Scenario 5: Recalling Inactive Players
 
@@ -317,7 +323,7 @@ A: No. Recall mail goes to every player the server knows and to the receivers of
 
 ### Attachments and Attached Commands
 
-The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. On MySQL, one mail can hold up to 65,535 bytes of item data, which items such as full shulker boxes can exceed; the mail is then refused and the items come back.
+Cancel with the barrier at bottom left. The paper in the center shows the selected stack count and limit. Confirm with the emerald at bottom right. The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. On MySQL, one mail can hold up to 65,535 bytes of item data, which items such as full shulker boxes can exceed; the mail is then refused and the items come back.
 
 Attachments are returned in these cases:
 

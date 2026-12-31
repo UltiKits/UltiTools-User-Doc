@@ -2,6 +2,16 @@
 
 多世界管理模块 -- 世界创建、传送、保护、背包隔离和精细化世界规则配置。
 
+<div class="module-gallery">
+
+![五个世界中有一个标着金色锁图标](/images/modules/gallery/ultiworlds-1-list-zh.webp "玩家可以在同一页查看 5 个世界的类型、在线人数和锁定状态。")
+
+![樱花林中的传送成功消息和手持的粉红色花簇](/images/modules/gallery/ultiworlds-2-teleport-zh.webp "在列表中选择樱花山谷，玩家就会抵达预设的林间出生点。")
+
+![并排的两个背包分别装有矿物和花木](/images/modules/gallery/ultiworlds-3-inventory-zh.webp "开启背包隔离后，同一玩家在主服世界保留采矿装备，在樱花林使用另一套采集工具。")
+
+</div>
+
 需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
@@ -59,11 +69,9 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
    /world wizard
 ```
 
-`/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+`/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。悬停时，「⛔ 已禁止」默认用亮红色显示。
 
 客户端无法显示对话框时，用 `/world list` 查看可见世界。服务器开启传送命令后，可用 `/world tp <世界>` 传送。确认移出世界仍需对话框。
-
-![世界列表第一页显示 8 个世界的环境和在线人数](/images/modules/ultiworlds-list-panel-zh.webp "名字显示不全时，先悬停核对再传送。")
 
 ::: tip 让新世界在重启后自动加载
 创建或加载的世界不会自动写入启动列表。请在 `config/worlds.yml` 中添加：

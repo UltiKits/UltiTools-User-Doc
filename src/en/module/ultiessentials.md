@@ -2,6 +2,16 @@
 
 Essential server commands module -- teleportation, player management, bans, chest locks, scoreboard, and more.
 
+<div class="module-gallery">
+
+![Four homes with coordinates in two columns and a 4/5 counter](/images/modules/gallery/ultiessentials-1-homes-en.webp "This player has used four of five home slots and can still set one more home.")
+
+![Five warp destinations including the market and arena](/images/modules/gallery/ultiessentials-2-warps-en.webp "Players can choose from five public warps.")
+
+![Player titles under cherry trees with a scoreboard on the right](/images/modules/gallery/ultiessentials-3-hud-en.webp "The sidebar, name tags and Tab list show player details together.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and make a backup before you upgrade.
 :::
@@ -155,6 +165,8 @@ These commands can be run by players and from the console.
 - `/unban` and `/unbanip` only lift this module's bans, and `/unban` ignores upper and lower case. If the same player or IP is also on the server's own ban list, the command tells you; lift that ban with vanilla `/minecraft:pardon` or `/minecraft:pardon-ip`.
 
 ### Management Commands
+
+`/armorsee` opens a read-only dialog with four armor slots and the offhand. Empty slots show “None”. Hover for details. If the dialog cannot be opened, a read-only chest opens instead, provided both players are online, the viewer is alive and still has permission, and inspection is enabled.
 
 These commands can only be run by players in the game.
 
@@ -459,8 +471,6 @@ Run `/homes` to see up to eight homes per page. Hover for the full name, world a
 
 If your client cannot display dialogs, use `/home <name>` or `/warp <name>` to teleport.
 
-![Your homes panel showing harbor, orchard and summit with their coordinates](/images/modules/ultiessentials-homes-panel-en.webp "Select harbor to teleport to that home.")
-
 By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
 
 ### Tutorial 3: Using TPA Teleport
@@ -488,8 +498,6 @@ Requests expire after 30 seconds by default, with a 10-second cooldown between r
 ```
 
 Run `/warps` to see up to eight accessible warps per page. Select a warp to travel there. Both lists follow the same permissions, delays and movement restrictions as `/warp <name>` and `/home <name>`.
-
-![Warps panel showing market, library and castle with their coordinates](/images/modules/ultiessentials-warps-panel-en.webp "Select library to teleport to that warp.")
 
 ### Tutorial 5: Configuring Scheduled Commands
 

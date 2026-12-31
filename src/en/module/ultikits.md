@@ -2,6 +2,16 @@
 
 UltiKits is the kit/gift package management module for UltiTools, allowing you to create, manage, and distribute item kits to players.
 
+<div class="module-gallery">
+
+![Eight kits including claimed, cooling down and available entries](/images/modules/gallery/ultikits-1-list-en.webp "Players can check prices, claim status and remaining cooldowns in the kit list.")
+
+![The first Expedition page shows a diamond sword, diamond pickaxe and iron chestplate](/images/modules/gallery/ultikits-2-content-en.webp "Players can browse the Expedition kit page by page to check items and quantities before claiming it.")
+
+![A barrier, book and emerald across the bottom of the kit editor](/images/modules/gallery/ultikits-3-editor-en.webp "Server owners can arrange equipment, food and supplies in the kit editor.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -228,15 +238,13 @@ consoleCommands:
 items: ""
 ```
 
-Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
 UltiTools 7.15.2 and later use a substitute texture for panel icons without a matching image. On 7.15.0 and 7.15.1 these icons may appear blank.
 
 If your client cannot display dialogs, use `/kits list` to see kits and `/kits claim <name>` to claim one. The command charges for paid kits immediately without confirmation.
 
 The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
-
-![Cancel and pay buttons for the Builder kit](/images/modules/ultikits-confirm-panel-en.webp "Check the price before choosing Pay 10.0 coins and claim.")
 
 If the price or items change, reopen `/kits` to check the new offer. The old offer will be rejected.
 
@@ -246,13 +254,8 @@ In the plain dialog, hover over a kit name for its price and status.
 
 1. Run `/kits edit starter` to open a 6-row chest interface
 2. The first 5 rows (45 slots) are the item area: you can move and add items, also with Shift-click and dragging. While you edit, the items the kit already had cannot be dropped or cloned, not even from your own inventory
-3. The bottom row contains controls:
-   - **Emerald** - Save
-   - **Book** - Kit info display
-   - **Barrier** - Cancel and close
+3. Save and Cancel have switched places. The barrier at bottom left cancels your edits, the center book shows the full kit name, and the emerald at bottom right saves your edits.
 4. Arrange items as desired, then click the emerald to save
-
-![The editor of the starter kit, holding a stone sword, pickaxe and axe, a leather tunic, bread and torches. In the last row the emerald on the left saves, the book in the middle shows the kit's details, and the barrier on the right cancels; the pointer is on cancel.](/images/modules/ultikits-edit-en.webp "UltiKits 4.0.3: items go into the first five rows. Click the emerald at the lower left to save.")
 
 ### The editor does not open a kit
 
