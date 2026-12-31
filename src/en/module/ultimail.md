@@ -266,7 +266,7 @@ A 45-slot chest for selecting attachments opens, accepting at most `min(max-item
 3. Open a message and page through long text and attachment lists. Make room in your inventory, then choose **Claim attachments** in the inbox message.
 4. **Back to list** returns to the same page. To read in chat, get the number from `/mail inbox` and run `/mail read <number>`.
 
-![Three attachments and the Claim attachments button below the message](/images/modules/ultimail-letter-panel-en.webp "Choose Back to list to claim the items later.")
+![The Supplies message from CedarA with three item stacks](/images/modules/ultimail-letter-panel-en.webp "Choose Claim attachments to collect 3 diamonds, 5 apples and 12 emeralds.")
 
 ### Scenario 5: Recalling Inactive Players
 

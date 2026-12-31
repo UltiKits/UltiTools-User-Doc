@@ -459,6 +459,8 @@ Run `/homes` to see up to eight homes per page. Hover for the full name, world a
 
 If your client cannot display dialogs, use `/home <name>` or `/warp <name>` to teleport.
 
+![Your homes panel showing harbor, orchard and summit with their coordinates](/images/modules/ultiessentials-homes-panel-en.webp "Select harbor to teleport to that home.")
+
 By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
 
 ### Tutorial 3: Using TPA Teleport
@@ -486,6 +488,8 @@ Requests expire after 30 seconds by default, with a 10-second cooldown between r
 ```
 
 Run `/warps` to see up to eight accessible warps per page. Select a warp to travel there. Both lists follow the same permissions, delays and movement restrictions as `/warp <name>` and `/home <name>`.
+
+![Warps panel showing market, library and castle with their coordinates](/images/modules/ultiessentials-warps-panel-en.webp "Select library to teleport to that warp.")
 
 ### Tutorial 5: Configuring Scheduled Commands
 
