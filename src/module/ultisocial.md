@@ -2,6 +2,16 @@
 
 UltiSocial 是一个基于 UltiTools-API 的好友系统插件模块，提供完整的好友管理、私聊、传送和黑名单功能。
 
+<div class="module-gallery">
+
+![七位好友中有两人在线，Luna 旁有星标](/images/modules/gallery/ultisocial-1-list-zh.webp "好友列表显示在线状态、收藏标记和待处理的请求数。")
+
+![Luna 的名片显示生存模式和传送按钮](/images/modules/gallery/ultisocial-2-detail-zh.webp "好友名片显示所在世界和游戏模式，并提供传送与私聊指引。")
+
+![黑名单分两列列出六名玩家和时间](/images/modules/gallery/ultisocial-3-blocklist-zh.webp "黑名单列出已屏蔽的玩家和各自的屏蔽时间。")
+
+</div>
+
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
 :::
@@ -240,11 +250,9 @@ UltiTools 7.x 不再读取 `lang/` 文件夹，旧的修改需要手工抄过来
 
 ### 好友列表 GUI
 
-`/friend` 每页最多显示 8 位好友。选中好友，查看添加时间和在线状态。在线时还会显示世界和游戏模式。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
+`/friend` 每页最多显示 8 位好友。选中好友，查看添加时间和在线状态。在线时还会显示世界和游戏模式。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。普通对话框默认用白色显示标题、详情和按钮文字。自定义好友列表标题的颜色会保留，面板则使用统一的标题颜色。
 
 客户端无法显示对话框时，用 `/friend list` 查看文字好友列表。查看黑名单仍需对话框。
-
-![在线好友详情，有收藏、删除好友、私聊指引和传送按钮](/images/modules/ultisocial-detail-panel-zh.webp "「私聊指引」会告诉你该用哪条命令。")
 
 点「收藏」或「取消收藏」调整排序。要解除好友关系，点「删除好友」，核对名字后再确认。开启好友传送时，可以点「传送」前往在线好友身边。
 
@@ -404,6 +412,10 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiSocial/releases)。
+
+### v5.1.0 (2027-01-01)
+
+好友和黑名单的普通对话框默认用白字显示标题、详情和按钮。面板配色不变。自定义好友列表标题和文案仍用原来的翻译键。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiSocial/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
 
 ### v5.0.0 (2026-12-31)
 

@@ -2,6 +2,16 @@
 
 服务器基础功能模块 -- 传送、玩家管理、封禁、箱子锁、计分板等一站式解决方案。
 
+<div class="module-gallery">
+
+![四个家分两列显示名称和坐标，右上角标有 4/5](/images/modules/gallery/ultiessentials-1-homes-zh.webp "图中已用 4 个家的名额，还剩 1 个。")
+
+![五个地标中包括集市和竞技场](/images/modules/gallery/ultiessentials-2-warps-zh.webp "地标列表提供 5 个公共目的地。")
+
+![樱花树下的玩家头顶有称号，右侧是计分板](/images/modules/gallery/ultiessentials-3-hud-zh.webp "侧边栏、头顶称号和 Tab 列表同时显示在线玩家与角色信息。")
+
+</div>
+
 ::: warning 从旧版本升级？
 先看[升级](#从旧版本升级)。升级前要先停服并备份。
 :::
@@ -22,7 +32,7 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 
 **方法二：手动安装**
 
-1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
+1. 确认已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
 2. 从 [UltiEssentials 发布页](https://github.com/UltiKits/UltiEssentials/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiEssentials 的 JAR，先把它移走
 3. 重启服务器
 
@@ -155,6 +165,10 @@ PlaceholderAPI 是可选的。如果安装了它，版本必须是 2.12.3 或更
 - `/unban` 和 `/unbanip` 只解除本模块的封禁，`/unban` 不分名字大小写。如果同一玩家或 IP 还在服务器自带的封禁名单里，命令会提示你；那部分要用原版的 `/minecraft:pardon` 或 `/minecraft:pardon-ip` 解除。
 
 ### 管理工具命令
+
+`/armorsee` 在只读对话框里列出四个护甲位和副手，空位显示「无」。悬停可查看物品详情。对话框打不开时，如果双方仍在线、查看者存活且仍有权限、查看功能仍开启，就会改用只读箱子。
+
+`/armorsee` 面板暂时用英文显示未自定义名称的物品，悬停可查看客户端语言对应的物品名。
 
 下面的命令只能由玩家在游戏里执行。
 
@@ -459,8 +473,6 @@ essentials.spawn.success: "<green>已回到出生点"
 
 客户端无法显示对话框时，用 `/home <名称>` 或 `/warp <名称>` 传送。
 
-![家的列表第二页显示 southpier](/images/modules/ultiessentials-homes-panel-zh.webp "点「上一页」查看前 8 项。")
-
 默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 默认不限数量，测试普通玩家的上限请用非 OP 账号。
 
 ### 教程三：使用 TPA 传送
@@ -488,8 +500,6 @@ Steve 输入: /tpaccept    -- Steve 被传送到你身边
 ```
 
 用 `/warps` 查看有权使用的地标，每页最多 8 个。点击地标即可传送。和 `/homes` 一样，传送权限、等待时间和移动取消规则都与直接输入 `/warp <名称>` 或 `/home <名称>` 相同。
-
-![地标列表第二页显示南港灯塔](/images/modules/ultiessentials-warps-panel-zh.webp "点「上一页」查看前 8 项。")
 
 ### 教程五：配置定时命令
 
@@ -626,7 +636,7 @@ features:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools 为 7.15.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
+A: 请确认以下几点：(1) UltiTools-API 为 7.15.0 或更高版本；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
 
 **Q: 改了配置文件没效果？**
 
@@ -692,6 +702,10 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 ## 更新日志
 
 完整记录见 [GitHub 发布页](https://github.com/UltiKits/UltiEssentials/releases)。
+
+### v5.1.0 (2027-01-01)
+
+`/armorsee` 的只读面板标明五个装备位置，空位显示「无」。悬停可查看详情。对话框打不开时改用只读箱子。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiEssentials/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
 
 ### v5.0.0 (2026-12-31)
 

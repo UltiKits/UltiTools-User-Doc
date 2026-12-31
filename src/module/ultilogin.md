@@ -2,6 +2,16 @@
 
 UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-mode）服务器提供安全的注册和登录系统。
 
+<div class="module-gallery">
+
+![注册页有两个空密码框和明文显示提示](/images/modules/gallery/ultilogin-1-register-zh.webp "新玩家在注册面板输入两次密码即可创建账号。")
+
+![登录页在密码框上方提示登录时限](/images/modules/gallery/ultilogin-2-login-zh.webp "已注册玩家可以在登录面板查看登录时限。")
+
+![密码框上方的红色提示显示剩余次数为 4](/images/modules/gallery/ultilogin-3-attempts-zh.webp "密码输错一次后，登录面板提示还可尝试 4 次。")
+
+</div>
+
 需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiLogin JAR，放入新的 JAR，再启动服务器。UltiTools 7.x 无法加载为 6.x 编写的 UltiLogin。
 
 ::: warning 从旧版本升级？
@@ -426,9 +436,7 @@ reward:
 
 在 `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml` 中把顶层的 `dialog-enabled` 改为 `true`，保留 `gui-mode.enabled: false`，再执行 `/ul reload UltiLogin`。两项都开启时，数字键盘优先。在 `allowed-commands` 里保留 `login` 和 `register`。
 
-加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
-
-![登录面板中的改用命令按钮、明文提示和空密码框](/images/modules/ultilogin-login-panel-zh.webp "登录窗显示时限。登录输入一次密码，注册时输入两次。")
+加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。
 
 **客户端无法遮挡输入的密码。** 请避免共享屏幕，并关闭服务器 DEBUG 日志，以免记录密码。进服时登录窗可能会盖住材质包询问，可以先登录再处理询问。如果材质包正在加载，等加载完成再输入，以免窗口刷新。
 
@@ -454,13 +462,8 @@ reward:
 顺序不能反：重置密码时按当前模式检查和生成。
 
 **界面说明：**
-- 数字按钮 0-9：用羊毛方块表示；1-9 是不同颜色，数量对应数字，0 是黑色羊毛
-- 密码显示：顶部纸张图标显示已输入/未输入位数（`●` 和 `○`）
-- 确认按钮（绿色）：手动确认提交
-- 清空按钮（红色）：清除已输入的密码
-- 退出按钮（橙色）：关闭 GUI，可以改用 `/login <密码>`（仍需登录才能游戏）
-
-![数字键盘界面，标题是「请设置密码」。左边的彩色羊毛是数字 1 到 9 和 0，右边从上到下是确认、清空和退出。顶部的纸显示已经输入了几位。](/images/modules/ultilogin-keypad-zh.webp "UltiLogin 4.0.3：打开 GUI 模式后，新玩家第一次进服时看到的数字键盘，默认输入 4 位数字。")
+- 键盘中央用青金石的数量表示 1 到 9，末影珍珠表示 0。
+- 底行从左到右依次是退出（屏障）、清空（空桶）、输入进度（纸）和确认（绿宝石）。退出后仍需登录，可以用 `/login <密码>`。
 
 **注册流程：**
 1. 弹出界面标题为"请设置密码"
@@ -730,6 +733,10 @@ spawn-location:
 如果在 `lang/` 里改过提示文字，请看[自定义提示文字](#自定义提示文字)。使用 SQLite 时，UltiTools 7.8.0 起默认 `sqlite.synchronous: NORMAL`：断电或操作系统崩溃可能丢掉最后几次写入。想要每次都落盘，在 `plugins/UltiTools/config.yml` 里设为 `FULL` 并重启。
 
 ## 更新日志
+
+### v5.1.0 (2027-01-01)
+
+登录和注册键盘的数字居中排列，青金石表示 1 到 9，末影珍珠表示 0。底栏从左到右是退出、清空、输入进度和确认。默认标题改为深色，自定义标题格式不变。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiLogin/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
 
 ### v5.0.0 (2026-12-31)
 

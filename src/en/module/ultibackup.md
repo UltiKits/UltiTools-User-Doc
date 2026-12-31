@@ -2,6 +2,16 @@
 
 UltiBackup is a UltiTools module that backs up and restores player inventories on Minecraft servers. It can create inventory snapshots automatically when players die, quit, or at regular intervals, covering the main inventory, armor, off-hand, ender chest and experience. Each backup includes a SHA-256 checksum that is checked before a restore. If the check fails, a confirmation page lets you decide whether to force the restore. Most actions can be done in the menu or with commands, and admins can view and restore other players' backups.
 
+<div class="module-gallery">
+
+![A gold death record among two columns of timed backups](/images/modules/gallery/ultibackup-1-timeline-en.webp "Browse inventory backups by time, with death backups highlighted.")
+
+![Manual backup details above Back, Preview, Delete and Restore](/images/modules/gallery/ultibackup-2-detail-en.webp "Check the date, time, world, position and player level before restoring a backup.")
+
+![An enchanted diamond sword tooltip over the inventory grid](/images/modules/gallery/ultibackup-3-preview-en.webp "Hover over the diamond sword to check its custom name, durability and enchantments.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -52,13 +62,11 @@ Try it out with an admin account:
 /backup            # Open the backup menu
 ```
 
-`/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+`/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
 If your client cannot display dialogs, use `/backup list` for up to five backups. At the limit, `/backup create` saves a new backup and deletes the oldest without confirmation. If the checksum is valid and the world matches, `/backup restore <number>` immediately overwrites your inventory without confirmation. The full list, preview, deletion and forced or cross-world restores require dialogs.
 
-![Backup details with Back, Preview, Delete and Restore buttons](/images/modules/ultibackup-detail-panel-en.webp "Preview the items before deciding whether to restore.")
-
-Choose **Preview** to open a read-only chest. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
+Choose **Preview** to inspect items without restoring them. With the resource pack, the panel shows all 36 inventory slots with the hotbar at the bottom. Without it, the plain dialog lists up to nine stacks per page. Hover for item details. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
 
 **Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 
@@ -227,7 +235,7 @@ Steve falls into lava while exploring and loses everything. UltiBackup created a
 6. Close the preview, reopen the menu, select the same backup and choose **Restore**.
 7. Check the player, time and, for a cross-world restore, both world names before confirming.
 
-The preview has three tabs: Inventory, Armor, and Ender Chest. The off-hand item is in the last slot of the Armor tab.
+The preview has three tabs: Inventory, Armor, and Ender Chest. The off-hand item is on the Armor tab.
 
 ### Scenario 2: Admin Restoring a Player's Items
 
@@ -434,6 +442,10 @@ If one of several servers refuses to load UltiBackup while they are starting, re
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v5.1.0 (2027-01-01)
+
+Before restoring, inspect all 36 inventory slots in a read-only panel with the hotbar at the bottom. Without the resource pack, the list shows up to nine stacks per page. The preview distinguishes empty, unreadable and unsaved sections. Plain dialogs show restore warnings in white and omit custom colors from backup counts, reasons and action results. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiBackup/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

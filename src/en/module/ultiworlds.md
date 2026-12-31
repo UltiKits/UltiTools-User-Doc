@@ -2,6 +2,16 @@
 
 Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
 
+<div class="module-gallery">
+
+![A gold lock marks one of five worlds](/images/modules/gallery/ultiworlds-1-list-en.webp "The list shows the type, population and lock status of five worlds on one page.")
+
+![A teleport message and pink petals in hand among cherry trees](/images/modules/gallery/ultiworlds-2-teleport-en.webp "The teleport to Blossom ends among the cherry trees.")
+
+![Side-by-side inventories containing ores in one and plants in the other](/images/modules/gallery/ultiworlds-3-inventory-en.webp "With inventory isolation enabled, the same player keeps mining gear in one world and gathering tools in another.")
+
+</div>
+
 Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
@@ -59,11 +69,9 @@ After installation, follow these steps to get started quickly:
    /world wizard
 ```
 
-`/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+`/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. In the tooltip, “⛔ Blocked” appears in bright red by default.
 
 If your client cannot display dialogs, use `/world list` to see visible worlds and `/world tp <world>` to teleport if enabled. Confirming world removal requires dialogs.
-
-![First page of the world list showing environments and player counts for 8 worlds](/images/modules/ultiworlds-list-panel-en.webp "Hover to check a shortened name before teleporting.")
 
 ::: tip Loading new worlds automatically after a restart
 A created or loaded world is not added to the startup list automatically. Add it in `config/worlds.yml`:
@@ -736,6 +744,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v5.1.0 (2027-01-01)
+
+Hover over a blocked world in `/world` to see “⛔ Blocked” in brighter red by default, with or without the resource pack. Custom text and colors stay unchanged. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiWorlds/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

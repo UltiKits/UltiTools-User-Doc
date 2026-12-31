@@ -2,6 +2,16 @@
 
 UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
 
+<div class="module-gallery">
+
+![Two empty password fields and a password visibility warning](/images/modules/gallery/ultilogin-1-register-en.webp "New players enter their password twice to create an account.")
+
+![A time limit above the empty login field](/images/modules/gallery/ultilogin-2-login-en.webp "Returning players can see how long they have to sign in.")
+
+![A red warning above the password field shows four attempts left](/images/modules/gallery/ultilogin-3-attempts-en.webp "After one incorrect password, the panel shows four attempts remaining.")
+
+</div>
+
 Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiLogin JARs, install the new ones, then start the server. UltiTools 7.x cannot load UltiLogin builds for 6.x.
 
 ::: warning Upgrading from an older version?
@@ -428,9 +438,7 @@ Do not start a password with a double quote `"`. A leading double quote opens a 
 
 In `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`, set the top-level `dialog-enabled` to `true`, leave `gui-mode.enabled: false` and run `/ul reload UltiLogin`. The keypad takes priority if both are enabled. Keep `login` and `register` in `allowed-commands`.
 
-Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
-
-![Login panel with Use commands, a visibility warning and an empty password field](/images/modules/ultilogin-login-panel-en.webp "The login panel shows the time limit. Enter the password once to log in and twice to register.")
+Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
 **The client cannot mask the password as you type.** Avoid screen sharing and turn off server DEBUG logging to keep passwords out of logs. If the login window covers the resource pack prompt when you join, log in first and answer the prompt afterwards. If the pack is already loading, wait until it finishes before typing because the form may refresh.
 
@@ -456,13 +464,8 @@ If you want every player to be able to log in on the keypad, switch in this orde
 Do not swap the steps: a reset checks and creates passwords for the mode that is active at that moment.
 
 **Interface layout:**
-- Number buttons 0-9: Wool blocks; 1-9 have different colors and a quantity matching the number, 0 is black wool
-- Password display: Paper icon at the top showing filled/unfilled digits (using filled circles and empty circles)
-- Confirm button (green): Manually submit password
-- Clear button (red): Clear entered digits
-- Exit button (orange): Close the GUI, for example to use `/login <password>` (you still need to log in to play)
-
-![The numeric keypad with the title for setting a password. The colored wool on the left is the digits 1 to 9 and 0; on the right, from top to bottom, are confirm, clear and exit. The paper at the top shows how many digits have been entered.](/images/modules/ultilogin-keypad-en.webp "UltiLogin 4.0.3: with GUI mode on, a new player sees this keypad on the first join. The default is a 4-digit password.")
+- The centered keypad uses stacks of lapis lazuli for digits 1 to 9 and an ender pearl for 0.
+- From left to right, the bottom row has Exit (barrier), Clear (bucket), masked progress (paper) and Confirm (emerald). After exiting you still need to log in, for example with `/login <password>`.
 
 **Registration flow:**
 1. The GUI opens with the title "Set Password"
@@ -732,6 +735,10 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Changelog
+
+### v5.1.0 (2027-01-01)
+
+Login and registration keypads now center the digits, using lapis lazuli for 1 to 9 and an ender pearl for 0. The bottom row shows Exit, Clear, masked progress and Confirm from left to right. Default titles are darker. Custom title formatting stays intact. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiLogin/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

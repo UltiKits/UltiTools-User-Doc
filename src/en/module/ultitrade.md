@@ -2,6 +2,16 @@
 
 A player-to-player trading module for items, money and experience, with dual confirmation, BossBar countdown, trade logging, player blacklists and PlaceholderAPI integration.
 
+<div class="module-gallery">
+
+![Two sets of offered items separated by a black divider](/images/modules/gallery/ultitrade-1-window-en.webp "Compare the items each player has offered on opposite sides of the trade window.")
+
+![Outgoing and incoming offers in separate sections above the confirmation buttons](/images/modules/gallery/ultitrade-2-review-en.webp "Before confirming a high-value trade, check both offers, the tax and the net amount each player receives.")
+
+![Luna in a snowy village with Accept and Deny actions in chat](/images/modules/gallery/ultitrade-3-request-en.webp "The trade request in chat offers Accept and Deny until the timer runs out.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -12,7 +22,7 @@ Two players start a trade with a command or by Shift+right-clicking each other. 
 
 ## Installation
 
-You need UltiTools-API 7.15.0 or later, Paper 26.3 build 258, and Java 25.
+You need UltiTools-API 7.15.0 or later.
 
 **Method 1: Install via UPM**
 
@@ -55,10 +65,8 @@ Steve will see clickable [Accept]/[Deny] buttons in chat. After accepting, both 
 2. Click the gold nugget icon on the left to enter an amount of money
 3. Click the experience bottle icon on the left to enter an amount of experience
 4. The right side shows what the other player has offered (hover over an item to see its own tooltip)
-5. When satisfied, click the "Confirm Trade" button in the middle of the bottom row
+5. Hover over the paper in the bottom row to check the summary. The barrier at bottom left cancels the trade. The emerald at bottom right confirms it. A clock means waiting and a signed book means confirmed.
 6. Once both players confirm, the trade completes automatically
-
-![The trade window with Alex. Your diamonds and emeralds are on the left; Alex's enchanted diamond sword and ender pearls are on the right. The gold nugget on each side is that player's money and the bottle is experience. Alex's status block is green, which means confirmed; yours is still red. The pointer is on Alex's gold nugget, which shows an offer of 200 coins. The confirm button is at the bottom center and cancel at the lower left.](/images/modules/ultitrade-window-en.webp "UltiTrade 4.1.1: what you give is on the left, what you get is on the right. Here Alex has confirmed and is waiting for you.")
 
 Shortcut: Hold Shift and right-click another player to directly send a trade request.
 
@@ -77,10 +85,6 @@ Shortcut: Hold Shift and right-click another player to directly send a trade req
 Players whose clients cannot display dialogs can still trade items but cannot enter money or experience amounts.
 
 Click the gold nugget on your side for money or the bottle for XP. Check the partner, current offer and available amount on the panel. Enter the new amount and choose **Submit**. The server checks the amount again. Use whole numbers for XP.
-
-![Money offer form](/images/modules/ultitrade-money-panel-en.webp "Submit 0 to withdraw your offer.")
-
-![XP offer form](/images/modules/ultitrade-xp-panel-en.webp "Enter XP points, not levels.")
 
 Submit `0` to withdraw an amount. Press Esc or wait 10 seconds without submitting to return to the trade with your offer unchanged. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
 
@@ -106,6 +110,8 @@ max-distance: 0
 ### Trade Window Time Limit
 
 By default an open trade window has no time limit. Use `window-timeout` to set one, for example `120` for two minutes. When the time is up, the trade is cancelled, both players get their own items back, and money and experience do not change.
+
+The large-trade review has its own 10-minute response limit. Even with `window-timeout: 0`, leaving it unanswered for 10 minutes cancels the trade and returns the items. If the review cannot open, you return to the trade window without confirming.
 
 - Both players see the duration when the trade opens and one reminder in the last 10 seconds. Changing the offer does not restart the clock.
 - After changing the setting, run `/ul reload UltiTrade`. It applies only to trades opened afterwards.
@@ -249,7 +255,7 @@ Config file path: `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`
 ```yaml
 # ==================== Basic Settings ====================
 request-timeout: 30                          # Trade request timeout (seconds, range: 5-600)
-window-timeout: 0                            # Trade window time limit (seconds, range: 0-600, 0 means no limit)
+window-timeout: 0                            # Trade window time limit (seconds, range: 0-600, 0 leaves the trade window untimed, review still limited to 10 minutes)
 max-distance: 50                             # Maximum trade distance (blocks, range: 0-1000, 0 removes only the same-world distance limit)
 allow-cross-world: false                     # Allow cross-world trading
 
@@ -304,7 +310,7 @@ With `enable-trade-log: false`, old log entries are no longer cleaned up either.
 | Key | Type | Default | Constraint |
 |---|---|---|---|
 | `request-timeout` | number | `30` | 5–600 s |
-| `window-timeout` | number | `0` | 0–600 s; 0 = no limit |
+| `window-timeout` | number | `0` | 0–600 s; 0 = no trade window limit, review still limited to 10 minutes |
 | `max-distance` | number | `50` | 0–1000 blocks; 0 = no distance limit within the same world |
 | `allow-cross-world` | bool | `false` | on / off |
 | `enable-money-trade` | bool | `true` | on / off |
@@ -380,13 +386,13 @@ If your server has Vault and an economy plugin installed, you can trade money:
 
 When the combined money or combined experience meets the `confirm-threshold` (default 10000):
 
-1. Clicking "Confirm Trade" opens a confirmation screen
-2. The confirmation screen shows a full trade summary: items, money, and experience you're giving and receiving, plus tax breakdown
-3. Click the green confirm button to proceed
-4. Click the red "Cancel" button to return to the trade window (this does not cancel the trade)
+1. Click the emerald to open a read-only review dialog. It shows item icons with the resource pack and a list without it.
+2. Hover for item details and check both offers, including money, experience, taxes and net amounts.
+3. Choose **Confirm trade** to accept the current offer. If either offer changes, review it again.
+4. Choose **Back to trade** or press Esc to return without cancelling the trade.
 5. The trade only completes after both players confirm on the confirmation screen
 
-![The confirmation page of a large trade. On the left are the diamonds, emeralds and money you give; on the right the diamond sword and ender pearls you receive. The pointer is on the left gold ingot, which shows that you give 12000 coins; this tooltip covers the money you receive. The paper in the middle is the summary; the green block below confirms and the red one cancels.](/images/modules/ultitrade-review-en.webp "UltiTrade 4.1.1: when the money or experience reaches confirm-threshold, you confirm once more here.")
+For tipped arrows and lingering potions, return to the trade window to check the original tooltip. The review shows the base potion duration, which may exceed the actual effect.
 
 ### Scenario 5: Managing Your Blacklist
 
@@ -455,7 +461,7 @@ A placeholder can be empty for a while:
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools is version 7.15.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+- Confirm that UltiTools-API is version 7.15.0 or later
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
 - Check the console for the "UltiTrade enabled!" log message. If the console language is Chinese, it reads `UltiTrade 已启用！`
 - If money trading doesn't work, verify that Vault and an economy plugin (e.g. EssentialsX) are installed
@@ -484,7 +490,7 @@ Having only Vault without an economy provider won't work.
 
 ### 5. What happens when I close the trade window?
 
-Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can take it. Closing the amount form or the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
+Pressing Esc in the trade window cancels the trade. Items you placed are returned to your inventory, and what does not fit drops at your feet, where only you can take it. Pressing Esc in the amount form or on the large-trade confirmation screen only returns you to the trade window; it does not cancel the trade.
 
 ### 6. What if a player dies during a trade?
 
@@ -530,6 +536,10 @@ If you are upgrading from 6.x, let players collect their pending item returns on
 ## Changelog
 
 For the full notes, see the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases).
+
+### v5.1.0 (2027-01-01)
+
+The large-trade review shows both offers, tax and net amounts together. Review again if either offer changes. Leaving the review unanswered for 10 minutes cancels the trade and returns the items even with `window-timeout: 0`. The trade window now has a summary in the bottom center and a confirmation emerald at bottom right. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiTrade/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

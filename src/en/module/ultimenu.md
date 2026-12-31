@@ -2,6 +2,16 @@
 
 UltiMenu is a custom GUI menu module for the UltiTools framework, allowing server administrators to create any number of graphical menus through simple YAML configuration files. Each menu supports button command execution, economy costs, sub-menu navigation, item binding, and PlaceholderAPI variables -- no Java coding required.
 
+<div class="module-gallery">
+
+![Six buttons in two columns below a harbor banner](/images/modules/gallery/ultimenu-1-main-en.webp "The main menu puts six common actions within reach.")
+
+![Worlds, Spawn, Wilderness and Go back under a cherry blossom banner](/images/modules/gallery/ultimenu-2-sub-en.webp "Select Explore to open a cherry blossom submenu with a back button.")
+
+![Menu YAML on the left and the resulting in-game menu on the right](/images/modules/gallery/ultimenu-3-yaml-en.webp "Compare the full YAML configuration with the title, banner and six buttons in game.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -22,7 +32,7 @@ Run in the server console or in-game:
 
 ### Method 2: Manual Installation
 
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu needs UltiTools-API 7.15.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu needs UltiTools-API 7.15.0 or later; see the [version requirements](/en/guide/compatibility)
 2. Download the latest JAR file from the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 4. On first launch, the sample menus `example.yml` and `quick.yml` are generated in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`
@@ -78,11 +88,7 @@ Run in-game:
 /menu shop
 ```
 
-![The sample menu “Shop Menu”: three rows with a single diamond in the middle. The pointer is on the diamond, and the tooltip reads: Buy Diamond, Click to buy one diamond, Price: $500.](/images/modules/ultimenu-shop-en.webp "UltiMenu 4.0.3: what the shop.yml above looks like in the game.")
-
 Now you can see a menu with a diamond purchase button. Clicking the diamond button will deduct 500 coins and give the player one diamond. The price needs Vault and an economy plugin.
-
-![The shop menu, opened again after the purchase: there is now one diamond in the first slot of the hotbar.](/images/modules/ultimenu-bought-en.webp "UltiMenu 4.0.3: a click on the diamond closes the menu, takes 500 coins and puts one diamond in the inventory.")
 
 ### Letting ordinary players open menus
 
@@ -98,6 +104,8 @@ The `permission` of a menu is an extra requirement; without it, `ultikits.menu.u
 
 Save this as `quick.yml` in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`. If the sample already exists, use it as is. Omit `style: modern` for a chest menu.
 
+Panels use a consistent title color. Plain dialogs and chest menus keep your custom title colors. New classic examples use the default chest title color. Existing menus stay as configured.
+
 ```yaml
 style: modern
 title: Pocket guide
@@ -110,8 +118,6 @@ buttons:
 Run `/menu reload` with both `ultikits.menu.admin` and `ultikits.menu.use`. Players with `ultikits.menu.use` can open `/menu quick` and choose **Help** to run `/help` with their own permissions. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
 
 Each page holds up to eight buttons. **Paid buttons charge immediately, without a confirmation screen.** If a command opens another dialog, keep the default `close-on-click: true` and omit `open-menu` so the menu cannot redraw over it.
-
-![Trail supplies menu with balance, prices and an unaffordable pickaxe](/images/modules/ultimenu-shop-panel-en.webp "A separate shop example. The diamond pickaxe costs 320 and the player has 100.")
 
 ## Commands
 
@@ -623,6 +629,10 @@ After the upgrade and the first start, search the console log for `Skipping butt
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases).
+
+### v5.1.0 (2027-01-01)
+
+New classic examples use the default chest title color and shorter titles (`Menu - {player}` or `菜单 - {player}`) to leave more room for player names. Existing menus and custom colors stay unchanged. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiMenu/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

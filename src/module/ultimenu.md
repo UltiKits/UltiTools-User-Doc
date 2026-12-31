@@ -2,6 +2,16 @@
 
 UltiMenu 是 UltiTools 框架的自定义 GUI 菜单模块，允许服务器管理员通过简单的 YAML 配置文件创建任意数量的图形界面菜单。每个菜单支持按钮命令执行、经济扣费、子菜单跳转、物品绑定打开和 PlaceholderAPI 变量，无需编写任何 Java 代码即可实现丰富的菜单交互。
 
+<div class="module-gallery">
+
+![海港横幅下的六个按钮分成两列](/images/modules/gallery/ultimenu-1-main-zh.webp "主菜单用 6 个图文按钮集中展示常用功能。")
+
+![樱花横幅下有世界列表、出生点、随机传送和返回选项](/images/modules/gallery/ultimenu-2-sub-zh.webp "点击「出发探险」打开樱花主题的子菜单，随时可以返回。")
+
+![左侧是菜单配置，右侧是对应的游戏菜单](/images/modules/gallery/ultimenu-3-yaml-zh.webp "对照完整的菜单 YAML，查看标题、横幅和 6 个按钮如何呈现。")
+
+</div>
+
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
 :::
@@ -22,7 +32,7 @@ UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存
 
 ### 方式二：手动安装
 
-1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，服务端需要 Paper 26.3 build 258 和 Java 25，详见[版本要求](/guide/compatibility)
+1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，详见[版本要求](/guide/compatibility)
 2. 从 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 4. 首次启动后会在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录生成 `example.yml` 和 `quick.yml` 示例菜单
@@ -78,11 +88,7 @@ buttons:
 /menu shop
 ```
 
-![示例菜单「商店菜单」，三行格子，中间只有一颗钻石。鼠标停在钻石上，说明写着：购买钻石，点击购买一颗钻石，价格 $500。](/images/modules/ultimenu-shop-zh.webp "UltiMenu 4.0.3：上面的 shop.yml 在游戏里的样子。")
-
 现在你可以看到一个包含钻石购买按钮的菜单了。点击钻石按钮会扣除 500 金币并给予玩家一颗钻石。扣费需要 Vault 和一个经济插件。
-
-![点击购买之后重新打开的商店菜单，下方快捷栏的第一格多了一颗钻石。](/images/modules/ultimenu-bought-zh.webp "UltiMenu 4.0.3：点击钻石后菜单会关闭，扣除 500 金币，背包里多了一颗钻石。")
 
 ### 给普通玩家授权
 
@@ -98,6 +104,8 @@ buttons:
 
 在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 下新建 `quick.yml`。如果已有这个示例，直接使用即可。不写 `style: modern` 时，菜单仍用箱子。
 
+面板使用统一的标题颜色。普通对话框和箱子菜单保留你设置的标题颜色。新生成的经典示例使用箱子的默认标题颜色，已有菜单不变。
+
 ```yaml
 style: modern
 title: 随身手册
@@ -110,8 +118,6 @@ buttons:
 管理员执行 `/menu reload`（需要 `ultikits.menu.admin` 和 `ultikits.menu.use`）。有 `ultikits.menu.use` 的玩家执行 `/menu quick`，点「帮助」就会以自己的权限执行 `/help`。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
 
 每页最多放 8 个按钮。**收费按钮点下就扣款，没有确认页。** 如果按钮命令会打开另一个对话框，保留默认的 `close-on-click: true`，不要同时设置 `open-menu`，以免菜单刷新盖住新窗口。
-
-![补给小铺显示余额、商品价格和余额不足的提示](/images/modules/ultimenu-shop-panel-zh.webp "另一个收费菜单示例。右下角的钻石镐需要 320，当前余额只有 100。")
 
 ## 命令
 
@@ -623,6 +629,10 @@ grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiT
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases)。
+
+### v5.1.0 (2027-01-01)
+
+新生成的经典示例菜单使用箱子默认标题颜色，标题缩短为 `菜单 - {player}` 或 `Menu - {player}`，为玩家名留出更多空间。已有菜单和自定义颜色不变。需要 UltiTools-API 7.15.0 或更高版本。详见[完整更新说明](https://github.com/UltiKits/UltiMenu/blob/v5.1.0/CHANGELOG.md#510---2027-01-01)。
 
 ### v5.0.0 (2026-12-31)
 

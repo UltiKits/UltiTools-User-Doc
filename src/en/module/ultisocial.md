@@ -2,6 +2,16 @@
 
 UltiSocial is a friend system plugin module for UltiTools-API that provides comprehensive friend management, private messaging, teleportation, and blacklist functionality.
 
+<div class="module-gallery">
+
+![Seven friends with two online and a star beside Luna](/images/modules/gallery/ultisocial-1-list-en.webp "The friends list shows online status, favorites and the number of pending requests.")
+
+![Luna’s profile with Survival mode and a Teleport button](/images/modules/gallery/ultisocial-2-detail-en.webp "A friend’s profile shows their world and game mode, with teleport controls and private messaging instructions.")
+
+![Six blocked players with timestamps in two columns](/images/modules/gallery/ultisocial-3-blocklist-en.webp "The blocklist shows when each player was blocked.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -240,11 +250,9 @@ UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by
 
 ### Friend List GUI
 
-`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
+`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. Plain dialogs use white headings, details and button labels by default. They keep custom friend list title colors. Panels use a consistent title color.
 
 If your client cannot display dialogs, use `/friend list` for a text list of friends. Viewing the blocklist requires dialogs.
-
-![Online friend details with Favorite, Remove friend, Messaging and Teleport](/images/modules/ultisocial-detail-panel-en.webp "Choose Messaging for instructions on sending a private message.")
 
 Choose **Favorite** or **Unfavorite** to change the order. To end a friendship, choose **Remove friend**, check the name and confirm. When friend teleportation is enabled, choose **Teleport** to visit an online friend.
 
@@ -404,6 +412,10 @@ Old files may still contain the keys `notifications.friend_join_world`, `message
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiSocial/releases) for the full notes.
+
+### v5.1.0 (2027-01-01)
+
+Plain friend and blocklist dialogs now use white headings, details and button labels by default. Panel colors stay the same. Keep using the existing translation keys for custom friend list titles and messages. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiSocial/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 

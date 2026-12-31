@@ -2,6 +2,16 @@
 
 UltiRemoteBag is a UltiTools framework module that provides virtual cloud storage (remote bags) for Minecraft servers. Players can open their remote bags anytime to store and retrieve items. Each player can have several bag pages. A page has 45 storage slots by default, and the server owner can set it to anything from 9 to 54. The module supports Vault economies, so players can buy additional bag pages. Admins can view, create, delete, and clear any player's bags. Only one person can edit a bag page at a time: while the owner is using a page, admins automatically get a read-only view. Opening, saving, buying and errors have sound effects.
 
+<div class="module-gallery">
+
+![Three capacity bars above an offer to buy bag four](/images/modules/gallery/ultiremotebag-1-list-en.webp "The bag list shows how much space each page uses and the price of the next page.")
+
+![Tools, minerals and blocks arranged in rows in bag one](/images/modules/gallery/ultiremotebag-2-open-en.webp "Gear, minerals and building supplies occupy separate rows.")
+
+![Balances before and after payment for bag four](/images/modules/gallery/ultiremotebag-3-buy-en.webp "The purchase dialog shows the extra slots, price and remaining balance.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
@@ -74,6 +84,7 @@ For what server owners should do about items that were not stored, see [Item Ret
 ### Slots per Page
 
 - `content_rows` sets how many storage rows a page has, from 1 to 6. The default is 5 rows, which is 45 slots. The bottom row of the window holds buttons and cannot store items.
+- Close is third from the left in the bottom row. Save is at the far right. A feather in the center means you can edit the bag. A book means it is read-only. Screen arrows appear on either side of the mode icon when needed.
 - Six rows give 54 slots on two screens. Switch between them with "Previous content screen" and "Next content screen" in the bottom row.
 - Lowering the value loses no items: rows that hold items are kept, and the player gets a message. The page shrinks after the extra rows are emptied and the page is opened again.
 - After a change and a reload, only windows opened from then on use the new value.
@@ -370,8 +381,6 @@ You just joined the server and want to try the remote bag feature:
 4. Items are saved as soon as you put them in, so just close the window
 5. Next time, type `/bag` or `/bag 1` to reopen it
 
-![Page 1 of the remote bag, holding an enchanted diamond pickaxe, diamonds, iron ingots, golden apples, ender pearls and oak logs. The upper five rows store items; the bottom row has buttons: back on the far left, the emerald to save in the middle, and close on the far right, where the pointer is.](/images/modules/ultiremotebag-page-en.webp "UltiRemoteBag 4.0.3: items are saved as soon as you put them in. Just close the page when you are done.")
-
 ### Scenario 2: Purchasing More Bags
 
 Suppose you have three bags and want to buy a fourth.
@@ -379,8 +388,6 @@ Suppose you have three bags and want to buy a fourth.
 1. Type `/bag` to open the main page
 2. Select **Buy bag #4** on the last screen. The panel locks the button if you lack funds. After topping up, reopen the list or change pages.
 3. Check the page number, price and balance after purchase. On the panel, choose **Pay** to buy or **Cancel** to leave. In the plain dialog, choose **Purchase New Bag** to pay or **Back** to leave. It checks funds at payment.
-
-![Purchase confirmation for bag 4](/images/modules/ultiremotebag-confirm-panel-en.webp "The price is 13310, leaving 76690 after purchase.")
 
 If you do not see this button, read the [FAQ](#faq).
 
@@ -551,6 +558,10 @@ A row in `remote_bag_refunds` does not mean that items are still owed. Check its
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v5.1.0 (2027-01-01)
+
+Close is third from the left in the bottom row. Save is at the far right. Screen arrows flank the feather or book. Default bag titles are darker, and plain dialogs use white text for the bag list and purchase details. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.1.0/CHANGELOG.md#510---2027-01-01).
 
 ### v5.0.0 (2026-12-31)
 
