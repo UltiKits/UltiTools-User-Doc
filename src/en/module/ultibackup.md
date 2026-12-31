@@ -56,7 +56,7 @@ Try it out with an admin account:
 
 ![Backup details with Back, Preview, Delete and Restore buttons](/images/modules/ultibackup-detail-panel-en.webp "Preview the items before deciding whether to restore.")
 
-Choose **Preview** to open a read-only chest. **Restore** and **Delete** each ask for confirmation. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
+Choose **Preview** to open a read-only chest. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
 
 **Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 

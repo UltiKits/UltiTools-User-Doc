@@ -22,7 +22,7 @@ UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要�
 
 **方法二：手动安装**
 
-1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 4.x 需要 UltiTools 7.8.0 或更高版本
+1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiEssentials 需要 UltiTools-API 7.15.0 或更高版本
 2. 从 [UltiEssentials 发布页](https://github.com/UltiKits/UltiEssentials/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiEssentials 的 JAR，先把它移走
 3. 重启服务器
 
@@ -455,6 +455,10 @@ essentials.spawn.success: "<green>已回到出生点"
 /delhome mine            -- 删除 "mine"
 ```
 
+用 `/homes` 打开家的列表。悬停查看完整名称、世界和坐标，点一个家即可传送。每页最多 8 个家。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。不支持对话框时，`/homes` 和 `/warps`会显示在聊天栏。
+
+![家的列表第二页显示 southpier](/images/modules/ultiessentials-homes-panel-zh.webp "点「上一页」查看前 8 项。")
+
 默认每个玩家最多可设置 3 个家（可在配置中修改 `features.home.default-max-homes`）。OP 默认不限数量，测试普通玩家的上限请用非 OP 账号。
 
 ### 教程三：使用 TPA 传送
@@ -480,6 +484,10 @@ Steve 输入: /tpaccept    -- Steve 被传送到你身边
 /warp shop                         -- 传送到 "shop" 地标点
 /delwarp shop                      -- 删除 "shop" 地标点
 ```
+
+用 `/warps` 查看有权使用的地标，每页最多 8 个。点击地标即可传送。和 `/homes` 一样，传送权限、等待时间和移动取消规则都与直接输入 `/warp <名称>` 或 `/home <名称>` 相同。
+
+![地标列表第二页显示南港灯塔](/images/modules/ultiessentials-warps-panel-zh.webp "点「上一页」查看前 8 项。")
 
 ### 教程五：配置定时命令
 
@@ -616,7 +624,7 @@ features:
 
 **Q: 安装后不生效怎么办？**
 
-A: 请确认以下几点：(1) UltiTools 为 7.8.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
+A: 请确认以下几点：(1) UltiTools 为 7.15.0 或更高版本，服务端为 Paper 26.3 build 258 和 Java 25；(2) JAR 文件放在 `plugins/UltiTools/plugins/` 目录下，不是 `plugins/` 目录下；(3) 重启了服务器（不是 `/ul reload`，新模块需要完整重启）。查看服务器控制台是否有“UltiEssentials 已启用！”，控制台语言为英文时是 `UltiEssentials enabled!`。
 
 **Q: 改了配置文件没效果？**
 

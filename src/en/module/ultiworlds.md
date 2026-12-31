@@ -558,7 +558,7 @@ Post-teleport commands run as the server console. Two teleports within 30 second
 If you still run 2.0.0, this command permanently deletes the save. Check the installed version and make a backup before confirming.
 :::
 
-**In game**, run `/world delete myworld`, check the name and choose **Remove myworld** within 30 seconds. Cancelling or closing the dialog leaves the world in place.
+**In game**, run `/world delete myworld`, check the name and choose **Remove world** on the panel (**Remove myworld** in the plain dialog) within 30 seconds. Cancelling or closing the dialog leaves the world in place.
 
 **In the server console**: run `world delete myworld`, then run exactly the same command again (including case) within 30 seconds.
 

@@ -12,7 +12,7 @@ Two players start a trade with a command or by Shift+right-clicking each other. 
 
 ## Installation
 
-You need UltiTools 7.8.0 or later, Paper 26.3 build 258, and Java 25.
+You need UltiTools-API 7.15.0 or later, Paper 26.3 build 258, and Java 25.
 
 **Method 1: Install via UPM**
 
@@ -74,7 +74,13 @@ Shortcut: Hold Shift and right-click another player to directly send a trade req
 
 ### Entering Money and Experience
 
-Clicking an icon opens an input form where you type the amount. If you do not submit it within 10 seconds, it closes and you return to the trade window. Enter `0` to withdraw an amount you set earlier; closing the form keeps the earlier amount. Experience must be a whole number.
+Click the gold nugget on your side for money or the bottle for XP. Check the partner, current offer and available amount on the panel. Enter the new amount and choose **Submit**. The server checks the amount again. Use whole numbers for XP.
+
+![Money offer form](/images/modules/ultitrade-money-panel-en.webp "Submit 0 to withdraw your offer.")
+
+![XP offer form](/images/modules/ultitrade-xp-panel-en.webp "Enter XP points, not levels.")
+
+Submit `0` to withdraw an amount. Press Esc or wait 10 seconds without submitting to return to the trade with your offer unchanged. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
 
 ### Confirming
 
@@ -447,7 +453,7 @@ A placeholder can be empty for a while:
 
 Check these points:
 - Make sure the JAR file is in `plugins/UltiTools/plugins/` (not the `plugins/` root directory)
-- Confirm that UltiTools is version 7.8.0 or later, the server is Paper 26.3 build 258, and Java is version 25
+- Confirm that UltiTools is version 7.15.0 or later, the server is Paper 26.3 build 258, and Java is version 25
 - Restart the server fully (not just `/ul reload` -- new modules require a full restart)
 - Check the console for the "UltiTrade enabled!" log message. If the console language is Chinese, it reads `UltiTrade 已启用！`
 - If money trading doesn't work, verify that Vault and an economy plugin (e.g. EssentialsX) are installed

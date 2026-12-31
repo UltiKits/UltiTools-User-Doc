@@ -428,7 +428,7 @@ reward:
 
 加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
-![登录面板中的改用命令按钮、明文提示和空密码框](/images/modules/ultilogin-login-panel-zh.webp "登录输入一次密码，注册时输入两次。")
+![登录面板中的改用命令按钮、明文提示和空密码框](/images/modules/ultilogin-login-panel-zh.webp "登录窗显示时限。登录输入一次密码，注册时输入两次。")
 
 **客户端无法遮挡输入的密码。** 请避免共享屏幕，并关闭服务器 DEBUG 日志，以免记录密码。进服时登录窗可能会盖住材质包询问，可以先登录再处理询问。如果材质包正在加载，等加载完成再输入，以免窗口刷新。
 

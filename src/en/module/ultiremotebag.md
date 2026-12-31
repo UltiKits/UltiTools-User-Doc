@@ -44,7 +44,7 @@ By default, normal players can only use page 1. To let them buy more pages, also
 2. Select a bag page to open its chest and move items in or out
 3. Every item move is saved at once, so just close the window when you are done
 
-Below your page limit, the main page shows **Buy New Bag** with the page number. If the economy is off or unavailable, it shows the free "Create New Bag" instead.
+Below your page limit, the main page shows **Buy bag** with the page number. If the economy is off or unavailable, it shows the free **Create bag** instead.
 
 ```
 /bag           # Open the bag main page (view all bags)
@@ -372,13 +372,13 @@ You just joined the server and want to try the remote bag feature:
 
 ### Scenario 2: Purchasing More Bags
 
-Your first bag is almost full and you want more storage space:
+Suppose you have three bags and want to buy a fourth.
 
 1. Type `/bag` to open the main page
-2. On the last screen, choose **Buy New Bag** followed by the page number (for example, **Buy New Bag #2**).
-3. Check the page number, price and balance. Choose **Purchase New Bag** to pay or **Back** to cancel.
+2. Select **Buy bag #4** on the last screen. The panel locks the button if you lack funds. After topping up, reopen the list or change pages.
+3. Check the page number, price and balance after purchase. Choose **Pay** to buy or **Cancel** to leave. The plain dialog checks funds at payment.
 
-![Purchase confirmation with bag number, price and balance](/images/modules/ultiremotebag-confirm-panel-en.webp "This server uses a custom price of $10,000 for page 2.")
+![Purchase confirmation for bag 4](/images/modules/ultiremotebag-confirm-panel-en.webp "The price is 13310, leaving 76690 after purchase.")
 
 If you do not see this button, read the [FAQ](#faq).
 
@@ -480,8 +480,8 @@ Admin permissions can be assigned as needed. Admins also need `ultibag.use`:
 
 A: There are several possible reasons:
 1. You have reached your page limit. **With the default settings the limit for normal players is 1 page, so they do not see the button.** It appears after you grant a permission such as `ultibag.pages.3` or raise `default_pages`
-2. With `economy.enabled: false`, the free "Create New Bag" is shown instead
-3. Without Vault or an economy plugin, "Create New Bag" is shown as well
+2. With `economy.enabled: false`, the free **Create bag** is shown instead
+3. Without Vault or an economy plugin, **Create bag** is shown as well
 
 **Q: Why is the admin view read-only?**
 

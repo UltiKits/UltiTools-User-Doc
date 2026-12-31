@@ -8,7 +8,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiMenu uses a "one menu, one file" design, with all menu definition files stored in the `menus/` directory. Each menu can be configured with 1-6 rows (9-54 slots), a custom title, permission controls, and item binding. Buttons offer rich functionality: you can set item icons (Material), display names, lore text, player commands and console commands, Vault economy costs, sub-menu navigation, independent permissions, and custom model data (CustomModelData for resource packs). All text content supports `&` color codes and PlaceholderAPI variables. Players can open a menu with `/menu <name>`, with the menu's own command such as `/shop`, by right-clicking a bound item, or through a button in another menu.
+UltiMenu uses a "one menu, one file" design, with all menu definition files stored in the `menus/` directory. The default chest menu can be configured with 1-6 rows (9-54 slots), a custom title, permission controls, and item binding. Buttons offer rich functionality: you can set item icons (Material), display names, lore text, player commands and console commands, Vault economy costs, sub-menu navigation, independent permissions, and custom model data (CustomModelData for resource packs). All text content supports `&` color codes and PlaceholderAPI variables. Players can open a menu with `/menu <name>`, with the menu's own command such as `/shop`, by right-clicking a bound item, or through a button in another menu.
 
 ## Installation
 
@@ -22,10 +22,10 @@ Run in the server console or in-game:
 
 ### Method 2: Manual Installation
 
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu 4.x needs UltiTools 7.8.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
+1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. UltiMenu needs UltiTools-API 7.15.0 or later, on Paper 26.3 build 258 with Java 25; see the [version requirements](/en/guide/compatibility)
 2. Download the latest JAR file from the [UltiMenu releases page](https://github.com/UltiKits/UltiMenu/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
-4. On first launch, an `example.yml` sample menu will be generated in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`
+4. On first launch, the sample menus `example.yml` and `quick.yml` are generated in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`
 
 > Note: New module installations require a full server restart. `/ul reload` only reloads configuration files. `/upm install` picks a version that your UltiTools can load and needs a restart as well.
 
@@ -37,7 +37,7 @@ The module has two names: installation and `/upm update` use `ultimenu`; reload 
 
 ## Quick Start
 
-After installation, UltiMenu automatically generates a sample menu. Here is a complete walkthrough of creating your own menu:
+Here is a complete walkthrough of creating your own menu:
 
 **1. Create a menu file**
 
@@ -93,6 +93,25 @@ Opening any menu needs `ultikits.menu.use`, which only operators have by default
 ```
 
 The `permission` of a menu is an extra requirement; without it, `ultikits.menu.use` is still needed. "You don't have permission to open this menu: you need ultikits.menu.use." means the base permission is missing; "You don't have permission to open this menu!" means the permission of the menu itself is missing.
+
+## Open a menu as a dialog
+
+Save this as `quick.yml` in `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`. If the sample already exists, use it as is. Omit `style: modern` for a chest menu.
+
+```yaml
+style: modern
+title: Pocket guide
+buttons:
+  help: {item: BOOK, name: Help, player-commands: help}
+  list: {item: PAPER, name: Online players, player-commands: list}
+  menus: {item: MAP, name: More menus, player-commands: menu list}
+```
+
+Run `/menu reload` with both `ultikits.menu.admin` and `ultikits.menu.use`. Players with `ultikits.menu.use` can open `/menu quick` and choose **Help** to run `/help` with their own permissions. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
+
+Each page holds up to eight buttons. **Paid buttons charge immediately, without a confirmation screen.** If a command opens another dialog, keep the default `close-on-click: true` and omit `open-menu` so the menu cannot redraw over it.
+
+![Trail supplies menu with balance, prices and an unaffordable pickaxe](/images/modules/ultimenu-shop-panel-en.webp "A separate shop example. The diamond pickaxe costs 320 and the player has 100.")
 
 ## Commands
 
@@ -494,7 +513,7 @@ Without PlaceholderAPI, `%xxx%` variables display as-is, but the `{player}` plac
 ### What if the plugin doesn't work after installation?
 
 Follow these troubleshooting steps:
-1. Confirm UltiTools is recent enough: UltiMenu 4.x needs 7.8.0 or later
+1. Confirm UltiTools is recent enough: UltiMenu needs 7.15.0 or later
 2. Confirm the JAR file is in `plugins/UltiTools/plugins/` (not the root `plugins/` directory)
 3. Restart the server completely (not `/ul reload` -- new module installations require a full restart)
 4. Check the console log for any UltiMenu-related error messages

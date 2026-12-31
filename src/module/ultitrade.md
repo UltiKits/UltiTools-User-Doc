@@ -12,7 +12,7 @@
 
 ## 安装
 
-需要 UltiTools 7.8.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
+需要 UltiTools-API 7.15.0 或更高版本，服务端为 Paper 26.3 build 258，Java 25。
 
 **方式一：通过 UPM 在线安装**
 
@@ -74,7 +74,13 @@ Steve 会在聊天中看到可点击的 [接受]/[拒绝] 按钮。接受后双�
 
 ### 填写金币和经验
 
-点击图标后会弹出输入框，数额直接填在里面。10 秒内没有提交就会关闭，回到交易窗口。填 `0` 可以撤回已经填写的数额，直接关闭输入框则保持原来的数额。经验值必须是整数。
+点自己一侧的金粒填金币，点经验瓶填经验点数。先核对面板上的交易对象、当前报价和可用数额，再输入新数额，点「提交」。服务器会再次检查数额。经验点数必须是整数。
+
+![交易金币输入窗](/images/modules/ultitrade-money-panel-zh.webp "填 0 并提交可撤回报价。")
+
+![交易经验输入窗](/images/modules/ultitrade-xp-panel-zh.webp "填经验点数，不填等级。")
+
+填 `0` 并提交可撤回数额。按 Esc 或 10 秒内没有提交，都会回到交易窗口，原报价不变。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
 
 ### 确认
 
@@ -445,7 +451,7 @@ max-distance: 50            # 最大 50 格距离
 
 检查以下几点：
 - 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
-- 确认 UltiTools 是 7.8.0 或更高版本，服务端是 Paper 26.3 build 258，Java 版本是 25
+- 确认 UltiTools 是 7.15.0 或更高版本，服务端是 Paper 26.3 build 258，Java 版本是 25
 - 重启服务器（不是 `/ul reload`，新模块需要完整重启）
 - 查看控制台是否有「UltiTrade 已启用！」日志。控制台语言为英文时，显示的是 `UltiTrade enabled!`
 - 如果金币交易不工作，检查是否安装了 Vault 和一个经济插件（如 EssentialsX）

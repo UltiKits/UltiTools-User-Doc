@@ -270,7 +270,7 @@ When requests are pending, open them from the list or run `/friend requests`. Th
 
 ### Blacklist Management GUI
 
-`/friend blocklist` shows up to 8 players per page. Select a player to check the block date and any recorded reason before unblocking. **Back** returns to the same page. You can also switch from the blacklist to the friend list.
+`/friend blocklist` shows up to 8 players per page. Select a player to check the block date and any recorded reason before unblocking. Use the page buttons to read longer reasons. **Back** returns to the same page. You can also switch from the blacklist to the friend list.
 
 ## Usage Tutorials
 

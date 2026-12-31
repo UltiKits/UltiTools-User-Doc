@@ -8,7 +8,7 @@ UltiMenu 是 UltiTools 框架的自定义 GUI 菜单模块，允许服务器管�
 
 ## 功能概览
 
-UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存放在 `menus/` 目录下。每个菜单可以配置 1-6 行（9-54 格）的大小、自定义标题、权限控制和物品绑定。按钮功能丰富：可以设置物品图标（Material）、显示名称、描述文本（lore）、玩家命令和控制台命令、Vault 经济扣费、子菜单跳转、独立权限和自定义模型数据（CustomModelData，用于资源包）。所有文本内容均支持 `&` 颜色代码和 PlaceholderAPI 变量。玩家可以用 `/menu <菜单名>`、菜单自己的独立命令（如 `/shop`）、右键点击绑定的物品，或其他菜单里的按钮打开菜单。
+UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存放在 `menus/` 目录下。默认的箱子菜单可以配置 1-6 行（9-54 格）的大小、自定义标题、权限控制和物品绑定。按钮功能丰富：可以设置物品图标（Material）、显示名称、描述文本（lore）、玩家命令和控制台命令、Vault 经济扣费、子菜单跳转、独立权限和自定义模型数据（CustomModelData，用于资源包）。所有文本内容均支持 `&` 颜色代码和 PlaceholderAPI 变量。玩家可以用 `/menu <菜单名>`、菜单自己的独立命令（如 `/shop`）、右键点击绑定的物品，或其他菜单里的按钮打开菜单。
 
 ## 安装
 
@@ -22,10 +22,10 @@ UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存
 
 ### 方式二：手动安装
 
-1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 4.x 需要 UltiTools 7.8.0 或更高版本，服务端需要 Paper 26.3 build 258 和 Java 25，详见[版本要求](/guide/compatibility)
+1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，服务端需要 Paper 26.3 build 258 和 Java 25，详见[版本要求](/guide/compatibility)
 2. 从 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
-4. 首次启动后会在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录生成 `example.yml` 示例菜单
+4. 首次启动后会在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录生成 `example.yml` 和 `quick.yml` 示例菜单
 
 > 注意：新安装模块需要完整重启服务器，`/ul reload` 只能重载配置文件。`/upm install` 会选择你当前的 UltiTools 能加载的版本，装好后同样要重启。
 
@@ -37,7 +37,7 @@ UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存
 
 ## 快速开始
 
-安装完成后，UltiMenu 会自动生成一个示例菜单。以下是创建你自己的菜单的完整步骤：
+以下是创建你自己的菜单的完整步骤：
 
 **1. 创建菜单文件**
 
@@ -93,6 +93,25 @@ buttons:
 ```
 
 菜单自己的 `permission` 是额外的要求，不设置它也仍然需要 `ultikits.menu.use`。玩家看到「你没有权限打开此菜单：需要 ultikits.menu.use」时，缺的是基础权限；看到「你没有权限打开此菜单！」时，缺的是菜单自己的权限。
+
+## 用对话框打开菜单
+
+在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 下新建 `quick.yml`。如果已有这个示例，直接使用即可。不写 `style: modern` 时，菜单仍用箱子。
+
+```yaml
+style: modern
+title: 随身手册
+buttons:
+  help: {item: BOOK, name: 帮助, player-commands: help}
+  list: {item: PAPER, name: 在线玩家, player-commands: list}
+  menus: {item: MAP, name: 更多菜单, player-commands: menu list}
+```
+
+管理员执行 `/menu reload`（需要 `ultikits.menu.admin` 和 `ultikits.menu.use`）。有 `ultikits.menu.use` 的玩家执行 `/menu quick`，点「帮助」就会以自己的权限执行 `/help`。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
+
+每页最多放 8 个按钮。**收费按钮点下就扣款，没有确认页。** 如果按钮命令会打开另一个对话框，保留默认的 `close-on-click: true`，不要同时设置 `open-menu`，以免菜单刷新盖住新窗口。
+
+![补给小铺显示余额、商品价格和余额不足的提示](/images/modules/ultimenu-shop-panel-zh.webp "另一个收费菜单示例。右下角的钻石镐需要 320，当前余额只有 100。")
 
 ## 命令
 
@@ -494,7 +513,7 @@ buttons:
 ### 安装后不生效怎么办？
 
 请按以下步骤排查：
-1. 确认 UltiTools 版本满足要求：UltiMenu 4.x 需要 7.8.0 或更高版本
+1. 确认 UltiTools 版本满足要求：UltiMenu 需要 7.15.0 或更高版本
 2. 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
 3. 重启服务器（不是 `/ul reload`，新安装模块需要完整重启）
 4. 检查控制台日志是否有 UltiMenu 相关的报错信息

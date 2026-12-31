@@ -264,7 +264,7 @@ A 45-slot chest for selecting attachments opens, accepting at most `min(max-item
 3. Open a message and page through long text and attachment lists. Make room in your inventory, then choose **Claim attachments** in the inbox message.
 4. **Back to list** returns to the same page. To read in chat, get the number from `/mail inbox` and run `/mail read <number>`.
 
-![First page of the expedition journal with navigation and Back to list](/images/modules/ultimail-long-panel-en.webp "Choose Next to keep reading the same message.")
+![Three attachments and the Claim attachments button below the message](/images/modules/ultimail-letter-panel-en.webp "Choose Back to list to claim the items later.")
 
 ### Scenario 5: Recalling Inactive Players
 

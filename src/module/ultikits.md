@@ -230,11 +230,13 @@ items: ""
 
 加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
-![礼包列表显示可领取、冷却中、等级不足、余额不足和已领取等状态](/images/modules/ultikits-list-panel-zh.webp "选中礼包查看物品、价格、冷却时间和领取条件。")
+详情面板每页预览最多 3 组物品。点「领取」后，收费礼包会显示确认页。
 
-在详情页点「领取」。收费礼包会先显示报价，确认后才扣款。如果价格或物品变了，旧报价会被拒绝，请重新打开 `/kits` 核对。
+![Builder 礼包的取消和支付按钮](/images/modules/ultikits-confirm-panel-zh.webp "核对价格后再点「支付 10.0 coins 并领取」。")
 
-设置 `icon` 时，面板会把 `CHEST` 显示为 `BUNDLE`，把 `GRASS_BLOCK` 显示为 `OAK_SAPLING`。其他没有对应图像的物品（如 `CLOCK`）会留空，可以换成 `DIAMOND`。
+价格或物品变了，旧报价就会失效。请重新打开 `/kits` 核对。
+
+普通对话框里，悬停在礼包名上可查看价格和状态。
 
 ### 用 GUI 编辑器修改礼包内容
 

@@ -230,11 +230,13 @@ items: ""
 
 Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
-![The kit list shows availability, cooldowns, level and balance requirements, and claimed kits](/images/modules/ultikits-list-panel-en.webp "Select a kit to see its items, price, cooldown and requirements.")
+The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
 
-Choose **Claim** in the details. For a paid kit, confirm the quoted price before payment. If the price or items change, the old offer is rejected. Reopen `/kits` to check the new offer.
+![Cancel and pay buttons for the Builder kit](/images/modules/ultikits-confirm-panel-en.webp "Check the price before choosing Pay 10.0 coins and claim.")
 
-For `icon`, the panel shows `BUNDLE` for `CHEST` and `OAK_SAPLING` for `GRASS_BLOCK`. Other items without a matching image, such as `CLOCK`, leave a blank space. Try `DIAMOND` instead.
+If the price or items change, reopen `/kits` to check the new offer. The old offer will be rejected.
+
+In the plain dialog, hover over a kit name for its price and status.
 
 ### Using the GUI Editor
 

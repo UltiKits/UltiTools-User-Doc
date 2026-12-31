@@ -430,7 +430,7 @@ In `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`, set the top-leve
 
 Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
-![Login panel with Use commands, a visibility warning and an empty password field](/images/modules/ultilogin-login-panel-en.webp "Enter the password once to log in and twice to register.")
+![Login panel with Use commands, a visibility warning and an empty password field](/images/modules/ultilogin-login-panel-en.webp "The login panel shows the time limit. Enter the password once to log in and twice to register.")
 
 **The client cannot mask the password as you type.** Avoid screen sharing and turn off server DEBUG logging to keep passwords out of logs. If the login window covers the resource pack prompt when you join, log in first and answer the prompt afterwards. If the pack is already loading, wait until it finishes before typing because the form may refresh.
 

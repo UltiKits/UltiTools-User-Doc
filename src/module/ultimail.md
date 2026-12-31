@@ -264,7 +264,7 @@ Alex 收到邮件后，先执行 `/mail inbox` 查看编号，再用 `/mail clai
 3. 选择邮件，翻页查看长正文和附件清单。领取前先腾出背包空间，在收件箱的邮件详情里点「领取附件」。
 4. 点「返回列表」回到原页。要在聊天栏读信，先用 `/mail inbox` 查编号，再执行 `/mail read <编号>`。
 
-![考察手记的第一页，下方有翻页和返回列表按钮](/images/modules/ultimail-long-panel-zh.webp "点「下一页」继续读这封邮件。")
+![邮件正文下方列出三组附件和领取附件按钮](/images/modules/ultimail-letter-panel-zh.webp "点「返回列表」可以稍后再领。")
 
 ### 场景五：召回长期不上线的玩家
 
