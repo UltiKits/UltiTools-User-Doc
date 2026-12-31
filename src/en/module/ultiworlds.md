@@ -2,7 +2,7 @@
 
 Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
 
-Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiWorlds JARs, then start the server. `/ul reload` does not load new JARs.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -665,7 +665,7 @@ Dialogs no longer use `worlds.gui.click_to_tp`, `worlds.gui.first` or `worlds.gu
 ### Without inventory isolation
 
 1. Stop the server and make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup).
-2. Replace both the UltiTools and UltiWorlds JARs and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
+2. Remove the old UltiTools and UltiWorlds JARs, install the new ones and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
 3. When you come from UltiTools 6.x, custom texts in the old `lang/` files are no longer read. Enter them again as described in [Custom messages](#custom-messages). For old world saves see [Loading existing maps](#loading-existing-maps).
 4. When you come from 4.0.0 or earlier, read [A spawn saved at X = 0](#spawn-x0). If you customized `worlds.wizard.error` in `messages/`, remove `<error>` from it, or players see it as plain text. The reason for a failed creation is in the console.
 5. When you come from 4.0.2 or earlier and a world's own spawn point would hurt players, they arrive in a different place than before; see [Where players arrive](#arrival).
@@ -679,7 +679,7 @@ Existing configuration values and comments you wrote yourself are not replaced.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). Three things in it must come from the same stop: the database, the main world folder (for example `world`; it contains the player data) and the folder `plugins/UltiTools/pluginConfig/UltiWorlds/` of every server (it includes `config/worlds.yml`). Check `world/players/data` and the older `world/playerdata`. If both folders exist, back up both.
 3. When you come from 3.0.0 or earlier, check `shared_worlds` in `worlds.yml`. Do not reorder the groups and do not add IDs yourself: the first start assigns the IDs in the current order. If there is a comment on its own line between two entries, move it above `shared_worlds:` first.
 4. When you come from 3.0.0 or earlier, or did so before and some players have not joined since, follow [Before players from the old version join](#first-join) below. Its settings must be in place **before you start the servers**.
-5. Update UltiTools and UltiWorlds on all servers. Start them, but keep players out for now, for example with the whitelist.
+5. On all servers, remove the old UltiTools and UltiWorlds JARs, then install the new ones. Start them, but keep players out for now, for example with the whitelist.
 6. After the start, open `worlds.yml`, make sure every group begins with an ID such as `group_0=`, and check the console for errors. Let players in only after all servers are updated and checked.
 7. When you come from 4.0.2 or earlier, also read steps 4 and 5 of [Without inventory isolation](#without-inventory-isolation) above; when you come from 4.0.3 or earlier, read step 6.
 8. When you come from 4.0.3 or earlier and `separate_health` is on, read [Maximum health that is too high](#max-health).

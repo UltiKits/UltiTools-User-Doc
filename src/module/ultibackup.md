@@ -54,7 +54,7 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 
 `/backup` 每页列出最多 8 份备份。选一份查看时间、原因、世界、坐标和等级。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到图中的面板。未加载时会打开普通对话框，操作相同。
 
-客户端无法显示对话框时，用 `/backup list` 查看最多 5 份备份，用 `/backup create` 创建备份，或用 `/backup restore <编号>` 恢复校验通过的同世界备份。完整列表、预览、删除、强制恢复和跨世界恢复仍需对话框。
+客户端无法显示对话框时，用 `/backup list` 查看最多 5 份备份，用 `/backup create` 创建备份。达到上限后再创建会直接删除最旧的备份，不会要求确认。`/backup restore <编号>` 在校验通过且世界相同时会立即覆盖当前背包，没有确认步骤。完整列表、预览、删除、强制恢复和跨世界恢复仍需对话框。
 
 ![备份详情下方有返回、预览、删除和恢复按钮](/images/modules/ultibackup-detail-panel-zh.webp "先预览物品，再决定是否恢复。")
 
@@ -74,8 +74,8 @@ UltiBackup 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供�
 |------|------|------|------|
 | `/backup` | 打开备份菜单 | `ultibackup.use` | 无 |
 | `/backup list` | 列出最近 5 个备份 | `ultibackup.use` | 无 |
-| `/backup create` | 手动创建一个备份 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
-| `/backup restore <编号>` | 恢复自己指定编号的备份 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup create` | 手动创建备份，达到上限时直接删除最旧的一份，不再确认 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
+| `/backup restore <编号>` | 恢复自己的备份。校验通过且世界相同时立即覆盖，无需确认 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
 | `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
 | `/backup help` | 显示帮助信息 | `ultibackup.use` | 无 |
 
@@ -185,7 +185,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 ### 恢复与删除前要知道的事
 
 ::: warning 恢复是替换，不是合并
-恢复会用备份里的内容**替换**玩家现在的背包、护甲、副手、末影箱和经验。备份之后得到的物品，包括之后放进末影箱的物品，都会消失。菜单会要求确认，但不会自动保留恢复前的内容。
+恢复会用备份里的内容**替换**玩家现在的背包、护甲、副手、末影箱和经验。备份之后得到的物品，包括之后放进末影箱的物品，都会消失。菜单会要求确认。`/backup restore <编号>` 在校验通过且世界相同时立即替换，不会要求确认。两种方式都不会自动保存恢复前的内容。
 
 恢复之前，请先给这名玩家做一份新的备份。备份数已经到上限时，新备份会让最旧的一份被**自动删除**，那可能正是你要恢复的，所以请按顺序做：
 
@@ -283,7 +283,7 @@ backup_exp: true         # 是否备份经验等级和经验进度
 ... 还有 2 个备份
 ```
 
-然后用 `/backup restore 3` 恢复第 3 个备份，这需要 `ultibackup.restore` 或 `ultibackup.admin`。列表只显示最近 5 个，更早的备份请在菜单中查看。
+校验通过且世界相同时，命令会立即覆盖当前背包，不会要求确认。核对编号后，用 `/backup restore 3` 恢复第 3 个备份，这需要 `ultibackup.restore` 或 `ultibackup.admin`。列表只显示最近 5 个，更早的备份请在菜单中查看。
 
 ## 备份存储说明
 
@@ -406,7 +406,7 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 
 1. 停止服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
-3. 替换 UltiTools 和 UltiBackup 的 JAR 文件。
+3. 移走旧的 UltiTools 和 UltiBackup JAR，放入新的 JAR。
 4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
 
 ::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份

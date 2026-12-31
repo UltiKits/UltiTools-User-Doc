@@ -2,7 +2,7 @@
 
 UltiLogin 是 UltiTools 的玩家登录验证模块，为离线模式（offline-mode）服务器提供安全的注册和登录系统。
 
-需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，替换 UltiTools 和 UltiLogin 的 JAR 文件，再启动服务器。UltiTools 7.x 无法加载为 6.x 编写的 UltiLogin。
+需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiLogin JAR，放入新的 JAR，再启动服务器。UltiTools 7.x 无法加载为 6.x 编写的 UltiLogin。
 
 ::: warning 从旧版本升级？
 先看[升级](#从旧版本升级)。升级前要先停服并备份。
@@ -718,7 +718,7 @@ spawn-location:
 
 1. 停止服务器。
 2. 备份账号数据库和整个 `plugins/UltiTools/pluginConfig/UltiLogin/` 文件夹。其中的 `pending-returns/` 记着还没登录的玩家原来的位置，也要一起备份。
-3. 替换 UltiTools 和 UltiLogin 的 JAR 文件。
+3. 移走旧的 UltiTools 和 UltiLogin JAR，放入新的 JAR。
 4. 启动服务器，按[装完一定要检查](#装完一定要检查)里的方法检查。
 
 :::warning 从 4.0.1 或更早版本升级，请检查这两个文件

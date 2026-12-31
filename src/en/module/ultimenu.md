@@ -578,7 +578,7 @@ Check that the `open-menu` value matches the target menu filename. For example, 
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory
-2. Replace both the UltiTools and UltiMenu JARs
+2. Remove the old UltiTools and UltiMenu JARs, then install the new ones
 3. Start the server and look for menu warnings in the console
 
 ::: warning Upgrading from 4.0.1 or earlier: check every .yml file in menus/ first

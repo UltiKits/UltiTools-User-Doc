@@ -74,6 +74,8 @@ Shortcut: Hold Shift and right-click another player to directly send a trade req
 
 ### Entering Money and Experience
 
+Players whose clients cannot display dialogs can still trade items but cannot enter money or experience amounts.
+
 Click the gold nugget on your side for money or the bottle for XP. Check the partner, current offer and available amount on the panel. Enter the new amount and choose **Submit**. The server checks the amount again. Use whole numbers for XP.
 
 ![Money offer form](/images/modules/ultitrade-money-panel-en.webp "Submit 0 to withdraw your offer.")
@@ -516,7 +518,7 @@ Run `/upm uninstall UltiTrade`. It takes effect at the next restart, and trading
 1. Ask players to finish all trades, then stop every server that shares the database.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module needs three things from it: the database, the player data, and the `plugins/UltiTools/UltiTrade/server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
 3. If you come from 3.0.0 or earlier and already use MySQL, run [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql) once while the servers are stopped. Running it again is harmless. Without it, trades still complete, but a trade with a very long item list can be missing from the trade log. New MySQL installations, SQLite and JSON do not need this step.
-4. On every server, replace both the UltiTools and UltiTrade JARs.
+4. On every server, remove the old UltiTools and UltiTrade JARs, then install the new ones.
 5. Start the servers.
 
 When you update from 4.0.0 or later, settings and saved data do not change, and you can skip step 3.

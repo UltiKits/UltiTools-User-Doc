@@ -2,7 +2,7 @@
 
 UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
 
-Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiMail JARs, then start the server. `/ul reload` does not load new JARs.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiMail JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -71,7 +71,7 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 
 Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown here. Without it, a plain dialog offers the same actions.
 
-If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
+If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. Reading a message marks it as read and runs pending commands without confirmation. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
 
 ## Commands
 
@@ -392,7 +392,7 @@ Stop the server before you copy. While it runs, the newest mail may not be in `U
 :::
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Replace both the UltiTools and UltiMail JARs
+2. Remove the old UltiTools and UltiMail JARs, then install the new ones
 3. If several servers share one database, upgrade UltiMail on all of them together, because an older version can overwrite mail changes made by the new one
 4. Start the server and remove the settings that the console reports as no longer used
 

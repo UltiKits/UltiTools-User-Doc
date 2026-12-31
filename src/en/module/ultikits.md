@@ -346,7 +346,7 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 ## Upgrading
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Replace both the UltiTools and UltiKits JARs
+2. Remove the old UltiTools and UltiKits JARs, then install the new ones
 3. Start the server and look for kit warnings in the console
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.

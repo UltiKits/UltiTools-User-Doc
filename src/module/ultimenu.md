@@ -578,7 +578,7 @@ UltiMenu 的权限通过你使用的权限插件来管理。例如在 LuckPerms 
 ## 升级
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录
-2. 替换 UltiTools 和 UltiMenu 的 JAR 文件
+2. 移走旧的 UltiTools 和 UltiMenu JAR，放入新的 JAR
 3. 启动服务器，查看控制台有没有菜单相关的警告
 
 ::: warning 从 4.0.1 或更早版本升级：先检查 menus/ 里的每个 .yml 文件

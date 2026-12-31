@@ -657,7 +657,7 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
 旧的家和传送点列表翻译不影响新对话框。请改用 `essentials.destinations.*`。详见[翻译变更](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiEssentials/` 目录和数据（数据库或数据文件）。
-2. 替换 UltiTools 和 UltiEssentials 的 JAR 文件。更旧的 UltiTools 会拒绝加载新版模块。
+2. 移走旧的 UltiTools 和 UltiEssentials JAR，放入新的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
 3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
 4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，缺少的设置会自动补上。
 

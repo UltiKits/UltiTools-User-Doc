@@ -392,7 +392,7 @@ UltiSocial 用一个权限节点 `ultisocial.use` 控制 `/friend` 的所有子�
 请移除 4.0.4 中 12 个已停用的 `social.gui.*` 键的自定义翻译。详见[翻译变更](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 1. 停止服务器，备份 `plugins/UltiTools/pluginConfig/UltiSocial/` 目录和好友数据（数据库或数据文件）。
-2. 替换 UltiTools 和 UltiSocial 的 JAR 文件。更旧的 UltiTools 会拒绝加载新版模块。
+2. 移走旧的 UltiTools 和 UltiSocial JAR，放入新的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
 3. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。
 4. 从 6.x 升级且改过 `lang/` 里的文字时，手工把它们搬到新的位置，见[自定义消息](#自定义消息)。
 5. 从 4.0.1 或更早版本升级时，更新前就改过名的玩家要再进服一次，好友列表和黑名单里的名字才会更新。

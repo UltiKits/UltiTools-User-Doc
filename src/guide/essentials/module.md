@@ -69,7 +69,7 @@ dialog-panel:
 
 已有这一节时，把其中的 `mode` 改为 `"off"` 即可。执行 `/ul reload` 后，玩家重新进服时不会再收到面板包的下载询问，各模块使用普通对话框。
 
-如果服务器强制使用自己的材质包，UltiTools 不会单独询问是否下载面板包。请把面板包里的整个 `assets/ultitools` 目录复制到服务器材质包中并下发更新。然后在 `plugins/UltiTools/config.yml` 顶层的 `dialog-panel` 下设置 `mode: merged`，执行 `/ul reload`。只改模式而不合并文件，面板可能出现空白。
+如果服务器强制使用自己的材质包，UltiTools 不会单独询问是否下载面板包。下载并解压 [ultitools-dialog-panel-2.zip](https://github.com/UltiKits/UltiTools-Reborn/releases/download/v7.15.2/ultitools-dialog-panel-2.zip)，把里面的整个 `assets/ultitools` 目录复制到服务器材质包中并下发更新。然后在 `plugins/UltiTools/config.yml` 顶层的 `dialog-panel` 下设置 `mode: merged`，执行 `/ul reload`。只改模式而不合并文件，面板可能出现空白。
 
 ## 查看已安装模块
 

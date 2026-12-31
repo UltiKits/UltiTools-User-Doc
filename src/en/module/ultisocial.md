@@ -392,7 +392,7 @@ Friend requests are not persisted -- they are stored in memory and cleared on se
 Remove overrides for the 12 retired `social.gui.*` keys from 4.0.4. See the [translation changes](https://github.com/UltiKits/UltiSocial/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiSocial/` directory and the friendship data (the database or data files).
-2. Replace both the UltiTools and UltiSocial JARs. An older UltiTools refuses to load a newer module.
+2. Remove the old UltiTools and UltiSocial JARs, then install the new ones. An older UltiTools refuses to load a newer module.
 3. Start the server. `/ul reload` cannot load a new JAR; a full restart is required.
 4. If you come from 6.x and edited texts in `lang/`, move them by hand to the new place. See [Custom messages](#custom-messages).
 5. If you come from 4.0.1 or earlier, players who changed their name before the update must join once more before their name in friend lists and blacklists is updated.

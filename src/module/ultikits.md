@@ -346,7 +346,7 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 ## 升级
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 替换 UltiTools 和 UltiKits 的 JAR 文件
+2. 移走旧的 UltiTools 和 UltiKits JAR，放入新的 JAR
 3. 启动服务器，查看控制台有没有礼包相关的警告
 
 从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。

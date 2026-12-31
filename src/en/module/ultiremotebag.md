@@ -41,10 +41,10 @@ Using bags needs the `ultibag.use` permission, which only operators have by defa
 By default, normal players can only use page 1. To let them buy more pages, also grant a page permission. See [Scenario 5](#scenario-5-controlling-bag-pages-with-permissions).
 
 1. Type `/bag` to open the bag main page and see all your bags. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the list as a panel. Without it, a plain dialog offers the same actions.
-
-If your client cannot display dialogs, use `/bag <page>` to open an existing page within the current limit. Browsing and buying pages require dialogs.
 2. Select a bag page to open its chest and move items in or out
 3. Every item move is saved at once, so just close the window when you are done
+
+If your client cannot display dialogs, use `/bag <page>` to open an existing page within the current limit. Browsing and buying pages require dialogs.
 
 Below your page limit, the main page shows **Buy bag** with the page number. If the economy is off or unavailable, it shows the free **Create bag** instead.
 
@@ -378,7 +378,7 @@ Suppose you have three bags and want to buy a fourth.
 
 1. Type `/bag` to open the main page
 2. Select **Buy bag #4** on the last screen. The panel locks the button if you lack funds. After topping up, reopen the list or change pages.
-3. Check the page number, price and balance after purchase. Choose **Pay** to buy or **Cancel** to leave. The plain dialog checks funds at payment.
+3. Check the page number, price and balance after purchase. On the panel, choose **Pay** to buy or **Cancel** to leave. In the plain dialog, choose **Purchase New Bag** to pay or **Back** to leave. It checks funds at payment.
 
 ![Purchase confirmation for bag 4](/images/modules/ultiremotebag-confirm-panel-en.webp "The price is 13310, leaving 76690 after purchase.")
 
@@ -531,7 +531,7 @@ Upgrades from 4.0.0 through 4.0.3 keep existing bags and settings. Follow these 
    - The directory `plugins/UltiTools/pluginConfig/UltiRemoteBag/` of **every** server. Its `pending-deposits/` folder can hold players' items, which are not in the shared database
 
    If you upgrade from 3.0.0 or earlier, the refund table and `pending-deposits/` may not exist yet.
-3. On each server, replace both the UltiTools and UltiRemoteBag JARs.
+3. On each server, remove the old UltiTools and UltiRemoteBag JARs, then install the new ones.
 4. When all servers are done, start them. New tables are created automatically, and existing bags need no manual migration.
 
 ::: warning Check your earlier MySQL backups before updating

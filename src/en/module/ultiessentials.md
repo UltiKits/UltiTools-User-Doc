@@ -653,7 +653,7 @@ A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is
 Old home and warp list translations do not affect dialogs. Use `essentials.destinations.*` instead. See the [translation changes](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
-2. Replace both the UltiTools and UltiEssentials JARs. An older UltiTools refuses to load the new module.
+2. Remove the old UltiTools and UltiEssentials JARs, then install the new ones. An older UltiTools refuses to load the new module.
 3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
 4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
 

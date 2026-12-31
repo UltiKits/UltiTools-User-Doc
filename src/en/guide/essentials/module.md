@@ -69,7 +69,7 @@ dialog-panel:
 
 If the section already exists, change its `mode` to `"off"`. Run `/ul reload`. Players who rejoin will get plain dialogs without a panel pack prompt.
 
-If your server requires its own resource pack, UltiTools skips the separate panel pack offer. Copy the entire `assets/ultitools` directory from the panel pack into your server pack and distribute the updated pack. Then set `mode: merged` under the top-level `dialog-panel` section in `plugins/UltiTools/config.yml` and run `/ul reload`. Setting the mode alone can leave parts of the panel blank.
+If your server requires its own resource pack, UltiTools skips the separate panel pack offer. Download and extract [ultitools-dialog-panel-2.zip](https://github.com/UltiKits/UltiTools-Reborn/releases/download/v7.15.2/ultitools-dialog-panel-2.zip). Copy the entire `assets/ultitools` directory from the extracted pack into your server pack and distribute the updated pack. Then set `mode: merged` under the top-level `dialog-panel` section in `plugins/UltiTools/config.yml` and run `/ul reload`. Setting the mode alone can leave parts of the panel blank.
 
 ## Listing Installed Modules
 

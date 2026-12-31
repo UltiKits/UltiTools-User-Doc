@@ -74,6 +74,8 @@ Steve 会在聊天中看到可点击的 [接受]/[拒绝] 按钮。接受后双�
 
 ### 填写金币和经验
 
+客户端无法显示对话框时，玩家仍可交易物品，但不能填写金币或经验数额。
+
 点自己一侧的金粒填金币，点经验瓶填经验点数。先核对面板上的交易对象、当前报价和可用数额，再输入新数额，点「提交」。服务器会再次检查数额。经验点数必须是整数。
 
 ![交易金币输入窗](/images/modules/ultitrade-money-panel-zh.webp "填 0 并提交可撤回报价。")
@@ -514,7 +516,7 @@ max-distance: 50            # 最大 50 格距离
 1. 请玩家结束所有交易，然后停止共用数据库的全部服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、玩家数据，以及 `plugins/UltiTools/UltiTrade/server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
 3. 从 3.0.0 或更早版本升级、并且已经在使用 MySQL 的，趁停服执行一次 [mysql-trade-log.sql](https://github.com/UltiKits/UltiTrade/blob/master/docs/mysql-trade-log.sql)，重复执行无害。不执行时交易仍能完成，但物品内容特别长的交易可能不会写入交易日志。新安装的 MySQL、SQLite 和 JSON 存储都不需要这一步。
-4. 在每台服务器上替换 UltiTools 和 UltiTrade 的 JAR 文件。
+4. 在每台服务器上移走旧的 UltiTools 和 UltiTrade JAR，放入新的 JAR。
 5. 启动服务器。
 
 从 4.0.0 或更新的版本升级时，设置和已保存的数据不变，也不用执行第 3 步。

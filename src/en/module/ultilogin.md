@@ -2,7 +2,7 @@
 
 UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
 
-Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, replace both the UltiTools and UltiLogin JARs, then start the server. UltiTools 7.x cannot load UltiLogin builds for 6.x.
+Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiLogin JARs, install the new ones, then start the server. UltiTools 7.x cannot load UltiLogin builds for 6.x.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and make a backup before you upgrade.
@@ -720,7 +720,7 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 
 1. Stop the server.
 2. Back up the account database and the whole `plugins/UltiTools/pluginConfig/UltiLogin/` folder. Its `pending-returns/` folder holds the original positions of players who have not logged in yet, so keep it in the backup.
-3. Replace both the UltiTools and UltiLogin JARs.
+3. Remove the old UltiTools and UltiLogin JARs, then install the new ones.
 4. Start the server and do the check in [Always check after installing](#always-check-after-installing).
 
 :::warning Coming from 4.0.1 or earlier? Check these two files
