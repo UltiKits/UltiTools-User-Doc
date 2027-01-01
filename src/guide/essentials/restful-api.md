@@ -24,6 +24,9 @@ import HomeShot from '../../../.vitepress/theme/components/home/HomeShot.vue'
 | 查看和修改 `server.properties` 中允许的设置 | `server-properties` | **关** |
 | 关闭和重启服务器 | `power-actions` | **关** |
 | 踢出玩家、修改游戏模式、传送玩家 | `player-actions` | **关** |
+| 封禁或解封玩家（查看封禁名单由 `monitoring` 控制） | `player-bans` | **关** |
+| 修改世界的游戏规则、难度、PvP、时间和天气，保存世界 | `world-settings` | **关** |
+| 新建、修改、删除和手动运行定时任务（关闭后，已有任务仍按时运行） | `schedule` | **关** |
 
 要打开一项功能，把对应的开关设为 `true`，再执行不带模块名的 `/ul reload` 或重启服务器。例如允许在面板修改配置：
 

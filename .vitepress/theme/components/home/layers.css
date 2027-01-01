@@ -123,7 +123,7 @@
 .cloud-area .access a { font-weight: 600; text-underline-offset: 3px; text-decoration: underline }
 .cloud-area .tap-copy, .cloud-area .short-word { display: none }
 .manual-home :is(.intro p,.install-note,.access) code {
-  display: inline-block; line-height: 1.35; max-width: 100%; border-radius: 4px;
+  white-space: nowrap; line-height: 1.35; border-radius: 4px;
   font-size: .91em; padding: 2px 5px; background: var(--dusk,var(--inline)); color: var(--rose,var(--var))
 }
 

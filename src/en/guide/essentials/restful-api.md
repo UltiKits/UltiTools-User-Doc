@@ -24,6 +24,9 @@ Each feature has a switch under `ultipanel.capabilities` in `plugins/UltiTools/c
 | View and change the permitted settings in `server.properties` | `server-properties` | **Off** |
 | Stop and restart the server | `power-actions` | **Off** |
 | Kick players, change their game mode, teleport them | `player-actions` | **Off** |
+| Ban or unban players. Viewing the ban list requires `monitoring`. | `player-bans` | **Off** |
+| Change a world's game rules, difficulty, PvP, time and weather, or save the world | `world-settings` | **Off** |
+| Create, edit, delete and manually run scheduled tasks. Existing tasks still run on schedule when this switch is off. | `schedule` | **Off** |
 
 To turn a feature on, set its switch to `true`, then run `/ul reload` without a module name or restart the server. For example, to allow configuration changes from the panel:
 
