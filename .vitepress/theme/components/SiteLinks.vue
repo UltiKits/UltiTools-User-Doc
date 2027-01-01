@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {useData} from 'vitepress'
+import {useMounted} from '@vueuse/core'
 import {useManual} from '../navigation.mjs'
 import ShellIcon from './ShellIcon.vue'
 
-const {isDark} = useData()
+const {isDark, hash, page} = useData()
+const mounted = useMounted()
 const m = useManual()
 </script>
 
@@ -22,7 +24,8 @@ const m = useManual()
     </details>
   </nav>
   <div class="shell-settings">
-    <a class="site-locale" :href="m.localeLink" :aria-label="m.zh ? 'English' : '简体中文'">
+    <a class="site-locale" :href="m.localeLink + (mounted && !page.isNotFound ? hash : '')"
+       :aria-label="m.zh ? 'English' : '简体中文'">
       <ShellIcon name="lang" /><span>{{ m.zh ? 'English' : '简体中文' }}</span>
     </a>
     <button class="shell-theme" :aria-label="m.zh ? '深色模式' : 'Dark mode'" :aria-pressed="isDark" @click="isDark = !isDark">

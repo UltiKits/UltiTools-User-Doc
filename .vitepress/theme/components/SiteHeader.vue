@@ -21,8 +21,10 @@ function open() {
 
 function dismiss(event?: Event) {
   document.querySelectorAll<HTMLDetailsElement>('.shell-fly[open]').forEach(menu => {
-    if (event?.target instanceof Element && menu.contains(event.target) &&
-        event.type !== 'keydown' && !event.target.closest('a')) return
+    if (event?.target instanceof Element && menu.contains(event.target)) {
+      // Focusing a link precedes activation by mouse, touch or keyboard.
+      if (event.type === 'focusin' || (event.type === 'click' && !event.target.closest('a'))) return
+    }
     menu.open = false
     if (event?.type === 'keydown') menu.querySelector('summary')?.focus()
   })

@@ -48,10 +48,12 @@ export function useManual() {
         const pages = groups.flatMap(group => group.items).filter(item => item.link.startsWith('/'))
         if (modules) pages.unshift(catalog)
         const current = base + path
+        const parent = current === catalog.link ? {text: zh ? '首页' : 'Home', link: base}
+            : modules ? catalog : guide
         const index = pages.findIndex(item => item.link === current)
         const active = modules ? catalog : current === quick.link ? quick : path.startsWith('guide/') ? guide : null
         return {
-            zh, base, modules, groups, current, quick, guide, catalog, developer, panel, community, social, active,
+            zh, base, modules, groups, current, parent, quick, guide, catalog, developer, panel, community, social, active,
             nav: [quick, guide, catalog, developer],
             localeLink: (zh ? '/en/' : '/') + (page.value.isNotFound ? '' : path),
             previous: pages[index - 1], next: index < 0 ? undefined : pages[index + 1],

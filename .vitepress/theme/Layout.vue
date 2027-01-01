@@ -26,7 +26,7 @@ function search() {
 
 // VitePress measures the target before the next animation frame, sometimes
 // before a collapsed section opens or a filter is cleared. Re-align after it.
-function alignFragment() {
+function alignFragment(restorePosition = false) {
   const hash = location.hash
   if (!hash) return
   let target: HTMLElement | null
@@ -39,14 +39,19 @@ function alignFragment() {
   for (let node = target.parentElement; node; node = node.parentElement) {
     if (node instanceof HTMLDetailsElement) node.open = true
   }
+  if (restorePosition) return
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (location.hash === hash && target?.isConnected) target.scrollIntoView({block: 'start'})
   }))
 }
-onMounted(alignFragment)
-onContentUpdated(alignFragment)
-useEventListener('hashchange', alignFragment)
-useEventListener('popstate', alignFragment)
+// VitePress restores a saved nonzero position after rendering the page.
+function syncFragment() {
+  alignFragment(!!history.state?.scrollPosition)
+}
+onMounted(() => alignFragment())
+onContentUpdated(syncFragment)
+useEventListener('hashchange', syncFragment)
+useEventListener('popstate', syncFragment)
 useEventListener('click', event => {
   const link = event.target instanceof Element && event.target.closest('a')
   if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -82,7 +87,7 @@ watch(() => page.value.relativePath, () => start.value?.focus({preventScroll: tr
       <aside class="rail"><GuideTree /></aside>
       <main id="VPContent" tabindex="-1">
         <div class="trail">
-          <a :href="m.modules ? m.catalog.link : m.guide.link">{{ m.modules ? m.catalog.text : m.guide.text }}</a>
+          <a :href="m.parent.link">{{ m.parent.text }}</a>
           <ShellIcon name="next" /><span>{{ m.article }}</span>
           <ArticleOutline v-if="!frontmatter.wide" mobile />
         </div>
