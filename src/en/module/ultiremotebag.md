@@ -56,7 +56,9 @@ By default, normal players can only use page 1. To let them buy more pages, also
 
 If your client cannot display dialogs, use `/bag <page>` to open an existing page within the current limit. Browsing and buying pages require dialogs.
 
-Below your page limit, the main page shows **Buy bag** with the page number. If the economy is off or unavailable, it shows the free **Create bag** instead.
+Below your page limit, the resource pack panel shows **Buy bag** with the page number. If the economy is off or unavailable, you can create a bag for free.
+
+Without the resource pack, the button shows the integer price beside the bag number. If funds are low, a warning replaces the price. Longer warnings appear as `!` with the price if it fits. Hover for the full offer, formatted price and warning in their original colors and line breaks. Hover over long usage counts to read them in full.
 
 ```
 /bag           # Open the bag main page (view all bags)
@@ -386,7 +388,7 @@ You just joined the server and want to try the remote bag feature:
 Suppose you have three bags and want to buy a fourth.
 
 1. Type `/bag` to open the main page
-2. Select **Buy bag #4** on the last screen. The panel locks the button if you lack funds. After topping up, reopen the list or change pages.
+2. Select the button for bag #4 on the last screen. If funds are low, the resource pack panel locks the button and the plain dialog shows a warning or `!`. After topping up, reopen the list or change pages.
 3. Check the page number, price and balance after purchase. On the panel, choose **Pay** to buy or **Cancel** to leave. In the plain dialog, choose **Purchase New Bag** to pay or **Back** to leave. It checks funds at payment.
 
 If you do not see this button, read the [FAQ](#faq).
@@ -558,6 +560,10 @@ A row in `remote_bag_refunds` does not mean that items are still owed. Check its
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v5.1.1 (2027-01-01)
+
+Without the resource pack, the bag number now appears beside an integer price or a low funds warning. Long warnings appear as `!`. Hover for the full offer, warning or usage count. Existing message keys still work. The resource pack panel and purchase confirmation page are unchanged. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiRemoteBag/blob/v5.1.1/CHANGELOG.md#511---2027-01-01).
 
 ### v5.1.0 (2027-01-01)
 

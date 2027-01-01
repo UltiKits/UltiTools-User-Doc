@@ -471,13 +471,13 @@ Do not swap the steps: a reset checks and creates passwords for the mode that is
 1. The GUI opens with the title "Set Password"
 2. Click number buttons to enter your password (default 4 digits)
 3. After entering all digits, the title changes to "Confirm Password"
-4. Enter the same password again
+4. Enter the same password again. Pressing Confirm with an empty keypad reminds you to repeat the password and keeps your first entry. A different password takes you back to the first step.
 5. If passwords match, registration is complete
 
 **Login flow:**
 1. The GUI opens with the title "Enter Password"
 2. Click number buttons to enter your password
-3. After entering all digits, it auto-submits for verification
+3. After entering all digits, it auto-submits for verification. For a shorter numeric password from an older account, press Confirm after typing it. Clear cancels a pending submission. Even if you enter the same digits again, the timer starts over.
 
 Closing the login keypad with Esc makes it open again. After a click on Exit it stays closed until the player joins again or their password is reset. The player is still not logged in, the login countdown keeps running, and the player is kicked when it ends.
 
@@ -735,6 +735,10 @@ Run `/ul reload UltiLogin` afterwards. The old `lang/` files are no longer read;
 If you changed messages in `lang/`, see [Custom messages](#custom-messages). With SQLite, UltiTools 7.8.0 and later use `sqlite.synchronous: NORMAL` by default: a power loss or operating system crash can lose the last few writes. To write every change to disk, set it to `FULL` in `plugins/UltiTools/config.yml` and restart.
 
 ## Changelog
+
+### v5.1.1 (2027-01-01)
+
+Confirm on an empty keypad in the second registration step keeps your first entry. A wrong login counts once even if you press Confirm as the keypad submits it. Clear cancels a pending submission. Stop the server, back up settings and account data, replace the UltiLogin JAR and restart. No migration is needed. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiLogin/blob/v5.1.1/CHANGELOG.md#511---2027-01-01).
 
 ### v5.1.0 (2027-01-01)
 
