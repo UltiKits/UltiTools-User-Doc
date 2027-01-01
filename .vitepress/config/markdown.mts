@@ -10,6 +10,7 @@ const markdownConfig: MarkdownOptions = {
         light: 'github-light-high-contrast',
         dark: 'github-dark-default'
     },
+    headers: {level: [2, 3]},
     image: {
         lazyLoading: true
     },
