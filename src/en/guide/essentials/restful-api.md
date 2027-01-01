@@ -65,7 +65,7 @@ For unlinking, reconnecting and leaked credentials, see [Account Binding](/en/gu
 ## Changing Module Configuration
 
 1. Set `ultipanel.capabilities.file-write` to `true` in `config.yml` and run `/ul reload`. Skip this step if you only want to look.
-2. Open the server in the panel, go to "Settings & files" and choose "Structured config".
+2. Open your server and select "Settings & files" under its name in the sidebar, then choose "Structured config". If the panel list is hidden, tap the "Server name · Panel name" button at the top to open it.
 3. Choose the module and the configuration file, make your changes and save.
 
 The server must be online. Settings that are not listed there can be changed in the original file under "Files" on the same page.
