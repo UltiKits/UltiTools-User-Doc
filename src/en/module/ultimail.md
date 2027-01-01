@@ -81,6 +81,8 @@ A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox
 
 Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
+The inbox and sent mail panels widen the name column for long names on each page. Hover over a row to see the full name.
+
 In both the inbox and sent mail, the message panel currently shows attachments without custom names in English. Hover to see the item name in your client language.
 
 If your client cannot display dialogs, use `/mail inbox` for message numbers, then `/mail read <index>` or `/mail claim <index>` to read or collect items. Reading a message marks it as read and runs pending commands without confirmation. `/mail sent` lists sent mail. Reading sent messages in full requires dialogs.
@@ -327,6 +329,8 @@ A: No. Recall mail goes to every player the server knows and to the receivers of
 
 Cancel with the barrier at bottom left. The paper in the center shows the selected stack count and limit. Confirm with the emerald at bottom right. The selector has 45 attachment slots, but its limit is the smaller of `max-items` and 45 (default 27). Shift-click from your inventory and dragging into the attachment area are supported. An over-limit move is refused and the item stays in your inventory; the bottom button row accepts no items. On MySQL, one mail can hold up to 65,535 bytes of item data, which items such as full shulker boxes can exceed; the mail is then refused and the items come back.
 
+Only plain left or right clicks confirm or cancel. You can still Shift-click to move items into the selector.
+
 Attachments are returned in these cases:
 
 - You close the selector without confirming, or the module is unloaded
@@ -415,6 +419,10 @@ With SQLite, the default storage, a power loss or a crash of the operating syste
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases).
+
+### v5.1.1 (2027-01-01)
+
+If a second attachment window replaces the first and you disconnect immediately, both windows return unconfirmed items before the server saves your inventory. Only plain left or right clicks confirm or cancel. Inbox and sent mail panels align names on each page and widen the column for long names. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiMail/blob/v5.1.1/CHANGELOG.md#511---2027-01-01).
 
 ### v5.1.0 (2027-01-01)
 

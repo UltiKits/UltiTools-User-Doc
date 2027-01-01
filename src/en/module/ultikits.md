@@ -244,6 +244,8 @@ UltiTools 7.15.2 and later use a substitute texture for panel icons without a ma
 
 If your client cannot display dialogs, use `/kits list` to see kits and `/kits claim <name>` to claim one. The command charges for paid kits immediately without confirmation.
 
+At startup and on `/kits reload`, kits load in ascending, case-sensitive filename order. The list shows kits you can see in that order.
+
 The details panel previews up to three stacks per page. Choose **Claim** on a paid kit to see the price before paying.
 
 The kit details panel currently shows items without custom names in English. Hover to see the item name in your client language. Enchantment names on enchanted books and potion effect names appear in English in both the panel and the tooltip.
@@ -257,7 +259,7 @@ In the plain dialog, hover over a kit name for its price and status.
 1. Run `/kits edit starter` to open a 6-row chest interface
 2. The first 5 rows (45 slots) are the item area: you can move and add items, also with Shift-click and dragging. While you edit, the items the kit already had cannot be dropped or cloned, not even from your own inventory
 3. Save and Cancel have switched places. The barrier at bottom left cancels your edits, the center book shows the full kit name, and the emerald at bottom right saves your edits.
-4. Arrange items as desired, then click the emerald to save
+4. Use a plain left or right click on the emerald to save or the barrier to cancel. Inventory shortcuts leave the editor open with your changes pending.
 
 ### The editor does not open a kit
 
@@ -301,7 +303,7 @@ While the editor is open, clicking outside the window does not drop the item on 
 
 On Linux, the editor can only save a kit file that is writable and belongs to the account that runs the server. A file uploaded with another account may load and be claimable, but saving is refused and the console gives the reason. Correct the owner, run `/kits reload` and open the editor again. On Linux, saving and creating never leave a half-written file; on Windows, a crash during a write can leave the file incomplete, so keep backups.
 
-Hand-placed filenames may contain capitals; save/delete use the actual loaded file. Do not define the same kit with both `VIP.yml` and `vip.yml`: one may load for claiming, but edit/save/create/delete refuse and name the conflicting files. Back up, move the extra file away, then reload. `/kits create` does not overwrite a file that is not loaded yet or cannot be read. A failed delete reports not deleted, stays loaded and logs the path: resolve permissions and retry.
+If several files define the same kit, the last file to load successfully wins. For example, if both `VIP.yml` and `vip.yml` are valid, `vip.yml` wins. Players can claim the kit, but you cannot edit, save, create or delete it until you back up and move the extra files out of the folder and run `/kits reload`. `/kits create` does not overwrite a file that is not loaded yet or cannot be read. A failed delete reports not deleted, stays loaded and logs the path: resolve permissions and retry.
 
 ### Switching off and uninstalling
 
@@ -350,6 +352,8 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 
 ## Upgrading
 
+Check the console for duplicate kit warnings before upgrading. If several files define the same kit, a different file may take effect than in 5.1.0.
+
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
 2. Remove the old UltiTools and UltiKits JARs, then install the new ones
 3. Start the server and look for kit warnings in the console
@@ -370,6 +374,10 @@ Before you upgrade, check the points for your current version:
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v5.1.1 (2027-01-01)
+
+Check the console for duplicate kit warnings before upgrading. If several files define the same kit, a different file may take effect than in 5.1.0. Startup and reload now use case-sensitive filename order. The last file to load successfully wins. Only plain left or right clicks activate Save and Cancel in `/kits edit`. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiKits/blob/v5.1.1/CHANGELOG.md#511---2027-01-01).
 
 ### v5.1.0 (2027-01-01)
 

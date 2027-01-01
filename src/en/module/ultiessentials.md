@@ -393,7 +393,7 @@ tabbar:
   footer: "&7在线: &e%online%&7/&e%max%"  # Tab list footer (supports %online% and %max%)
 ```
 
-The header and footer are sent once, when a player joins. The online count that player sees does not change when others join or leave, and after an edit and a reload only players who join later see the new text.
+When a player joins or leaves, the Tab header and footer update the count for everyone online. If another plugin manages either one, set `features.tab-bar.enabled` to `false` so UltiEssentials does not overwrite it.
 
 ### Value ranges
 
@@ -405,7 +405,7 @@ At startup a single value outside the range in the comments above, or an empty s
 
 ### Reload and runtime behavior
 
-`/ul reload UltiEssentials` re-reads configuration, refreshes language and restarts scheduled commands, scoreboard and name prefixes separately. One failure does not stop the other services; the reply names the partial reload and its cause. Scheduled-command intervals start again on reload, so frequent reloads postpone them. The tab list is an exception: changes only show for players who join later. After changing the framework's `language`, use a full `/ul reload` or restart, not only a module reload.
+`/ul reload UltiEssentials` re-reads configuration, refreshes language and restarts scheduled commands, scoreboard and name prefixes separately. One failure does not stop the other services; the reply names the partial reload and its cause. Scheduled-command intervals start again on reload, so frequent reloads postpone them. After a reload, everyone sees the new Tab text the next time someone joins or leaves. After changing the framework's `language`, use a full `/ul reload` or restart, not only a module reload.
 
 `features.wild.cooldown` defaults to 60 seconds and accepts 0-2147483647; 0 disables cooldown. A negative value refuses startup; reload keeps the running value, warns and completes the other work. Existing cooldowns keep their end time. `/wild` loads candidate chunks asynchronously, then checks safety and teleports on the main thread; its height message is the player's feet position. A player who disconnects or a search pending at unload is not teleported later. `/back` records only this module's `/home`, `/warp`, `/spawn`, `/lobby`, `/wild`, `/recall`, accepted teleport requests and `/back`, not vanilla `/tp` or another plugin's teleports; quitting clears it.
 
@@ -640,7 +640,7 @@ A: Check the following: (1) UltiTools-API is 7.15.0 or later; (2) The JAR is in 
 
 **Q: Config changes not taking effect?**
 
-A: After editing `config/essentials.yml` or other config files, run `/ul reload` to hot-reload. Some features like scheduled commands re-register automatically on reload. Tab list changes only show for players who join later. If the reply says the reload failed, correct the value it names and reload again. If changes still don't apply, do a full server restart.
+A: After editing `config/essentials.yml` or other config files, run `/ul reload` to hot-reload. Some features like scheduled commands re-register automatically on reload. After a reload, everyone sees the new Tab text the next time someone joins or leaves. If the reply says the reload failed, correct the value it names and reload again. If changes still don't apply, do a full server restart.
 
 **Q: How to set up permissions?**
 
@@ -702,6 +702,10 @@ Startup repairs old homes, warps, bans and locks saved without a primary key, so
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiEssentials/releases) for the full notes.
+
+### v5.1.1 (2027-01-01)
+
+When a player joins or leaves, the Tab header and footer update the count for everyone online. If another plugin manages either one, set `features.tab-bar.enabled` to `false` so UltiEssentials does not overwrite it. Custom colors, `%online%` and `%max%` still work. Requires UltiTools-API 7.15.0 or later. [Full release notes](https://github.com/UltiKits/UltiEssentials/blob/v5.1.1/CHANGELOG.md#511---2027-01-01).
 
 ### v5.1.0 (2027-01-01)
 
