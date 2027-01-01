@@ -61,7 +61,10 @@
 }
 .manual-home h3 { font-size: 18px }
 .manual-home :is(.steps, .help) p { font-size: 15px; line-height: 1.8; margin: 7px 0; text-wrap: pretty }
-.manual-home .steps code { font-size: .9em; border-radius: 4px; background: var(--inline); color: var(--var); padding: .12em .28em }
+.manual-home .steps code {
+  display: inline-block; white-space: nowrap; font-size: .9em;
+  border-radius: 4px; background: var(--inline); color: var(--var); padding: .12em .28em
+}
 .manual-home .steps a { margin-top: auto }
 .manual-home .chooser { background: var(--wash); border-block: 1px solid var(--thin) }
 .manual-home .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px }
@@ -109,6 +112,8 @@
   .manual-home .req { margin-bottom: 32px }
   .manual-home .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px }
   .manual-home .steps li { padding: 0 }
+  /* Fit the English jar name in the narrowest three-column layout. */
+  .manual-home .steps code { font-size: min(.9em, 1.65vw) }
   .manual-home .steps li > span { position: static; width: 38px; font-size: 18px; line-height: 38px; margin-bottom: 16px }
   .manual-home .steps li:not(:last-child)::after { left: 56px; right: -14px; top: 19px; border: 0; border-top: 1px solid var(--thin) }
   .manual-home :is(.steps, .help) p { font-size: 16px; margin: 11px 0 16px }
