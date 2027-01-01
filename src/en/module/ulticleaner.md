@@ -2,6 +2,12 @@
 
 Automatically cleans up ground items and configured mob entities with smart cleanup, TPS-adaptive thresholds, and batch processing to minimize lag during cleanup operations.
 
+<div class="module-gallery">
+
+![Chat shows warnings at five and three seconds, followed by a report of two ground items removed](/images/modules/gallery/ulticleaner-1-countdown-en.webp "Players get time to pick up their items before cleanup. The final message shows how many items were removed.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::

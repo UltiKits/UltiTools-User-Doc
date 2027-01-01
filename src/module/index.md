@@ -1,13 +1,14 @@
-# 官方模块文档
+---
+wide: true
+title: 官方模块文档
+description: UltiTools 采用模块化架构，所有功能以独立模块的形式提供。你可以按需安装，只启用你需要的功能。
+---
 
-UltiTools 采用模块化架构，所有功能以独立模块的形式提供。你可以按需安装，只启用你需要的功能。
+# 模块总览 {#官方模块文档}
+
+15 个模块，按需安装。安装前请核对各模块要求的最低 UltiTools 版本，目前最高为 7.15.0。
 
 ## 模块列表
-
-目前有 15 个官方模块。各模块要求的最低 UltiTools 版本不同，目前最高为 7.15.0。安装前请核对各模块页面的版本要求。
-
-- **安装名**用于 `/upm install` 和 `/upm versions`，不区分大小写。
-- **运行名**是 `/ul list` 显示的名字，用于 `/ul reload`、`/upm update`、配置文件夹和 SQLite 数据库文件名。用于 `/upm update` 时大小写必须一致。
 
 | 模块 | 说明 | 安装名 | 下载 |
 |------|------|------|------|
@@ -26,6 +27,9 @@ UltiTools 采用模块化架构，所有功能以独立模块的形式提供。�
 | [UltiCleaner](./ulticleaner) | 智能清道夫（定时/智能清理、TPS自适应） | `UltiCleaner` | [最新版](https://github.com/UltiKits/UltiCleaner/releases/latest) |
 | [UltiRecipe](./ultirecipe) | 自定义合成（YAML配置自定义合成配方） | `UltiRecipe` | [最新版](https://github.com/UltiKits/UltiRecipe/releases/latest) |
 | [UltiEconomy](./ultieconomy) | 经济系统（Vault双钱包、银行利息、财富排行榜） | `UltiEconomy` | [最新版](https://github.com/UltiKits/UltiEconomy/releases/latest) |
+
+- **安装名**用于 `/upm install` 和 `/upm versions`，不区分大小写。
+- **运行名**是 `/ul list` 显示的名字，用于 `/ul reload`、`/upm update`、配置文件夹和 SQLite 数据库文件名。用于 `/upm update` 时大小写必须一致。
 
 有 4 个模块的运行名和安装名不同：UltiChat 是 `UltiTools-Chat`，UltiEconomy 是 `UltiTools-Economy`，UltiKits 是 `UltiTools-Kits`，UltiMenu 是 `UltiTools-Menu`。其他模块的运行名就是安装名。
 
@@ -47,7 +51,7 @@ UltiBot 已停止维护，不再更新，也不再提供下载。服务器上还
 
 **方式二：手动安装**
 
-1. 从上表的链接下载模块 JAR 文件
+1. 从上方对应模块的下载链接下载模块 JAR 文件
 2. 放入服务器的 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 

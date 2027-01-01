@@ -2,6 +2,12 @@
 
 UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济系统实现。它使用双钱包设计：玩家同时拥有现金（cash）和银行存款（bank）两个独立余额。现金用于日常交易，银行存款可以产生利息。模块内置了转账、存取款、财富排行榜、管理员经济操作等功能，同时作为 Vault 经济提供者（Economy Provider），与所有支持 Vault 的插件（商店、领地、抽奖等）无缝兼容。支持 PlaceholderAPI，可以在记分板、Tab 列表等地方显示玩家余额和排名。
 
+<div class="module-gallery">
+
+![余额查询显示现金 650、银行存款 350、总资产 1,000](/images/modules/gallery/ultieconomy-1-balance-zh.webp "输入 /money，一次查看现金、存款和总资产。")
+
+</div>
+
 ::: warning 从旧版本升级？
 先看[升级](#升级到最新版)。升级前要先停服并备份。
 :::

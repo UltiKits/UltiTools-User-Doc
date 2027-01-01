@@ -1,0 +1,57 @@
+.module-subtitle { font-size: .77em }
+@media (width < 580px) {
+  main .vp-doc h1:has(+ .module-meta) { font-size: clamp(26px, 7.2vw, 28px) }
+}
+main .vp-doc h1:has(+ .module-meta) { margin-bottom: 10px }
+.module-meta, .module-install, .module-jumps {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 14px;
+}
+.module-meta { color: var(--muted); gap: 12px }
+main .vp-doc .module-meta a:not(.header-anchor) {
+  font: 650 13px/1.6 var(--mono); background: var(--tint); color: var(--link);
+  padding: 2px 7px; border-radius: 5px; text-decoration: none;
+}
+main .vp-doc .module-meta + p { margin: 14px 0 18px }
+.module-install .install-command { flex: 1 1 280px; max-width: 440px }
+.module-jumps { margin: 12px 0 22px; gap: 4px 20px }
+main .vp-doc :is(.module-jumps,.module-install) a:not(.header-anchor) {
+  color: var(--link); padding: 3px 0; font-weight: 600; text-decoration: none;
+}
+main .vp-doc :is(.module-jumps,.module-install,.module-meta) a:not(.header-anchor):hover { text-decoration: underline }
+main .vp-doc .screenshot { margin: 20px auto; text-align: center }
+main .vp-doc .screenshot img { display: block; margin: auto; height: auto; max-width: 100% }
+@media (min-width: 660px) and (resolution: 1x) {
+  main .vp-doc .screenshot img { image-rendering: pixelated }
+}
+main .vp-doc .screenshot figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6 }
+main .vp-doc .module-gallery {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: start;
+  margin: 16px 0 22px;
+}
+main .vp-doc .module-gallery .screenshot {
+  margin: 0; order: 1; flex: 0 0 100%; min-width: 0; text-align: left;
+}
+main .vp-doc .module-gallery .screenshot a { display: block; cursor: zoom-in }
+main .vp-doc .module-gallery .screenshot img { width: 100%; border-radius: 8px; image-rendering: auto }
+:is(.module-gallery,.showcase) > input {
+  position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%);
+}
+:is(.module-gallery,.showcase) > label {
+  display: flex; justify-content: center; align-items: center; position: relative; cursor: pointer;
+  min-height: 46px; color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--thin);
+}
+.module-gallery > label { min-width: 74px; padding-inline: 14px; margin-bottom: 12px }
+:is(.module-gallery,.showcase) > input:checked + label,
+:is(.module-gallery,.showcase) > label:hover { color: var(--link); font-weight: 650 }
+:is(.module-gallery,.showcase) > input:checked + label::after {
+  content: ""; height: 3px; border-radius: 2px; background: var(--link); position: absolute; inset: auto 4px -1px;
+}
+:is(.module-gallery,.showcase) > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px }
+main .vp-doc .module-gallery input:not(:checked) + label + figure { display: none }
+main .vp-doc .older-releases { margin: 28px 0; border-block: 1px solid var(--thin) }
+.older-releases summary { padding: 14px 0; cursor: pointer; color: var(--link); font-weight: 600 }
+@media (width < 580px) {
+  .module-jumps { gap: 2px 14px; margin: 6px 0 10px }
+  .module-gallery > label { flex: auto; min-width: 54px; font-size: 13px; padding: 0 }
+  .module-install .install-command { max-width: none }
+}
