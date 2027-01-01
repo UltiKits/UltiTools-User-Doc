@@ -1,0 +1,99 @@
+.manual-home {
+  overflow-wrap: anywhere; color: var(--body); line-height: 1.6;
+  --gap: 40px;
+}
+.home-wrap { width: min(calc(100% - 2 * var(--g)), var(--max)); margin: auto }
+.manual-home :is(h1,h2,h3) { margin: 0; color: var(--ink); line-height: 1.32; letter-spacing: -.025em; font-weight: 700; text-wrap: balance }
+.manual-home :is(h1, .actions, .btn, .more, .groups h3) { display: flex; gap: 8px; align-items: center }
+.manual-home svg { flex: none }
+.manual-home .hero { position: relative; isolation: isolate; padding: 30px 0 44px }
+.manual-home .sky {
+  position: absolute; inset: 0 0 auto; z-index: -1; height: 330px;
+  background: var(--ground) var(--hill) center bottom / 112% 74% no-repeat;
+}
+.manual-home h1, .manual-home .actions { justify-content: center }
+.manual-home h1 .shell-mark { width: clamp(44px,5vw,70px); height: auto }
+.manual-home h1 .word { width: clamp(171px,19vw,270px) }
+.manual-home .tagline {
+  margin: 13px auto 17px; color: var(--ink); font-size: clamp(16px,1.55vw,22px); font-weight: 550;
+  line-height: 1.45; text-align: center; letter-spacing: -.015em; text-wrap: balance;
+}
+.manual-home .actions { gap: 12px; flex-wrap: wrap }
+.manual-home .btn {
+  font-weight: 650; font-size: 14px; min-height: 44px; padding: 8px 14px;
+  border-radius: 8px; background: var(--btn); color: var(--btnText);
+}
+.manual-home .btn.alt { background: var(--bg); color: var(--link); box-shadow: 0 0 0 1px var(--thin) }
+.manual-home .btn:hover { box-shadow: 0 0 0 3px var(--focus) }
+.manual-home .more, .manual-home .req a { color: var(--link); font-size: 15px; font-weight: 600; width: fit-content; gap: 6px }
+.manual-home a:not(.btn):hover { color: var(--link); text-decoration: underline; text-underline-offset: 4px }
+.manual-home :is(.setup, .chooser) { padding-block: var(--gap) }
+.manual-home .sectitle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px }
+.manual-home .sectitle h2 { font-size: clamp(24px, 2.2vw, 32px) }
+.manual-home .req { margin: 13px 0 22px; color: var(--muted); font-size: 15px }
+.manual-home .req strong { color: var(--ink) }
+.manual-home .req a { margin-left: 5px }
+.manual-home .steps { display: grid; gap: 26px }
+.manual-home .steps { list-style: none; padding: 0; margin: 0 }
+.manual-home .steps li { position: relative; display: flex; flex-direction: column; align-items: start; padding-left: 50px }
+.manual-home .steps li > span {
+  position: absolute; top: -4px; left: 0; width: 34px; font: 700 16px/34px var(--mono);
+  color: var(--link); text-align: center; background: var(--tint); border-radius: 50%;
+}
+.manual-home .steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 17px; top: 39px; bottom: -13px; border-left: 1px solid var(--thin);
+}
+.manual-home h3 { font-size: 18px }
+.manual-home .steps p { font-size: 15px; line-height: 1.8; margin: 7px 0; text-wrap: pretty }
+.manual-home .steps code {
+  white-space: nowrap; font-size: .9em;
+  border-radius: 4px; background: var(--inline); color: var(--var); padding: .12em .28em
+}
+.manual-home .steps a { margin-top: auto }
+.manual-home .chooser { background: var(--wash); border-block: 1px solid var(--thin) }
+.manual-home .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px }
+.manual-home .groups h3 { font-size: 15px; padding-bottom: 14px; border-bottom: 1px solid var(--thin); letter-spacing: -.015em }
+.manual-home .groups h3 svg { color: var(--link) }
+.manual-home .groups a {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; color: var(--body);
+  padding: 9px 0; border-bottom: 1px solid var(--thin);
+}
+.manual-home .groups a:last-child { border: 0 }
+.manual-home .groups a strong { font-size: 15px }
+.manual-home .groups small { grid-row: 2; color: var(--muted); font-size: 13px }
+.manual-home .groups a svg { grid-column: 2; grid-row: 1/3; color: var(--muted) }
+@media (width < 768px) {
+  .manual-home .sectitle { align-items: start; flex-direction: column; gap: 7px }
+}
+@media (width < 410px) {
+  .manual-home:lang(en) .btn { padding-inline: 10px; font-size: 13px }
+  .manual-home:lang(en) .btn svg { display: none }
+  .manual-home .groups h3 { font-size: 14px; gap: 5px }
+}
+@media (width < 360px) {
+  .manual-home .groups a svg { display: none }
+}
+@media (min-width: 768px) {
+  .manual-home { --gap: 48px }
+  .manual-home .btn { font-size: 15px; padding: 9px 19px }
+  .manual-home .req { margin-bottom: 32px }
+  .manual-home .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px }
+  .manual-home .steps li { padding: 0 }
+  /* Fit the English jar name and its period in the narrowest three-column layout. */
+  .manual-home .steps code { font-size: min(.9em, 1.6vw) }
+  .manual-home .steps li > span { position: static; width: 38px; font-size: 18px; line-height: 38px; margin-bottom: 16px }
+  .manual-home .steps li:not(:last-child)::after { left: 56px; right: -14px; top: 19px; border: 0; border-top: 1px solid var(--thin) }
+  .manual-home .steps p { font-size: 16px; margin: 11px 0 16px }
+  .manual-home h3 { font-size: 20px }
+  .manual-home .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px }
+  .manual-home .groups a { padding: 14px 0 }
+}
+@media (min-width: 960px) {
+  .manual-home { --gap: 68px }
+  .manual-home .groups { grid-template-columns: repeat(5, minmax(0,1fr)) }
+}
+@media (min-width: 1200px) {
+  .manual-home .groups { gap: 24px }
+  .manual-home .groups h3 { font-size: 17px }
+  .manual-home .groups h3 svg { width: 21px; height: 21px }
+}

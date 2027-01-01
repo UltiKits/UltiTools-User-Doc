@@ -1,0 +1,225 @@
+/* Shared slideshow controls and image grid. */
+.manual-home { --control: var(--link) }
+.manual-home .hero > .home-wrap { width: min(1312px,calc(100% - 2 * var(--g))) }
+.manual-home .hero h1 { gap: 11px }
+.manual-home .hero .btn svg { width: 19px; height: 19px }
+.manual-home .sky:after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 42% at 50% 44%,var(--ground) 25%,transparent 100%) }
+.manual-home .free { margin: 10px auto 0; padding-inline: 5px; width: fit-content; border-radius: 6px; text-align: center; text-wrap: balance; font-size: 13px; line-height: 1.45; background: color-mix(in srgb,var(--ground) 90%,transparent) }
+@media (min-width: 768px) {
+  .manual-home .sky { height: clamp(394px,33vw,496px); background-size: 100% 100% }
+  .manual-home .sky:after { background: radial-gradient(ellipse 32% 45% at 50% 40%,var(--ground) 30%,transparent 100%) }
+  .manual-home .free { font-size: 14px }
+}
+.manual-home .stage { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; touch-action: pan-y pinch-zoom }
+.manual-home [role=tabpanel] { grid-area: 1/1; min-width: 0; border-radius: 9px }
+.manual-home [role=tabpanel][aria-hidden=true] { visibility: hidden; pointer-events: none }
+.manual-home .controls, .manual-home [role=tablist] { display: flex; align-items: center; min-width: 0 }
+.manual-home :where(.controls) button { display: flex; justify-content: center; align-items: center }
+.manual-home [role=tab] { position: relative; min-height: 44px; padding: 4px; white-space: nowrap; color: var(--muted); font-size: 14px; font-weight: 550; line-height: 1.3 }
+.manual-home [role=tab]:is(:hover,[aria-selected=true]) { color: var(--control) }
+.manual-home [role=tab][aria-selected=true] { font-weight: 700 }
+.manual-home [role=tab][aria-selected=true]:after { content: ""; position: absolute; inset: auto 4px -1px; height: 3px; background: currentColor; border-radius: 1px }
+.manual-home .motion { color: var(--control); background: var(--bg); border: 1px solid var(--thin); width: 38px; height: 38px; flex: none; order: 1; border-radius: 50% }
+.manual-home .motion:hover { border-color: currentColor }
+.manual-home .motion svg { stroke-width: 3; width: 17px; height: 17px }
+.manual-home .step-prev svg { transform: rotate(180deg) }
+.manual-home .gallery { display: flex; flex-direction: column }
+.manual-home .gallery .stage { order: -1 }
+.manual-home .game-intro ul { margin: 0; padding-left: 0 }
+@media (prefers-reduced-motion: reduce) { .manual-home .controls .motion { display: none } }
+@media (scripting: none) {
+  .manual-home .controls, .manual-home .controls .motion { display: none }
+  .manual-home .safety .controls { display: flex }
+  .manual-home .safety [role=tab] { cursor: default }
+}
+
+/* Game panels */
+.manual-home .game { margin: 28px auto 0; display: grid; align-items: center; grid-template-columns: 66.7% minmax(0,1fr); gap: clamp(26px,2.8vw,42px); border: 1px solid var(--thin); border-radius: 17px; background: var(--bg); padding: 12px; box-shadow: var(--shade) }
+.manual-home .game-intro { grid-area: 1/2; min-width: 0; padding: 10px clamp(16px,1.7vw,28px) 10px 0 }
+.manual-home .game .gallery { grid-area: 1/1; min-width: 0 }
+.manual-home .game .game-intro h2 { font-size: clamp(26px,2.4vw,36px) }
+.manual-home .game-intro .lead { margin: 12px 0 24px; font-size: clamp(16px,1.25vw,18px); line-height: 1.7; text-wrap: pretty }
+.manual-home .game-intro ul { list-style: none; display: grid; gap: 22px; padding-top: 24px; border-top: 1px solid var(--thin) }
+.manual-home .game-intro li { display: flex; align-items: flex-start; gap: 13px }
+.manual-home .game-intro li svg { width: 22px; height: 22px; color: var(--link); margin-top: 3px }
+.manual-home .game-intro strong { font-size: 18px; color: var(--ink); line-height: 1.5 }
+.manual-home .game-intro li p { font-size: 16px; line-height: 1.65; color: var(--muted); margin-top: 4px; text-wrap: pretty }
+.manual-home .game .controls { width: fit-content; max-width: 100%; margin: 10px auto 0; gap: 10px }
+.manual-home .game [role=tab] { width: 28px; flex: none; border-radius: 8px; min-height: 38px }
+.manual-home .game [role=tab]:before { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.manual-home .game [role=tab][aria-selected=true]:before { width: 13px; height: 13px }
+.manual-home .game [role=tab][aria-selected=true]:after { display: none }
+.manual-home .game .motion, .manual-home .game .step-prev, .manual-home .game .step-next { width: 36px; height: 36px; flex: none; border-radius: 50% }
+.manual-home .game .step-prev, .manual-home .game .step-next { color: var(--body) }
+.manual-home .game .controls button:hover { background: var(--wash); color: var(--link) }
+@media(960px<=width<1220px){
+  .manual-home .game { grid-template-columns: 65% minmax(0,1fr); gap: 24px }
+  .manual-home .game-intro { padding: 5px 10px 5px 0 }
+  .manual-home .game-intro ul { gap: 13px; padding-top: 15px }
+  .manual-home .game-intro .lead { font-size: 15px; line-height: 1.55; margin: 9px 0 15px }
+  .manual-home .game-intro li { gap: 9px }
+  .manual-home .game-intro li svg { width: 19px; height: 19px }
+  .manual-home .game-intro strong { font-size: 16px }
+  .manual-home .game-intro li p { font-size: 14px; line-height: 1.55; margin-top: 2px }
+}
+@media(width<960px){
+  .manual-home .game { grid-template-columns: minmax(0,1fr); gap: 20px; padding: 12px }
+  .manual-home .game-intro, .manual-home .game .gallery { grid-area: auto }
+  .manual-home .game-intro { padding: 10px 9px 0 }
+  .manual-home .game-intro .lead { margin: 8px 0 16px; line-height: 1.6 }
+  .manual-home .game-intro ul { gap: 13px; padding-top: 16px }
+  .manual-home .game-intro li { gap: 10px }
+  .manual-home .game-intro li svg { width: 20px; height: 20px }
+  .manual-home .game-intro strong { font-size: 16px }
+  .manual-home .game-intro li p { font-size: 15px; line-height: 1.55; margin-top: 2px }
+}
+@media(700px<=width<960px){
+  .manual-home .game-intro ul { grid-template-columns: repeat(3,1fr); gap: 20px }
+  .manual-home .game-intro li { display: block }
+  .manual-home .game-intro li svg { display: inline-block; margin: 0 7px 2px 0 }
+}
+@media(width<480px){
+  .manual-home .hero { padding: 25px 0 30px }
+  .manual-home .game { padding: 8px; border-radius: 13px; gap: 16px; margin-top: 22px }
+  .manual-home .game .controls { margin-top: 6px; gap: 2px }
+  .manual-home .game [role=tab] { width: clamp(24px,7vw,30px); min-height: 44px }
+  .manual-home .game .step-prev, .manual-home .game .step-next, .manual-home .game .motion { width: clamp(30px,9vw,38px); height: clamp(30px,9vw,38px) }
+  .manual-home .game-intro { padding: 10px 8px 0 }
+  .manual-home .game-intro li p { font-size: 14px }
+  .manual-home .game-intro .lead { font-size: 15px }
+}
+@media(width<700px){
+  .manual-home .game-intro li strong { display: none }
+  .manual-home .game-intro li p { margin: 0; color: var(--body) }
+  .manual-home .game-intro li svg { margin-top: 1px }
+  .manual-home .game-intro ul { gap: 12px; padding-top: 14px }
+}
+.manual-home .game-intro:lang(zh) p { text-wrap: balance }
+.manual-home .game-intro p span { display: inline-block; max-width: 100% }
+
+/* UltiCloud */
+.cloud-area {
+  --rose: #c81e1e; --blush: #fff6f5; --rose-line: #f4d6d5; --dusk: #ffe6e4; --control: var(--rose);
+  background: var(--blush); padding-block: 40px; border-block: 1px solid var(--rose-line); position: relative; isolation: isolate
+}
+.dark .cloud-area { --rose: #ff9292; --blush: #201a25; --rose-line: #503238; --dusk: #392227 }
+.cloud-heading, .cloud-heading .links { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 18px }
+.cloud-heading h2, .safety h2 { font-size: clamp(25px,2.56vw,38px) }
+.cloud-heading h2 span, .cloud-area .more, .cloud-area .access a { color: var(--rose) }
+.cloud-heading .uk { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; border-radius: .18em; margin-right: .3em; outline: 1px solid var(--rose-line) }
+.cloud-heading p { margin-top: 6px; line-height: 1.75; font-size: clamp(16px,2vw,18px) }
+.cloud-heading .btn { background: #dc2626; color: #fff }
+.cloud-heading .btn:hover { background: #c81e1e; box-shadow: 0 0 0 3px var(--rose-line) }
+.cloud-area .panel { margin-top: 20px }
+.cloud-area .stage { align-items: start }
+.cloud-area .home-shot { box-shadow: 0 14px 42px -22px #75242148,0 0 0 1px var(--rose-line) }
+.cloud-area .home-shot:hover { outline: 2px solid var(--rose) }
+.cloud-area .controls, .addons .controls { margin: 0 auto 18px; width: fit-content; max-width: 100%; gap: 10px }
+.cloud-area [role=tablist], .addons [role=tablist] { border-bottom: 1px solid var(--rose-line,var(--thin)) }
+.cloud-area [role=tab], .addons [role=tab] { padding-inline: 18px; font-size: 15px }
+.cloud-area .motion { border-color: var(--rose-line) }
+.cloud-area .access { max-width: 940px; margin: 24px auto 0; font-size: 15px; text-align: center; line-height: 1.75; text-wrap: pretty }
+.cloud-area .access p+p { margin-top: 4px }
+.cloud-area .access a { font-weight: 600; text-underline-offset: 3px; text-decoration: underline }
+.cloud-area .tap-copy, .cloud-area .short-word { display: none }
+.manual-home :is(.intro p,.install-note,.access) code {
+  white-space: nowrap; line-height: 1.35; border-radius: 4px;
+  font-size: .91em; padding: 2px 5px; background: var(--dusk,var(--inline)); color: var(--rose,var(--var))
+}
+
+/* Snapshots, language and shared storage */
+.manual-home :is(.safety,.compact) { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 14px; padding-block: 40px }
+.manual-home .intro p { font-size: clamp(16px,2vw,17px); line-height: 1.75; margin-top: 12px; text-wrap: pretty }
+.manual-home .intro :is(.scope,.aside) { font-size: 15px; margin-top: 6px; color: var(--muted) }
+.manual-home .intro .more { margin-top: 15px }
+.safety .intro .more { margin-top: 6px }
+.safety .controls { position: relative; align-items: flex-start }
+.safety .motion { position: absolute; right: 0; top: 0; z-index: 1 }
+.safety [role=tablist] { display: grid; gap: 3px; border-left: 2px solid var(--thin) }
+.safety .controls [role=tab] { gap: 10px; text-align: left; justify-content: flex-start; align-items: flex-start; font-size: 17px; white-space: normal; padding: 9px 0 9px 16px }
+.safety .controls [role=tab]:first-child { padding-right: 44px }
+.safety [role=tab][aria-selected=true]:after { inset: 0 auto 0 -3px; width: 4px; height: auto }
+.safety [role=tab] svg { width: 21px; height: 21px; margin-top: 1px }
+.safety [role=tab] small { display: block; font-size: 15px; font-weight: 400; color: var(--muted); margin-top: 5px; line-height: 1.6; text-wrap: pretty }
+.manual-home .compact { gap: 24px }
+.compact h2, .support h2 { font-size: clamp(23px,2.16vw,32px) }
+.manual-home :is(.language,.shared) { border-top: 1px solid var(--thin) }
+.manual-home .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; text-align: center }
+.manual-home .pair figure { border-radius: 7px; margin: 0 }
+.manual-home .pair figcaption { margin-top: 8px; font: 550 14px/1.4 var(--sans); color: var(--muted) }
+.manual-home .network { width: 100%; max-width: 540px; justify-self: center; color: var(--body) }
+
+/* Keep the source captures intact. Zoom into the relevant chat lines on phones. */
+.manual-home .addons { background: var(--wash); border-block: 1px solid var(--thin) }
+.addons .install-command { margin-top: 18px; max-width: 390px; background: var(--bg) }
+.addons .controls { margin-bottom: 0 }
+.addons .home-shot { position: relative; overflow: hidden; aspect-ratio: 1024/540 }
+.addons .home-shot img { position: absolute; left: 0; top: 0; border-radius: 0; width: 125%; max-width: none; transform: translateY(-25%) }
+.addons .install-note { margin: 12px 0 0; text-align: center; font-size: 15px; text-wrap: pretty; line-height: 1.65 }
+.manual-home .support { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 48px; padding-block: 48px }
+.manual-home .support h2 { margin-right: auto }
+@media (min-width: 768px) {
+  .cloud-area [role=tab] { padding-inline: 24px }
+  .manual-home .pair { gap: 16px }
+  .manual-home .compact { padding-block: 54px }
+}
+@media (min-width: 960px) {
+  .cloud-area .home-wrap { max-width: 1180px }
+  .cloud-heading h2 { font-size: 36px }
+  .cloud-area:before, .cloud-area:after {
+    content: ""; position: absolute; z-index: -1; top: 27%; width: 18%; height: 110px; background: var(--dusk);
+    clip-path: polygon(0 44%,25% 44%,25% 23%,50% 23%,50% 0,75% 0,75% 48%,88% 48%,88% 72%,100% 72%,100% 100%,0 100%)
+  }
+  .cloud-area:after { right: 0; transform: scaleX(-1); top: 61%; width: 23% }
+  .manual-home .safety { grid-template-columns: 39% minmax(0,1fr); gap: 17px 5%; padding-block: 52px }
+  .safety .stage { grid-area: 1/2/4/3 }
+  .manual-home .compact { grid-template-columns: 38% minmax(0,1fr); gap: 6% }
+  .manual-home .shared { grid-template-columns: minmax(0,1fr) 46% }
+  .shared .network { grid-area: 1/1 }
+  .addons .compact { grid-template-columns: 36% minmax(0,1fr); gap: 12px 5% }
+  .addons .intro { grid-area: 1/1/3/2 }
+}
+@media (width < 960px) {
+  .addons .compact { row-gap: 14px }
+}
+@media (width < 768px) {
+  .cloud-area .tap-copy { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); text-align: center }
+  .cloud-area .access { margin-top: 16px }
+  .cloud-area .controls { width: 100%; gap: 6px; margin-bottom: 12px }
+  .cloud-area [role=tablist] { flex: 1; justify-content: space-between }
+  .cloud-area [role=tab] { padding-inline: 6px; font-size: 14px }
+  .cloud-area .wide-word { display: none }
+  .cloud-area .short-word { display: block }
+}
+@media (width < 600px) {
+  .addons .home-shot { aspect-ratio: 3.58 }
+  .addons .home-shot img { width: 290.909%; transform: translateY(-67.3%) }
+  .addons:lang(en) .home-shot img { width: 180%; transform: translateY(-62.8%) }
+  .addons #install-image-0 .home-shot { aspect-ratio: 404/55 }
+  .addons #install-image-0 img { width: 316.83%; transform: translateY(-68.33%) }
+  .addons:lang(en) #install-image-0 .home-shot { aspect-ratio: 704/55 }
+  .addons:lang(en) #install-image-0 img { width: 181.82%; transform: translateY(-64.58%) }
+  .addons .install-note { font-size: 14px; text-wrap: balance }
+}
+@media (width < 480px) {
+  .manual-home .actions { gap: 9px }
+  .manual-home .btn { font-size: 14px; padding-inline: 12px; gap: 5px }
+  .cloud-heading .links { gap: 14px }
+  .cloud-heading .links .more { font-size: 14px }
+  .cloud-area .access { text-align: left }
+  .manual-home .support { align-items: flex-start; flex-direction: column; gap: 0 }
+  .support h2 { margin-bottom: 12px }
+  .manual-home .support .more { width: 100%; min-height: 44px; justify-content: space-between; border-bottom: 1px solid var(--thin) }
+}
+@media (width < 410px) {
+  .cloud-area [role=tab] { padding-inline: 3px; font-size: 13px }
+}
+@media (width < 375px) {
+  .manual-home .btn { padding-inline: 8px; font-size: 13px }
+  .manual-home .btn svg { display: none }
+  .cloud-heading .links { gap: 10px }
+  .cloud-heading .links .more { font-size: 13px }
+  .cloud-area .motion { width: 30px; height: 30px }
+  .cloud-area [role=tab] { font-size: 12px; padding-inline: 2px }
+  .cloud-area .controls { gap: 3px }
+}

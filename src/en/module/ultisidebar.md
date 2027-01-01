@@ -2,6 +2,12 @@
 
 UltiSideBar is an UltiTools module that displays a customizable dynamic information panel on the right side of the player's screen.
 
+<div class="module-gallery">
+
+![The Starlight Survival sidebar shows Global chat, $650 in cash, 350 in the bank and 1,000 in total](/images/modules/gallery/ultisidebar-1-wallet-en.webp "The sidebar uses PlaceholderAPI to show the current channel and wallet balances.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
