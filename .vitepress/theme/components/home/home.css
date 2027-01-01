@@ -79,7 +79,7 @@
 .manual-home .help h2 { margin-bottom: 12px }
 .manual-home .help h2 svg { width: 28px; height: 28px }
 .manual-home .help .more { display: inline-flex; margin-right: 20px; min-height: 40px }
-.manual-home .help > div + div a { display: flex; margin-right: 0; justify-content: space-between; width: 100%; border-bottom: 1px solid var(--thin); padding-block: 10px }
+.manual-home .help > div + div a.more { display: flex; margin-right: 0; justify-content: space-between; width: 100%; border-bottom: 1px solid var(--thin); padding-block: 10px }
 @media (width < 768px) {
   .manual-home .sectitle { align-items: start; flex-direction: column; gap: 7px }
 }
