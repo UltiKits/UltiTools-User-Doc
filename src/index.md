@@ -57,11 +57,11 @@ shared:
   label: 生存服和创造服连接到同一个 MySQL 数据库
 addons:
   title: 按需安装
-  intro: 从 15 个官方模块里挑出需要的功能。用 OP 权限执行 `/upm install <安装名>`，重启服务器后生效。
-  guide: 查看模块管理命令
+  intro: 从 7.18.0 起，管理员（OP）在游戏里输入 `/upm` 打开模块市场。选好模块，点「安装」，再重启服务器。旧版本用下面的命令。
+  guide: 查看模块管理指南
   slides:
-    - { name: install-2-install, tab: "安装", note: "用 `/upm pending` 核对待安装的模块。", alt: "UltiMail 5.1.1 已加入等待重启的清单" }
-    - { name: install-3-loaded, tab: "加载成功", note: "重启后，输入 `/ul list` 确认 UltiMail 已加载。", alt: "聊天栏显示 UltiMail 5.1.1 已安装，等待清单为空，已加载列表中有这个版本" }
+    - { name: install-2-install, tab: "选择模块", note: "打开 UltiMail，点「安装 5.1.1」，等它加入待生效的变更。", alt: "模块市场的 UltiMail 详情页，右下角是「安装 5.1.1」按钮" }
+    - { name: install-3-loaded, tab: "重启后", note: "再用 `/upm` 打开市场，点「待生效的变更」查看上次启动的结果。", alt: "上次启动已安装 UltiMail 5.1.1，没有等待重启的变更" }
 steps:
   - title: 下载插件
     text: 从发布页的 Assets 下载 `UltiTools-API-<版本>.jar`。
@@ -70,7 +70,7 @@ steps:
     text: 停服，把 JAR 放进 `plugins/`，再启动服务器。首次启动需要联网。
     link: 查看目录结构
   - title: 安装模块并重启
-    text: 用 OP 权限执行 `/upm install <安装名>`。重启后用 `/ul list` 确认模块已加载。
+    text: 用 OP 权限输入 `/upm`，选模块并点「安装」。重启服务器后用 `/ul list` 确认已加载。
     link: 管理模块
 help: [从旧版本升级, 排查启动和配置问题, 社区与支持]
 ---

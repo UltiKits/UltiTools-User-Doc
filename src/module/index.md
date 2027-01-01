@@ -29,7 +29,7 @@ description: UltiTools 采用模块化架构，所有功能以独立模块的形
 | [UltiEconomy](./ultieconomy) | 经济系统（Vault双钱包、银行利息、财富排行榜） | `UltiEconomy` | [最新版](https://github.com/UltiKits/UltiEconomy/releases/latest) |
 
 - **安装名**用于 `/upm install` 和 `/upm versions`，不区分大小写。
-- **运行名**是 `/ul list` 显示的名字，用于 `/ul reload`、`/upm update`、配置文件夹和 SQLite 数据库文件名。用于 `/upm update` 时大小写必须一致。
+- **运行名**是 `/ul list` 显示的名字，用于 `/ul reload`、`/upm update`、配置文件夹和 SQLite 数据库文件名。从 7.10.1 起，`/upm update` 也认安装名，找不到完全匹配的名字时会忽略大小写。
 
 有 4 个模块的运行名和安装名不同：UltiChat 是 `UltiTools-Chat`，UltiEconomy 是 `UltiTools-Economy`，UltiKits 是 `UltiTools-Kits`，UltiMenu 是 `UltiTools-Menu`。其他模块的运行名就是安装名。
 

@@ -42,17 +42,17 @@ On a clean first start with no modules, look for `plugins/UltiTools/config.yml` 
 
 ### 3. Install Modules
 
-UltiTools core is just a framework — you need to install modules for actual features.
-
 **Method 1: Using UPM (Recommended)**
 
-Run in the server console or in-game (requires OP):
+On UltiTools 7.18.0 or later, run `/upm` in game as an operator to open the module market. Search for UltiEssentials, open its page and wait a second. Click Install with the version number. The panel resource pack is optional.
+
+In the console or on older versions of UltiTools, use this command to install UltiEssentials.
 
 ```
 /upm install UltiEssentials
 ```
 
-The module is only installed at the next server restart. Until then, `/upm pending` shows the waiting changes. UPM picks the newest version that your UltiTools can run.
+Both methods select the latest compatible version by default. Run `/upm pending` in chat or the console to check that the installation is queued, then restart the server.
 
 The install name of UltiKits is `ultikits.kits`. For every other module it is the module name; see the [module overview](/en/module/).
 
@@ -96,10 +96,11 @@ If UltiTools cannot reach MySQL, or `mysql.enable: true` is missing, it refuses 
 
 | Command | Description |
 |---------|-------------|
-| `/ul list` | List installed modules |
+| `/ul list` | List loaded modules and their versions |
 | `/ul reload` | Reload all configuration files |
 | `/ul reload <name>` | Reload one module's config; use the name shown by `/ul list` |
-| `/upm list` | List available modules, 10 per page; `/upm list 2` shows the second page |
+| `/upm`, `/upm list` | Open the in-game market on 7.18.0 or later. In the console or on older versions, use `/upm list` for a text list |
+| `/upm list 1` | Show the first page as text, 10 modules per page. Use `/upm list 2` for the second page |
 | `/upm install <install name>` | Install a module at the next restart |
 | `/upm pending` | Show changes waiting for a restart and the result of the last start |
 | `/upm update all` | Update all modules at the next restart. Read the [upgrade guide](/en/guide/upgrade) first |
