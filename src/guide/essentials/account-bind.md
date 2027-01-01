@@ -4,7 +4,7 @@ UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板。用 `/
 
 ## 注册账号
 
-访问 [panel.ultikits.com](https://panel.ultikits.com)，点击注册，创建你的 UltiKits 账号。
+访问 [panel.ultikits.com](https://panel.ultikits.com)，点击右上角的“注册”，创建你的 UltiKits 账号。用手机时，先打开左上角的菜单，再点“注册”。
 
 ## 更换邮箱
 

@@ -4,7 +4,7 @@ A UltiKits account connects your Minecraft server to the web panel. Installing a
 
 ## Register
 
-Visit [panel.ultikits.com](https://panel.ultikits.com) and click Register to create your UltiKits account.
+Visit [panel.ultikits.com](https://panel.ultikits.com) and click "Sign up" at the top right to create your UltiKits account. On a phone, open the menu at the top left and tap "Sign up".
 
 ## Change Your Email
 
