@@ -2,6 +2,12 @@
 
 UltiChat is a standalone chat module for the UltiTools framework, providing comprehensive chat management features. It integrates eight major functions: auto-reply, chat formatting, join/quit messages, scheduled broadcasts, @mentions, chat channels, anti-spam, and custom emojis. All features are fully configurable through YAML files, allowing you to build a personalized chat experience without writing any code.
 
+<div class="module-gallery">
+
+![Steve asks where the market is in Global chat and receives directions from the guide](/images/modules/gallery/ultichat-1-autoreply-en.webp "The channel and player names use different colors. A configured rule replies with directions.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and make a backup before you upgrade.
 :::

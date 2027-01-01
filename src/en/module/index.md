@@ -1,13 +1,12 @@
-# Module Documentation
+---
+wide: true
+---
 
-UltiTools uses a modular architecture where all features are provided as independent modules. Install only what you need.
+# Browse modules {#module-documentation}
+
+Choose from 15 modules. Check the minimum UltiTools version on each module page before installing. The highest minimum is currently 7.15.0.
 
 ## Module List
-
-There are 15 official modules. Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0.
-
-- The **install name** is for `/upm install` and `/upm versions`. Upper and lower case do not matter.
-- The **runtime name** is the one shown by `/ul list`. It is used by `/ul reload`, `/upm update`, the configuration folder and the SQLite database file. For `/upm update`, upper and lower case must match.
 
 | Module | Description | Install name | Download |
 |--------|-------------|--------------|----------|
@@ -26,6 +25,9 @@ There are 15 official modules. Minimum UltiTools versions vary by module. Check 
 | [UltiCleaner](./ulticleaner) | Auto cleaner (timed/smart cleanup, TPS adaptive) | `UltiCleaner` | [Latest](https://github.com/UltiKits/UltiCleaner/releases/latest) |
 | [UltiRecipe](./ultirecipe) | Custom recipes (YAML-configured crafting recipes) | `UltiRecipe` | [Latest](https://github.com/UltiKits/UltiRecipe/releases/latest) |
 | [UltiEconomy](./ultieconomy) | Economy system (Vault dual-wallet, bank interest, wealth leaderboard) | `UltiEconomy` | [Latest](https://github.com/UltiKits/UltiEconomy/releases/latest) |
+
+- The **install name** is for `/upm install` and `/upm versions`. Upper and lower case do not matter.
+- The **runtime name** is the one shown by `/ul list`. It is used by `/ul reload`, `/upm update`, the configuration folder and the SQLite database file. For `/upm update`, upper and lower case must match.
 
 Four modules have a runtime name that differs from the install name: UltiChat is `UltiTools-Chat`, UltiEconomy is `UltiTools-Economy`, UltiKits is `UltiTools-Kits`, and UltiMenu is `UltiTools-Menu`. For the other modules the two names are the same.
 
@@ -47,7 +49,7 @@ For UltiKits, for example, run `/upm install ultikits.kits`. UPM picks the newes
 
 **Method 2: Manual Installation**
 
-1. Download the module JAR file from the link in the table above
+1. Download the module JAR file using the download link under the module name
 2. Place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 

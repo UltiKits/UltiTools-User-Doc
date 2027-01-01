@@ -2,6 +2,12 @@
 
 UltiEconomy is a UltiTools framework module that provides a full Vault economy implementation. It uses a dual-wallet design where players have both a cash balance and a bank balance. Cash is used for everyday transactions through Vault, while bank savings earn interest over time. The module includes player-to-player transfers, deposit/withdrawal, a wealth leaderboard, and admin economy commands. As a Vault Economy Provider, it integrates seamlessly with all Vault-compatible plugins (shops, claims, lotteries, etc.). PlaceholderAPI support lets you display balances and rankings on scoreboards, tab lists, and chat formats.
 
+<div class="module-gallery">
+
+![The balance report shows $650 in cash, $350 in the bank and $1,000 in total wealth](/images/modules/gallery/ultieconomy-1-balance-en.webp "Use /money to check cash, bank balance and total wealth together.")
+
+</div>
+
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading-to-the-latest-version) first. Stop the server and make a backup before you upgrade.
 :::

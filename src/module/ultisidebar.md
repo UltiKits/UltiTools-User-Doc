@@ -2,6 +2,12 @@
 
 UltiSideBar 是一个 UltiTools 模块，可以在玩家屏幕右侧显示自定义的动态信息面板。
 
+<div class="module-gallery">
+
+![星河生存侧边栏显示全服频道、现金 650、存款 350 和总资产 1,000](/images/modules/gallery/ultisidebar-1-wallet-zh.webp "侧边栏通过 PlaceholderAPI 显示当前频道和钱包余额。")
+
+</div>
+
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
 :::

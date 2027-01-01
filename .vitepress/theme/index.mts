@@ -13,6 +13,9 @@ import vitepressNprogress from 'vitepress-plugin-nprogress'
 import 'vitepress-plugin-nprogress/lib/css/index.css'
 import '@nolebase/vitepress-plugin-enhanced-readabilities/client/style.css'
 import '@nolebase/vitepress-plugin-highlight-targeted-heading/client/style.css'
+import ModuleCard from './components/module/ModuleCard.vue'
+import ModuleIcon from './components/module/ModuleIcon.vue'
+import InstallCommand from './components/module/InstallCommand.vue'
 import '@nolebase/vitepress-plugin-inline-link-preview/client/style.css'
 import './styles/main.css'
 
@@ -44,5 +47,8 @@ export default {
     enhanceApp: (ctx: EnhanceAppContext) => {
         vitepressNprogress(ctx)
         ctx.app.use(NolebaseInlineLinkPreviewPlugin)
+        ctx.app.component('ModuleCard', ModuleCard)
+        ctx.app.component('ModuleIcon', ModuleIcon)
+        ctx.app.component('InstallCommand', InstallCommand)
     },
 }
