@@ -153,8 +153,6 @@
 .manual-home .addons { background: var(--wash); border-block: 1px solid var(--thin) }
 .addons .install-command { margin-top: 18px; max-width: 390px; background: var(--bg) }
 .addons .controls { margin-bottom: 0 }
-.addons .home-shot { position: relative; overflow: hidden; aspect-ratio: 1024/540 }
-.addons .home-shot img { position: absolute; left: 0; top: 0; border-radius: 0; width: 125%; max-width: none; transform: translateY(-25%) }
 .addons .install-note { margin: 12px 0 0; text-align: center; font-size: 15px; text-wrap: pretty; line-height: 1.65 }
 .manual-home .support { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 48px; padding-block: 48px }
 .manual-home .support h2 { margin-right: auto }
@@ -192,13 +190,6 @@
   .cloud-area .short-word { display: block }
 }
 @media (width < 600px) {
-  .addons .home-shot { aspect-ratio: 3.58 }
-  .addons .home-shot img { width: 290.909%; transform: translateY(-67.3%) }
-  .addons:lang(en) .home-shot img { width: 180%; transform: translateY(-62.8%) }
-  .addons #install-image-0 .home-shot { aspect-ratio: 404/55 }
-  .addons #install-image-0 img { width: 316.83%; transform: translateY(-68.33%) }
-  .addons:lang(en) #install-image-0 .home-shot { aspect-ratio: 704/55 }
-  .addons:lang(en) #install-image-0 img { width: 181.82%; transform: translateY(-64.58%) }
   .addons .install-note { font-size: 14px; text-wrap: balance }
 }
 @media (width < 480px) {

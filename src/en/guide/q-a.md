@@ -10,7 +10,7 @@ Use the UPM package manager:
 ```
 Restart the server after installation. The module name is usually the page title, for example `/upm install UltiEssentials`, in upper or lower case. Only UltiKits is different: use `/upm install ultikits.kits`.
 
-To update a module, use the name that `/upm check` shows, with the same upper and lower case. See [Module Management](/en/guide/essentials/module).
+To update a module, copy its name from `/upm check`. Since 7.10.1, `/upm update` also accepts the install name and ignores case if there’s no exact match. See [Module Management](/en/guide/essentials/module#names).
 
 ### Where are the configuration files?
 

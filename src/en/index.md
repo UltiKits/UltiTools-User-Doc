@@ -57,11 +57,11 @@ shared:
   label: Survival and Creative servers connect to the same MySQL database
 addons:
   title: Install only what you need
-  intro: Choose from 15 official modules. As a server operator, run `/upm install <name>` and restart the server to load the module.
-  guide: Module management commands
+  intro: On 7.18.0 or later, run `/upm` in game as an operator to open the module market. Pick a module, click Install and restart the server. On older versions, use the command below.
+  guide: Module management guide
   slides:
-    - { name: install-2-install, tab: "Install", note: "Use `/upm pending` to check that UltiMail is queued for the next restart.", alt: "UltiMail 5.1.1 is queued for installation on restart." }
-    - { name: install-3-loaded, tab: "Loaded", note: "After restarting, run `/ul list` to check that UltiMail has loaded.", alt: "Chat confirms UltiMail 5.1.1 was installed, the queue is empty and the module is loaded." }
+    - { name: install-2-install, tab: "Pick a module", note: "Open UltiMail, click Install 5.1.1 and wait for it to appear in pending changes.", alt: "The module market confirms that UltiMail 5.1.1 will be installed at the next restart." }
+    - { name: install-3-loaded, tab: "After restart", note: "Open the market again with `/upm` and click Pending changes to see the results of the last start.", alt: "The last start installed UltiMail 5.1.1. No changes are waiting for a restart." }
 steps:
   - title: Download the plugin
     text: Under Assets, download `UltiTools-API-<version>.jar`.
@@ -70,7 +70,7 @@ steps:
     text: Stop the server, put the JAR in `plugins/` and start the server again. The first start requires internet access.
     link: See the directory structure
   - title: Install a module and restart
-    text: As an operator, run `/upm install <name>`. Restart the server and use `/ul list` to check that the module loaded.
+    text: As an operator, run `/upm`, choose a module and click Install. Restart the server and check that the module appears in `/ul list`.
     link: Manage modules
 help: [Upgrade from an earlier release, Troubleshoot startup and configuration, Community & support]
 ---

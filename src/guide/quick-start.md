@@ -42,17 +42,17 @@ footer: false
 
 ### 3. 安装功能模块
 
-UltiTools 核心只是一个框架，你需要安装模块来获得实际功能。
-
 **方法一：使用 UPM 包管理器（推荐）**
 
-在服务器控制台或游戏中（需要 OP 权限）执行：
+从 UltiTools 7.18.0 起，以管理员（OP）身份在游戏里输入 `/upm` 打开模块市场。搜索 UltiEssentials，点开详情，等一秒再点带版本号的「安装」按钮。面板材质包可选。
+
+在控制台或使用旧版 UltiTools 时，可以用这条命令安装 UltiEssentials。
 
 ```
 /upm install UltiEssentials
 ```
 
-模块在下次重启服务器时才安装，重启前可以用 `/upm pending` 查看等待中的变更。UPM 会自动选择你的 UltiTools 能用的最新版本。
+这两种方式默认都选用兼容的最新版。用 `/upm pending` 在聊天栏或控制台确认安装已加入清单，再重启服务器。
 
 UltiKits 的安装名是 `ultikits.kits`，其他模块的安装名就是模块名，见[模块总览](/module/)。
 
@@ -96,10 +96,11 @@ fallback-language: "zh"
 
 | 命令 | 说明 |
 |------|------|
-| `/ul list` | 查看已安装的模块 |
+| `/ul list` | 查看已加载的模块和版本 |
 | `/ul reload` | 重载所有配置文件 |
 | `/ul reload <名字>` | 重载指定模块的配置，名字用 `/ul list` 显示的那个 |
-| `/upm list` | 查看可用模块列表，每页 10 个；第二页用 `/upm list 2` |
+| `/upm`、`/upm list` | 7.18.0 起在游戏里打开模块市场。控制台或旧版用 `/upm list` 看文字列表 |
+| `/upm list 1` | 用文字列出第一页，每页 10 个。第二页用 `/upm list 2` |
 | `/upm install <安装名>` | 安装模块，重启后生效 |
 | `/upm pending` | 查看等待重启的变更和上次启动的结果 |
 | `/upm update all` | 更新所有模块，重启后生效。执行前先看[升级指南](/guide/upgrade) |

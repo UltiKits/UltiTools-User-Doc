@@ -10,7 +10,7 @@
 ```
 安装后需要重启服务器。模块名大多就是文档标题，例如 `/upm install UltiEssentials`，大小写不限；只有 UltiKits 要写成 `/upm install ultikits.kits`。
 
-更新模块时，请使用 `/upm check` 显示的名称，大小写也要一致。详见 [模块管理](/guide/essentials/module)。
+更新模块时，可以照抄 `/upm check` 显示的名字。从 7.10.1 起，`/upm update` 也认安装名，找不到完全匹配的名字时会忽略大小写。详见[模块管理](/guide/essentials/module#names)。
 
 ### 配置文件在哪里？
 

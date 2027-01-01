@@ -29,7 +29,7 @@ Choose from 15 modules. Check the minimum UltiTools version on each module page 
 | [UltiEconomy](./ultieconomy) | Economy system (Vault dual-wallet, bank interest, wealth leaderboard) | `UltiEconomy` | [Latest](https://github.com/UltiKits/UltiEconomy/releases/latest) |
 
 - The **install name** is for `/upm install` and `/upm versions`. Upper and lower case do not matter.
-- The **runtime name** is the one shown by `/ul list`. It is used by `/ul reload`, `/upm update`, the configuration folder and the SQLite database file. For `/upm update`, upper and lower case must match.
+- The **runtime name** is the one shown by `/ul list`. It is used by `/ul reload`, `/upm update`, the configuration folder and the SQLite database file. Since 7.10.1, `/upm update` also accepts the install name and ignores case if there’s no exact match.
 
 Four modules have a runtime name that differs from the install name: UltiChat is `UltiTools-Chat`, UltiEconomy is `UltiTools-Economy`, UltiKits is `UltiTools-Kits`, and UltiMenu is `UltiTools-Menu`. For the other modules the two names are the same.
 
