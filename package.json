@@ -6,9 +6,9 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "@nolebase/vitepress-plugin-enhanced-readabilities": "^2.18.2",
     "@nolebase/vitepress-plugin-highlight-targeted-heading": "^2.18.2",
     "@nolebase/vitepress-plugin-inline-link-preview": "^2.18.2",
+    "@vueuse/core": "^12.8.2",
     "vitepress": "^1.6.4"
   },
   "dependencies": {

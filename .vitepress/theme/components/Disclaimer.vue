@@ -10,22 +10,5 @@ const text = computed(() => lang.value.startsWith('zh')
 </script>
 
 <template>
-  <p class="disclaimer">{{ text }}</p>
+  <p class="site-legal">{{ text }}</p>
 </template>
-
-<style scoped>
-.disclaimer {
-  padding: 24px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 20px;
-  color: var(--vp-c-text-2);
-}
-
-/* The last line of the home page, which would otherwise end up behind the back-to-top button. */
-@media (max-width: 959px) {
-  .home.disclaimer {
-    padding-bottom: 84px;
-  }
-}
-</style>

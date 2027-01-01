@@ -1,29 +1,5 @@
 import {DefaultTheme} from "vitepress/theme"
 
-const sidebarModuleEN: DefaultTheme.SidebarItem[] = [
-    {
-        text: 'Modules',
-        items: [
-            {text: 'Overview', link: '/en/module/'},
-            {text: 'UltiEssentials — Essentials', link: '/en/module/ultiessentials'},
-            {text: 'UltiWorlds — Multi-World', link: '/en/module/ultiworlds'},
-            {text: 'UltiLogin — Auth System', link: '/en/module/ultilogin'},
-            {text: 'UltiChat — Smart Chat', link: '/en/module/ultichat'},
-            {text: 'UltiMenu — Custom Menus', link: '/en/module/ultimenu'},
-            {text: 'UltiKits — Kit System', link: '/en/module/ultikits'},
-            {text: 'UltiMail — In-Game Mail', link: '/en/module/ultimail'},
-            {text: 'UltiBackup — Inventory Backup', link: '/en/module/ultibackup'},
-            {text: 'UltiRemoteBag — Remote Inventory', link: '/en/module/ultiremotebag'},
-            {text: 'UltiSideBar — Sidebar', link: '/en/module/ultisidebar'},
-            {text: 'UltiSocial — Friends System', link: '/en/module/ultisocial'},
-            {text: 'UltiTrade — Player Trade', link: '/en/module/ultitrade'},
-            {text: 'UltiCleaner — Auto Cleaner', link: '/en/module/ulticleaner'},
-            {text: 'UltiRecipe — Custom Recipes', link: '/en/module/ultirecipe'},
-            {text: 'UltiEconomy — Economy System', link: '/en/module/ultieconomy'},
-        ]
-    }
-]
-
 const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
     {
         text: 'Getting Started',
@@ -77,4 +53,4 @@ const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
     }
 ]
 
-export {sidebarModuleEN, sidebarGuideEN}
+export {sidebarGuideEN}
