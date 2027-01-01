@@ -33,20 +33,20 @@ main .vp-doc .module-gallery .screenshot {
 }
 main .vp-doc .module-gallery .screenshot a { display: block; cursor: zoom-in }
 main .vp-doc .module-gallery .screenshot img { width: 100%; border-radius: 8px; image-rendering: auto }
-:is(.module-gallery,.showcase) > input {
+.module-gallery > input {
   position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%);
 }
-:is(.module-gallery,.showcase) > label {
+.module-gallery > label {
   display: flex; justify-content: center; align-items: center; position: relative; cursor: pointer;
   min-height: 46px; color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--thin);
 }
 .module-gallery > label { min-width: 74px; padding-inline: 14px; margin-bottom: 12px }
-:is(.module-gallery,.showcase) > input:checked + label,
-:is(.module-gallery,.showcase) > label:hover { color: var(--link); font-weight: 650 }
-:is(.module-gallery,.showcase) > input:checked + label::after {
+.module-gallery > input:checked + label,
+.module-gallery > label:hover { color: var(--link); font-weight: 650 }
+.module-gallery > input:checked + label::after {
   content: ""; height: 3px; border-radius: 2px; background: var(--link); position: absolute; inset: auto 4px -1px;
 }
-:is(.module-gallery,.showcase) > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px }
+.module-gallery > input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px }
 main .vp-doc .module-gallery input:not(:checked) + label + figure { display: none }
 main .vp-doc .older-releases { margin: 28px 0; border-block: 1px solid var(--thin) }
 .older-releases summary { padding: 14px 0; cursor: pointer; color: var(--link); font-weight: 600 }

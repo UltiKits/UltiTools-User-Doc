@@ -1,27 +1,67 @@
 ---
 layout: home
 tagline: Add the features your Minecraft server needs
-featured:
-  - key: ultimail
-    tab: Mail
-    title: In-game mail
-    image: 1
-    text: Players can send a letter with items to a friend who’s offline. Their friend can collect the items when they log in.
-  - key: ultitrade
-    tab: Trade
-    title: Player trading
-    image: 1
-    text: Both players can review the items in the trade window. The exchange only goes through once both players confirm.
-  - key: ultikits
-    tab: Kits
-    title: Item kits
-    image: 1
-    text: Bundle items into kits. Players can check prices, see which kits they’ve claimed and find out when they can claim again.
-  - key: ultilogin
-    tab: Login
-    title: Player login
-    image: 2
-    text: On an offline-mode server, players can register and log in with commands or a sign-in form.
+game:
+  install: How to install
+  modules: All modules
+  note: The framework and all 15 official modules are free and open source.
+  title: In-game panels
+  intro: Players can browse lists, fill in forms and confirm choices in Minecraft.
+  features:
+    - { icon: layers, title: Consistent design, text: "Pages can share a color scheme and mix cards, buttons and tables." }
+    - { icon: check, title: Keep what you typed, text: "Forms flag errors and keep the player’s entries so they can make corrections." }
+    - { icon: dialog, title: Optional resource pack, text: "Players can skip the resource pack and use the same actions in standard dialogs." }
+  slides:
+    - { name: ultimenu-1-main, alt: "A sunset over the islands heads a travel menu with six buttons for exploring, going home and more." }
+    - { name: ultiremotebag-1-list, alt: "Three bags with storage bars and an option to buy a fourth." }
+    - { name: ultimail-1-inbox, alt: "An inbox lists senders, unread messages and attachments ready to claim." }
+    - { name: ultiessentials-3-hud, alt: "A player list above a cherry grove, with level and health in the sidebar." }
+    - { name: ultikits-1-list, alt: "A two-column list of kits shows item icons, prices and claim requirements." }
+    - { name: ultisocial-1-list, alt: "Seven friends with avatars and online status, plus one pending friend request." }
+    - { name: ultibackup-1-timeline, alt: "A timeline of inventory backups highlights a backup made on death in yellow." }
+cloud:
+  intro: Manage your server in a browser without opening extra ports.
+  open: Open UltiCloud
+  link: How to link a server
+  tap: Tap to open the full-size image
+  login: Run `ulticloud login` in the server console to link your server.
+  access: View status, logs, players and files by default. To run commands, edit files or manage scheduled tasks,
+  settings: enable those permissions
+  schedule: . Existing tasks keep running even when management is off.
+  slides:
+    - { name: panel-1-overview, tab: "Overview", alt: "Overview with live logs, the player count and performance charts" }
+    - { name: panel-2-logs, tab: "Logs", alt: "Console logs with filters for each message level" }
+    - { name: panel-3-players, tab: "Players", alt: "Online players with recent joins and leaves" }
+    - { name: panel-4-files, tab: "Settings & files", short: "Files", alt: "UltiMail configuration form under Settings and files" }
+    - { name: panel-5-schedule, tab: "Scheduled tasks", short: "Tasks", alt: "Scheduled tasks with the next run and the previous result" }
+safety:
+  title: Protect your data
+  intro: UltiTools saves and verifies a snapshot every day and takes another before it first reads your data after an update.
+  limit: Snapshots cover SQLite and JSON only. Export MySQL data separately.
+  restore: How to stop the server and restore a snapshot
+  guide: UltiBackup guide
+  slides:
+    - { name: ultibackup-1-timeline, tab: "Inventory backups", icon: "restore", text: "Install UltiBackup to back up player inventories.", alt: "UltiBackup lists inventory backups by time, highlighting a death backup in gold." }
+    - { name: ultibackup-3-preview, tab: "Item preview", icon: "preview", text: "Use UltiBackup to check items, durability and enchantments before restoring.", alt: "An UltiBackup preview shows the durability and enchantments of a diamond sword." }
+language:
+  title: Menus in each player’s language
+  intro: 'Set `language: auto` to follow each player’s client language. Chinese and English are built in, and you can customize the messages.'
+  guide: Customize language and messages
+  captions: [The homes menu in Chinese, The homes menu in English]
+shared:
+  title: Share data across servers
+  intro: Connect your servers to the same MySQL database to share the data that modules store there.
+  limit: Items in inventory backups stay local and can’t be restored on another server.
+  guide: Set up a shared database
+  servers: [Survival, Creative]
+  label: Survival and Creative servers connect to the same MySQL database
+addons:
+  title: Install only what you need
+  intro: Choose from 15 official modules. As a server operator, run `/upm install <name>` and restart the server to load the module.
+  guide: Module management commands
+  slides:
+    - { name: install-2-install, tab: "Install", note: "Use `/upm pending` to check that UltiMail is queued for the next restart.", alt: "UltiMail 5.1.1 is queued for installation on restart." }
+    - { name: install-3-loaded, tab: "Loaded", note: "After restarting, run `/ul list` to check that UltiMail has loaded.", alt: "Chat confirms UltiMail 5.1.1 was installed, the queue is empty and the module is loaded." }
 steps:
   - title: Download the plugin
     text: Under Assets, download `UltiTools-API-<version>.jar`.
@@ -30,10 +70,9 @@ steps:
     text: Stop the server, put the JAR in `plugins/` and start the server again. The first start requires internet access.
     link: See the directory structure
   - title: Install a module and restart
-    text: As an operator, run the install command above. Restart the server and use `/ul list` to check that the module loaded.
+    text: As an operator, run `/upm install <name>`. Restart the server and use `/ul list` to check that the module loaded.
     link: Manage modules
-panel: Link your server to view its status and logs and manage files in your browser. Running commands and editing files are disabled by default. You can enable them in the configuration.
-help: [Upgrade guide, Troubleshooting, Join the community]
+help: [Upgrade from an earlier release, Troubleshoot startup and configuration, Community & support]
 ---
 
 <script setup>

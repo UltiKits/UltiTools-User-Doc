@@ -1,5 +1,13 @@
 <script setup lang="ts">
 const paths: Record<string, string> = {
+    down: 'M12 3v17m-6-6 6 6 6-6',
+    pause: 'M8 5v14M16 5v14',
+    play: 'M6 4v16l13-8z',
+    layers: 'm12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+    check: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3M7 12l3 3 7-7',
+    dialog: 'M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM8 9h8m-8 4h5',
+    restore: 'M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2',
+    preview: 'M2 12C7 2 17 2 22 12 17 22 7 22 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     go: 'M4 12h16m-6-6 6 6-6 6',
     mail: 'M3 5h18v14H3zm0 1 9 7 9-7',
     gift: 'M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8Q2 8 6 3Q9 1 12 8Q15 1 18 3Q22 8 12 8',

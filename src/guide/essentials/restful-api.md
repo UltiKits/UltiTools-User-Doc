@@ -1,6 +1,12 @@
 # 网页面板
 
-UltiTools 提供了网页面板（UltiPanel），让你可以通过浏览器远程管理 Minecraft 服务器。
+UltiTools 提供了网页面板（UltiCloud），让你可以通过浏览器远程管理 Minecraft 服务器。
+
+<script setup>
+import HomeShot from '../../../.vitepress/theme/components/home/HomeShot.vue'
+</script>
+
+<HomeShot name="panel-1-overview" alt="UltiCloud 总览中的实时日志、在线人数和服务器性能曲线" />
 
 ## 功能与开关
 

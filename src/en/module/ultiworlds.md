@@ -572,7 +572,7 @@ If you still run 2.0.0, this command permanently deletes the save. Check the ins
 
 **In the server console**: run `world delete myworld`, then run exactly the same command again (including case) within 30 seconds.
 
-RCON, command blocks and UltiPanel cannot remove a world and get `Only a player or the server console can delete a world.` In UltiPanel this reply appears in `data.output`. Use the command in the game or the server console instead. Scheduled tasks, menus, kits and other commands that run as the console share one confirmation with it, so do not put `world delete` into them.
+RCON, command blocks and UltiCloud cannot remove a world and get `Only a player or the server console can delete a world.` In UltiCloud this reply appears in `data.output`. Use the command in the game or the server console instead. Scheduled tasks, menus, kits and other commands that run as the console share one confirmation with it, so do not put `world delete` into them.
 
 During the 30 seconds of a pending confirmation, do not replace the world with another one of the same name by hand or with another plugin, because the confirmation would apply to the new world.
 

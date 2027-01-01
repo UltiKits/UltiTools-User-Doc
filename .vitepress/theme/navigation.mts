@@ -27,7 +27,7 @@ export function useManual() {
         const guide = {text: zh ? '使用指南' : 'Guide', link: base + 'guide/introduction'}
         const catalog = {text: zh ? '模块总览' : 'Modules', link: base + 'module/'}
         const developer = {text: zh ? '开发文档' : 'Developer docs', link: 'https://dev.ultikits.com/' + (zh ? 'zh/' : '')}
-        const panel = {text: zh ? '用户面板' : 'Web panel', link: 'https://panel.ultikits.com'}
+        const panel = {text: 'UltiCloud', link: 'https://panel.ultikits.com'}
         const community = {text: zh ? '社区与支持' : 'Community & support', link: base + 'community'}
         const social = [
             {text: 'GitHub', link: supportLinks.github},

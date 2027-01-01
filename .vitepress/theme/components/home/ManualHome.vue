@@ -1,29 +1,22 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {useData} from 'vitepress'
-import {moduleGroups, type ModuleKey} from '../../../config/modules.mts'
-import {installName} from '../../../config/module-catalog.mts'
-import {data} from '../module/shots.data'
+import {moduleGroups} from '../../../config/modules.mts'
 import HomeLogo from './HomeLogo.vue'
+import HomeCarousel from './HomeCarousel.vue'
+import HomeShot from './HomeShot.vue'
+import InlineText from './InlineText.vue'
+import NetworkDiagram from './NetworkDiagram.vue'
+import {useRotation} from './rotation'
 import './home.css'
+import './layers.css'
 
-interface Feature {
-  key: ModuleKey
-  image: number
-  title: string
-  text: string
-  tab: string
-}
+useRotation()
 const {lang, frontmatter: copy} = useData()
 const en = computed(() => lang.value.startsWith('en'))
 const locale = computed(() => en.value ? 'en' : 'zh')
 const base = computed(() => en.value ? '/en' : '')
-const icons: Partial<Record<ModuleKey, string>> = {ultimail: 'mail', ultitrade: 'trading', ultikits: 'gift', ultilogin: 'lock'}
-const modules = moduleGroups.flatMap(g => g.items)
-const features = computed(() => (copy.value.featured as Feature[]).map(f => {
-  const item = modules.find(m => m.key === f.key)!
-  return {...f, name: item.name, shot: data[locale.value][f.key][f.image - 1]}
-}))
+const guide = computed(() => base.value + '/guide/essentials/')
 const steps = ['/guide/essentials/directory-structure', '/guide/essentials/module']
 const help = ['/guide/upgrade', '/guide/essentials/troubleshoot', '/community']
 </script>
@@ -36,32 +29,92 @@ const help = ['/guide/upgrade', '/guide/essentials/troubleshoot', '/community']
         <HomeLogo />
         <p class="tagline">{{ copy.tagline }}</p>
         <div class="actions">
-          <a class="btn" :href="base + '/guide/quick-start'">{{ en ? 'Quick start' : '快速上手' }} <ModuleIcon name="go" /></a>
-          <a class="btn alt" :href="base + '/module/'"><ModuleIcon name="storage" /> {{ en ? 'Browse modules' : '浏览模块' }}</a>
+          <a class="btn" href="#install">{{ copy.game.install }} <ModuleIcon name="down" /></a>
+          <a class="btn alt" :href="base + '/module/'"><ModuleIcon name="storage" /> {{ copy.game.modules }}</a>
         </div>
-        <div class="showcase" role="radiogroup" :aria-label="en ? 'Featured modules' : '精选模块'">
-          <template v-for="(f, index) in features" :key="f.key">
-            <input :id="f.key" type="radio" name="featured" :value="f.key" :checked="index === 0">
-            <label :for="f.key" :style="{'--column': index + 1}"><ModuleIcon :name="icons[f.key]" /> {{ f.tab }}</label>
-            <div class="feature">
-              <a class="screen" :href="f.shot.src" target="_blank" rel="noopener">
-                <img :src="f.shot.src" :alt="f.shot.alt" width="1280" height="720"
-                     :fetchpriority="index === 0 ? 'high' : 'auto'" :loading="index === 0 ? 'eager' : 'lazy'">
-              </a>
-              <div class="story">
-                <h2>{{ en ? f.name : f.title }} <small>{{ en ? f.title : f.name }}</small></h2>
-                <p>{{ f.text }}</p>
-                <InstallCommand :name="installName(f.name)" />
-                <a class="more" :href="base + '/module/' + f.key">
-                  {{ en ? 'Read the ' + f.name + ' guide' : '查看 ' + f.name + ' 文档' }}<ModuleIcon name="go" />
-                </a>
-              </div>
-            </div>
-          </template>
+        <p class="free">{{ copy.game.note }}</p>
+        <div class="game">
+          <div class="game-intro">
+            <h2>{{ copy.game.title }}</h2>
+            <p class="lead"><span v-for="line in copy.game.intro.split('|')" :key="line">{{ line }}</span></p>
+            <ul>
+              <li v-for="item in copy.game.features" :key="item.icon">
+                <ModuleIcon :name="item.icon" />
+                <div>
+                  <strong>{{ item.title }}</strong>
+                  <p><span v-for="line in item.text.split('|')" :key="line">{{ line }}</span></p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <HomeCarousel class="gallery" group="game" :label="copy.game.title" :slides="copy.game.slides" dots />
         </div>
       </div>
     </div>
-    <section class="home-wrap setup">
+    <section class="cloud-area">
+      <div class="home-wrap">
+        <div class="cloud-heading">
+          <div>
+            <h2><img src="/images/home/ulticloud.ico" class="uk" alt="" width="32" height="32" loading="lazy"><span>UltiCloud</span> {{ en ? 'web panel' : '网页面板' }}</h2>
+            <p>{{ copy.cloud.intro }}</p>
+          </div>
+          <div class="links">
+            <a class="btn" href="https://panel.ultikits.com">{{ copy.cloud.open }}<ModuleIcon name="out" /></a>
+            <a class="more" :href="guide + 'account-bind'">{{ copy.cloud.link }}<ModuleIcon name="go" /></a>
+          </div>
+        </div>
+        <HomeCarousel class="panel" group="cloud" label="UltiCloud" :slides="copy.cloud.slides" />
+        <p class="tap-copy">{{ copy.cloud.tap }}</p>
+        <div class="access">
+          <p><InlineText :text="copy.cloud.login" /></p>
+          <p>{{ copy.cloud.access }}{{ en ? ' ' : '' }}<a :href="guide + 'restful-api'">{{ copy.cloud.settings }}</a>{{ copy.cloud.schedule }}</p>
+        </div>
+      </div>
+    </section>
+    <HomeCarousel class="safety home-wrap" group="safety" :label="copy.safety.title" :slides="copy.safety.slides" vertical>
+      <div class="intro">
+        <h2>{{ copy.safety.title }}</h2>
+        <p>{{ copy.safety.intro }}</p>
+        <p class="scope">{{ copy.safety.limit }}</p>
+        <a class="more" :href="guide + 'database#data-snapshots'">{{ copy.safety.restore }}<ModuleIcon name="go" /></a>
+      </div>
+      <template #guide>
+        <a class="more" :href="base + '/module/ultibackup'">{{ copy.safety.guide }}<ModuleIcon name="go" /></a>
+      </template>
+    </HomeCarousel>
+    <section class="home-wrap compact language">
+      <div class="intro">
+        <h2>{{ copy.language.title }}</h2>
+        <p><InlineText :text="copy.language.intro" /></p>
+        <a class="more" :href="guide + 'language'">{{ copy.language.guide }}<ModuleIcon name="go" /></a>
+      </div>
+      <div class="pair">
+        <figure v-for="(code, i) in ['zh','en']" :key="code">
+          <HomeShot name="ultiessentials-1-homes" :locale="code" :alt="copy.language.captions[i]" />
+          <figcaption :lang="code">{{ i ? 'English' : '简体中文' }}</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="home-wrap compact shared">
+      <div class="intro">
+        <h2>{{ copy.shared.title }}</h2>
+        <p>{{ copy.shared.intro }}</p>
+        <p class="aside">{{ copy.shared.limit }}</p>
+        <a class="more" :href="guide + 'database'">{{ copy.shared.guide }}<ModuleIcon name="go" /></a>
+      </div>
+      <NetworkDiagram :label="copy.shared.label" :servers="copy.shared.servers" />
+    </section>
+    <section class="addons">
+      <HomeCarousel class="compact home-wrap" group="install" :label="copy.addons.title" :slides="copy.addons.slides">
+        <div class="intro">
+          <h2>{{ copy.addons.title }}</h2>
+          <p><InlineText :text="copy.addons.intro" /></p>
+          <InstallCommand name="UltiMail" />
+          <a class="more" :href="guide + 'module'">{{ copy.addons.guide }}<ModuleIcon name="go" /></a>
+        </div>
+      </HomeCarousel>
+    </section>
+    <section id="install" class="home-wrap setup" tabindex="-1">
       <div class="sectitle">
         <h2>{{ en ? 'Install UltiTools in three steps' : '三步装好 UltiTools' }}</h2>
         <a class="more" :href="base + '/guide/quick-start'">{{ en ? 'Full installation guide' : '完整安装指南' }}<ModuleIcon name="go" /></a>
@@ -75,7 +128,7 @@ const help = ['/guide/upgrade', '/guide/essentials/troubleshoot', '/community']
         <li v-for="(step, i) in copy.steps" :key="step.title">
           <span aria-hidden="true">{{ i + 1 }}</span>
           <h3>{{ step.title }}</h3>
-          <p><template v-for="(part, n) in step.text.split('`')" :key="n"><code v-if="n % 2">{{ part }}</code><template v-else>{{ part }}</template></template></p>
+          <p><InlineText :text="step.text" /></p>
           <a class="more" :href="i ? base + steps[i - 1] : 'https://github.com/UltiKits/UltiTools-Reborn/releases/latest'">
             {{ step.link }}<ModuleIcon :name="i ? 'go' : 'out'" />
           </a>
@@ -98,17 +151,9 @@ const help = ['/guide/upgrade', '/guide/essentials/troubleshoot', '/community']
         </div>
       </div>
     </section>
-    <section class="home-wrap help">
-      <div>
-        <h2><ModuleIcon name="screen" />UltiPanel</h2>
-        <p>{{ copy.panel }}</p>
-        <a class="more" :href="base + '/guide/essentials/restful-api'">{{ en ? 'Connect your server' : '关联服务器' }}<ModuleIcon name="go" /></a>
-        <a class="more" href="https://panel.ultikits.com">{{ en ? 'Open UltiPanel' : '打开面板' }}<ModuleIcon name="out" /></a>
-      </div>
-      <div>
-        <h2>{{ en ? 'Need help?' : '需要帮助？' }}</h2>
-        <a v-for="(url, i) in help" :key="url" class="more" :href="base + url">{{ copy.help[i] }}<ModuleIcon name="go" /></a>
-      </div>
+    <section class="home-wrap support">
+      <h2>{{ en ? 'Need help?' : '需要帮助？' }}</h2>
+      <a v-for="(url, i) in help" :key="url" class="more" :href="base + url">{{ copy.help[i] }}<ModuleIcon name="go" /></a>
     </section>
   </div>
 </template>

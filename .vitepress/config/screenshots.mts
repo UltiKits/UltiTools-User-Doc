@@ -39,7 +39,7 @@ const labels: Record<string, string[]> = {
 }
 
 /** The size of a simple VP8 or VP8L WebP file, or undefined for any other file. */
-function webpSize(file: Buffer, gallery: boolean): [number, number] | undefined {
+export function webpSize(file: Buffer, gallery: boolean): [number, number] | undefined {
     if (gallery && file.toString('latin1', 8, 16) === 'WEBPVP8 ' && file.length >= 30 &&
         file.readUIntLE(23, 3) === 0x2a019d) {
         return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]

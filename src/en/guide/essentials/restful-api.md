@@ -1,6 +1,12 @@
 # Web Panel
 
-UltiTools provides a web panel (UltiPanel) for remotely managing your Minecraft server through a browser.
+UltiTools provides a web panel (UltiCloud) for remotely managing your Minecraft server through a browser.
+
+<script setup>
+import HomeShot from '../../../../.vitepress/theme/components/home/HomeShot.vue'
+</script>
+
+<HomeShot name="panel-1-overview" alt="UltiCloud overview showing live logs, online players and server performance" />
 
 ## Features and Switches
 
