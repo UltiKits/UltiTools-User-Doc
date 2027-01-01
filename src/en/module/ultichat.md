@@ -227,7 +227,11 @@ YAML reads a text without quotes that contains a colon followed by a space, such
 
 `response` and `commands` can also be a single value instead of a list: `commands: "say hello"` runs once. If a rule needs no command, leave `commands` out; `commands: none` runs `none` as a command.
 
-`cooldown` is counted for each player but shared by all rules: after triggering any rule, a player has to wait before another one answers. A single rule cannot have its own cooldown.
+`cooldown` starts when a rule matches. Each player has one cooldown shared by all rules. The player must wait for it to end before triggering another auto-reply. You cannot set a separate cooldown for a single rule.
+
+UltiChat waits 2 ticks (usually about 0.1 seconds), sends the reply, then runs the rule's commands. This usually puts the reply below the question. Under heavy server load, the reply may still appear above it.
+
+If the player disconnects immediately after asking, the commands still run. A command targeting that player may fail to find them and have no effect.
 
 A command-created rule can answer with a sentence; use `setkeyword` to match a phrase. New rule names cannot contain dots. Successful commands write only the named rule (`setkeyword` changes only its keyword), keeping other rules and file content. Duplicate names are refused; a missing keyword line must be added by hand. If the rules are written on one line, such as `rules: {one: {keyword: hi, ...}}`, the commands refuse to save: back up the file, put each rule name and each of its settings on its own indented line, then run `/uchat reload`. A failed write rolls back and explains why; a concurrent panel replacement asks you to retry. After deleting `autoreply.yml`, run `/uchat reload` before add, or only the new rule is recreated, not the shipped examples. Unrecognised colours, sounds and matching modes log their fallback; an invalid regex never triggers.
 
@@ -626,6 +630,15 @@ When you upgrade from 1.0.0, the old `duplicate-window: 60` in your file really 
 ## Changelog
 
 See the [GitHub releases](https://github.com/UltiKits/UltiChat/releases) for the full notes.
+
+### v4.0.7 (2027-01-02)
+
+Auto-replies now appear below the player's question. Under heavy server load, the reply may still appear above it.
+
+- When a rule matches, UltiChat waits 2 ticks (usually about 0.1 seconds), sends the reply, then runs the rule's commands. The cooldown starts when the rule matches.
+- If the player disconnects immediately after asking, the commands still run. A command targeting that player may fail to find them and have no effect.
+
+See the [4.0.7 release](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.7) for the full notes.
 
 ### v4.0.6 (2026-12-25)
 
