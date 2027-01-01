@@ -60,7 +60,7 @@ main .vp-doc .module-card .cover img { display: block; margin: 0; width: 100%; h
 .cover.ultieconomy img { transform: scale(2.65) }
 .cover.ultichat:lang(en) img { transform: scale(1.32) }
 .cover.ulticleaner:lang(en) img { transform: scale(1.55) }
-.cover.ultisidebar img { transform-origin: 100% 40%; transform: scale(2.5) }
+.cover.ultisidebar img { transform-origin: 100% 39%; transform: scale(2.3) }
 .card-info { grid-column: -2; display: flex; flex-direction: column; font-size: 13px; color: var(--muted); overflow-wrap: anywhere }
 main .vp-doc .card-info a:not(.header-anchor) { display: flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 650 }
 main .vp-doc .card-info .module-name:not(.header-anchor) { font-size: 17px; color: var(--ink); justify-content: space-between; line-height: 1.4 }

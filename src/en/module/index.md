@@ -1,5 +1,7 @@
 ---
 wide: true
+title: Module Documentation
+description: UltiTools uses a modular architecture where all features are provided as independent modules. Install only what you need.
 ---
 
 # Browse modules {#module-documentation}

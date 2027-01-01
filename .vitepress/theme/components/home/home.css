@@ -4,7 +4,7 @@
 }
 .home-wrap { width: min(calc(100% - 2 * var(--g)), var(--max)); margin: auto }
 .manual-home :is(h1,h2,h3) { margin: 0; color: var(--ink); line-height: 1.32; letter-spacing: -.025em; font-weight: 700; text-wrap: balance }
-.manual-home :is(h1, .actions, .btn, .more, .sectitle, .groups h3, .help h2) { display: flex; gap: 8px; align-items: center }
+.manual-home :is(h1, .actions, .btn, .more, .groups h3, .help h2) { display: flex; gap: 8px; align-items: center }
 .manual-home svg { flex: none }
 .manual-home .hero { position: relative; isolation: isolate; padding-top: 30px }
 .manual-home .sky {
@@ -44,7 +44,7 @@
 .manual-home a:not(.btn):hover { color: var(--link); text-decoration: underline; text-underline-offset: 4px }
 .showcase .story .more { margin-top: 14px }
 .manual-home :is(.setup, .chooser, .help) { padding-block: var(--gap) }
-.manual-home .sectitle { justify-content: space-between; flex-wrap: wrap; gap: 10px }
+.manual-home .sectitle { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px }
 .manual-home :is(.sectitle, .help) h2 { font-size: clamp(24px, 2.2vw, 32px) }
 .manual-home .req { margin: 13px 0 22px; color: var(--muted); font-size: 15px }
 .manual-home .req strong { color: var(--ink) }

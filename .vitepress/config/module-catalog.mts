@@ -41,7 +41,7 @@ export function moduleCatalog(md: MarkdownRenderer) {
                 rows.delete(name)
                 const download = row[3].children?.find(t => t.type === 'link_open')?.attrGet('href')
                 if (!download?.startsWith('https://github.com/')) throw new Error(`${page}: missing download for ${name}`)
-                catalog.content += `<ModuleCard module-key="${key}" name="${name}" install="${installName(name)}" runtime="${runtime.get(name) ?? ''}" download="${md.utils.escapeHtml(download)}">${md.utils.escapeHtml(row[1].content)}</ModuleCard>\n`
+                catalog.content += `<ModuleCard module-key="${key}" name="${name}" install="${installName(name)}" runtime="${runtime.get(name) ?? ''}" download="${md.utils.escapeHtml(download)}">${md.renderer.renderInline(row[1].children ?? [], md.options, env)}</ModuleCard>\n`
             }
             catalog.content += '</div></section>\n'
         }
