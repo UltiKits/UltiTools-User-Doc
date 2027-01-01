@@ -52,7 +52,7 @@ Buttons that make changes ignore clicks during the first second after a page ope
 - To cancel a change before restarting, click Pending changes and then Undo beside the change.
 - To remove a running module, open it, click Uninstall and confirm. If it didn’t load or isn’t in the market, use the uninstall command below.
 
-### Method 1: Using UPM (Recommended)
+### Method 1: Install with a UPM command (console or older versions) {#method-1-using-upm-recommended}
 
 In the console or on older versions of UltiTools, use the install command. This example installs UltiEssentials.
 
@@ -74,7 +74,7 @@ Minimum UltiTools versions vary by module. Check each module’s page before ins
 
 In the default `auto` mode, UltiTools records the first time anyone on the server opens a component page or a non-form dialog. Standalone forms alone do not trigger this. Eligible players can receive the pack offer on subsequent joins. If you see a plain dialog on first use, rejoin and accept the pack. Declining keeps the same actions in a plain dialog.
 
-Since 7.17.0, startup fills in missing `dialog-panel` settings in `plugins/UltiTools/config.yml` without changing existing values. If the log says settings could not be added, check the indentation. To disable panels, change the existing `mode` as shown below. Add the whole section only if it is missing.
+Since 7.17.0, startup fills in missing `dialog-panel` settings in `plugins/UltiTools/config.yml` without changing existing values. If the log says settings could not be added, write your settings as an indented `dialog-panel` section like the one below, keeping your current values. Set `mode` to `"off"` only to disable panels. Do not add a second section.
 
 ```yaml
 dialog-panel:
