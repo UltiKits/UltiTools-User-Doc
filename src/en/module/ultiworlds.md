@@ -1,6 +1,14 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiWorlds
 
-Multi-world management module -- world creation, teleportation, protection, inventory isolation, and per-world rule configuration.
+Use UltiWorlds to create or import a map alongside your survival world. Choose who can visit, which blocks they can change and whether items travel with them.
+
+::: danger Check the version before removing a world
+In 5.1.0, `/world unload` saves and closes the world with its settings intact. Confirming `/world delete` also removes its settings (including protections) and startup entry. The save stays on disk. **Version 2.0.0 permanently deletes the save.** Back up the whole server and check the world name and version before [removing a world](#removing-a-world).
+:::
 
 <div class="module-gallery">
 
@@ -12,7 +20,7 @@ Multi-world management module -- world creation, teleportation, protection, inve
 
 </div>
 
-Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
+To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -20,23 +28,20 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiWorlds is the multi-world management module for the UltiTools framework, providing a complete toolkit for operating servers with multiple worlds. You can create new worlds via commands or an interactive wizard (supporting Normal, Nether, and End environments), and independently configure PVP toggle, monster/animal spawning, weather control, and difficulty level for each world. The teleportation system supports both a GUI browser and command-line access, with cooldowns and permission checks. The protection system can enable block breaking/placing/interaction/explosion protection with a single command. Access control includes world locking, blocking, and hiding. The inventory isolation system supports isolating inventories, ender chests, experience, health, hunger, and potion effects per world or world group. Additional features include world descriptions (with color codes and built-in placeholders), post-teleport command execution, and automatic unloading of empty worlds.
+- **New map**. Follow [Quick Start](#quick-start) for a normal world. Use `/world wizard` to choose the Nether, the End, a terrain type or a seed.
+- **Existing save**. Read [Loading Existing Maps](#loading-existing-maps) first. Importing moves files.
+- **Player items**. Items travel with players by default. See [inventory isolation](#tutorial-4-configuring-inventory-isolation) to keep creative items in their own world.
 
 ## Installation
 
-**Method 1: Install via UPM (UltiTools Package Manager)**
+You need [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-```
-/upm install ultiworlds
-```
+- **Manual installation**. Stop the server. Download `UltiWorlds-5.1.0.jar` from the [UltiWorlds release](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.1.0), put it in `plugins/UltiTools/plugins/` and start the server.
+- **Module manager**. As an operator, run `/upm install UltiWorlds` in game. Check `/upm pending` for a compatible version in the queue, then restart the server. Omit the leading slash in the console.
 
-UPM picks a version that is compatible with your UltiTools, and the installation completes at the next restart.
+Run `/ul list` and look for `UltiWorlds` and its version. This guide covers 5.1.0.
 
-**Method 2: Manual installation**
-
-1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
-2. Download the latest JAR from the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
-3. Restart the server
+![UltiWorlds 5.1.0 in the module list](/images/modules/ultimodules-loaded-en.webp "Check the version in /ul list.")
 
 ::: warning The server directory must not be a symbolic link
 If the path of the server contains a symbolic link, creating and loading worlds is refused. Use the real path.
@@ -44,30 +49,14 @@ If the path of the server contains a symbolic link, creating and loading worlds 
 
 ## Quick Start
 
-After installation, follow these steps to get started quickly:
+Try this in game as an operator. This example assumes your starting world is `world`. Check `/world list` and your saves to make sure the name `myworld` is free.
 
-```
-1. Open the world list GUI
-   /world
+1. Run `/world create myworld`. Wait for the creation message.
+2. Run `/world tp myworld`, then check `/world info` for the name `myworld`.
+3. Stand somewhere safe, face the direction visitors should face and run `/world setspawn`.
+4. Allow more than 10 seconds between teleports. Return with `/world tp world`. Open `/world` and select the new world to check the arrival point. Give ordinary players [permission](#permissions) to use the menu.
 
-2. Create or reopen a world
-   /world create myworld
-
-3. Teleport to that world
-   /world tp myworld
-
-   To load it after a restart too, add myworld to load_worlds_on_start
-   in config/worlds.yml; otherwise run /world load myworld after a restart
-
-4. Set the world spawn point
-   /world setspawn
-
-5. View world information
-   /world info
-
-6. Use the creation wizard (interactive)
-   /world wizard
-```
+![Chat confirms that myworld has been created](/images/modules/ultiworlds-create-en.webp "Wait for the second message before teleporting to myworld.")
 
 `/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. In the tooltip, “⛔ Blocked” appears in bright red by default.
 
@@ -84,242 +73,6 @@ load_worlds_on_start:
 If you forget this, the world is not lost. `/world load myworld` opens it again.
 :::
 
-## Commands
-
-Command alias: `/worlds` (e.g., `/worlds list` is equivalent to `/world list`).
-
-### Basic Commands
-
-These commands all need `ultiworlds.use`.
-
-| Command | Description | Executor |
-|---------|-------------|----------|
-| `/world` | Open world list GUI | Player only |
-| `/world list` | List worlds with player counts, except hidden worlds | Player only |
-| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown) and [Where players arrive](#arrival)) | Player only |
-| `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | Player only |
-| `/world help` | Show help; console lists deletion only | Player / server console |
-
-### Creation and Management Commands
-
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/world wizard` | Start interactive world creation wizard | `ultiworlds.admin.create` | Player only |
-| `/world create <name>` | Create a NORMAL world, or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
-| `/world create <name> <type>` | Create a world in the chosen environment (NORMAL / NETHER / THE_END), or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
-| `/world load <name>` | Load a world that is not loaded, including a save kept after removal and an [existing map](#loading-existing-maps) | `ultiworlds.admin.load` | Player only |
-| `/world unload <name>` | Save and unload a world (players are moved to the default world). Only the default world is refused; other worlds in `protected_worlds` can be unloaded by hand | `ultiworlds.admin.unload` | Player only |
-| `/world delete <name>` | After confirmation, remove the world from management and keep the save on disk, see [Removing a world](#removing-a-world) | `ultiworlds.admin.delete` | Player / server console; not RCON |
-| `/world setspawn` | Set where teleports to the current world arrive: your position and view direction | `ultiworlds.admin.setspawn` | Player only |
-
-World names have at most 32 characters and may contain only letters, digits, underscores and hyphens. When an existing save is reopened, its seed and world type do not change, and the command says so.
-
-### Settings Commands
-
-These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
-
-| Command | Description |
-|---------|-------------|
-| `/world set <world> pvp <true/false>` | Toggle PVP |
-| `/world set <world> monsters <true/false>` | Toggle monster spawning. Monsters from commands, plugins and spawn eggs are not affected |
-| `/world set <world> animals <true/false>` | Toggle animal spawning. Animals from commands, plugins, spawn eggs and buckets are not affected |
-| `/world set <world> weather <true/false>` | `false` stops new rain and thunder; rain that is already falling continues |
-| `/world set <world> hidden <true/false>` | Hide world from list |
-| `/world set <world> locked <true/false>` | Lock the world: players without `ultiworlds.bypass.locked` cannot enter; players already inside stay |
-| `/world set <world> blocked <true/false>` | Block world entry; players already inside stay, use `/world block` to move them out |
-| `/world set <world> displayname <name>` | Set display name; `name` also works |
-| `/world set <world> description <text>` | Set description text (one line); `desc` also works |
-| `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item |
-| `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) |
-| `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default |
-| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden |
-| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden |
-| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests |
-| `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
-
-Which mobs `monsters` and `animals` cover:
-
-- `monsters` covers all monsters, including hoglins. In a world with an ender dragon fight, the dragon still spawns normally.
-- `animals` also covers bats and water creatures such as fish and squid.
-- When set to `false`, the mobs it covers do not appear from spawners, breeding or thrown eggs either.
-
-Switches also accept `on` / `off` and `1` / `0`. Put names and descriptions with spaces in double quotes; post-teleport commands need no quotes.
-
-### Difficulty Command
-
-This command can only be run by players in the game and needs `ultiworlds.admin.settings`.
-
-| Command | Description |
-|---------|-------------|
-| `/world difficulty <world> <level>` | Directly set world difficulty |
-
-Difficulty options: `PEACEFUL`, `EASY`, `NORMAL`, `HARD`.
-
-### Protection Commands
-
-These commands can only be run by players in the game and all need `ultiworlds.admin.protect`.
-
-| Command | Description |
-|---------|-------------|
-| `/world protect <world>` | Enable full protection (block break/place/interact, and explosions breaking blocks) |
-| `/world unprotect <world>` | Disable all protection |
-
-### Access Control Commands
-
-These commands can only be run by players in the game and all need `ultiworlds.admin.block`.
-
-| Command | Description |
-|---------|-------------|
-| `/world block <world>` | Block all players from entering (players in the world are moved to the default world) |
-| `/world unblock <world>` | Allow players to enter the world |
-
-### Post-Teleport Commands
-
-These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
-
-| Command | Description |
-|---------|-------------|
-| `/world postcmd <world> add <command>` | Add a command to execute after teleporting |
-| `/world postcmd <world> list` | View configured post-teleport commands |
-| `/world postcmd <world> clear` | Clear all post-teleport commands |
-
-Post-teleport commands support `{player}` and `{world}` placeholders and run as console. They run only for teleports made with `/world tp` or a click in the world list.
-
-## Configuration
-
-All configuration files are located in `plugins/UltiTools/pluginConfig/UltiWorlds/`.
-
-### Main Config: config/worlds.yml
-
-```yaml
-# Default world name
-default_world: "world"
-
-# Protected worlds (cannot be auto-unloaded or deleted)
-protected_worlds:
-  - "world"
-  - "world_nether"
-  - "world_the_end"
-
-# Worlds to auto-load on server start
-# Created or loaded worlds are not added automatically; add them yourself
-load_worlds_on_start: []
-
-# ===== Auto-Unload Settings =====
-auto_unload:
-  enabled: false                     # When on, applies to all normal worlds, see "Unloading empty worlds"
-  check_interval: 60                 # Check interval (seconds, 1-107374182; at least 10 recommended)
-  unload_after: 300                  # Unload after being empty for (seconds, 60-86400)
-
-# ===== Teleport Settings =====
-tp_to_world:
-  enabled: true                      # Allow /world tp (does not affect clicks in the world list)
-  permission_per_world: false        # Require permission for each world
-  cooldown: 10                       # Teleport cooldown (seconds, 0-300)
-  show_description: true             # Show world description on teleport
-
-world_spawn:
-  use_spawn_location: true           # true: position saved by /world setspawn; false: the world's own spawn
-
-# ===== Inventory Isolation Settings =====
-world_isolation:
-  enabled: false                     # Enable inventory isolation (off by default)
-  separate_inventory: true           # Isolate inventories
-  separate_ender_chest: true         # Isolate ender chests
-  separate_experience: false         # Isolate XP levels
-  separate_health: false             # Isolate health
-  separate_hunger: false             # Isolate hunger
-  separate_effects: false            # Isolate potion effects
-  shared_world_ids_migrated: false   # Set by the module; do not change
-  shared_worlds:                     # Groups that share inventory; the first start with isolation on adds IDs such as group_0=
-    - "world,world_nether,world_the_end"
-```
-
-::: danger These values stop the module from starting
-With any of the following at startup, the whole module is not loaded and the console names the setting:
-
-- `default_world` is an empty string `""`
-- `auto_unload.check_interval` is outside 1–107374182
-- `auto_unload.unload_after` is outside 60–86400
-- `tp_to_world.cooldown` is outside 0–300
-
-Fix the file and restart. If you introduce the mistake while the server is running and reload: with a wrong `auto_unload.check_interval` only the check interval keeps its old value, the other changes take effect and the reload is reported as partial; with any of the other three, none of the changes take effect and the old values stay in use. Fix it and reload again.
-:::
-
-#### Configuration reference (defaults for this language)
-
-| Key | Type | Default | Description / range |
-|---|---|---|---|
-| `default_world` | text | `"world"` | Default world name, must not be empty. If the world is not found, the console warns and the server's first world is used |
-| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | Worlds that are not unloaded automatically and cannot be removed with `/world delete`; `/world unload` by hand still works |
-| `load_worlds_on_start` | list | `[]` | Worlds to auto-load on server start; add new worlds yourself |
-| `auto_unload.enabled` | boolean | `false` | Enable auto-unloading of empty worlds; applies to all worlds except the default world and `protected_worlds` |
-| `auto_unload.check_interval` | number | `60` | Check interval (seconds, 1-107374182; at least 10 recommended) |
-| `auto_unload.unload_after` | number | `300` | Unload after being empty for (seconds, 60-86400) |
-| `tp_to_world.enabled` | boolean | `true` | Whether `/world tp` may be used; clicks in the world list are not affected |
-| `tp_to_world.permission_per_world` | boolean | `false` | Require permission for each world |
-| `tp_to_world.cooldown` | number | `10` | Teleport cooldown (seconds, 0-300), covers both the command and the world list |
-| `tp_to_world.show_description` | boolean | `true` | Show world description on teleport |
-| `world_spawn.use_spawn_location` | boolean | `true` | `true` uses the exact position saved by `/world setspawn`, `false` uses the world's own spawn. See [Where players arrive](#arrival) |
-| `world_isolation.enabled` | boolean | `false` | Enable inventory isolation (off by default) |
-| `world_isolation.separate_inventory` | boolean | `true` | Isolate inventories |
-| `world_isolation.separate_ender_chest` | boolean | `true` | Isolate ender chests |
-| `world_isolation.separate_experience` | boolean | `false` | Isolate XP levels |
-| `world_isolation.separate_health` | boolean | `false` | Isolate health |
-| `world_isolation.separate_hunger` | boolean | `false` | Isolate hunger |
-| `world_isolation.separate_effects` | boolean | `false` | Isolate potion effects |
-| `world_isolation.shared_world_ids_migrated` | boolean | `false` | Set to `true` by the module after the group IDs are assigned; do not change |
-| `world_isolation.shared_worlds` | list of strings | `["world,world_nether,world_the_end"]` | Each string is one group; for the format see [Tutorial 4](#tutorial-4-configuring-inventory-isolation) |
-
-Run `/ul reload UltiWorlds` after a change. `enabled` and `shared_worlds` under `world_isolation` are read only at startup and need a restart.
-
-#### Teleport cooldown
-
-Two cooldowns apply at the same time:
-
-- The `/world tp` command has a fixed 5 seconds that cannot be changed.
-- `tp_to_world.cooldown`, 10 seconds by default, covers both the command and clicks in the world list. With `0`, the command still has its fixed 5 seconds.
-
-If another plugin cancels a teleport, the player sees "You could not be teleported to world …." The cooldown of `tp_to_world.cooldown` does not start then, and the post-teleport commands do not run. The fixed 5 seconds of `/world tp` still apply.
-
-#### Where players arrive {#arrival}
-
-For `/world tp` and a click in the world list, the place is chosen like this:
-
-- A spawn was saved with `/world setspawn` and `use_spawn_location` is `true`: players go straight to the saved position and view direction. It is not checked for safety.
-- Otherwise: players go to the world's own spawn point. In creative or spectator mode they go straight there without a check. If it does not hurt, it is used unchanged. If a player in survival or adventure mode would be hurt there (for example by lava, fire, being stuck in solid blocks, a fall that causes damage, or the void), the player arrives at the nearest safe place instead: at most 16 blocks to the side, at any height.
-
-This is common in Nether worlds. The creation wizard treats the spawn point of the new world in the same way when it sends the player there.
-
-**Without a safe place, there is no teleport.** The player sees "World … has no safe place to arrive near its spawn point, so you were not teleported. An administrator can enter it in creative or spectator mode and run /world setspawn." The cooldown of `tp_to_world.cooldown` does not start, and the post-teleport commands do not run. When this happens in the creation wizard, the world has been created and the player just stays where they are.
-
-To fix it, an admin switches to creative or spectator mode, enters the world with `/world tp`, goes to a suitable place and runs `/world setspawn`.
-
-When `/world block`, `/world unload` and `/world delete` move players to the default world, its own spawn point is treated in the same way; the exact position and view direction saved by `/world setspawn` are not used. These players have to leave, so **without a safe place they are still sent to the spawn point of the default world** and may be hurt. Make sure that the spawn point of the default world is safe.
-
-::: warning Known limitations
-- The safe place may be in a small closed cave. The module picks the nearest safe place and does not check for a way out, so the player may have to dig or teleport again. An admin can choose a better place with `/world setspawn`.
-- When a safe place has to be found and the chunks around it have never been generated, the teleport causes a slightly longer lag spike.
-:::
-
-#### Unloading empty worlds
-
-With `auto_unload.enabled` set to `true`, **every** world except the default world and those in `protected_worlds` can be unloaded automatically, because `autoUnload` of each world is `true` by default.
-
-- After a world has been empty for `unload_after` seconds, it is saved and unloaded at the next check. Any visit restarts the count.
-- Players cannot enter an unloaded world until an admin runs `/world load <world>`.
-- To keep a world loaded at all times:
-
-  ```
-  /world set lobby autoUnload false
-  ```
-
-#### Custom messages
-
-The title of the world list and all messages can be changed. Put the keys you change into `plugins/UltiTools/pluginConfig/UltiWorlds/messages/en.yml` (`zh.yml` for Chinese) in MiniMessage format, then run `/ul reload UltiWorlds`. The steps are in [Custom language](/en/guide/essentials/language); for the old 6.x key names see the [UltiWorlds key table](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md).
-
-Leftover `gui_title`, `messages.world_teleport`, `messages.world_not_found`, `messages.no_permission`, `messages.world_created`, `messages.world_deleted`, `unload_empty_worlds` and `unload_delay` entries in the configuration file do nothing, warn at every startup and reload, and can be deleted.
-
 ## Usage Tutorials
 
 ### Tutorial 1: Creating a World with the Wizard
@@ -329,6 +82,8 @@ The wizard provides step-by-step guidance, ideal for admins unfamiliar with comm
 ```
 /world wizard
 ```
+
+![The wizard asks for a world name in chat](/images/modules/ultiworlds-wizard-en.webp "Reply with a name or enter cancel to quit.")
 
 The wizard will ask you in sequence:
 1. World name (letters, numbers, underscores, and hyphens only)
@@ -348,16 +103,23 @@ After creating the world, add it to `load_worlds_on_start` so that it is loaded 
 
 ### Tutorial 2: Configuring World Rules
 
-After creating a world, you can customize its rules:
+Disable combat between players and set the difficulty to Peaceful. Run one line at a time.
 
+```text
+/world set myworld pvp false
+/world difficulty myworld PEACEFUL
 ```
-/world set myworld pvp false           -- disable PVP
-/world set myworld monsters false      -- disable monster spawning
-/world set myworld weather false       -- no new rain or thunder (rain already falling continues)
-/world set myworld displayname "My World"  -- set display name
-/world set myworld description "A peaceful world"  -- set description
-/world set myworld icon EMERALD  -- set GUI icon
-/world difficulty myworld PEACEFUL     -- set difficulty to peaceful
+
+![Chat confirms pvp is false and difficulty is PEACEFUL](/images/modules/ultiworlds-rules-en.webp "Check both values with /world info myworld.")
+
+Choose any of these additional settings. Turning weather off leaves any rain already falling in place.
+
+```text
+/world set myworld monsters false
+/world set myworld weather false
+/world set myworld displayname Meadow
+/world set myworld description Peaceful
+/world set myworld icon EMERALD
 ```
 
 A display name can use color codes such as `&a`. They are shown as colors both in the world list and in chat (teleport message, `/world list`).
@@ -386,24 +148,32 @@ A world also has its own PvP rule, the one `/gamerule pvp` shows. Players can at
 
 ### Tutorial 3: Setting Up World Protection
 
-Enable full protection with one command (ideal for lobbies, showcases, etc.):
+Run `/world protect myworld` to turn on full protection. Players cannot break, place or right-click blocks. That includes opening doors and chests and pressing buttons. Players with `ultiworlds.bypass.protection` can bypass these restrictions.
 
-```
-/world protect lobby                   -- enables all protection:
-                                        block breaking disabled
-                                        block placing disabled
-                                        interaction disabled
-                                        explosions breaking blocks disabled
+::: warning Limits of full protection
+In 5.1.0, ordinary players cannot pour water or lava onto a stone floor, but they can still scoop up water with an empty bucket when aiming into deep water. They can also knock items out of frames, break the frames and armor stands, and hurt animals. Use a dedicated protection plugin if you need to prevent these actions.
 
-/world unprotect lobby                 -- disables all protection
-```
+To let players open doors and chests, run `/world set myworld protectInteract false`. **This also lets players pour water and lava onto the ground**, even with block placement protection on. They can still collect water when aiming into deep water.
+:::
 
-Players with `ultiworlds.bypass.protection` permission are not affected by protection.
+![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Test a door with a player who has no protection bypass.")
 
-- Interaction protection stops players from right-clicking any block, including doors, buttons and chests. To let players open doors in a lobby, switch it off: `/world set lobby protectInteract false`.
-- Explosion protection keeps all explosions from breaking blocks, including creepers, TNT, beds and respawn anchors. It protects blocks only; players still take explosion damage.
+Explosion protection prevents explosions from breaking blocks, including explosions from creepers, TNT, beds and respawn anchors. Players still take explosion damage.
+
+To turn off all protections, run `/world unprotect myworld`.
 
 ### Tutorial 4: Configuring Inventory Isolation
+
+By default, players take their inventory with them. Turn on `world_isolation.enabled` and restart to share one inventory within each group. When players cross groups, the module saves their items to the old group in the database and loads the destination inventory. A group with no saved inventory starts empty.
+
+<ManualDiagram kind="steps" title="Try this with isolation on and the default groups" :items="[
+  ['world', 'Start with three diamonds'],
+  ['First visit to myworld', 'Arrive empty and collect two oak logs'],
+  ['Back in world', 'Find the three diamonds'],
+  ['Return to myworld', 'Find the two oak logs']
+]" />
+
+**Switching isolation off does not merge inventories.** After restarting, players carry their current items between worlds. Saved items for other groups stay in the database. Before switching, move items you need out of each group into ordinary chests in its worlds. Stop the server and back up the database, worlds and configuration. Check each group on a copy before turning isolation back on. The `separate_*` switches control individual parts.
 
 **Enabling it for the first time**
 
@@ -522,14 +292,16 @@ Recovery copies are stored in the table `ulti_world_inventory` under a key of th
 
 ### Tutorial 5: Using Post-Teleport Commands
 
-Post-teleport commands execute automatically as console when a player teleports to a world:
+These commands run as the server console. Use a test world. Add a speed effect for arriving players and check the list.
 
+```text
+/world postcmd myworld add effect give {player} speed 600 1
+/world postcmd myworld list
 ```
-/world postcmd pvp_arena add effect give {player} speed 600 1
-/world postcmd pvp_arena add gamemode survival {player}
-/world postcmd pvp_arena list              -- view configured commands
-/world postcmd pvp_arena clear             -- clear all commands
-```
+
+![The post-teleport list contains one speed command](/images/modules/ultiworlds-post-en.webp "Check the player placeholder and duration.")
+
+You can also use `/world postcmd myworld add gamemode survival {player}` to switch players to Survival. Save the list before using `/world postcmd myworld clear`. It removes **every** arrival command for this world.
 
 Supported placeholders:
 - `{player}` -- player name
@@ -543,12 +315,11 @@ Post-teleport commands run as the server console. Two teleports within 30 second
 
 ### Tutorial 6: Managing World Access
 
-```
-/world block event_world               -- block entry (players inside are moved to the default world)
-/world unblock event_world             -- allow entry
-/world set event_world locked true     -- lock world (requires permission to enter)
-/world set event_world hidden true     -- hide world from list
-```
+Use `/world block myworld` to close the world and move players out. Reopen it with `/world unblock myworld`.
+
+![Chat confirms myworld was blocked and then unblocked](/images/modules/ultiworlds-access-en.webp "Other entry restrictions still apply after unblocking.")
+
+Use `/world set myworld locked true` to lock a world. `/world set myworld hidden true` just hides it from the list. Anyone who knows its name can still try to teleport. Change `true` to `false` to undo either setting.
 
 - Only `/world block` moves out players who are already inside. `/world set … blocked true` and `locked true` only stop later entries.
 - `/world block`, `/world unload` and `/world delete` move players out whether or not they have the permission for the default world, and also when the default world is blocked or locked. For the place where they arrive, see [Where players arrive](#arrival).
@@ -562,6 +333,10 @@ Post-teleport commands run as the server console. Two teleports within 30 second
 
 ### Removing a World
 
+For a temporary closure, notify players and run `/world unload myworld`. Reopen it with `/world load myworld`. Both settings and terrain are preserved.
+
+![myworld unloaded and loaded again](/images/modules/ultiworlds-reload-en.webp "Use unload for temporary closures.")
+
 `/world delete` saves and unloads the world, takes it off `load_worlds_on_start` and deletes its UltiWorlds settings. The save stays on disk, and the success message names the directory. The default world and worlds in `protected_worlds` are refused, ignoring case.
 
 ::: warning 2.0.0 deletes the save
@@ -569,6 +344,8 @@ If you still run 2.0.0, this command permanently deletes the save. Check the ins
 :::
 
 **In game**, run `/world delete myworld`, check the name and choose **Remove world** on the panel (**Remove myworld** in the plain dialog) within 30 seconds. Cancelling or closing the dialog leaves the world in place.
+
+![Confirmation to remove myworld, with Cancel on the left](/images/modules/ultiworlds-remove-en.webp "Check the name. Cancel if unsure.")
 
 **In the server console**: run `world delete myworld`, then run exactly the same command again (including case) within 30 seconds.
 
@@ -587,18 +364,237 @@ You can import a downloaded map or an old 6.x save as a world. Try it on a copy 
 1. Stop the server and back up the whole server directory.
 2. Put the map folder next to the main world folder (on the same level as `world`). The folder name becomes the world name and may contain only letters, digits, underscores and hyphens.
 3. Make sure the folder meets all conditions:
-   - It has `level.dat` and a valid `uid.dat`
-   - It contains **exactly one** of `region`, `DIM-1/region` and `DIM1/region`, for overworld, Nether and End
-   - The main world's `dimensions/` folder has no world of the same name
-   - It contains no symbolic links
-4. Start the server and run `/world load <name>`, or write the name into `load_worlds_on_start` beforehand.
+   - It has `level.dat` and a valid `uid.dat` (exactly 16 bytes).
+   - It has **exactly one** top-level directory named `region`, `DIM-1` or `DIM1` for the overworld, Nether or End respectively. Each of the latter two must contain a `region` directory. Even an empty extra dimension directory causes rejection.
+   - No world under the main world's `dimensions/` has that name. No sibling folder differs only in capitalization.
+   - It contains no symbolic links.
+4. Start the server. For a folder named `harbor`, run `/world load harbor`, or add the name to `load_worlds_on_start` in advance.
+
 5. Enter the world and check the terrain, then add the name to `load_worlds_on_start`.
+
+![Chat confirms harbor has loaded](/images/modules/ultiworlds-import-en.webp "Visit the map and check a familiar landmark.")
 
 Paper moves the folder to `<main world>/dimensions/minecraft/<name>` and nothing stays in the old place, which is why the backup in step 1 matters.
 
 A map that does not meet the conditions is refused, not loaded with a default environment, and the console gives the reason. A single-player save usually keeps all three dimensions in one folder; move the dimensions you do not need out of it in the copy first. Move them, do not delete them, because they may hold player builds.
 
 `/world create` cannot import a map.
+
+## Commands
+
+Command alias: `/worlds` (e.g., `/worlds list` is equivalent to `/world list`).
+
+### Basic Commands
+
+These commands all need `ultiworlds.use`.
+
+| Command | Description | Executor |
+|---------|-------------|----------|
+| `/world` | Open world list GUI | Player only |
+| `/world list` | List worlds with player counts, except hidden worlds | Player only |
+| `/world tp <world>` | Teleport to a world (see [Teleport cooldown](#teleport-cooldown) and [Where players arrive](#arrival)) | Player only |
+| `/world info [world]` | View detailed info about your current world or the named one, including difficulty and all switches | Player only |
+| `/world help` | Show help; console lists deletion only | Player / server console |
+
+### Creation and Management Commands
+
+Non-operator staff need `ultiworlds.use` and the permission listed for each action. `ultiworlds.admin` alone only changes the help listing.
+
+| Command | Description | Permission | Executor |
+|---------|-------------|------------|----------|
+| `/world wizard` | Start interactive world creation wizard | `ultiworlds.admin.create` | Player only |
+| `/world create <name>` | Create a NORMAL world, or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
+| `/world create <name> <type>` | Create a world in the chosen environment (NORMAL / NETHER / THE_END), or reopen a verified save with the same name and environment | `ultiworlds.admin.create` | Player only |
+| `/world load <name>` | Load a world that is not loaded, including a save kept after removal and an [existing map](#loading-existing-maps) | `ultiworlds.admin.load` | Player only |
+| `/world unload <name>` | Save and unload a world (players are moved to the default world). Only the default world is refused; other worlds in `protected_worlds` can be unloaded by hand | `ultiworlds.admin.unload` | Player only |
+| `/world delete <name>` | After confirmation, remove the world from management and keep the save on disk, see [Removing a world](#removing-a-world) | `ultiworlds.admin.delete` | Player / server console; not RCON |
+| `/world setspawn` | Set where teleports to the current world arrive: your position and view direction | `ultiworlds.admin.setspawn` | Player only |
+
+World names have at most 32 characters and may contain only letters, digits, underscores and hyphens. When an existing save is reopened, its seed and world type do not change, and the command says so.
+
+### Settings Commands
+
+These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world set <world> pvp <true/false>` | Toggle PVP |
+| `/world set <world> monsters <true/false>` | Toggle monster spawning. Monsters from commands, plugins and spawn eggs are not affected |
+| `/world set <world> animals <true/false>` | Toggle animal spawning. Animals from commands, plugins, spawn eggs and buckets are not affected |
+| `/world set <world> weather <true/false>` | `false` stops new rain and thunder; rain that is already falling continues |
+| `/world set <world> hidden <true/false>` | Hide world from list |
+| `/world set <world> locked <true/false>` | Lock the world: players without `ultiworlds.bypass.locked` cannot enter; players already inside stay |
+| `/world set <world> blocked <true/false>` | Block world entry; players already inside stay, use `/world block` to move them out |
+| `/world set <world> displayname <name>` | Set display name; `name` also works |
+| `/world set <world> description <text>` | Set description text (one line); `desc` also works |
+| `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item |
+| `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) |
+| `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default |
+| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden |
+| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden |
+| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests |
+| `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
+
+Which mobs `monsters` and `animals` cover:
+
+- `monsters` covers all monsters, including hoglins. In a world with an ender dragon fight, the dragon still spawns normally.
+- `animals` also covers bats and water creatures such as fish and squid.
+- When set to `false`, the mobs it covers do not appear from spawners, breeding or thrown eggs either.
+
+Switches also accept `on` / `off` and `1` / `0`. Put names and descriptions with spaces in double quotes; post-teleport commands need no quotes.
+
+### Difficulty Command
+
+This command can only be run by players in the game and needs `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world difficulty <world> <level>` | Directly set world difficulty |
+
+Difficulty options: `PEACEFUL`, `EASY`, `NORMAL`, `HARD`.
+
+### Protection Commands
+
+These commands can only be run by players in the game and all need `ultiworlds.admin.protect`.
+
+| Command | Description |
+|---------|-------------|
+| `/world protect <world>` | Enable full protection (block break/place/interact, and explosions breaking blocks) |
+| `/world unprotect <world>` | Disable all protection |
+
+### Access Control Commands
+
+These commands can only be run by players in the game and all need `ultiworlds.admin.block`.
+
+| Command | Description |
+|---------|-------------|
+| `/world block <world>` | Block all players from entering (players in the world are moved to the default world) |
+| `/world unblock <world>` | Allow players to enter the world |
+
+### Post-Teleport Commands
+
+These commands can only be run by players in the game and all need `ultiworlds.admin.settings`.
+
+| Command | Description |
+|---------|-------------|
+| `/world postcmd <world> add <command>` | Add a command to execute after teleporting |
+| `/world postcmd <world> list` | View configured post-teleport commands |
+| `/world postcmd <world> clear` | Clear all post-teleport commands |
+
+Post-teleport commands support `{player}` and `{world}` placeholders and run as console. They run only for teleports made with `/world tp` or a click in the world list.
+
+## Configuration
+
+All configuration files are located in `plugins/UltiTools/pluginConfig/UltiWorlds/`.
+
+### Main Config: config/worlds.yml
+
+Check the name of your default world first. These are the default teleport settings. The table below covers the remaining options.
+
+```yaml
+tp_to_world:
+  enabled: true
+  permission_per_world: false
+  cooldown: 10
+  show_description: true
+```
+
+::: danger These values stop the module from starting
+With any of the following at startup, the whole module is not loaded and the console names the setting:
+
+- `default_world` is an empty string `""`
+- `auto_unload.check_interval` is outside 1–107374182
+- `auto_unload.unload_after` is outside 60–86400
+- `tp_to_world.cooldown` is outside 0–300
+
+Fix the file and restart. If you introduce the mistake while the server is running and reload: with a wrong `auto_unload.check_interval` only the check interval keeps its old value, the other changes take effect and the reload is reported as partial; with any of the other three, none of the changes take effect and the old values stay in use. Fix it and reload again.
+:::
+
+#### Configuration reference (defaults for this language)
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `default_world` | text | `"world"` | Default world name, must not be empty. If the world is not found, the console warns and the server's first world is used |
+| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | Worlds that are not unloaded automatically and cannot be removed with `/world delete`; `/world unload` by hand still works |
+| `load_worlds_on_start` | list | `[]` | Worlds to auto-load on server start; add new worlds yourself |
+| `auto_unload.enabled` | boolean | `false` | Enable auto-unloading of empty worlds; applies to all worlds except the default world and `protected_worlds` |
+| `auto_unload.check_interval` | number | `60` | Check interval (seconds, 1-107374182; at least 10 recommended) |
+| `auto_unload.unload_after` | number | `300` | Unload after being empty for (seconds, 60-86400) |
+
+**Teleportation**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `tp_to_world.enabled` | boolean | `true` | Whether `/world tp` may be used; clicks in the world list are not affected |
+| `tp_to_world.permission_per_world` | boolean | `false` | Require permission for each world |
+| `tp_to_world.cooldown` | number | `10` | Teleport cooldown (seconds, 0-300), covers both the command and the world list |
+| `tp_to_world.show_description` | boolean | `true` | Show world description on teleport |
+| `world_spawn.use_spawn_location` | boolean | `true` | `true` uses the exact position saved by `/world setspawn`, `false` uses the world's own spawn. See [Where players arrive](#arrival) |
+
+**Inventory isolation**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `world_isolation.enabled` | boolean | `false` | Enable inventory isolation (off by default) |
+| `world_isolation.separate_inventory` | boolean | `true` | Isolate inventories |
+| `world_isolation.separate_ender_chest` | boolean | `true` | Isolate ender chests |
+| `world_isolation.separate_experience` | boolean | `false` | Isolate XP levels |
+| `world_isolation.separate_health` | boolean | `false` | Isolate health |
+| `world_isolation.separate_hunger` | boolean | `false` | Isolate hunger |
+| `world_isolation.separate_effects` | boolean | `false` | Isolate potion effects |
+| `world_isolation.shared_world_ids_migrated` | boolean | `false` | Set to `true` by the module after the group IDs are assigned; do not change |
+| `world_isolation.shared_worlds` | list of strings | `["world,world_nether,world_the_end"]` | Each string is one group; for the format see [Tutorial 4](#tutorial-4-configuring-inventory-isolation) |
+
+Run `/ul reload UltiWorlds` after a change. `enabled` and `shared_worlds` under `world_isolation` are read only at startup and need a restart.
+
+#### Teleport cooldown
+
+Two cooldowns apply at the same time:
+
+- The `/world tp` command has a fixed 5 seconds that cannot be changed.
+- `tp_to_world.cooldown`, 10 seconds by default, covers both the command and clicks in the world list. With `0`, the command still has its fixed 5 seconds.
+
+If the message says to wait 0 seconds, try again a second later. The countdown rounds down.
+
+If another plugin cancels a teleport, the player sees "You could not be teleported to world …." The cooldown of `tp_to_world.cooldown` does not start then, and the post-teleport commands do not run. The fixed 5 seconds of `/world tp` still apply.
+
+#### Where players arrive {#arrival}
+
+For `/world tp` and a click in the world list, the place is chosen like this:
+
+- A spawn was saved with `/world setspawn` and `use_spawn_location` is `true`: players go straight to the saved position and view direction. It is not checked for safety.
+- Otherwise: players go to the world's own spawn point. In creative or spectator mode they go straight there without a check. If it does not hurt, it is used unchanged. If a player in survival or adventure mode would be hurt there (for example by lava, fire, being stuck in solid blocks, a fall that causes damage, or the void), the player arrives at the nearest safe place instead: at most 16 blocks to the side, at any height.
+
+This is common in Nether worlds. The creation wizard treats the spawn point of the new world in the same way when it sends the player there.
+
+**Without a safe place, there is no teleport.** The player sees "World … has no safe place to arrive near its spawn point, so you were not teleported. An administrator can enter it in creative or spectator mode and run /world setspawn." The cooldown of `tp_to_world.cooldown` does not start, and the post-teleport commands do not run. When this happens in the creation wizard, the world has been created and the player just stays where they are.
+
+To fix it, an admin switches to creative or spectator mode, enters the world with `/world tp`, goes to a suitable place and runs `/world setspawn`.
+
+When `/world block`, `/world unload` and `/world delete` move players to the default world, its own spawn point is treated in the same way; the exact position and view direction saved by `/world setspawn` are not used. These players have to leave, so **without a safe place they are still sent to the spawn point of the default world** and may be hurt. Make sure that the spawn point of the default world is safe.
+
+::: warning Known limitations
+- The safe place may be in a small closed cave. The module picks the nearest safe place and does not check for a way out, so the player may have to dig or teleport again. An admin can choose a better place with `/world setspawn`.
+- When a safe place has to be found and the chunks around it have never been generated, the teleport causes a slightly longer lag spike.
+:::
+
+#### Unloading empty worlds
+
+With `auto_unload.enabled` set to `true`, **every** world except the default world and those in `protected_worlds` can be unloaded automatically, because `autoUnload` of each world is `true` by default.
+
+- After a world has been empty for `unload_after` seconds, it is saved and unloaded at the next check. Any visit restarts the count.
+- Players cannot enter an unloaded world until an admin runs `/world load <world>`.
+- To keep a world loaded at all times:
+
+  ```
+  /world set lobby autoUnload false
+  ```
+
+#### Custom messages
+
+The title of the world list and all messages can be changed. Put the keys you change into `plugins/UltiTools/pluginConfig/UltiWorlds/messages/en.yml` (`zh.yml` for Chinese) in MiniMessage format, then run `/ul reload UltiWorlds`. The steps are in [Custom language](/en/guide/essentials/language); for the old 6.x key names see the [UltiWorlds key table](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md).
+
+Leftover `gui_title`, `messages.world_teleport`, `messages.world_not_found`, `messages.no_permission`, `messages.world_created`, `messages.world_deleted`, `unload_empty_worlds` and `unload_delay` entries in the configuration file do nothing, warn at every startup and reload, and can be deleted.
 
 ## Permissions
 

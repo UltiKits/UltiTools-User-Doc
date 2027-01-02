@@ -1,6 +1,14 @@
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiWorlds
 
-多世界管理模块 -- 世界创建、传送、保护、背包隔离和精细化世界规则配置。
+想在生存服旁边开一张独立地图？用 UltiWorlds 创建或导入世界，再决定谁能进入、能改哪些方块、能否把物品带过去。
+
+::: danger 先分清卸载和移除
+在 5.1.0，`/world unload` 保存并关闭世界，设置还在。`/world delete` 确认后还会删除管理设置（包括保护），并从启动列表移除，磁盘上的存档仍在。**2.0.0 会永久删除存档。** 先备份整服，核对版本和世界名，再看[移除世界](#移除世界)。
+:::
 
 <div class="module-gallery">
 
@@ -12,7 +20,7 @@
 
 </div>
 
-需要 UltiTools-API 7.15.0 或更高版本。升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，再启动服务器。`/ul reload` 不会加载新 JAR。
+升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -20,23 +28,20 @@
 
 ## 功能概述
 
-UltiWorlds 是 UltiTools 框架下的多世界管理模块，提供了服务器多世界运营所需的全套工具。你可以通过命令或交互式向导创建新世界（支持主世界、下界、末地三种环境），对每个世界独立配置 PVP 开关、怪物/动物生成、天气控制、难度等级等规则。传送系统支持 GUI 界面浏览和命令行直达，带冷却时间和权限检查。保护系统可以一键启用方块破坏/放置/交互/爆炸保护。访问控制包括世界锁定、封禁和隐藏。背包隔离系统支持按世界或世界组隔离背包、末影箱、经验、生命值、饥饿值和药水效果。此外还支持世界描述展示（颜色代码与内置占位符）、传送后自动执行命令以及空世界自动卸载。
+- **新地图**。按[快速入门](#快速入门)创建普通世界。要选下界、末地、地形或种子，用 `/world wizard`。
+- **已有存档**。先看[加载已有地图](#加载已有地图)。导入会移动文件。
+- **玩家背包**。默认跟着玩家走。想把创造服物品留在创造世界，先看[背包隔离](#教程四-配置背包隔离)。
 
 ## 安装
 
-**方法一：通过 UPM（UltiTools Package Manager）安装**
+需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 或更高版本。选一种方式安装。
 
-```
-/upm install ultiworlds
-```
+- **手动安装**。停服后从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.1.0)下载 `UltiWorlds-5.1.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
+- **通过模块管理器安装**。管理员在游戏里输入 `/upm install UltiWorlds`，用 `/upm pending` 确认有兼容版本加入安装清单，再完整重启。控制台输入时去掉开头的 `/`。
 
-UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完成。
+输入 `/ul list`，确认能看到 `UltiWorlds` 和版本号。本文以 5.1.0 为例。
 
-**方法二：手动安装**
-
-1. 安装最新版 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
-2. 从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录
-3. 重启服务器
+![模块清单中有 UltiWorlds 5.1.0](/images/modules/ultimodules-loaded-zh.webp "检查 /ul list 返回的版本。")
 
 ::: warning 服务器目录不能是符号链接
 如果服务器所在路径中含有符号链接，创建和加载世界会被拒绝。请使用真实路径。
@@ -44,30 +49,14 @@ UPM 会选择与当前 UltiTools 兼容的版本，安装在下次重启时完�
 
 ## 快速入门
 
-安装完成后，可以按照以下步骤快速体验：
+用管理员账号在游戏里试一次。例子假设默认世界叫 `world`，新世界叫 `myworld`。先用 `/world list` 查名称，确认没有同名存档。
 
-```
-1. 打开世界列表 GUI
-   /world
+1. 输入 `/world create myworld`，等聊天栏提示创建成功。
+2. 输入 `/world tp myworld`，再用 `/world info` 确认你在 `myworld`。
+3. 找到安全的落脚处，朝向玩家到达时应看到的方向，输入 `/world setspawn`。
+4. 距上次传送超过 10 秒后，用 `/world tp world` 回去。再打开 `/world`，点新世界，检查落点。普通玩家需要[使用权限](#权限节点)。
 
-2. 创建或重新打开一个世界
-   /world create myworld
-
-3. 传送到该世界
-   /world tp myworld
-
-   重启后也要自动加载它：把 myworld 加入 config/worlds.yml
-   的 load_worlds_on_start，否则重启后需要执行 /world load myworld
-
-4. 设置世界出生点
-   /world setspawn
-
-5. 查看世界信息
-   /world info
-
-6. 使用创建向导（交互式引导）
-   /world wizard
-```
+![聊天栏提示正在创建 garden，随后确认创建成功](/images/modules/ultiworlds-create-zh.webp "图中新世界叫 garden。等第二条消息确认创建成功后再传送。")
 
 `/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。悬停时，「⛔ 已禁止」默认用亮红色显示。
 
@@ -84,242 +73,6 @@ load_worlds_on_start:
 忘记添加时世界不会丢失，执行 `/world load myworld` 就能再次打开。
 :::
 
-## 命令列表
-
-命令别名：`/worlds`（例如 `/worlds list` 等价于 `/world list`）。
-
-### 基础命令
-
-下面的命令都需要 `ultiworlds.use`。
-
-| 命令 | 描述 | 使用者 |
-|------|------|--------|
-| `/world` | 打开世界列表 GUI 界面 | 仅玩家 |
-| `/world list` | 以文字方式列出世界及玩家数，不含隐藏的世界 | 仅玩家 |
-| `/world tp <世界>` | 传送到指定世界（见[传送冷却](#传送冷却)和[传送落点](#arrival)） | 仅玩家 |
-| `/world info [世界]` | 查看当前所在世界或指定世界的详细信息，包括难度和全部开关 | 仅玩家 |
-| `/world help` | 显示帮助信息；控制台仅显示删除用法 | 玩家/服务器控制台 |
-
-### 创建与管理命令
-
-| 命令 | 描述 | 权限 | 使用者 |
-|------|------|------|--------|
-| `/world wizard` | 启动交互式世界创建向导 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称>` | 创建主世界（NORMAL），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
-| `/world load <名称>` | 加载一个未加载的世界，包括移除后保留的存档和[已有地图](#加载已有地图) | `ultiworlds.admin.load` | 仅玩家 |
-| `/world unload <名称>` | 保存并卸载世界（玩家会被移到默认世界）。只拒绝默认世界，`protected_worlds` 中的其他世界也能手动卸载 | `ultiworlds.admin.unload` | 仅玩家 |
-| `/world delete <名称>` | 确认后从管理中移除世界，存档保留在磁盘上，见[移除世界](#移除世界) | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
-| `/world setspawn` | 把当前世界的传送落点设为你所在的位置和朝向 | `ultiworlds.admin.setspawn` | 仅玩家 |
-
-世界名称最多 32 个字符，只能使用字母、数字、下划线和连字符。重新打开已有存档时，种子和世界类型不会改变，命令会提示这一点。
-
-### 设置命令
-
-下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
-
-| 命令 | 描述 |
-|------|------|
-| `/world set <世界> pvp <true/false>` | 设置 PVP 开关 |
-| `/world set <世界> monsters <true/false>` | 设置怪物生成。不影响由命令、插件、刷怪蛋生成的怪物 |
-| `/world set <世界> animals <true/false>` | 设置动物生成。不影响由命令、插件、刷怪蛋和桶生成的动物 |
-| `/world set <世界> weather <true/false>` | `false` 会阻止新的下雨和雷暴，正在下的雨不会停 |
-| `/world set <世界> hidden <true/false>` | 设置是否从列表中隐藏 |
-| `/world set <世界> locked <true/false>` | 锁定世界，没有 `ultiworlds.bypass.locked` 的玩家不能进入；不会移出已在里面的玩家 |
-| `/world set <世界> blocked <true/false>` | 禁止进入世界；不会移出已在里面的玩家，要移出请用 `/world block` |
-| `/world set <世界> displayname <名称>` | 设置世界显示名称，也可以写 `name` |
-| `/world set <世界> description <描述>` | 设置世界描述文字（一行），也可以写 `desc` |
-| `/world set <世界> icon <材料名>` | 设置 GUI 中的图标，必须是物品名称 |
-| `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） |
-| `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` |
-| `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 |
-| `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 |
-| `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 |
-| `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
-
-`monsters` 和 `animals` 管哪些生物：
-
-- `monsters` 管所有怪物，包括疣猪兽。有末影龙战斗的世界，末影龙仍会正常生成。
-- `animals` 除了动物，还管鱼、鱿鱼等水生生物和蝙蝠。
-- 设为 `false` 后，刷怪笼刷出、繁殖和扔鸡蛋孵出的对应生物也不会出现。
-
-开关的值也可以写 `on` / `off` 或 `1` / `0`。带空格的名称和描述要加英文双引号，传送后命令不用加。
-
-### 难度命令
-
-这条命令只能由玩家在游戏里执行，需要 `ultiworlds.admin.settings`。
-
-| 命令 | 描述 |
-|------|------|
-| `/world difficulty <世界> <难度>` | 直接设置世界难度 |
-
-难度选项：`PEACEFUL`（和平）、`EASY`（简单）、`NORMAL`（普通）、`HARD`（困难）。
-
-### 保护命令
-
-下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.protect`。
-
-| 命令 | 描述 |
-|------|------|
-| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） |
-| `/world unprotect <世界>` | 禁用所有保护 |
-
-### 访问控制命令
-
-下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.block`。
-
-| 命令 | 描述 |
-|------|------|
-| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被移到默认世界） |
-| `/world unblock <世界>` | 允许玩家进入世界 |
-
-### 传送后命令
-
-下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
-
-| 命令 | 描述 |
-|------|------|
-| `/world postcmd <世界> add <命令>` | 添加传送后自动执行的命令 |
-| `/world postcmd <世界> list` | 查看已配置的传送后命令 |
-| `/world postcmd <世界> clear` | 清除所有传送后命令 |
-
-传送后命令支持 `{player}` 和 `{world}` 占位符，以控制台身份执行。只有通过 `/world tp` 和点击世界列表传送时才会执行。
-
-## 配置文件
-
-所有配置文件位于 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录下。
-
-### 主配置 config/worlds.yml
-
-```yaml
-# 默认世界名称
-default_world: "world"
-
-# 受保护的世界（不能自动卸载或删除）
-protected_worlds:
-  - "world"
-  - "world_nether"
-  - "world_the_end"
-
-# 服务器启动时自动加载的世界
-# 创建或加载的世界不会自动写入，需要自己添加
-load_worlds_on_start: []
-
-# ===== 自动卸载配置 =====
-auto_unload:
-  enabled: false                     # 启用后作用于所有普通世界，见「自动卸载空世界」
-  check_interval: 60                 # 检查间隔（单位：秒，1-107374182；建议至少 10）
-  unload_after: 300                  # 世界空闲多久后卸载（单位：秒，60-86400）
-
-# ===== 传送配置 =====
-tp_to_world:
-  enabled: true                      # 是否允许使用 /world tp（不影响点击世界列表传送）
-  permission_per_world: false        # 每个世界要求单独权限
-  cooldown: 10                       # 传送冷却时间（单位：秒，0-300）
-  show_description: true             # 传送时显示世界描述
-
-world_spawn:
-  use_spawn_location: true           # true：/world setspawn 保存的位置；false：世界自身的出生点
-
-# ===== 背包隔离配置 =====
-world_isolation:
-  enabled: false                     # 启用背包隔离（默认关闭）
-  separate_inventory: true           # 隔离背包
-  separate_ender_chest: true         # 隔离末影箱
-  separate_experience: false         # 隔离经验等级
-  separate_health: false             # 隔离生命值
-  separate_hunger: false             # 隔离饥饿值
-  separate_effects: false            # 隔离药水效果
-  shared_world_ids_migrated: false   # 由模块自动设置，不要修改
-  shared_worlds:                     # 共享背包的世界组，首次启用隔离启动后会加上 group_0= 标识
-    - "world,world_nether,world_the_end"
-```
-
-::: danger 这些值会让模块无法启动
-启动时遇到下面任何一种，整个模块都不会加载，控制台会写明是哪一项：
-
-- `default_world` 写成空字符串 `""`
-- `auto_unload.check_interval` 超出 1–107374182
-- `auto_unload.unload_after` 超出 60–86400
-- `tp_to_world.cooldown` 超出 0–300
-
-改好文件后重启。如果是在运行中改错再重载：`auto_unload.check_interval` 写错时，只有检查间隔保持原值，其他修改照常生效，并提示重载只完成了一部分；另外三项写错时，这次的修改全部不生效，继续使用旧值。改好后再次重载即可。
-:::
-
-#### 配置项速查（本语言默认值）
-
-| 键 | 类型 | 默认值 | 说明 / 范围 |
-|---|---|---|---|
-| `default_world` | text | `"world"` | 默认世界名称，不能为空。找不到该世界时会警告，并改用服务器的第一个世界 |
-| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | 不能自动卸载，也不能用 `/world delete` 移除的世界；仍可手动 `/world unload` |
-| `load_worlds_on_start` | list | `[]` | 服务器启动时自动加载的世界；新建的世界要自己添加 |
-| `auto_unload.enabled` | boolean | `false` | 启用空世界自动卸载，作用于默认世界和 `protected_worlds` 以外的所有世界 |
-| `auto_unload.check_interval` | number | `60` | 检查间隔（单位：秒，1-107374182；建议至少 10） |
-| `auto_unload.unload_after` | number | `300` | 世界空闲多久后卸载（单位：秒，60-86400） |
-| `tp_to_world.enabled` | boolean | `true` | 是否允许使用 `/world tp`；点击世界列表传送不受影响 |
-| `tp_to_world.permission_per_world` | boolean | `false` | 每个世界要求单独权限 |
-| `tp_to_world.cooldown` | number | `10` | 传送冷却时间（单位：秒，0-300），同时作用于命令和世界列表 |
-| `tp_to_world.show_description` | boolean | `true` | 传送时显示世界描述 |
-| `world_spawn.use_spawn_location` | boolean | `true` | `true` 使用 `/world setspawn` 保存的精确位置，`false` 使用世界自身的出生点。见[传送落点](#arrival) |
-| `world_isolation.enabled` | boolean | `false` | 启用背包隔离（默认关闭） |
-| `world_isolation.separate_inventory` | boolean | `true` | 隔离背包 |
-| `world_isolation.separate_ender_chest` | boolean | `true` | 隔离末影箱 |
-| `world_isolation.separate_experience` | boolean | `false` | 隔离经验等级 |
-| `world_isolation.separate_health` | boolean | `false` | 隔离生命值 |
-| `world_isolation.separate_hunger` | boolean | `false` | 隔离饥饿值 |
-| `world_isolation.separate_effects` | boolean | `false` | 隔离药水效果 |
-| `world_isolation.shared_world_ids_migrated` | boolean | `false` | 分配组标识后由模块设为 `true`，不要修改 |
-| `world_isolation.shared_worlds` | 字符串列表 | `["world,world_nether,world_the_end"]` | 每个字符串是一组，写法见[教程四](#教程四-配置背包隔离) |
-
-修改后执行 `/ul reload UltiWorlds`。`world_isolation` 下的 `enabled` 和 `shared_worlds` 只在启动时读取，修改后需要重启。
-
-#### 传送冷却
-
-有两个冷却同时起作用：
-
-- `/world tp` 命令固定 5 秒，不能修改。
-- `tp_to_world.cooldown` 默认 10 秒，同时作用于命令和点击世界列表。设为 `0` 后，命令仍有固定的 5 秒。
-
-如果传送被其他插件取消，玩家会看到「未能将你传送到世界 …。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令；`/world tp` 固定的 5 秒仍然有效。
-
-#### 传送落点 {#arrival}
-
-用 `/world tp` 或点击世界列表传送时，落点这样决定：
-
-- 用 `/world setspawn` 保存过出生点，并且 `use_spawn_location` 为 `true`：直接到保存的位置和朝向，不检查是否安全。
-- 其他情况：到世界自身的出生点。创造和旁观模式的玩家直接到达，不检查。这个点不伤人时照常使用。生存和冒险模式的玩家在那里会受伤时（例如岩浆、火、卡在实心方块里、会摔伤的高处或虚空），改到最近的安全位置：水平 16 格以内，高度不限。
-
-这在下界世界很常见。创建向导送玩家进入新世界时，同样按世界自身的出生点处理。
-
-**找不到安全位置时不会传送**，玩家会看到「世界 … 的出生点附近没有安全的落点，因此没有传送。管理员可以用创造或旁观模式进入该世界，再运行 /world setspawn。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令。创建向导遇到这种情况时，世界已经建好，只是玩家留在原地。
-
-解决办法：管理员切换到创造或旁观模式，用 `/world tp` 进入该世界，走到合适的位置执行 `/world setspawn`。
-
-`/world block`、`/world unload` 和 `/world delete` 把玩家移到默认世界时，也按默认世界自身的出生点处理，不使用 `/world setspawn` 保存的精确位置和朝向。这些玩家必须离开，所以**找不到安全位置时，仍会被送到默认世界的出生点**，可能受伤。请确认默认世界的出生点是安全的。
-
-::: warning 已知限制
-- 安全位置可能在封闭的小洞里。模块只选最近的安全位置，不检查能不能走出去，玩家可能要挖开方块或再传送一次。管理员可以用 `/world setspawn` 指定更合适的位置。
-- 需要查找安全位置、而周围的区块还没有生成过时，传送会多卡一下。
-:::
-
-#### 自动卸载空世界
-
-`auto_unload.enabled` 设为 `true` 后，除默认世界和 `protected_worlds` 外，**所有**世界都可能被自动卸载，因为每个世界的 `autoUnload` 默认都是 `true`。
-
-- 世界空置满 `unload_after` 秒后，在下一次检查时保存并卸载。有人进入过就重新计时。
-- 卸载后玩家无法进入，直到管理员执行 `/world load <世界>`。
-- 要让某个世界一直保持加载：
-
-  ```
-  /world set lobby autoUnload false
-  ```
-
-#### 自定义消息
-
-世界列表标题和所有消息都可以修改。把要改的键写进 `plugins/UltiTools/pluginConfig/UltiWorlds/messages/zh.yml`（英文写 `en.yml`），格式用 MiniMessage，然后执行 `/ul reload UltiWorlds`。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiWorlds 键名对照表](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md)。
-
-配置文件中残留的 `gui_title`、`messages.world_teleport`、`messages.world_not_found`、`messages.no_permission`、`messages.world_created`、`messages.world_deleted`、`unload_empty_worlds` 和 `unload_delay` 不起作用，每次启动和重载都会警告，可以删除。
-
 ## 使用教程
 
 ### 教程一：使用向导创建世界
@@ -329,6 +82,8 @@ world_isolation:
 ```
 /world wizard
 ```
+
+![向导在聊天栏询问世界名](/images/modules/ultiworlds-wizard-zh.webp "直接回复世界名，输入 cancel 可退出。")
 
 向导会依次询问：
 1. 世界名称（只能使用字母、数字、下划线和连字符）
@@ -348,16 +103,23 @@ world_isolation:
 
 ### 教程二：配置世界规则
 
-创建世界后，可以自定义各项规则：
+先关闭玩家互相攻击，再把难度调为和平。每行单独执行。
 
+```text
+/world set myworld pvp false
+/world difficulty myworld PEACEFUL
 ```
-/world set myworld pvp false           -- 关闭 PVP
-/world set myworld monsters false      -- 关闭怪物生成
-/world set myworld weather false       -- 不再下雨和打雷（正在下的雨不会停）
-/world set myworld displayname "我的世界"  -- 设置显示名称
-/world set myworld description "这是一个和平的世界"  -- 设置描述
-/world set myworld icon EMERALD  -- 设置 GUI 图标
-/world difficulty myworld PEACEFUL     -- 设置难度为和平
+
+![聊天栏确认 pvp 为 false，难度为 PEACEFUL](/images/modules/ultiworlds-rules-zh.webp "再用 /world info myworld 核对。")
+
+其他设置按需选用。关闭天气变化不会让正在下的雨立刻停下。
+
+```text
+/world set myworld monsters false
+/world set myworld weather false
+/world set myworld displayname 我的世界
+/world set myworld description 这是一个和平的世界
+/world set myworld icon EMERALD
 ```
 
 显示名称可以使用 `&a` 等颜色代码，在世界列表和聊天（传送提示、`/world list`）中都会显示为颜色。
@@ -386,24 +148,32 @@ world_isolation:
 
 ### 教程三：配置世界保护
 
-一键启用完整保护（适用于大厅、展示世界等）：
+用 `/world protect myworld` 开启完整保护。玩家不能破坏、放置方块，也不能右键与方块交互，例如开门、按按钮或开箱。拥有 `ultiworlds.bypass.protection` 权限的玩家可以绕过这些限制。
 
-```
-/world protect lobby                   -- 启用完整保护
-                                        禁止方块破坏
-                                        禁止方块放置
-                                        禁止交互
-                                        禁止爆炸破坏方块
+::: warning 完整保护仍有局限
+在 5.1.0 中，普通玩家不能对着石地倒水或岩浆，但对着深水仍能用空桶舀水。他们还能打掉展示框里的物品和展示框本身、打碎盔甲架、打伤动物。需要限制这些操作时，请另装专门的保护插件。
 
-/world unprotect lobby                 -- 禁用所有保护
-```
+要允许开门和开箱，可执行 `/world set myworld protectInteract false`。**这也会允许玩家往地上倒水和岩浆**，即使放置保护仍开启。对着深水仍然可以舀水。
+:::
 
-拥有 `ultiworlds.bypass.protection` 权限的玩家不受保护限制。
+![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用没有绕过权限的普通玩家试开门。")
 
-- 交互保护会阻止玩家右键任何方块，包括门、按钮和箱子。大厅里要让玩家开门，请关闭这一项：`/world set lobby protectInteract false`。
-- 爆炸保护会阻止所有爆炸破坏方块，包括苦力怕、TNT、床和重生锚。它只保护方块，玩家仍会受到爆炸伤害。
+爆炸保护会阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚引起的爆炸。玩家仍会受到爆炸伤害。
+
+要关闭全部保护，用 `/world unprotect myworld`。
 
 ### 教程四：配置背包隔离
+
+默认关闭时，背包随玩家走。打开 `world_isolation.enabled` 并重启后，同组世界共用一套背包。跨组时，模块把离开组的物品存进数据库，再取出目标组的物品。第一次去没有记录的组，背包为空。
+
+<ManualDiagram kind="steps" title="保留默认分组，只开启隔离后试一次" :items="[
+  ['world', '带着 3 颗钻石出发'],
+  ['第一次到 myworld', '背包为空，拿 2 个橡木原木'],
+  ['回到 world', '看到 3 颗钻石'],
+  ['再去 myworld', '看到 2 个橡木原木']
+]" />
+
+**关掉总开关不会把几套背包合在一起。** 重启后，玩家带着身上的物品跨世界，其他组已存的物品仍在数据库里。切换前先把各组要取出的物品放到对应世界的普通箱子，停服备份数据库、世界目录和配置。重新启用前在副本上核对各组物品。`separate_*` 只控制单项。
 
 **第一次启用**
 
@@ -522,14 +292,16 @@ world_isolation:
 
 ### 教程五：使用传送后命令
 
-传送后命令会在玩家传送到指定世界后自动以控制台身份执行：
+这些命令以控制台身份执行。只在测试世界试用。下面给到达的玩家加速，再查看列表。
 
+```text
+/world postcmd myworld add effect give {player} speed 600 1
+/world postcmd myworld list
 ```
-/world postcmd pvp_arena add effect give {player} speed 600 1
-/world postcmd pvp_arena add gamemode survival {player}
-/world postcmd pvp_arena list              -- 查看已配置的命令
-/world postcmd pvp_arena clear             -- 清除所有命令
-```
+
+![传送后命令列表中有一条加速命令](/images/modules/ultiworlds-post-zh.webp "检查玩家占位符和持续时间。")
+
+也可以用 `/world postcmd myworld add gamemode survival {player}` 切到生存模式。`/world postcmd myworld clear` 会清空这个世界的**全部**传送后命令，先记录列表。
 
 支持的占位符：
 - `{player}` -- 玩家名
@@ -543,12 +315,11 @@ world_isolation:
 
 ### 教程六：管理世界访问
 
-```
-/world block event_world               -- 禁止进入（已在里面的玩家被移到默认世界）
-/world unblock event_world             -- 允许进入
-/world set event_world locked true     -- 锁定世界（需要权限才能进入）
-/world set event_world hidden true     -- 从列表中隐藏世界
-```
+用 `/world block myworld` 临时封禁并移出玩家，结束后用 `/world unblock myworld` 恢复进入。
+
+![myworld 先禁止进入，再允许进入](/images/modules/ultiworlds-access-zh.webp "解封只取消封禁，其他限制仍然有效。")
+
+用 `/world set myworld locked true` 锁定世界。`/world set myworld hidden true` 只从列表隐藏，知道名字的人仍能尝试传送。把 `true` 改为 `false` 可撤销。
 
 - 只有 `/world block` 会把已经在里面的玩家移出。`/world set … blocked true` 和 `locked true` 只阻止之后的进入。
 - `/world block`、`/world unload` 和 `/world delete` 移出玩家时，不检查玩家有没有默认世界的权限，默认世界被封禁或锁定时也能移过去。玩家到达默认世界的什么位置，见[传送落点](#arrival)。
@@ -562,6 +333,10 @@ world_isolation:
 
 ### 移除世界
 
+只想暂时关闭？先通知玩家，执行 `/world unload myworld`，需要时再用 `/world load myworld`。设置和存档都保留。
+
+![myworld 卸载后重新加载成功](/images/modules/ultiworlds-reload-zh.webp "临时关闭不需要执行 delete。")
+
 `/world delete` 会保存并卸载世界，把它从 `load_worlds_on_start` 中去掉，并删除它的 UltiWorlds 设置。存档保留在磁盘上，成功消息会写明目录。默认世界和 `protected_worlds` 中的世界会被拒绝，不区分大小写。
 
 ::: warning 2.0.0 会删除存档
@@ -569,6 +344,8 @@ world_isolation:
 :::
 
 **在游戏内**执行 `/world delete myworld`，核对世界名后，在 30 秒内点面板上的「确认移出」（普通对话框为「确认移出 myworld」）。取消或关闭窗口不会移出世界。
+
+![移出 myworld 前的确认窗口，左侧可以取消](/images/modules/ultiworlds-remove-zh.webp "核对名字，不确定就取消。")
 
 **在服务器控制台**：执行 `world delete myworld`，30 秒内再执行一次完全相同的命令（大小写也要相同）。
 
@@ -587,18 +364,237 @@ RCON、命令方块和 UltiCloud 不能移除世界，会收到「只有玩家�
 1. 停止服务器，备份整个服务器目录。
 2. 把地图文件夹放在主世界文件夹旁边（与 `world` 同级）。文件夹名就是世界名，只能使用字母、数字、下划线和连字符。
 3. 确认文件夹满足全部条件：
-   - 有 `level.dat` 和有效的 `uid.dat`
-   - `region`、`DIM-1/region`、`DIM1/region` 三者中**只有一个**，分别对应主世界、下界和末地
-   - 主世界的 `dimensions/` 下没有同名的世界
-   - 不含符号链接
-4. 启动服务器，执行 `/world load <名称>`，或事先把名称写进 `load_worlds_on_start`。
+   - 有 `level.dat` 和有效的 `uid.dat`（正好 16 字节）。
+   - 顶层的 `region`、`DIM-1`、`DIM1` 只能有一个，分别对应主世界、下界和末地。后两种里面必须有 `region` 目录。多出来的空维度目录也会导致拒绝。
+   - 主世界的 `dimensions/` 下没有同名世界，同级目录也没有仅大小写不同的重名项。
+   - 不含符号链接。
+4. 启动服务器。假设地图文件夹叫 `harbor`，执行 `/world load harbor`，也可以事先把名称写进 `load_worlds_on_start`。
+
 5. 进入世界检查地形，然后把名称加入 `load_worlds_on_start`。
+
+![聊天栏提示世界 harbor 已加载](/images/modules/ultiworlds-import-zh.webp "看到加载提示后，进地图检查熟悉的建筑。")
 
 Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原来的位置不再保留，所以第 1 步的备份很重要。
 
 不满足条件的地图会被拒绝，不会以默认环境加载，原因写在控制台。单人存档通常把三个维度放在一个文件夹里，需要先在副本中把不要的维度移出去。请移出而不是删除，里面可能有玩家的建筑。
 
 `/world create` 不能导入地图。
+
+## 命令列表
+
+命令别名：`/worlds`（例如 `/worlds list` 等价于 `/world list`）。
+
+### 基础命令
+
+下面的命令都需要 `ultiworlds.use`。
+
+| 命令 | 描述 | 使用者 |
+|------|------|--------|
+| `/world` | 打开世界列表 GUI 界面 | 仅玩家 |
+| `/world list` | 以文字方式列出世界及玩家数，不含隐藏的世界 | 仅玩家 |
+| `/world tp <世界>` | 传送到指定世界（见[传送冷却](#传送冷却)和[传送落点](#arrival)） | 仅玩家 |
+| `/world info [世界]` | 查看当前所在世界或指定世界的详细信息，包括难度和全部开关 | 仅玩家 |
+| `/world help` | 显示帮助信息；控制台仅显示删除用法 | 玩家/服务器控制台 |
+
+### 创建与管理命令
+
+非 OP 管理员也需要 `ultiworlds.use`。另外授予下表中对应的权限，仅有 `ultiworlds.admin` 不能执行这些操作。
+
+| 命令 | 描述 | 权限 | 使用者 |
+|------|------|------|--------|
+| `/world wizard` | 启动交互式世界创建向导 | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称>` | 创建主世界（NORMAL），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
+| `/world create <名称> <类型>` | 创建指定环境的世界（NORMAL / NETHER / THE_END），或重新打开已核实、名称和环境均相同的存档 | `ultiworlds.admin.create` | 仅玩家 |
+| `/world load <名称>` | 加载一个未加载的世界，包括移除后保留的存档和[已有地图](#加载已有地图) | `ultiworlds.admin.load` | 仅玩家 |
+| `/world unload <名称>` | 保存并卸载世界（玩家会被移到默认世界）。只拒绝默认世界，`protected_worlds` 中的其他世界也能手动卸载 | `ultiworlds.admin.unload` | 仅玩家 |
+| `/world delete <名称>` | 确认后从管理中移除世界，存档保留在磁盘上，见[移除世界](#移除世界) | `ultiworlds.admin.delete` | 玩家/服务器控制台，非 RCON |
+| `/world setspawn` | 把当前世界的传送落点设为你所在的位置和朝向 | `ultiworlds.admin.setspawn` | 仅玩家 |
+
+世界名称最多 32 个字符，只能使用字母、数字、下划线和连字符。重新打开已有存档时，种子和世界类型不会改变，命令会提示这一点。
+
+### 设置命令
+
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world set <世界> pvp <true/false>` | 设置 PVP 开关 |
+| `/world set <世界> monsters <true/false>` | 设置怪物生成。不影响由命令、插件、刷怪蛋生成的怪物 |
+| `/world set <世界> animals <true/false>` | 设置动物生成。不影响由命令、插件、刷怪蛋和桶生成的动物 |
+| `/world set <世界> weather <true/false>` | `false` 会阻止新的下雨和雷暴，正在下的雨不会停 |
+| `/world set <世界> hidden <true/false>` | 设置是否从列表中隐藏 |
+| `/world set <世界> locked <true/false>` | 锁定世界，没有 `ultiworlds.bypass.locked` 的玩家不能进入；不会移出已在里面的玩家 |
+| `/world set <世界> blocked <true/false>` | 禁止进入世界；不会移出已在里面的玩家，要移出请用 `/world block` |
+| `/world set <世界> displayname <名称>` | 设置世界显示名称，也可以写 `name` |
+| `/world set <世界> description <描述>` | 设置世界描述文字（一行），也可以写 `desc` |
+| `/world set <世界> icon <材料名>` | 设置 GUI 中的图标，必须是物品名称 |
+| `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） |
+| `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` |
+| `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 |
+| `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 |
+| `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 |
+| `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
+
+`monsters` 和 `animals` 管哪些生物：
+
+- `monsters` 管所有怪物，包括疣猪兽。有末影龙战斗的世界，末影龙仍会正常生成。
+- `animals` 除了动物，还管鱼、鱿鱼等水生生物和蝙蝠。
+- 设为 `false` 后，刷怪笼刷出、繁殖和扔鸡蛋孵出的对应生物也不会出现。
+
+开关的值也可以写 `on` / `off` 或 `1` / `0`。带空格的名称和描述要加英文双引号，传送后命令不用加。
+
+### 难度命令
+
+这条命令只能由玩家在游戏里执行，需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world difficulty <世界> <难度>` | 直接设置世界难度 |
+
+难度选项：`PEACEFUL`（和平）、`EASY`（简单）、`NORMAL`（普通）、`HARD`（困难）。
+
+### 保护命令
+
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.protect`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） |
+| `/world unprotect <世界>` | 禁用所有保护 |
+
+### 访问控制命令
+
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.block`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world block <世界>` | 禁止所有玩家进入世界（已在世界中的玩家会被移到默认世界） |
+| `/world unblock <世界>` | 允许玩家进入世界 |
+
+### 传送后命令
+
+下面的命令只能由玩家在游戏里执行，都需要 `ultiworlds.admin.settings`。
+
+| 命令 | 描述 |
+|------|------|
+| `/world postcmd <世界> add <命令>` | 添加传送后自动执行的命令 |
+| `/world postcmd <世界> list` | 查看已配置的传送后命令 |
+| `/world postcmd <世界> clear` | 清除所有传送后命令 |
+
+传送后命令支持 `{player}` 和 `{world}` 占位符，以控制台身份执行。只有通过 `/world tp` 和点击世界列表传送时才会执行。
+
+## 配置文件
+
+所有配置文件位于 `plugins/UltiTools/pluginConfig/UltiWorlds/` 目录下。
+
+### 主配置 config/worlds.yml
+
+先确认默认世界的名字。以下是传送命令默认使用的设置。其他选项见下表。
+
+```yaml
+tp_to_world:
+  enabled: true
+  permission_per_world: false
+  cooldown: 10
+  show_description: true
+```
+
+::: danger 这些值会让模块无法启动
+启动时遇到下面任何一种，整个模块都不会加载，控制台会写明是哪一项：
+
+- `default_world` 写成空字符串 `""`
+- `auto_unload.check_interval` 超出 1–107374182
+- `auto_unload.unload_after` 超出 60–86400
+- `tp_to_world.cooldown` 超出 0–300
+
+改好文件后重启。如果是在运行中改错再重载：`auto_unload.check_interval` 写错时，只有检查间隔保持原值，其他修改照常生效，并提示重载只完成了一部分；另外三项写错时，这次的修改全部不生效，继续使用旧值。改好后再次重载即可。
+:::
+
+#### 配置项速查（本语言默认值）
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `default_world` | text | `"world"` | 默认世界名称，不能为空。找不到该世界时会警告，并改用服务器的第一个世界 |
+| `protected_worlds` | list | `["world", "world_nether", "world_the_end"]` | 不能自动卸载，也不能用 `/world delete` 移除的世界；仍可手动 `/world unload` |
+| `load_worlds_on_start` | list | `[]` | 服务器启动时自动加载的世界；新建的世界要自己添加 |
+| `auto_unload.enabled` | boolean | `false` | 启用空世界自动卸载，作用于默认世界和 `protected_worlds` 以外的所有世界 |
+| `auto_unload.check_interval` | number | `60` | 检查间隔（单位：秒，1-107374182；建议至少 10） |
+| `auto_unload.unload_after` | number | `300` | 世界空闲多久后卸载（单位：秒，60-86400） |
+
+**传送**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `tp_to_world.enabled` | boolean | `true` | 是否允许使用 `/world tp`；点击世界列表传送不受影响 |
+| `tp_to_world.permission_per_world` | boolean | `false` | 每个世界要求单独权限 |
+| `tp_to_world.cooldown` | number | `10` | 传送冷却时间（单位：秒，0-300），同时作用于命令和世界列表 |
+| `tp_to_world.show_description` | boolean | `true` | 传送时显示世界描述 |
+| `world_spawn.use_spawn_location` | boolean | `true` | `true` 使用 `/world setspawn` 保存的精确位置，`false` 使用世界自身的出生点。见[传送落点](#arrival) |
+
+**背包隔离**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `world_isolation.enabled` | boolean | `false` | 启用背包隔离（默认关闭） |
+| `world_isolation.separate_inventory` | boolean | `true` | 隔离背包 |
+| `world_isolation.separate_ender_chest` | boolean | `true` | 隔离末影箱 |
+| `world_isolation.separate_experience` | boolean | `false` | 隔离经验等级 |
+| `world_isolation.separate_health` | boolean | `false` | 隔离生命值 |
+| `world_isolation.separate_hunger` | boolean | `false` | 隔离饥饿值 |
+| `world_isolation.separate_effects` | boolean | `false` | 隔离药水效果 |
+| `world_isolation.shared_world_ids_migrated` | boolean | `false` | 分配组标识后由模块设为 `true`，不要修改 |
+| `world_isolation.shared_worlds` | 字符串列表 | `["world,world_nether,world_the_end"]` | 每个字符串是一组，写法见[教程四](#教程四-配置背包隔离) |
+
+修改后执行 `/ul reload UltiWorlds`。`world_isolation` 下的 `enabled` 和 `shared_worlds` 只在启动时读取，修改后需要重启。
+
+#### 传送冷却
+
+有两个冷却同时起作用：
+
+- `/world tp` 命令固定 5 秒，不能修改。
+- `tp_to_world.cooldown` 默认 10 秒，同时作用于命令和点击世界列表。设为 `0` 后，命令仍有固定的 5 秒。
+
+若提示还要等 0 秒，再等一秒重试。剩余不足一秒时也可能显示 0。
+
+如果传送被其他插件取消，玩家会看到「未能将你传送到世界 …。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令；`/world tp` 固定的 5 秒仍然有效。
+
+#### 传送落点 {#arrival}
+
+用 `/world tp` 或点击世界列表传送时，落点这样决定：
+
+- 用 `/world setspawn` 保存过出生点，并且 `use_spawn_location` 为 `true`：直接到保存的位置和朝向，不检查是否安全。
+- 其他情况：到世界自身的出生点。创造和旁观模式的玩家直接到达，不检查。这个点不伤人时照常使用。生存和冒险模式的玩家在那里会受伤时（例如岩浆、火、卡在实心方块里、会摔伤的高处或虚空），改到最近的安全位置：水平 16 格以内，高度不限。
+
+这在下界世界很常见。创建向导送玩家进入新世界时，同样按世界自身的出生点处理。
+
+**找不到安全位置时不会传送**，玩家会看到「世界 … 的出生点附近没有安全的落点，因此没有传送。管理员可以用创造或旁观模式进入该世界，再运行 /world setspawn。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令。创建向导遇到这种情况时，世界已经建好，只是玩家留在原地。
+
+解决办法：管理员切换到创造或旁观模式，用 `/world tp` 进入该世界，走到合适的位置执行 `/world setspawn`。
+
+`/world block`、`/world unload` 和 `/world delete` 把玩家移到默认世界时，也按默认世界自身的出生点处理，不使用 `/world setspawn` 保存的精确位置和朝向。这些玩家必须离开，所以**找不到安全位置时，仍会被送到默认世界的出生点**，可能受伤。请确认默认世界的出生点是安全的。
+
+::: warning 已知限制
+- 安全位置可能在封闭的小洞里。模块只选最近的安全位置，不检查能不能走出去，玩家可能要挖开方块或再传送一次。管理员可以用 `/world setspawn` 指定更合适的位置。
+- 需要查找安全位置、而周围的区块还没有生成过时，传送会多卡一下。
+:::
+
+#### 自动卸载空世界
+
+`auto_unload.enabled` 设为 `true` 后，除默认世界和 `protected_worlds` 外，**所有**世界都可能被自动卸载，因为每个世界的 `autoUnload` 默认都是 `true`。
+
+- 世界空置满 `unload_after` 秒后，在下一次检查时保存并卸载。有人进入过就重新计时。
+- 卸载后玩家无法进入，直到管理员执行 `/world load <世界>`。
+- 要让某个世界一直保持加载：
+
+  ```
+  /world set lobby autoUnload false
+  ```
+
+#### 自定义消息
+
+世界列表标题和所有消息都可以修改。把要改的键写进 `plugins/UltiTools/pluginConfig/UltiWorlds/messages/zh.yml`（英文写 `en.yml`），格式用 MiniMessage，然后执行 `/ul reload UltiWorlds`。步骤见[自定义语言](/guide/essentials/language)，6.x 的旧键名见 [UltiWorlds 键名对照表](https://github.com/UltiKits/UltiWorlds/blob/master/docs/migration-6x-to-7x.md)。
+
+配置文件中残留的 `gui_title`、`messages.world_teleport`、`messages.world_not_found`、`messages.no_permission`、`messages.world_created`、`messages.world_deleted`、`unload_empty_worlds` 和 `unload_delay` 不起作用，每次启动和重载都会警告，可以删除。
 
 ## 权限节点
 
