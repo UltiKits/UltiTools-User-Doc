@@ -56,7 +56,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 3. 找到安全的落脚处，朝向玩家到达时应看到的方向，输入 `/world setspawn`。
 4. 距上次传送超过 10 秒后，用 `/world tp world` 回去。再打开 `/world`，点新世界，检查落点。普通玩家需要[使用权限](#权限节点)。
 
-![聊天栏依次提示正在创建、已创建和已传送到 garden](/images/modules/ultiworlds-create-zh.webp "图中新世界叫 garden。三条消息里应是同一个名字。")
+![聊天栏提示正在创建 garden，随后确认创建成功](/images/modules/ultiworlds-create-zh.webp "图中新世界叫 garden。等第二条消息确认创建成功后再传送。")
 
 `/world` 每页最多列出 8 个世界，显示环境和在线人数。悬停查看详情，选中世界就会尝试传送。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。悬停时，「⛔ 已禁止」默认用亮红色显示。
 

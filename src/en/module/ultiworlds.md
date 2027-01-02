@@ -56,7 +56,7 @@ Try this in game as an operator. This example assumes your starting world is `wo
 3. Stand somewhere safe, face the direction visitors should face and run `/world setspawn`.
 4. Allow more than 10 seconds between teleports. Return with `/world tp world`. Open `/world` and select the new world to check the arrival point. Give ordinary players [permission](#permissions) to use the menu.
 
-![Chat shows creation and teleport messages for meadow](/images/modules/ultiworlds-create-en.webp "Here the new world is called meadow. Look for the same name in all three messages.")
+![Chat confirms that myworld has been created](/images/modules/ultiworlds-create-en.webp "Wait for the second message before teleporting to myworld.")
 
 `/world` lists up to 8 worlds per page with their environment and player count. Hover for details. Selecting a world starts a teleport attempt. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. In the tooltip, “⛔ Blocked” appears in bright red by default.
 
