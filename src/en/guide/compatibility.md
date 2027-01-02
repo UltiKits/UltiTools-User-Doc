@@ -1,21 +1,34 @@
 # Compatibility
 
+For a new UltiTools 7.18.0 server, use **Paper 26.3 build 258 and Java 25**. Players join with Minecraft Java Edition 26.3. [Download and start this build](/en/guide/paper-server).
+
 ## Minecraft Version
+
+### Can I run Paper 26.4.1?
+
+UltiTools 7.18.0 [supports only Paper 26.3 build 258](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.18.0/README.md?plain=1#L198). Later builds of 26.3 and Paper 26.4.1 are unsupported.
+
+In a fresh server folder with Java 25, Paper 26.4.1 build 103 and UltiTools 7.18.0, the console reached `Done` and `version UltiTools` returned `UltiTools version 7.18.0`. We didn’t install modules or test player connections on that build. This startup check doesn’t establish that you can upgrade an existing server safely.
+
+::: warning Never open a newer world in an older Paper version
+Already started the newer version? Keep that folder intact and restore a full backup from before the upgrade in a separate folder. Without a backup, try the installation in a new folder with a fresh world.
+:::
+
+### Which release fits an older server?
 
 | UltiTools | Paper | Java |
 |---|---|---|
-| [Latest release (7.x)](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) | 26.3 build 258 (exact target) | 25 |
-| [6.5.0 (last 6.x release)](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v6.5.0) | 1.19.2 build 163 or later | 17 for Paper 1.19.2–1.20.4, 21 from Paper 1.20.5 |
+| [7.18.0](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0) | 26.3 build 258 | 25 |
+| [6.5.0 (last 6.x release)](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v6.5.0) | 1.19.2 build 163 through 1.21.x | 17 through 1.20.4, 21 from 1.20.5 |
 
-When you download a release, check the Paper build and Java version in its release notes. The release notes take precedence.
-
-If you run Paper 1.21 with Java 21, use 6.5.0 and check your modules' own requirements: the minimum varies by module and is currently as high as 7.15.0. Check each module’s page. 6.x can only run the older module releases made for it (mostly 2.x; 3.x for UltiEconomy). 6.x gets no more updates. Do not stay on 6.3.0: the download addresses its `/upm` commands use are gone, and only 6.3.1 and later still work. Read the [upgrade guide](/en/guide/upgrade) before moving to 7.x.
+- Still on Paper 1.21.x and Java 21? You can use 6.5.0. The 6.x series gets no more updates and requires older modules built for it. Avoid 6.3.0. Its `/upm` download addresses have expired. The new addresses are used from 6.3.1 onwards.
+- Before moving to 7.x, read the [upgrade guide](/en/guide/upgrade) and check each module’s minimum version in the [module overview](/en/module/). For other releases, follow the requirements in the [release notes](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) for the version you download.
 
 ## Server Software
 
 ### Paper (Recommended)
 
-Use the Paper build listed for your UltiTools release.
+Run `version` in the console to check the Paper build and `version UltiTools` to check the plugin version.
 
 ### Paper Forks (Purpur, Folia, etc.)
 
@@ -42,17 +55,17 @@ Not officially supported. May work, but issues won't be investigated.
 
 | Plugin | Required? | Purpose |
 |--------|-----------|---------|
-| Vault | Required for UltiEconomy, otherwise optional | Economy API. UltiEconomy does not load without Vault; UltiKits needs it only for paid kits |
-| PlaceholderAPI | Optional | Placeholder variables. If you install it, use 2.12.3 or later; older versions do not load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders |
+| Vault | Required for UltiEconomy, optional for specific features elsewhere | Economy API. UltiEconomy does not load without Vault; UltiKits needs it only for paid kits |
+| PlaceholderAPI | Optional | Placeholder variables. If you install it, use 2.12.3 or later; older versions may fail to load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders |
 | LuckPerms | Optional | Permission management, recommended |
 
-With PlaceholderAPI installed, UltiTools downloads any missing Player, Server, Math, Vault and LocalTime expansions after a player joins. Each one works as soon as it has been downloaded, and PlaceholderAPI is not reloaded (as of UltiTools 7.13.1). An expansion file that you put into the `expansions` folder yourself is not loaded automatically: run `/papi reload` or restart the server.
+With PlaceholderAPI installed, UltiTools tries to download missing Player, Server, Math, Vault and LocalTime expansions after a player joins. Each download is registered individually, and PlaceholderAPI is not reloaded (as of UltiTools 7.13.1). An expansion file that you put into the `expansions` folder yourself is not loaded automatically: run `/papi reload` or restart the server.
 
 ## Compatibility with Other Plugins
 
 ### Economy Plugins
 
-UltiTools integrates with the economy system through the Vault API. Any economy plugin that supports Vault will work. If you install UltiEconomy, it automatically registers as a Vault economy provider.
+Vault connects modules to an economy plugin. To charge players, you also need a provider such as [UltiEconomy](/en/module/ultieconomy) to manage balances and payments. Paid menu buttons, paid kits, money trades and paid storage pages need both.
 
 ### Login Plugins (AuthMe, etc.)
 
@@ -77,4 +90,4 @@ See [Database & Sync](/en/guide/essentials/database).
 
 ## Geyser Compatibility
 
-Geyser has not been officially tested. Users have reported that inventory-based GUIs may have display issues on Bedrock clients.
+Geyser is untested. Before inviting Bedrock players, use a Bedrock client to check how chest menus line up and what each slot does when tapped, especially on paid buttons.
