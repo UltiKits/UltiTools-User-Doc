@@ -68,6 +68,8 @@ Use the server console for the checks below and omit the leading `/`. If the ser
 While UltiTools is not running, nothing the modules provide is in effect, including login protection. Do not let players in until it is fixed. If UltiTools uses JSON storage instead, the data written locally in the meantime is **not merged back** into MySQL later. The longer the server stays open, the more new data is lost.
 :::
 
+![Startup error reporting that mysql.enable is false](/images/modules/guide-dberror-en.webp "This server selected MySQL but left it disabled. Check which store held the original data first.")
+
 **Possible Causes:**
 - MySQL service not running, or started later than the Minecraft server
 - `mysql.enable: true` is not set in `config.yml`
@@ -114,6 +116,8 @@ Make sure the server named in the record has stopped delivering. Another server 
 :::
 
 #### In game from 7.18.0
+
+![Nothing to decide on the owed items page](/images/modules/guide-owed-en.webp "No delivery here has an unknown outcome. There is nothing to redeliver or write off.")
 
 As an operator, run `/ul owed`. The page lists deliveries with an unknown result. Select a record to check the player, items, source, reason, start time, server and record ID. A delivery marked **Running** is still in progress here. Wait for it to finish and return to the list. Neither action is available while it runs.
 

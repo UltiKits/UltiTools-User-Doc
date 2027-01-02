@@ -68,6 +68,8 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 UltiTools 没有启动时，包括登录保护在内的模块功能都不生效，修好之前不要让玩家进服。改用 JSON 存储时，这段时间写入本地的数据，之后**不会合并回** MySQL，服务器开得越久，丢失的新数据越多。
 :::
 
+![启动报错指出选了 mysql 但 mysql.enable 为 false](/images/modules/guide-dberror-zh.webp "这台服选择了 MySQL，却没有启用它。先核对原来用的是哪种存储。")
+
 **可能原因**：
 - MySQL 服务未启动，或者比 Minecraft 服务器启动得晚
 - `config.yml` 中没有设置 `mysql.enable: true`
@@ -114,6 +116,8 @@ UltiTools 没有启动时，包括登录保护在内的模块功能都不生效�
 :::
 
 #### 游戏里处理（7.18.0 起）
+
+![待发物品页提示没有结果不明的发放](/images/modules/guide-owed-zh.webp "这台服没有需要判断的发放记录，无需补发或作废。")
 
 以 OP 身份输入 `/ul owed`，查看结果不明的发放。点一条记录，核对玩家、物品、来源、原因、开始时间、服务器和记录编号。标着「发放中」的记录还在本服发放，两个处理按钮都不会出现。等发放结束后返回列表再看。
 
