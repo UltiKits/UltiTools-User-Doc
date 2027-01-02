@@ -68,7 +68,11 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 UltiTools 没有启动时，包括登录保护在内的模块功能都不生效，修好之前不要让玩家进服。改用 JSON 存储时，这段时间写入本地的数据，之后**不会合并回** MySQL，服务器开得越久，丢失的新数据越多。
 :::
 
-![启动报错指出选了 mysql 但 mysql.enable 为 false](/images/modules/guide-dberror-zh.webp "这台服选择了 MySQL，却没有启用它。先核对原来用的是哪种存储。")
+例如，这台服选择了 MySQL，却没有启用它。先核对原来用的是哪种存储。
+
+```text
+[UltiTools] UltiTools 没有启动。config.yml 里 datasource.type 配置为 'mysql'，但这个数据存储用不了。原因：mysql.enable 为 false，MySQL 数据源从未初始化
+```
 
 **可能原因**：
 - MySQL 服务未启动，或者比 Minecraft 服务器启动得晚

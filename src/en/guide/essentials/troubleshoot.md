@@ -68,7 +68,11 @@ Use the server console for the checks below and omit the leading `/`. If the ser
 While UltiTools is not running, nothing the modules provide is in effect, including login protection. Do not let players in until it is fixed. If UltiTools uses JSON storage instead, the data written locally in the meantime is **not merged back** into MySQL later. The longer the server stays open, the more new data is lost.
 :::
 
-![Startup error reporting that mysql.enable is false](/images/modules/guide-dberror-en.webp "This server selected MySQL but left it disabled. Check which store held the original data first.")
+This server selected MySQL but left it disabled. Check which store held the original data first.
+
+```text
+[UltiTools] UltiTools did not start. datasource.type in config.yml is 'mysql', but this data store cannot be used. Reason: mysql.enable is false, so the MySQL data source was never initialized
+```
 
 **Possible Causes:**
 - MySQL service not running, or started later than the Minecraft server
