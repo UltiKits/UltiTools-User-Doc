@@ -111,6 +111,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 - **有 `ultibackup.admin`**：会打开确认页面，写明备份来自哪个世界、将恢复到哪个世界，点击确认后才恢复。
 - **没有 `ultibackup.admin`**：恢复会被拒绝，并提示备份来自哪个世界。玩家可以回到那个世界再恢复，或请管理员帮忙。死亡备份也一样：在下界创建的，要在下界恢复。如果备份里没有世界名，提示会说明这一点，只能由管理员恢复。
 
+如果启用了 UltiWorlds，跨世界恢复前先核对[背包隔离分组](/module/ultiworlds#教程四-配置背包隔离)。**跨组恢复可能让物品重复**。恢复会覆盖玩家当前的背包，原分组保存的同一批物品可能还在。
 
 ![备份来自 myworld，准备恢复到 world](/images/modules/ultibackup-cross-zh.webp "世界不同先取消，核对背包隔离分组后再决定。")
 

@@ -148,14 +148,19 @@ A world also has its own PvP rule, the one `/gamerule pvp` shows. Players can at
 
 ### Tutorial 3: Setting Up World Protection
 
-Run `/world protect myworld` to prevent breaking, placing, interaction and explosion damage to blocks. To allow doors and chests, follow with `/world set myworld protectInteract false`. Use `/world unprotect myworld` to turn all protections off.
+Run `/world protect myworld` to turn on full protection. Players cannot break, place or right-click blocks. That includes opening doors and chests and pressing buttons. Players with `ultiworlds.bypass.protection` can bypass these restrictions.
+
+::: warning Limits of full protection
+In 5.1.0, ordinary players cannot pour water or lava onto a stone floor, but they can still scoop up water with an empty bucket when aiming into deep water. They can also knock items out of frames, break the frames and armor stands, and hurt animals. Use a dedicated protection plugin if you need to prevent these actions.
+
+To let players open doors and chests, run `/world set myworld protectInteract false`. **This also lets players pour water and lava onto the ground**, even with block placement protection on. They can still collect water when aiming into deep water.
+:::
 
 ![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Test a door with a player who has no protection bypass.")
 
-Players with `ultiworlds.bypass.protection` permission are not affected by protection.
+Explosion protection prevents explosions from breaking blocks, including explosions from creepers, TNT, beds and respawn anchors. Players still take explosion damage.
 
-- Interaction protection stops players from right-clicking any block, including doors, buttons and chests.
-- Explosion protection keeps all explosions from breaking blocks, including creepers, TNT, beds and respawn anchors. It protects blocks only; players still take explosion damage.
+To turn off all protections, run `/world unprotect myworld`.
 
 ### Tutorial 4: Configuring Inventory Isolation
 
@@ -359,7 +364,7 @@ You can import a downloaded map or an old 6.x save as a world. Try it on a copy 
 1. Stop the server and back up the whole server directory.
 2. Put the map folder next to the main world folder (on the same level as `world`). The folder name becomes the world name and may contain only letters, digits, underscores and hyphens.
 3. Make sure the folder meets all conditions:
-- It has `level.dat` and a valid `uid.dat` (exactly 16 bytes).
+   - It has `level.dat` and a valid `uid.dat` (exactly 16 bytes).
    - It has **exactly one** top-level directory named `region`, `DIM-1` or `DIM1` for the overworld, Nether or End respectively. Each of the latter two must contain a `region` directory. Even an empty extra dimension directory causes rejection.
    - No world under the main world's `dimensions/` has that name. No sibling folder differs only in capitalization.
    - It contains no symbolic links.

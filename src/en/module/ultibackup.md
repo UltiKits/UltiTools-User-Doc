@@ -111,6 +111,7 @@ Every backup records the world it was made in. If that is not the world the play
 - **With `ultibackup.admin`**, a confirmation page opens. It shows the world the backup comes from and the world it will be restored in. Nothing is restored until you confirm.
 - **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
 
+If you use UltiWorlds, check the [inventory groups](/en/module/ultiworlds#tutorial-4-configuring-inventory-isolation) before restoring across worlds. **Restoring across groups can duplicate items.** The restore overwrites the player's current inventory, and the original group may still hold the same items.
 
 ![A backup from myworld would be restored in world](/images/modules/ultibackup-cross-en.webp "Cancel and check the inventory groups if the worlds differ.")
 
