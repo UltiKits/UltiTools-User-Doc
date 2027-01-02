@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiRecipe - Custom Crafting Recipes
 
 Give players a way to craft eggs from apples and wood. Edit one file, then try the recipe at a crafting table.
@@ -13,8 +9,6 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 ## Feature Overview
 
 UltiRecipe 4.0.0 supports **shaped recipes** only. Players follow a pattern, and you can give the result a name, description and colors. A new installation starts with zero active recipes.
-
-<ManualDiagram kind="steps" title="Checking a new recipe" :items='[["Reload", "/recipe reload"], ["Check the name", "/recipe list"], ["Craft", "Take the result and check the count"]]' />
 
 ## Installation
 

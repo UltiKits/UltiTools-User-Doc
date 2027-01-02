@@ -4,21 +4,11 @@ title: Browse modules
 description: Choose modules by task and check minimum UltiTools versions, plugin requirements and install names.
 ---
 
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # Browse modules {#module-documentation}
 
 Choose from 15 modules after [installing UltiTools](/en/guide/quick-start). Each card lists the minimum version for the current release. Where no extra plugin is listed, the basic features only need UltiTools.
 
-<ManualDiagram kind="choice" title="Which module helps me manage player items?" :items="[
-  ['Inspect an inventory or ender chest', 'UltiEssentials'],
-  ['Restore an earlier inventory', 'UltiBackup'],
-  ['Give players extra storage', 'UltiRemoteBag']
-]" />
-
-With UltiEssentials, admins can inspect and edit another online player’s inventory or ender chest in game with `/invsee PlayerName` or `/endersee PlayerName`. To charge players, check [how Vault and economy plugins work together](/en/guide/compatibility#economy-plugins). For extra placeholders, use PlaceholderAPI 2.12.3 or later.
+To charge players, check [how Vault and economy plugins work together](/en/guide/compatibility#economy-plugins). For extra placeholders, use PlaceholderAPI 2.12.3 or later.
 
 ## Module List
 

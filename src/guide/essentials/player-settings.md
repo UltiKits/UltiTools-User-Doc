@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # 个人设置页
 
 玩家可以用 `/settings` 自己开关计分板、自动出售等功能。7.14.0 起，**有模块或已连接的插件提供开关时**，UltiTools 才会提供这个命令。
@@ -9,17 +5,11 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 ## 玩家怎样使用
 
 1. 在游戏里执行 `/settings`。
-2. 勾选或取消各项开关。每一项前面的方括号里是它所属的模块或插件。
+2. 点开关来开启或关闭功能。方括号里是提供这项功能的模块或插件。没有权限的选项不会显示。
 3. 点击「保存」。没有保存就关闭页面，不会有任何改动。
 4. 重新打开页面，核对刚才的选择。如果提示保存失败，先重新打开看看实际保存了什么，再决定是否重试。
 
-![个人设置里勾选了示例模块 TreeFeller 的「连锁伐木」](/images/modules/guide-settings-zh.webp "方括号里的 TreeFeller 是提供这个开关的示例模块。你的列表取决于安装的模块和玩家权限。")
-
-<ManualDiagram kind="choice" title="为什么有的开关不能改？" :items="[
-  ['没权限', '看不到这一项'],
-  ['服主已固定', '只显示文字'],
-  ['允许自己选', '勾选或取消，再保存']
-]" />
+![个人设置中，示例模块 TreeFeller 的「连锁伐木」开关已打开](/images/modules/guide-settings-zh.webp "图中使用了面板材质包，未加载时会在左侧显示勾选框。修改后点「保存」，或点「取消」放弃修改。")
 
 ## 固定某一项 {#fixed}
 
@@ -38,7 +28,7 @@ player-settings:
 
 3. 以管理员身份执行 `/ul reload`，让有权限的玩家重新打开页面。现在应该能看到「服主已固定」和开关状态。
 
-![连锁伐木已关闭，旁边注明服主已固定](/images/modules/guide-fixed-zh.webp "按上面的示例固定为 off 后，原来的勾选框变成了文字。")
+![连锁伐木已关闭，旁边注明服主已固定](/images/modules/guide-fixed-zh.webp "固定为 off 后，只显示状态，玩家不能再切换。")
 
 - 删掉这一行再重载，玩家以前的选择就会恢复生效。
 - 写成 `on` 时，没有这项权限的玩家仍然是关闭的。要让他们也能用，请另外给权限。

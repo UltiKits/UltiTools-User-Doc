@@ -4,21 +4,11 @@ title: 模块总览
 description: 按用途选择模块，核对每个模块需要的 UltiTools 版本、额外插件和安装名。
 ---
 
-<script setup>
-import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # 模块总览 {#官方模块文档}
 
 从下面 15 个模块中选你需要的功能。先装好 [UltiTools](/guide/quick-start)。每张卡片列出了当前版本的最低要求，没写额外插件的基本功能只需 UltiTools。
 
-<ManualDiagram kind="choice" title="我想管理玩家的物品，该选哪个？" :items="[
-  ['查看现有背包或末影箱', 'UltiEssentials'],
-  ['恢复以前的背包', 'UltiBackup'],
-  ['增加随身储物空间', 'UltiRemoteBag']
-]" />
-
-装好 UltiEssentials 后，管理员在游戏里用 `/invsee 玩家名` 查看和编辑其他在线玩家的背包，末影箱用 `/endersee 玩家名`。需要收费时，先了解 [Vault 和经济插件的区别](/guide/compatibility#经济类插件)。要用 PlaceholderAPI 显示额外变量，请装 2.12.3 或更高版本。
+需要收费时，先了解 [Vault 和经济插件的区别](/guide/compatibility#经济类插件)。要用 PlaceholderAPI 显示额外变量，请装 2.12.3 或更高版本。
 
 ## 模块列表
 

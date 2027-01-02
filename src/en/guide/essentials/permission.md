@@ -1,15 +1,6 @@
-<script setup>
-import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # Permissions
 
 Want players to set a home without giving them full control of the server? An **operator (OP)** can administer the server. A **permission node** is the name of a specific permission, such as `ultiessentials.sethome`. Grant just the nodes a player needs.
-
-<ManualDiagram kind="choice" title="Who should get the permission?" :items="[
-  ['Everyone in the default group', 'group default'],
-  ['One player', 'user Steve']
-]" />
 
 ## Using LuckPerms
 

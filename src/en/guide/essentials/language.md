@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # Localization
 
 UltiTools 7.x includes English and Chinese. To change just the console language, set `fallback-language: en` in `plugins/UltiTools/config.yml`, leave `language: auto` and run `ul reload` in the console. Check the fallback language in the log. Players still see messages in their client language where available.
@@ -18,12 +14,6 @@ fallback-language: en
 Use `language: auto` to follow each player's client language. The fallback is used for server logs and when a requested translation is missing. If `fallback-language` is automatic, it follows an explicit `language` or uses the server's time zone when both are automatic: the time zones of mainland China, Hong Kong and Macau select Chinese, and all others select English, including UTC, which is common on cloud hosts and in containers. If the console language is not the one you want, set `fallback-language` to `en` or `zh`. Run `/ul reload` after changing these settings.
 
 ## Customizing Messages (7.x)
-
-<ManualDiagram kind="steps" title="Change one message" :items="[
-  ['Look up the key', 'Read reference/en.yml'],
-  ['Override it', 'Edit messages/en.yml'],
-  ['Check the result', 'Reload and try the command']
-]" />
 
 A key identifies one message. For example, the nested entries `ul`, `reload` and `not_found` form the key `ul.reload.not_found`. Replace `<locale>` in the paths below with `en` or `zh`.
 

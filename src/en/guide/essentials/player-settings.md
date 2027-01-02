@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # Player Settings Page
 
 Players can use `/settings` to change features such as a scoreboard or automatic selling. Since 7.14.0, UltiTools offers this command **only when a module or connected plugin supplies a switch**.
@@ -9,17 +5,11 @@ Players can use `/settings` to change features such as a scoreboard or automatic
 ## How Players Use It
 
 1. Run `/settings` in the game.
-2. Tick or untick the toggles. The brackets in front of each one show its module or plugin.
+2. Click a switch to turn a feature on or off. The name in brackets identifies the module or plugin. You only see settings you have permission to use.
 3. Press `Save`. Closing the page without saving changes nothing.
 4. Open the page again and check your choice. If saving failed, reopen it to see what was stored before you try again.
 
-![Personal settings with Fell trees checked for the example module TreeFeller](/images/modules/guide-settings-en.webp "The name in brackets tells you which module provides the switch. Your list depends on the modules installed and your permissions.")
-
-<ManualDiagram kind="choice" title="Why can’t I change a setting?" :items="[
-  ['No permission', 'Switch hidden'],
-  ['Set by the server', 'Text only'],
-  ['Free to choose', 'Tick or untick, then save']
-]" />
+![Personal settings with Fell trees turned on for the example module TreeFeller](/images/modules/guide-settings-en.webp "The panel resource pack shows a switch on the right. Without it, you’ll see a checkbox on the left. Choose Save to keep your changes or Cancel to discard them.")
 
 ## Fixing a Toggle {#fixed}
 
@@ -38,7 +28,7 @@ Use the ID from your own log in place of `module:TreeFeller/fell-tree`. You can 
 
 3. Run `/ul reload` as an operator. Have a player with access reopen the page. The setting should read `set by the server` and show its state.
 
-![Fell trees is off and marked as set by the server](/images/modules/guide-fixed-en.webp "With the switch fixed to off as shown above, text replaces the checkbox.")
+![Fell trees is off and marked as set by the server](/images/modules/guide-fixed-en.webp "Once you fix the setting to off, players see its status but cannot change it.")
 
 - If you delete the line and reload, the earlier choices of the players apply again.
 - With `on`, the toggle is still off for players without its permission. Give them the permission if they should have it.

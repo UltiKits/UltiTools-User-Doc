@@ -32,7 +32,7 @@ Module changes waiting for the next restart:
 2. Click the button with the version number, for example Install 5.1.1. To pick a specific release, click Other versions, choose one and then click Install.
 3. Once the change is queued, restart the server. Open the market again and click Pending changes. Look under Results of the last start, then run `/ul list` to check the loaded version.
 
-![Module market with UltiMail marked as installed and Pending changes at the bottom right](/images/modules/guide-market-en.webp "Use Search to find a module. Open Pending changes to check what happened on restart.")
+![The market lists 15 modules and shows UltiMail 5.1.1 as installed](/images/modules/guide-market-en.webp "Use Search at the top right to find a module. After restarting, open Pending changes at the bottom left to check the result.")
 
 Buttons that make changes ignore clicks during the first second after a page opens. Wait a second before installing, updating, undoing a change or confirming removal.
 
@@ -123,7 +123,7 @@ Check the names and versions of loaded modules and connected external plugins. I
 
 As an operator, run `/ul` in game. Server status, [Scheduled tasks](#schedule) and [Owed items](./troubleshoot#owed-items) all work without the [panel pack](#dialog-panel). On each new screen, wait one second before clicking a button that changes anything. An earlier click has no effect.
 
-![Server status lists UltiTools-Chat first, marked as Did not start](/images/modules/guide-ul-en.webp "Select UltiTools-Chat at the top to see why it failed to start.")
+![Server status shows one problem and four running modules](/images/modules/guide-ul-en.webp "Select UltiTools-Chat in the first row to see why it failed to start and how to fix it.")
 
 - Problems come first. Select a module that did not start or an external plugin that did not connect to see the reason and what to do. For a change that did not take effect, select **Pending changes** to check the last startup and what still needs a restart. **Module market** opens the same page as `/upm`.
 - Select a running module or connected plugin and click **Reload**. This immediately reads the settings and messages for that module or plugin. If the reload failed or was partial, fix the problem and click **Reload again**. Neither button asks for confirmation.
@@ -136,7 +136,7 @@ Use the page arrows to read longer lists and **Back** to return from details. If
 
 As an operator, run `/ul schedule` to see this server’s tasks and how many are enabled. Select a task for its next run, last result and any error message. Create, edit and enable tasks in the web panel. If the task file could not be read at startup, no tasks run. Check the startup log.
 
-![Scheduled tasks with Village market enabled and a Disable all button](/images/modules/guide-schedule-en.webp "Select Village market for details. Disable all affects every task on this server.")
+![Village market, Fishing contest and Fireworks are enabled, with the next run time on the right](/images/modules/guide-schedule-en.webp "Select Village market for details. Disable all at the bottom left affects every task on this server.")
 
 Disabling all tasks stops all scheduled commands, announcements and restarts set up for this server in the web panel. It cancels restart countdowns, even one started manually from a disabled task. It cannot undo commands or announcements already sent.
 
@@ -210,7 +210,7 @@ Before you restart, check the queue with `/upm pending` and cancel an entry you 
 
 Removal takes effect at the next restart. Until then the module keeps running. Its settings and data stay on the server. Since 7.18.0, clicking Uninstall in the market or a chat list such as `/upm list 1` asks for confirmation. Typing the command above does not.
 
-![Confirmation page with Uninstall and Back for UltiEssentials](/images/modules/guide-uninstall-en.webp "Check the module name and version. Select Back to cancel.")
+![Confirmation for UltiEssentials 5.1.1 with Back on the left and Uninstall on the right](/images/modules/guide-uninstall-en.webp "Check the module name and version. Select Back to cancel. If you confirm, the server removes the JAR on the next restart.")
 
 ::: warning Modules with custom enchantments or data packs
 Back up the world first. Typing the command gives a warning without asking for confirmation.

@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiSocial - 好友系统
 
 服主给玩家授权后，两人就能互加好友、查看名片、私聊和传送。下面用 Alex 和 Steve 演示，试用时换成你们自己的玩家名。
@@ -59,7 +55,9 @@ lp group default permission set ultisocial.use true
 
 让两位玩家进入同一台服务器，确认彼此可见。
 
-<ManualDiagram kind="steps" title="在默认的 60 秒内接受请求" :items='[["Alex 发请求", "/friend add Steve"], ["Steve 接受", "/friend accept Alex"], ["双方核对", "/friend list"]]' />
+1. Alex 输入 `/friend add Steve` 发出请求。
+2. Steve 在请求过期前输入 `/friend accept Alex` 接受请求。默认有效期为 60 秒。
+3. 两人分别输入 `/friend list`，确认好友列表里有对方。
 
 Steve 应该看到 Alex 在线。输入 `/friend`，点 Alex 的名字打开名片。想私聊，回到聊天栏输入 `/friend msg Alex Meet at the mine`，让 Alex 核对收到的内容。
 

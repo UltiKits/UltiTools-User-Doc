@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiCleaner - 高性能服务器清理模块
 
 UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东西必须保留，再用两堆测试物品检查规则。
@@ -49,8 +45,6 @@ UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东�
 在 `/ul list` 中确认 UltiCleaner 的版本。打开首次启动生成的 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
 
 ## 快速开始
-
-<ManualDiagram kind="steps" title="用金锭和圆石试清" :items='[["关闭自动清理", "关掉两项定时和智能清理"], ["保护金锭", "在物品白名单末尾加一行"], ["手动试清", "确认只剩金锭"]]' />
 
 1. 在原文件里把 `item.enabled`、`entity.enabled` 和 `smart.enabled` 都改为 `false`。点号表示层级，例如 `item.enabled` 指 `item:` 下面的 `enabled:`。
 2. 在 `item` 下找到 `whitelist:`。保留原来的五行，在 `- ELYTRA` 下方对齐加一行 `- GOLD_INGOT`。不要再建第二个 `item:`。
