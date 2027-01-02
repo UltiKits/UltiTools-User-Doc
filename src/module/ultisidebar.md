@@ -106,6 +106,8 @@ world-blacklist:
 
 之后玩家可以随时使用 `/sidebar off` 关闭，下次上线也不会重新出现。想恢复的话执行 `/sidebar on` 即可。
 
+![聊天栏提示侧边栏已关闭](/images/modules/ultisidebar-off-zh.webp "这条提示只确认你自己的选择。其他玩家的侧边栏不受影响。")
+
 如果你希望玩家默认不看到侧边栏（让玩家自己选择开启），把 `default-enabled` 改为 `false`，并同样给玩家切换权限：
 
 ```yaml

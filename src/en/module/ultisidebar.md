@@ -106,6 +106,8 @@ Some players prefer not to have the sidebar on screen. Give players the toggle p
 
 Players can then run `/sidebar off` at any time to disable it, and the setting persists across sessions. To re-enable it, they can run `/sidebar on`.
 
+![Chat confirms that the sidebar has been disabled](/images/modules/ultisidebar-off-en.webp "Only your sidebar changes. Other players keep their own settings.")
+
 If you want players to start without the sidebar (opt-in instead of opt-out), set `default-enabled` to `false`, and give players the same permission:
 
 ```yaml
