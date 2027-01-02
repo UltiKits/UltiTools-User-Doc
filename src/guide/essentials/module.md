@@ -17,7 +17,12 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 加载列表里应有 `UltiMail` 和版本号。没看到就再查 `upm pending`，按[模块无法加载](./troubleshoot#模块无法加载)排查。重启前想取消，输入 `upm revoke UltiMail`。
 
-![待生效清单列出下次启动时安装 UltiMail 5.1.1](/images/modules/guide-pending-zh.webp "看到这条记录时，安装还在排队。重启后再查实际加载的版本。")
+例如，下面这条记录表示安装还在排队。重启后再查实际加载的版本。
+
+```text
+等待下次重启生效的模块变更：
+1. 安装 UltiMail 5.1.1
+```
 
 ## 安装模块
 
@@ -39,7 +44,7 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 换成其他模块时，先从[模块总览](/module/)查[安装名](#names)。例如，在控制台安装 UltiEssentials：
 
-```
+```text
 upm install UltiEssentials
 ```
 
@@ -108,7 +113,7 @@ dialog-panel:
 
 ## 查看已安装模块
 
-```
+```text
 /ul list
 ```
 
@@ -166,17 +171,17 @@ dialog-panel:
 :::
 
 查看有哪些更新：
-```
+```text
 /upm check
 ```
 
 更新单个模块，名字照抄 `/upm check` 显示的：
-```
+```text
 /upm update UltiTools-Chat
 ```
 
 更新所有模块：
-```
+```text
 /upm update all
 ```
 
@@ -190,7 +195,7 @@ dialog-panel:
 
 ## 查看和撤销等待中的变更
 
-```
+```text
 /upm pending
 /upm revoke UltiEssentials
 ```
@@ -199,7 +204,7 @@ dialog-panel:
 
 ## 卸载模块
 
-```
+```text
 /upm uninstall UltiEssentials
 ```
 

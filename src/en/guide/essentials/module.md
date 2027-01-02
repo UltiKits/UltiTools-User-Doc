@@ -17,7 +17,12 @@ Modules add features such as mail and homes. Use the built-in module manager (UP
 
 Look for `UltiMail` and its version in the loaded list. If it is missing, check `upm pending` again and follow [Modules won’t load](./troubleshoot#modules-won-t-load). To cancel before restarting, run `upm revoke UltiMail`.
 
-![UltiMail 5.1.1 queued for installation at the next restart](/images/modules/guide-pending-en.webp "This request is still pending. Check the loaded version after restarting.")
+This example shows a queued installation. Check the loaded version after restarting.
+
+```text
+Module changes waiting for the next restart:
+1. Install UltiMail 5.1.1
+```
 
 ## Installing Modules
 
@@ -39,7 +44,7 @@ Buttons that make changes ignore clicks during the first second after a page ope
 
 Look up the [install name](#names) in the [module overview](/en/module/). For example, to install UltiEssentials from the console, run the following command.
 
-```
+```text
 upm install UltiEssentials
 ```
 
@@ -108,7 +113,7 @@ If the server requires its own resource pack, UltiTools skips the separate panel
 
 ## Listing Installed Modules
 
-```
+```text
 /ul list
 ```
 
@@ -166,17 +171,17 @@ For text output in game, in the console, over RCON or on older versions, use the
 :::
 
 See which updates are available:
-```
+```text
 /upm check
 ```
 
 Update a single module, with the name exactly as `/upm check` shows it:
-```
+```text
 /upm update UltiTools-Chat
 ```
 
 Update all modules:
-```
+```text
 /upm update all
 ```
 
@@ -190,7 +195,7 @@ Restart the server after updating. Then do the [startup checks](/en/guide/upgrad
 
 ## Viewing and Cancelling Waiting Changes
 
-```
+```text
 /upm pending
 /upm revoke UltiEssentials
 ```
@@ -199,7 +204,7 @@ Before you restart, check the queue with `/upm pending` and cancel an entry you 
 
 ## Uninstalling Modules
 
-```
+```text
 /upm uninstall UltiEssentials
 ```
 
