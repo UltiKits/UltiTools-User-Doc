@@ -42,10 +42,14 @@ Use two regular players, Alex and Steve. Steve must have joined this server befo
 ### Send and collect an attachment
 
 1. Alex holds one apple in the main hand and types `/sendmail Steve Snack attach`. Do not swap items while the server looks up Steve. A change cancels the send.
-2. When prompted, check the apple has left your hand. Type `Enjoy the apple` in chat. A regular sender hands over **the entire stack**. Players with `ultimail.admin.multiattach` get the [item selector](#attachments-and-attached-commands) instead.
+2. When prompted, check the apple has left your hand. Type `Apple` in chat. A regular sender hands over **the entire stack**. Players with `ultimail.admin.multiattach` get the [item selector](#attachments-and-attached-commands) instead.
 3. Steve runs `/mail inbox` again. Find **Snack**, check its number, read it and leave one slot empty. If it is 1, run `/mail claim 1`. Verify the apple in the inventory and the claimed status in the inbox. A second attempt gives no extra apple.
 
 **Use the number from your latest `/mail inbox` list.** New mail can change the order when you refresh. List again after reconnecting. If the inventory is full, [make room and retry](#q-what-if-my-inventory-is-full-when-claiming-attachments). If delivery is uncertain, check the log before sending a replacement.
+
+![Alex types Apple at the prompt and sees Mail sent to Steve!](/images/modules/ultimail-sent-en.webp "Apple is the message text. The attachment came from Alex’s main hand.")
+
+![Steve sees Snack as message 1 with a prompt to run /mail claim 1 below the text.](/images/modules/ultimail-letter-en.webp "Reading leaves the apple attached. Use the number from the current inbox.")
 
 ### Read mail on screen
 
@@ -299,6 +303,8 @@ A: It won't happen. If a mail has unclaimed item attachments, the delete operati
 ### Q: What if my inventory is full when claiming attachments?
 
 Leave one **empty storage slot per attached stack**, even if a stack could merge with items you already have. The warning gives the total number of slots needed. A failed space check leaves the items in the message. Free up space, run `/mail inbox` and claim the right number again. If another plugin claims for you, look for a message titled `Returned items` for anything that did not fit.
+
+![Chat shows a full inventory, a successful claim and a rejected second claim.](/images/modules/ultimail-claim-en.webp "Steve made room for the apple and collected it once. Repeating the command gave no extra item.")
 
 ::: warning If the server crashed during collection
 The server records the claim before delivering the items. Check the inventory, returned mail, message status and logs on **all servers sharing the database**. If a write is uncertain, wait for the database to recover. Do not replace items that can still be claimed. If delivery failed partway through, replace only what is missing, once per message.
