@@ -1,75 +1,69 @@
 # FAQ
 
+Setting up your first server? Start with the [quick start](/en/guide/quick-start). Run the management commands below as an operator (OP) in game. In the console, leave out the initial `/`.
+
 ## Installation & Configuration
 
 ### How do I install modules?
 
-Use the UPM package manager:
-```
-/upm install ModuleName
-```
-Restart the server after installation. The module name is usually the page title, for example `/upm install UltiEssentials`, in upper or lower case. Only UltiKits is different: use `/upm install ultikits.kits`.
+Find the install name in the [module overview](/en/module/). For kits, run `/upm install ultikits.kits`. Wait for a reply, then look for `UltiTools-Kits` in `/upm pending`. Restart the server and check the name and version with `/ul list`.
 
-To update a module, copy its name from `/upm check`. Since 7.10.1, `/upm update` also accepts the install name and ignores case if there’s no exact match. See [Module Management](/en/guide/essentials/module#names).
+The other 14 install names match their project names. Case doesn’t matter. For updates, copy the name from `/upm check`. Since 7.10.1, `/upm update` also accepts install names. See [which name to use](/en/guide/essentials/module#names).
+
+### Why didn’t `/ul reload` load my new module? {#new-modules-aren-t-loading-after-ul-reload}
+
+`/ul reload` only refreshes settings and messages. Check `/upm pending`.
+
+- Still waiting for a restart? Enter `stop` in the console and start the server again.
+- Already restarted? Read the results of the last start, then check `/ul list`. An empty queue alone doesn’t confirm the module loaded. If it’s missing, [check the startup log](/en/guide/problem).
 
 ### Where are the configuration files?
 
-- Core config: `plugins/UltiTools/config.yml`
-- Module configs: `plugins/UltiTools/pluginConfig/ModuleName/`
+- Main settings live in `plugins/UltiTools/config.yml`.
+- Look under `plugins/UltiTools/pluginConfig/` for the name from `/ul list`. For example, UltiMenu uses `UltiTools-Menu`. See the [module overview](/en/module/) for other names.
 
-`ModuleName` is the name `/ul list` shows. The folders of UltiChat, UltiEconomy, UltiKits and UltiMenu are `UltiTools-Chat`, `UltiTools-Economy`, `UltiTools-Kits` and `UltiTools-Menu`. For the other modules it is the page title.
-
-See [Configuration](/en/guide/essentials/config).
+Keep a copy before editing. See [configuration](/en/guide/essentials/config) for changes that need a restart.
 
 ### How do I switch storage backends?
 
-Edit the `datasource.type` field in `plugins/UltiTools/config.yml`. Options are `json`, `sqlite`, or `mysql`. Restart the server to apply the storage change.
-
-If you choose MySQL, also set `mysql.enable: true` and follow the [database guide](/en/guide/essentials/database) to configure a working connection.
-
-::: warning
-Switching storage backends does not automatically migrate data. Back up your data first.
-
-From 7.10.0, UltiTools refuses to start if the configured store cannot be used, for example when MySQL cannot be reached at startup. The server is running, but no module works, and that includes login protection. Do not let players in until you have followed the steps in [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed): fix the cause, **restart the server** and check the modules. 7.9.0 and earlier use local JSON storage and keep running instead. The data from that time is not merged back into MySQL later, so stop the server first and then repair.
+::: danger Stop and back up first. Changing settings won’t move data
+Follow the [database migration steps](/en/guide/essentials/database) to back up and move your data. Keep players out so they don’t create records in an empty database.
 :::
+
+Set `datasource.type` in the main configuration to `sqlite` (default), `json` or `mysql`. For MySQL, also set `mysql.enable: true` and configure the connection. Restart after switching.
+
+::: warning Paper can keep running without login protection
+Since 7.10.0, UltiTools won’t start by default if its storage is unavailable. All modules stop working, including login protection. Keep players out, [fix the connection](/en/guide/essentials/troubleshoot#database-connection-failed), **restart the server and verify the modules and original data** before reopening.
+:::
+
+Versions up to 7.9.0 may keep running on local JSON storage. The same can happen on 7.18.0 if you enable `datasource.allow-json-fallback`. Records written to JSON won’t merge back into MySQL automatically. Stop the server and preserve both copies before making repairs.
 
 ### How do I connect my server to the web panel?
 
-1. Register at [panel.ultikits.com](https://panel.ultikits.com)
-2. Run `ulticloud login` in the **server console**, then open the address it shows in your browser and enter the code, or open its direct link (valid for 10 minutes), sign in and approve the server link
-3. Check with `ulticloud status`; use `ulticloud logout` to remove the link
+Installing modules with `/upm` doesn’t require linking. To use the panel, first read [how linking works and what data is sent](/en/guide/essentials/account-bind). Register at the [panel](https://panel.ultikits.com). Run `ulticloud login` in the server console. Use the address and device code or the direct link to sign in and approve within 10 minutes.
 
-Credentials are saved in `.ultikits/credentials.json` under the server root, not in `config.yml`. Do not edit or share the credential file.
-
-See [Account Binding](/en/guide/essentials/account-bind).
+Check with `ulticloud status` and unlink with `ulticloud logout`. Keep the code and direct link private. Never edit or share `.ultikits/credentials.json` in the server root.
 
 ## Usage
 
-### New modules aren't loading after `/ul reload`?
-
-`/ul reload` only reloads configuration files. It does not load new modules. You must restart the server after installing new modules.
-
 ### Module commands conflict with other plugins?
 
-To use the other plugin's command, put its plugin name in front: `/plugin:command`, for example `/essentials:heal`.
-
-Turning the feature off in the module's configuration usually does not solve the conflict: the module keeps the command and only answers that the feature is off. If the prefix is not enough, uninstalling the conflicting module is the last step.
+Try specifying the plugin name. For example, with EssentialsX installed, `/essentials:heal` calls its healing command. Turning off a feature in a module can leave the command registered. If the prefix doesn’t help, make a backup before considering [removing the conflicting module](/en/guide/essentials/module).
 
 ### Why do some modules require Vault?
 
-Vault is a common economy and permissions API for Minecraft servers. Only UltiEconomy requires Vault and does not load without it. UltiKits loads without Vault and needs it only for paid kits.
+Vault connects modules to an economy plugin. UltiEconomy needs Vault to load. UltiKits can offer free kits without Vault, but paid kits need both Vault and an economy plugin. See [economy plugins](/en/guide/compatibility#economy-plugins).
 
 ## General
 
 ### Is UltiTools free?
 
-Yes, UltiTools and all official modules are free and open-source. The web panel is also free to use with up to three active servers. It has a paid Pro plan for more active servers.
+The framework and the 15 active modules in this guide are free and open source. The free web panel plan allows up to three active servers. The paid Pro plan allows more.
 
 ### How do I report bugs or suggest features?
 
-- GitHub Issues: [github.com/UltiKits/UltiTools-Reborn/issues](https://github.com/UltiKits/UltiTools-Reborn/issues)
-- [Community support](/en/community)
+See [known issues and the reporting checklist](/en/guide/problem). Suggest framework changes on [GitHub Issues](https://github.com/UltiKits/UltiTools-Reborn/issues) or discuss them with the [community](/en/community).
 
 ### How can I support UltiKits?
 
-See [Support UltiKits](/en/guide/sponsor).
+[Improve the docs, contribute code or sponsor the project](/en/guide/sponsor).
