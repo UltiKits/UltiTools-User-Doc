@@ -48,7 +48,7 @@ player-settings:
   command: settings
 ```
 
-- `command`: the command that opens the page. Use a single word without spaces, colons or slashes. Put words like `on`, `off`, `yes` and `no` in quotes.
+- `command`: the command that opens the page. The name cannot contain spaces, colons or slashes. UltiTools ignores a single leading `/`. Put words like `on`, `off`, `yes` and `no` in quotes. If the name is invalid, UltiTools logs a warning and uses `/settings`.
 - `enabled`: `false` removes the page. Earlier choices of players and the entries in `fixed` stay in effect. Everyone else gets the default of the module or plugin.
 
 Restart the server after changing one of these. Edit the existing `player-settings` section. Since 7.18.0, startup fills in missing settings. On older versions that support the page, add the section if it is missing.
