@@ -17,7 +17,7 @@ Start in the folder that contains `server.properties`. Open `plugins/` to find t
 
 On a clean first start without modules, UltiTools creates the following:
 
-```
+```text
 plugins/UltiTools/
 ├── config.yml             Core configuration file
 ├── messages/

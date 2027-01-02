@@ -17,7 +17,7 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 全新安装 UltiTools 后，首次启动且未安装模块时，会创建以下内容：
 
-```
+```text
 plugins/UltiTools/
 ├── config.yml             核心配置文件
 ├── messages/
