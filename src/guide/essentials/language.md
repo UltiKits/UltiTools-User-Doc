@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # 自定义语言与国际化
 
 UltiTools 7.x 自带中英文。只想把控制台改成中文？打开 `plugins/UltiTools/config.yml`，保留 `language: auto`，把 `fallback-language` 设为 `zh`。在控制台输入 `ul reload`，查看日志里的「后备语言」。玩家仍优先使用客户端语言。
@@ -18,12 +14,6 @@ fallback-language: zh
 使用 `language: auto` 可跟随每位玩家的客户端语言。服务器日志和缺少所请求翻译的消息使用回退语言。如果 `fallback-language` 设为自动，它会采用明确指定的 `language`；两者均为自动时，则根据服务器时区选择：中国大陆、香港和澳门的时区使用中文，其他时区一律使用英文，包括云主机和容器常用的 UTC。如果控制台显示英文而你想要中文，请设置 `fallback-language: zh`。修改这些设置后执行 `/ul reload`。
 
 ## 自定义消息文本（7.x）
-
-<ManualDiagram kind="steps" title="只改一句提示" :items="[
-  ['找键名', '查 reference/zh.yml'],
-  ['写新文案', '改 messages/zh.yml'],
-  ['看结果', '重载后试一次命令']
-]" />
 
 每条消息都有一个键名。例如，对照文件里从外到内的 `ul`、`reload`、`not_found` 三层，合起来就是 `ul.reload.not_found`。下面的 `<locale>` 换成 `zh` 或 `en`。
 
