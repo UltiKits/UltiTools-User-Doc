@@ -377,7 +377,11 @@ lines:
   - "我的余额: %ultieconomy_cash_formatted%"
 ```
 
-执行 `/sidebar reload`。排行按**现金加存款**计算，默认每 60 秒刷新一次，可以在经济配置里调整。每行开头用「排行榜第 1 名」这样的文字。以 `#1` 开头时，游戏里可能整行都不显示。要还原，恢复备份后再次重载。
+保存后执行 `/sidebar reload`。玩家需要同时拥有 `ultisidebar.toggle` 和 `ultisidebar.admin`，默认只有 OP 有这两个权限。
+
+排行按**现金加存款**计算，默认每 60 秒刷新一次，可以在经济配置里调整。每行开头用「排行榜第 1 名」这样的文字。以 `#1` 开头时，游戏里可能整行都不显示。要还原，恢复备份后再次重载。
+
+![财富榜上 Alex 的总资产为 1,000，个人现金余额为 650](/images/modules/ultieconomy-rank-zh.webp "Alex 还有 350 存款，所以榜上的金额比钱包多 350。")
 
 ### 自定义提示文字与已知限制
 
@@ -389,8 +393,6 @@ lines:
    ```yaml
    economy.error.insufficient_balance: "<red>你的钱不够。"
    ```
-
-![财富榜上 Alex 的总资产为 1,000，个人现金余额为 650](/images/modules/ultieconomy-rank-zh.webp "Alex 还有 350 存款，所以榜上的金额比钱包多 350。")
 
 3. 执行 `/ul reload UltiTools-Economy`。
 

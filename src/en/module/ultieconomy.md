@@ -377,7 +377,11 @@ lines:
   - "My Balance: %ultieconomy_cash_formatted%"
 ```
 
-Run `/sidebar reload`. Rankings use **cash plus savings** and refresh every 60 seconds by default. You can change the interval in the economy settings. Start each row with text such as `Rank 1`. A row starting with `#1` can disappear in game. To undo the change, restore the backup and reload again.
+Save the file and run `/sidebar reload`. Players need both `ultisidebar.toggle` and `ultisidebar.admin`. By default, only operators have these permissions.
+
+Rankings use **cash plus savings** and refresh every 60 seconds by default. You can change the interval in the economy settings. Start each row with text such as `Rank 1`. A row starting with `#1` can disappear in game. To undo the change, restore the backup and reload again.
+
+![The leaderboard shows 1,000 for Alex, while My Balance shows 650.](/images/modules/ultieconomy-rank-en.webp "The extra 350 on the leaderboard is in the bank.")
 
 ### Custom messages and known limitations
 
@@ -389,8 +393,6 @@ To change the module's messages:
    ```yaml
    economy.error.insufficient_balance: "<red>You do not have enough money."
    ```
-
-![The leaderboard shows 1,000 for Alex, while My Balance shows 650.](/images/modules/ultieconomy-rank-en.webp "The extra 350 on the leaderboard is in the bank.")
 
 3. Run `/ul reload UltiTools-Economy`.
 
