@@ -12,7 +12,7 @@ UltiTrade lets two online players exchange items, money and experience. Try a sm
 
 ![Outgoing and incoming offers in separate sections above the confirmation buttons](/images/modules/gallery/ultitrade-2-review-en.webp "Before confirming a high-value trade, check both offers, the tax and the net amount each player receives.")
 
-![Luna in a snowy village with Accept and Deny actions in chat](/images/modules/gallery/ultitrade-3-request-en.webp "The trade request in chat offers Accept and Deny until the timer runs out.")
+![Alex requests a trade in the village. Steve sees Accept and Deny in chat.](/images/modules/gallery/ultitrade-3-request-en.webp "The trade request in chat offers Accept and Deny until the timer runs out.")
 
 </div>
 
@@ -92,7 +92,7 @@ Click the gold nugget on your side for money or the bottle for XP. With the pane
 
 Submit `0` to withdraw an amount. Press Esc or wait 10 seconds without submitting to return to the trade with your offer unchanged. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
 
-![The plain money dialog shows 100 in the input field above Submit.](/images/modules/ultitrade-amount-en.webp "Submit the amount, then check the offer in the trade window.")
+![Steve has 1,095 available and has entered 100 in the trade panel.](/images/modules/ultitrade-amount-en.webp "Submit the amount, then check the offer in the trade window.")
 
 ### Confirming
 
@@ -376,9 +376,9 @@ With Vault and [UltiEconomy](/en/module/ultieconomy) active, check both cash bal
 
 <div class="module-gallery">
 
-![Alex offers two loaves on the left. Steve offers an apple and 100. Neither player has confirmed.](/images/modules/gallery/ultitrade-offer-en.webp "Here Steve adds 100 to the food swap. Alex can hover over the paper to check the amount.")
+![Alex offers two loaves on the left. Steve offers an apple and 100. Neither player has confirmed.](/images/modules/gallery/ultitrade-offer-en.webp "Here Steve adds 100 to the food swap. Alex can hover over the gold nugget on the right to check the amount.")
 
-![Steve sees the apple on the left and bread on the right. Alex has confirmed, but Steve has not.](/images/modules/gallery/ultitrade-confirm-en.webp "The sides switch in Steve’s view. Steve can still cancel.")
+![Steve sees the apple on the left and bread on the right. The signed book shows Alex has confirmed. The clock shows Steve has not.](/images/modules/gallery/ultitrade-confirm-en.webp "The sides switch in Steve’s view. Steve can still cancel.")
 
 </div>
 

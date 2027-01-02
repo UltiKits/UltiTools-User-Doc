@@ -12,7 +12,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 ![核对页分上下两栏列出给出的物品和收到的物品](/images/modules/gallery/ultitrade-2-review-zh.webp "大额交易确认前，双方可以核对物品、金币、税额和实际到账金额。")
 
-![雪地中的 Luna 发来交易请求，聊天栏显示接受和拒绝](/images/modules/gallery/ultitrade-3-request-zh.webp "倒计时结束前，聊天栏里的交易请求提供接受和拒绝两个选项。")
+![Alex 在村庄里向 Steve 发起交易，聊天栏显示接受和拒绝](/images/modules/gallery/ultitrade-3-request-zh.webp "倒计时结束前，聊天栏里的交易请求提供接受和拒绝两个选项。")
 
 </div>
 
@@ -92,7 +92,7 @@ lp group default permission set ultitrade.use true
 
 填 `0` 并提交可撤回数额。按 Esc 或 10 秒内没有提交，都会回到交易窗口，原报价不变。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
 
-![普通对话框的金币数量框里已填入 100，下方是提交按钮](/images/modules/ultitrade-amount-zh.webp "填入 100 后点「提交」，回到交易窗口再核对报价。")
+![交易金币面板显示 Steve 有 1,095 金币可用，数量框里填了 100](/images/modules/ultitrade-amount-zh.webp "填入 100 后点「提交」，回到交易窗口再核对报价。")
 
 ### 确认
 
@@ -374,9 +374,9 @@ messages:
 
 <div class="module-gallery">
 
-![Alex 左侧放了两个面包，Steve 右侧放了一个苹果并报出 100 金币，双方还没确认](/images/modules/gallery/ultitrade-offer-zh.webp "这次在食物交换上加了 100 金币。Alex 把鼠标放在纸上，可以看到 Steve 报出的金额。")
+![Alex 左侧放了两个面包，Steve 右侧放了一个苹果并报出 100 金币，双方还没确认](/images/modules/gallery/ultitrade-offer-zh.webp "这次在食物交换上加了 100 金币。Alex 把鼠标放在右侧金粒上，就能看到 Steve 报出的金额。")
 
-![Steve 左侧是苹果，右侧是面包，提示显示 Alex 已确认、Steve 尚未确认](/images/modules/gallery/ultitrade-confirm-zh.webp "换到 Steve 的视角，左右两边也对调了。Steve 还可以取消。")
+![Steve 左侧是苹果，右侧是面包，右侧的签名书显示 Alex 已确认，左侧的时钟表示 Steve 尚未确认](/images/modules/gallery/ultitrade-confirm-zh.webp "换到 Steve 的视角，左右两边也对调了。Steve 还可以取消。")
 
 </div>
 
