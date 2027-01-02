@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiTrade - Player Trading System
 
-A player-to-player trading module for items, money and experience, with dual confirmation, BossBar countdown, trade logging, player blacklists and PlaceholderAPI integration.
+UltiTrade lets two online players exchange items, money and experience. Try a small swap first. If a trade stopped unexpectedly, [check pending returns](#handling-pending-returns) before replacing anything.
 
 <div class="module-gallery">
 
@@ -18,7 +22,14 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-Two players start a trade with a command or by Shift+right-clicking each other. The recipient sees clickable [Accept]/[Deny] buttons in chat along with a BossBar countdown at the top of the screen. Once the request is accepted, both players open a trade window: the left side holds the items you offer, and the right side shows in real time what the other player has placed, with 16 slots each. Besides items, players can trade money (requires Vault and an economy plugin) and experience: click the money or experience icon in the window and enter the amount in the form that opens. The trade completes automatically after both players confirm. If the combined money or experience reaches a configurable threshold, an extra confirmation screen helps to prevent accidental trades. Each player can switch their own trading on or off and keep a blacklist of players they don't want to trade with.
+<ManualDiagram kind="steps" title="Alex trades with Steve" :items="[
+  ['Alex asks', 'Steve accepts or declines'],
+  ['Both make offers', 'Give on the left, receive on the right'],
+  ['Both check', 'A change resets both confirmations'],
+  ['Both confirm', 'Settlement starts. Check both inventories.']
+]" />
+
+**Accepting a request only opens the window.** Before both players confirm, the barrier or Esc in the main window cancels. Once both confirm, do not rely on closing the window or disconnecting to stop payment.
 
 ## Installation
 
@@ -32,7 +43,7 @@ Run this command, then restart the server:
 /upm install UltiTrade
 ```
 
-`/upm` picks a version that works with your UltiTools version. It takes effect after the restart.
+UPM selects a compatible version. Check `/upm pending` before restarting. In the console, omit the leading slash.
 
 **Method 2: Manual installation**
 
@@ -43,32 +54,23 @@ Run this command, then restart the server:
 2. Download the latest JAR file from the [UltiTrade releases page](https://github.com/UltiKits/UltiTrade/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-After installation, the configuration file is generated at `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`.
+Check `/ul list` for `UltiTrade` and the version (5.1.0 here). The settings are in `plugins/UltiTools/pluginConfig/UltiTrade/config/trade.yml`.
 
 ## Quick Start
 
-Trading requires the `ultitrade.use` permission, which only operators have by default. Grant it to ordinary players first. With LuckPerms:
+Start with two regular players in the same world, within 50 blocks of each other. Give each a free inventory slot. Trading is for operators only by default. With [LuckPerms](/en/guide/essentials/permission), run this in the console to enable it for the default group.
 
 ```text
-/lp group default permission set ultitrade.use true
+lp group default permission set ultitrade.use true
 ```
 
-Players can then send trade requests:
+1. Alex runs `/trade Steve` or holds Shift and right-clicks Steve. Use the full player name.
+2. Steve has 30 seconds by default. Watch the bar at the top of the screen and click **Accept** in chat or run `/trade accept`. To decline, use `/trade deny`.
+3. Alex Shift-clicks two loaves of bread into the left side. Steve does the same with one apple. Each player sees their own items in the 16 slots on the left and the other offer on the right.
+4. Hover over the paper in the bottom row to check both offers. Leave money and experience at zero. Wait three seconds after the last change. Both players click the emerald at the bottom right. A clock means waiting and a signed book means confirmed.
+5. Check for completion and look in both inventories. Alex should have the apple and Steve both loaves.
 
-```
-/trade Steve        # Send a trade request to player Steve
-```
-
-Steve will see clickable [Accept]/[Deny] buttons in chat. After accepting, both players open the trade window:
-
-1. Place the items you want to give in the 16 empty slots on the left
-2. Click the gold nugget icon on the left to enter an amount of money
-3. Click the experience bottle icon on the left to enter an amount of experience
-4. The right side shows what the other player has offered (hover over an item to see its own tooltip)
-5. Hover over the paper in the bottom row to check the summary. The barrier at bottom left cancels the trade. The emerald at bottom right confirms it. A clock means waiting and a signed book means confirmed.
-6. Once both players confirm, the trade completes automatically
-
-Shortcut: Hold Shift and right-click another player to directly send a trade request.
+To practice cancelling, repeat the trade in reverse. Let only one player confirm. The other clicks the barrier at the bottom left. Each should keep what they offered. See [where items go](#where-returned-items-go) if anything is missing.
 
 ## Trading Rules
 
@@ -120,11 +122,13 @@ The large-trade review has its own 10-minute response limit. Even with `window-t
 
 ### Settlement
 
-After both players confirm, the module first records both players' items in the database and then starts the settlement. This usually takes a very short time, and longer while the database is slow. If a player is dead and has not respawned when the settlement starts, the trade is cancelled and no money, experience or items move.
+1. After the second confirmation the server records the offered items. A slow database can delay settlement. If the window expires or a player is offline or still dead when settlement starts, the trade is cancelled.
+2. The server checks both balances and experience totals, debits both payers, then credits the recipients after tax.
+3. A refused withdrawal or payout cancels the trade. Items go back, experience stays put and no tax is due. The module tries to reverse any credits and refund each debit.
 
-The settlement first checks the balances and experience of both players, then withdraws both players' money, then pays it out. If the economy plugin refuses a withdrawal or a payment, the trade is cancelled, money already taken is refunded, no items or experience move, and no tax is charged.
-
-If a refund fails, the console records both UUIDs, the amount and the currency, and you have to correct it by hand. If the log says "Outcome unknown", check the actual balance in your economy plugin before deciding whether to compensate anyone; do not simply refund again.
+::: warning Check failed payments before compensating anyone
+A reversal or refund can fail. Check both players' IDs (UUIDs), the amount and the currency in the console against the economy records. If the outcome is unknown, the money may already have moved. Never repeat a refund on the strength of the error alone.
+:::
 
 Players with more than 2,147,483,647 experience points cannot offer experience.
 
@@ -140,14 +144,14 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 | Death before both have confirmed, `keepInventory` on | Both players get their own items back |
 | Death after both have confirmed, not respawned when the settlement starts | The trade is cancelled. The living player gets their own items back at once; the dead player's offered items do **not** drop and are returned after the respawn. The same with `keepInventory` on or off |
 | The player is dead when the items are handed over | Saved and returned after the respawn; what does not fit stays saved for a later join with free space |
-| Server crash | Returned automatically when the player joins after the next start. After a crash during the payment they are held, see [Handling Pending Returns](#handling-pending-returns) |
+| Server crash | Saved offers can return to their original owners after restart. Interrupted payments or deliveries may be held for [manual checks](#handling-pending-returns). See [backup requirements](#keeping-your-data-safe). |
 | Saving an offline player's items fails | Dropped at that player's last location, where only that player can take them, see below the table; if the location is not known either, given to the player who started the trade |
 | Database cannot be read at all | The module keeps the items and keeps trying while the player is online. They are handed over once the database is back, without rejoining |
 
 **Who can take dropped items** (since 4.1.1): only the recipient. Other players, hoppers, hopper minecarts and mobs that pick up items leave them alone, also after a restart. There are three things to know:
 
 - While the module is not loaded, hoppers and hopper minecarts can take these items. After a restart without the module, mobs can too.
-- As usual, items on the ground disappear after five minutes.
+- Dropped items can still despawn, normally after five minutes. Pick them up promptly.
 - The death drops of a player who dies during a trade with `keepInventory` off are not covered. Anybody can pick them up.
 
 ### Reloading the Configuration
@@ -156,7 +160,9 @@ Players with more than 2,147,483,647 experience points cannot offer experience.
 
 ## Handling Pending Returns
 
-Normally items are returned automatically. Items are **held** for a check by an admin only if the server crashed while they were being handed over or while a trade was being paid, if saving the player data failed, or if a trade was cancelled after both players confirmed and the items could not be saved before the stop. At startup the console reports the number of held entries and says how to decide each one that an interrupted settlement left, and players see a message when they join.
+Check the startup log and `/trade pending list` before issuing replacements. A held entry means you must check who has the items. A crash during payment or delivery, a failed player save, or a cancelled settlement that could not be saved before shutdown can all leave one. The console reports the count and instructions for interrupted payments. Affected players see a notice when joining.
+
+**Keep the original server ID and back up the database and player data before making corrections.** A missing entry alone does not prove that delivery failed. Check the warnings below before restarting.
 
 These commands need **both** `ultitrade.use` and `ultitrade.admin`, and work for players and in the console:
 
@@ -355,32 +361,18 @@ If several servers share a database and their server folders have the same name,
 
 ### Scenario 1: Basic Item Trading
 
-Player A wants to trade 10 diamonds to Player B for an enchanted diamond sword:
-
-1. Player A types `/trade B` (or Shift+right-clicks Player B)
-2. Player B clicks the green [Accept] button in chat
-3. The trade window opens; Player A places 10 diamonds on the left
-4. Player B places the enchanted diamond sword on the left of their own window
-5. Both players can see the other's items on the right side; hovering shows the item's own tooltip, such as its enchantments
-6. After the 3-second countdown on the confirm button, both click "Confirm Trade"
-7. Trade completes, items are swapped
+Follow [Quick Start](#quick-start) with 10 diamonds and an enchanted sword. Hover over the sword on the right and read its enchantments before confirming. If the sword changes, check it again. The three-second wait restarts.
 
 ### Scenario 2: Money Trading
 
-If your server has Vault and an economy plugin installed, you can trade money:
+With Vault and [UltiEconomy](/en/module/ultieconomy) active, check both cash balances using `/money`. Steve needs at least 100 cash.
 
-1. Start a trade and open the trade window
-2. Click the gold nugget icon on the left
-3. Enter the amount in the form that opens, e.g. `5000`, and submit it
-4. The amount shows in the window
-5. If tax is configured, the window shows the tax and the amount actually received
+1. Steve clicks the gold nugget on the left, enters `100` and submits. Check the amount and any tax in the window.
+2. Both players confirm. With the default `trade-tax: 0.0`, Steve loses 100 and Alex receives 100. Verify both balances. The tax on `/pay` does not apply here.
 
 ### Scenario 3: Experience Trading
 
-1. In the trade window, click the experience bottle icon on the left
-2. The form shows your current total experience
-3. Enter the amount of experience to trade (a whole number) and submit it
-4. Confirm when ready
+Steve clicks the experience bottle on the left. Check the available points and submit `10`. These are **points**, not levels. With the default zero tax, Alex gains 10 points after both players confirm. You can offer experience and money in the same trade.
 
 ### Scenario 4: Large Trade Confirmation
 
@@ -388,9 +380,9 @@ When the combined money or combined experience meets the `confirm-threshold` (de
 
 1. Click the emerald to open a read-only review dialog. It shows item icons with the resource pack and a list without it.
 2. Hover for item details and check both offers, including money, experience, taxes and net amounts.
-3. Choose **Confirm trade** to accept the current offer. If either offer changes, review it again.
-4. Choose **Back to trade** or press Esc to return without cancelling the trade.
-5. The trade only completes after both players confirm on the confirmation screen
+3. To proceed, choose **Confirm trade**. Both players must confirm the same offer. A change means checking again.
+
+To review further, choose **Back to trade** or press Esc. This leaves the trade open.
 
 For tipped arrows and lingering potions, return to the trade window to check the original tooltip. The review shows the base potion duration, which may exceed the actual effect.
 
@@ -472,13 +464,7 @@ After saving the config file, use `/ul reload UltiTrade` to reload the configura
 
 ### 3. How to set up permissions?
 
-Ordinary trades use `ultitrade.use`, including Shift+right-click. Set it up with a permissions plugin like LuckPerms:
-
-```
-/lp group default permission set ultitrade.use true
-```
-
-It's recommended to grant this permission to all players so everyone can trade. Admins who handle pending returns need both `ultitrade.use` and `ultitrade.admin`.
+See [Quick Start](#quick-start) for the LuckPerms command. Reserve `ultitrade.admin` for staff handling pending items. They also need `ultitrade.use`.
 
 ### 4. Money trading shows "not enabled"?
 
@@ -486,7 +472,7 @@ Money trading requires two prerequisites:
 - Vault plugin installed
 - An actual economy plugin installed (e.g. EssentialsX, CMI, etc.)
 
-Having only Vault without an economy provider won't work.
+Vault alone cannot move money. Check that `enable-money-trade: true` is set in `trade.yml`. Run `/ul reload UltiTrade` after editing the file. Restart after adding plugins.
 
 ### 5. What happens when I close the trade window?
 
@@ -505,7 +491,7 @@ When the trade is cancelled, both players see `Trade cancelled!` and who died, t
 
 ### 7. What if one player goes offline during a trade?
 
-The trade is cancelled automatically. The online player's items go back to their inventory; the offline player's items are saved and returned at the next join. Money and experience are only actually transferred when the trade completes.
+If someone leaves before settlement, the trade is cancelled. Each player gets their own items back. The offline player should free up space and rejoin. After payment, leaving does not undo the trade. If the result is unclear, check both inventories, balances and [pending returns](#handling-pending-returns).
 
 ### 8. Where are trade logs stored?
 
