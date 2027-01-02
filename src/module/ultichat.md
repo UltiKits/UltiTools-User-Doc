@@ -136,6 +136,8 @@ join-quit:
   first-join-message: "&6欢迎新玩家 &e%player_name%&6！"
 ```
 
+![Sam 进服时的公告](/images/modules/ultichat-joined-zh.webp "其他玩家看到带加入标记的消息。")
+
 ### 场景二：创建员工专属频道
 
 **先检查转发插件和日志的可见范围。** 频道权限无法阻止控制台日志被转发。
@@ -154,6 +156,8 @@ channels:
 ```
 
 确认员工有 `ultichat.channel` 和 `ultichat.channel.staff`，再执行 `/uchat reload`，他们就可以用 `/ch staff` 切换到员工频道，在这个频道里的消息只有同频道的人能看到。使用 DiscordSRV 时，它是否转发到 Discord 见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。
+
+![切换到管理频道后发送 Ready!](/images/modules/ultichat-staff-zh.webp "执行 /ch staff 后，先核对频道名再发消息。")
 
 ### 场景三：配置定时广播
 
@@ -190,6 +194,8 @@ autoreply:
 
 这条规则会在玩家消息中包含“服务器IP”、“服务器地址”或单独的单词 `ip` 时自动回复。`\b` 表示单词边界（在双引号里要写成 `\\b`），有了它，`ship`、`skip` 这类单词不会误触发。
 
+![单独输入 ip 后收到示例地址](/images/modules/ultichat-regex-zh.webp "用单独的 ip 测试，确认回复来自这条规则。")
+
 ### 场景五：添加自定义表情
 
 编辑 `config/emojis.yml`：
@@ -210,6 +216,8 @@ emojis:
 - 颜色和样式只作用于表情本身，后面的文字恢复原来的颜色，写不写 `&r` 都一样。
 - 替换文本里要显示普通的 `&` 时，在它后面加一个空格，例如 `R & D`；写成 `R&D` 会把 `&D` 当成颜色代码。
 - 想让自动回复匹配带颜色的表情，关键词里的颜色代码用 `§` 和小写字母，例如 `§c❤`。只写 `❤` 时，只在 `contains` 或 `regex` 模式下有效，而且关键词里表情前面不能有别的文字。
+
+![Hi 和 Sam 之间显示红色爱心](/images/modules/ultichat-heart-zh.webp "输入 Hi :heart: Sam，爱心之后的 Sam 恢复原色。")
 
 ## 命令
 
@@ -362,7 +370,13 @@ anti-spam:
 
 **@提及的写法**：要写在线玩家的完整名字，大小写也要一致，例如 `@Steve`。写成 `@steve` 或 `@Ste` 时不会高亮，也没有提示音。
 
+![Sam 发出的消息中，@Steve 以黄色显示](/images/modules/ultichat-mention-zh.webp "被提及的玩家会看到自己的名字高亮。")
+
 **提及音效**：音效名推荐使用 Paper 的写法，例如 `minecraft:ui.button.click`。想知道有哪些可用名称，在游戏内输入 `/playsound ` 后按 Tab 查看补全列表。旧写法（如 `ENTITY_EXPERIENCE_ORB_PICKUP`）仍然有效。
+
+**发言间隔**。让普通玩家连续发送两条消息。间隔短于 `anti-spam.cooldown` 时，第二条会被拦截。
+
+![聊天栏提示稍等后再发消息](/images/modules/ultichat-cooldown-zh.webp "默认两次发言要相隔 2 秒。这条提醒本身不代表被禁言。")
 
 **自动禁言**：默认关闭。把 `anti-spam.auto-mute.enabled` 改为 `true` 并执行 `/uchat reload` 即可开启，`anti-spam.enabled` 也必须为 `true`。按默认数值，玩家在 60 秒内第 3 次被防刷屏拦截时，会被禁言 30 秒；禁言期间继续发言不会延长时间。禁言在玩家重连和重载配置后仍然有效，服务器重启后清除。它只拦截聊天消息，不影响命令。没有单独的解除命令：可以临时给该玩家 `ultichat.spam.bypass` 权限，或关闭自动禁言并执行 `/uchat reload`，后一种做法会清除所有人的禁言。
 

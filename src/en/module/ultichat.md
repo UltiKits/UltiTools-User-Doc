@@ -136,6 +136,8 @@ join-quit:
   first-join-message: "&b&l* &6New player &e%player_name% &6has joined for the first time! Welcome! &b*"
 ```
 
+![A join notice for Sam](/images/modules/ultichat-joined-en.webp "Other players see a join notice with Sam’s name.")
+
 ### Scenario 2: Create a Staff-Only Channel
 
 **Check who can read relayed messages and server logs first.** Channel permissions cannot prevent a relay from forwarding console logs.
@@ -154,6 +156,8 @@ channels:
 ```
 
 Give staff both `ultichat.channel` and `ultichat.channel.staff` and run `/uchat reload`. They can then use `/ch staff` to switch to the staff channel. Messages in this channel are only visible to others in the same channel. If you use DiscordSRV, see [Using DiscordSRV and other forwarders](#using-discordsrv-and-other-forwarders) for whether it forwards them to Discord.
+
+![A player switches to Staff and sends Ready!](/images/modules/ultichat-staff-en.webp "Check the channel label after /ch staff before posting.")
 
 ### Scenario 3: Set Up Scheduled Broadcasts
 
@@ -191,6 +195,8 @@ autoreply:
 
 This rule triggers when a player's message contains the separate word "ip", "server address", or "how to join" (and similar variations). `\b` marks a word boundary (written `\\b` inside double quotes); it keeps words such as "ship" and "skip" from triggering the rule.
 
+![The standalone word ip triggers the example address](/images/modules/ultichat-regex-en.webp "Send ip on its own to check which rule responds.")
+
 ### Scenario 5: Add Custom Emojis
 
 Edit `config/emojis.yml`:
@@ -211,6 +217,8 @@ When a player types `:heart:` in chat, it is automatically replaced with a red h
 - The color and style apply only to the emoji. The text after it goes back to its previous color, with or without `&r`.
 - To show a plain `&` in the replacement text, put a space after it, as in `R & D`. In `R&D`, the `&D` is read as a color code.
 - To make an auto-reply match a colored emoji, write the color code in the keyword with `§` and a lower-case letter, for example `§c❤`. `❤` alone only works in `contains` or `regex` mode, and only if the keyword has no text before the emoji.
+
+![A red heart appears between Hi and Sam](/images/modules/ultichat-heart-en.webp "Type Hi :heart: Sam. The name after the heart returns to the original color.")
 
 ## Commands
 
@@ -361,9 +369,15 @@ anti-spam:
 ```
 :::
 
-**Writing a mention**: use the complete name of an online player with the same upper and lower case, for example `@Steve`. `@steve` or `@Ste` is not highlighted and plays no sound.
+**Writing a mention**: use the complete name of an online player with the same upper and lower case, for example `@Alex`. `@alex` or `@Ale` is not highlighted and plays no sound.
+
+![Sam writes a message with @Alex highlighted in yellow](/images/modules/ultichat-mention-en.webp "The mentioned player sees their name highlighted.")
 
 **Mention sound**: prefer Paper names such as `minecraft:ui.button.click`. To see the available names, type `/playsound ` in-game and press Tab. Older names such as `ENTITY_EXPERIENCE_ORB_PICKUP` still work.
+
+**Chat cooldown.** Send two messages in quick succession as a regular player. The second one is blocked if it arrives within the interval set by `anti-spam.cooldown`.
+
+![Chat asks the player to wait before sending another message](/images/modules/ultichat-cooldown-en.webp "The default gap is two seconds. This warning alone does not mean the player is muted.")
 
 **Automatic muting**: off by default. Set `anti-spam.auto-mute.enabled` to `true` and run `/uchat reload` to turn it on; `anti-spam.enabled` must be `true` as well. With the default values, a player whose message is refused by anti-spam for the third time within 60 seconds is muted for 30 seconds. Trying to chat while muted does not extend the time. A mute survives reconnecting and configuration reloads and is cleared by a server restart. It only blocks chat messages, not commands. There is no unmute command: either give that player the `ultichat.spam.bypass` permission for a while, or turn automatic muting off and run `/uchat reload`, which clears the mutes of all players.
 
