@@ -29,6 +29,16 @@ java -Xms1G -Xmx2G -jar paper.jar --nogui
 2. 再运行同一条命令。看到 `Done` 后，保持窗口打开。这个接收服务器命令的窗口叫**控制台**。输入 `version`，核对输出里有 `26.3-258`。
 3. 提示 `Unable to access jarfile`？检查当前文件夹和文件名。提示端口已被占用？先确认有没有开着另一份服务器。
 
+<div class="module-gallery">
+
+![Paper 首次启动提示需要同意许可协议，并指向 eula.txt](/images/modules/gallery/paper-eula-zh.webp "第一次启动会在这里停下。先阅读许可协议，同意后再修改 eula.txt。")
+
+![控制台显示 Done 和启动耗时](/images/modules/gallery/paper-done-zh.webp "看到 Done 后保留这个窗口，在里面输入 version。")
+
+![version 的输出中显示 Paper version 26.3-258](/images/modules/gallery/paper-version-zh.webp "在 Paper version 后面找 26.3-258，末尾的 258 是构建号。")
+
+</div>
+
 ## 我和朋友怎么进服？
 
 用 Minecraft **Java 版 26.3** 打开「多人游戏」，选「直接连接」，按下图填写地址。
@@ -38,6 +48,8 @@ java -Xms1G -Xmx2G -jar paper.jar --nogui
   ['同一局域网内的其他电脑', '开服电脑的局域网地址'],
   ['其他网络', '服务器的公网地址或域名']
 ]" />
+
+![直接连接界面，服务器地址栏已填入 localhost](/images/modules/paper-direct-zh.webp "在开服的电脑上玩，输入 localhost，再点「加入服务器」。")
 
 要查局域网地址，在开服电脑上另开一个终端。Windows 运行 `ipconfig`，找当前 Wi-Fi 或以太网连接的 IPv4 地址。Linux 运行 `ip addr`，看当前网卡的 `inet` 一行，只取斜杠前的地址，例如 `192.168.1.20`。
 
@@ -50,5 +62,7 @@ java -Xms1G -Xmx2G -jar paper.jar --nogui
 1. 进服后在控制台输入 `list`，找到自己的玩家名。
 2. 输入 `op Alex`，把 `Alex` 换成自己的名字。看到该玩家成为管理员（OP）的消息就成功了。只给可信的人 OP，撤销用 `deop Alex`。控制台命令前不加 `/`。
 3. 在控制台输入 `stop`，等世界保存完、终端重新出现命令提示符。不要直接关窗口。
+
+![服务器提示已将 Alex 设为管理员](/images/modules/paper-op-zh.webp "执行 op Alex 后，核对成功消息里的玩家名。")
 
 现在可以按[快速上手](/guide/quick-start)把 UltiTools 放进 `plugins/`。下次开服还用[同一条启动命令](#启动服务器)。

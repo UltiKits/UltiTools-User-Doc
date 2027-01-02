@@ -29,6 +29,16 @@ In this example, `-Xms1G` starts the Java heap at 1 GB and `-Xmx2G` caps it at 2
 2. Run the same command again. When you see `Done`, leave the window open. This is the **console**, where you type server commands. Enter `version` and look for `26.3-258`.
 3. If you see `Unable to access jarfile`, check the folder and file name. If the port is in use, check whether you already have a server running.
 
+<div class="module-gallery">
+
+![Paper asks you to read eula.txt and agree to the Minecraft EULA](/images/modules/gallery/paper-eula-en.webp "Paper stops here on the first run. Read the EULA before changing eula.txt.")
+
+![The console shows Done and the startup time](/images/modules/gallery/paper-done-en.webp "Once you see Done, leave this window open and enter version.")
+
+![The version command reports Paper version 26.3-258](/images/modules/gallery/paper-version-en.webp "Look for 26.3-258 after Paper version. The last three digits are the build number.")
+
+</div>
+
 ## How do my friends and I join?
 
 In **Minecraft Java Edition 26.3**, choose Multiplayer, then Direct Connection. Use the address that matches where you’re playing.
@@ -38,6 +48,8 @@ In **Minecraft Java Edition 26.3**, choose Multiplayer, then Direct Connection. 
   ['Another computer on the same network', 'The server’s local IP address'],
   ['A different network', 'The server’s public IP address or domain']
 ]" />
+
+![Direct Connection with localhost in the Server Address field](/images/modules/paper-direct-en.webp "If you’re playing on the server computer, enter localhost and click Join Server.")
 
 To find the local address, open a separate terminal on the server computer. On Windows, run `ipconfig` and look for the IPv4 address of your active Wi-Fi or Ethernet connection. On Linux, run `ip addr` and use the address before the slash on the active interface’s `inet` line, for example `192.168.1.20`.
 
@@ -50,5 +62,7 @@ For a private game, run `whitelist add Alex` in the console for yourself and eac
 1. Join the game, then type `list` in the console to find your player name.
 2. Enter `op Alex`, replacing `Alex` with your name. Look for a message confirming that you’re a server operator (OP). Only give this access to people you trust. Use `deop Alex` to remove it. Leave off the leading `/` in the console.
 3. Type `stop` in the console. Wait for the world to finish saving and the command prompt to return before closing the window.
+
+![The server confirms that Alex is now a server operator](/images/modules/paper-op-en.webp "After op Alex, check that the confirmation names the right player.")
 
 Follow the [quick start](/en/guide/quick-start) to put UltiTools in `plugins/`. Use the [same command](#start-the-server) to start Paper again.

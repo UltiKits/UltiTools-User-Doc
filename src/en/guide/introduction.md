@@ -20,6 +20,8 @@ Want menus, chat channels or a currency for shops on your Minecraft Java Edition
 
 UltiTools alone won’t add a menu. Follow the [quick start](/en/guide/quick-start) to install UltiMenu. As an operator, run `/menu example` in game to open the sample menu.
 
+![The sample menu shows four buttons under the player’s name](/images/modules/gallery/quick-first-en.webp "Run /menu example after installing UltiMenu to open this menu.")
+
 ## Choose what you need {#features}
 
 - [Browse modules](/en/module/) by task. Operators can open the market with `/upm` in game. Restart the server after installing or updating a module.

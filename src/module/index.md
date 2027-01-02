@@ -50,6 +50,14 @@ UltiBot 已停止维护和分发。旧服请看[停用说明](./ultibot)。
 2. 等命令回复，再输入 `/upm pending`。确认有安装请求后，完整重启服务器。`/ul reload` 只重载配置和提示文字。
 3. 输入 `/ul list` 查运行名和版本。例如礼包模块显示 `UltiTools-Kits`。玩家用不了时，再按模块文档[授权](/guide/essentials/permission)。
 
+<div class="module-gallery">
+
+![等待重启的清单中有一项 UltiTools-Menu 安装请求](/images/modules/gallery/quick-start-queue-zh.webp "以菜单模块为例，输入 /upm install UltiMenu 后，用 /upm pending 查看等待安装的 UltiTools-Menu。")
+
+![重启后清单为空，最后一行显示 UltiTools-Menu 5.1.0](/images/modules/gallery/quick-loaded-zh.webp "重启后用 /upm pending 看安装结果，再用 /ul list 核对版本。你装的版本可能更新。")
+
+</div>
+
 卡片没有另列运行名时，运行名与安装名相同。`/upm install` 和 `/upm versions` 用安装名，不区分大小写。`/ul reload`、配置目录和模块的 SQLite 文件用运行名。7.10.1 起 `/upm update` 也认安装名。更新、卸载和大小写规则见[模块管理](/guide/essentials/module#names)。
 
 ### 手动安装

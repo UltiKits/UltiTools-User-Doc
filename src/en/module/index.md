@@ -50,6 +50,14 @@ UltiBot is no longer maintained or distributed. See the [removal instructions](.
 2. Wait for the reply and run `/upm pending`. Once the install request appears, restart the server. `/ul reload` only refreshes settings and messages.
 3. Run `/ul list` to check the runtime name and version. For kits, look for `UltiTools-Kits`. If players can’t use the module, check its guide and [grant the permissions](/en/guide/essentials/permission) they need.
 
+<div class="module-gallery">
+
+![One UltiTools-Menu installation is waiting for a restart](/images/modules/gallery/quick-start-queue-en.webp "For example, after /upm install UltiMenu, look for UltiTools-Menu in /upm pending.")
+
+![The queue is empty and the last line shows UltiTools-Menu 5.1.0](/images/modules/gallery/quick-loaded-en.webp "After restarting, run /upm pending for the result and /ul list for the loaded version. Yours may be newer.")
+
+</div>
+
 If a card doesn’t list a separate runtime name, use the install name for both. `/upm install` and `/upm versions` take the install name and ignore case. Use the runtime name for `/ul reload`, the configuration folder and the module’s SQLite file. Since 7.10.1, `/upm update` also accepts the install name. See [module management](/en/guide/essentials/module#names) for updates, removal and case matching.
 
 ### Install by hand

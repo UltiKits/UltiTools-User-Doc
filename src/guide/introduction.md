@@ -20,6 +20,8 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 只装 UltiTools 还没有菜单。照[快速上手](/guide/quick-start)装好 UltiMenu，管理员就能在游戏里用 `/menu example` 打开示例。
 
+![示例菜单标题里有玩家名，中间一排有四个按钮](/images/modules/gallery/quick-first-zh.webp "装好 UltiMenu 后，输入 /menu example 就能看到这四个按钮。")
+
 ## 先选你需要的功能 {#特点}
 
 - 在[模块总览](/module/)里按用途选模块。管理员可以用游戏里的 `/upm` 打开市场，安装或更新后要重启服务器。
