@@ -8,7 +8,7 @@ const sidebarGuideZH: DefaultTheme.SidebarItem[] = [
             {text: '快速上手', link: '/guide/quick-start'},
             {text: '搭建 Paper 服务器', link: '/guide/paper-server'},
             {text: '兼容性', link: '/guide/compatibility'},
-            {text: '从 6.x 升级', link: '/guide/upgrade'},
+            {text: '升级指南', link: '/guide/upgrade'},
             {text: '已知问题', link: '/guide/problem'},
             {text: '常见问答', link: '/guide/q-a'},
             {text: '支持UltiKits', link: '/guide/sponsor'},
