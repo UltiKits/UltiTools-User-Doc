@@ -9,7 +9,7 @@ game:
   intro: Players can browse lists, fill in forms and confirm choices in Minecraft.
   features:
     - { icon: layers, title: Consistent design, text: "Pages can share a color scheme and mix cards, buttons and tables." }
-    - { icon: check, title: Keep what you typed, text: "Forms flag errors and keep the player’s entries so they can make corrections." }
+    - { icon: check, title: Keep what you typed, text: "Forms flag errors and keep non-sensitive entries for corrections." }
     - { icon: dialog, title: Optional resource pack, text: "Players can skip the resource pack and use the same actions in standard dialogs." }
   slides:
     - { name: ultimenu-1-main, alt: "A sunset over the islands heads a travel menu with six buttons for exploring, going home and more." }

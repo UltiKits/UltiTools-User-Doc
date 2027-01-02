@@ -9,7 +9,7 @@ game:
   intro: 在 UltiTools 的游戏内面板中，|玩家可以浏览列表、填写表单、确认选择。
   features:
     - { icon: layers, title: 统一的面板样式, text: "不同页面可以共用一套配色，自由组合卡片、按钮和表格。" }
-    - { icon: check, title: 填错不用重来, text: "表单会提示哪里填错了，|已经填好的内容会保留。" }
+    - { icon: check, title: 填错不用重来, text: "表单会提示哪里填错了，|已填的非敏感内容会保留。" }
     - { icon: dialog, title: 材质包可选, text: "玩家即使不下载面板材质包，|也能用普通对话框完成相同操作。" }
   slides:
     - { name: ultimenu-1-main, alt: "星湾群岛的旅人指南，夕阳下方有出发探险、我的家等六个图标按钮" }
