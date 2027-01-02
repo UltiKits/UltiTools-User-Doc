@@ -2,118 +2,89 @@
 footer: false
 ---
 
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 快速上手
 
-本页将引导你在 5 分钟内完成 UltiTools 的安装和基本配置。
+第一次开服？先装 UltiTools，再装一个提供具体功能的模块。这里选 UltiMenu。装好后，你能在游戏里打开一个有四个按钮的菜单。
+
+<ManualDiagram kind="steps" title="从空文件夹到第一个菜单" :items="[
+  ['搭好服务器', '启动 Paper，再停服'],
+  ['装 UltiTools', '放入插件包，开服'],
+  ['装 UltiMenu', '提交安装请求，重启'],
+  ['试用菜单', '进服打开示例']
+]" />
 
 ## 前置条件
 
-- [Paper 26.3 build 258](https://fill-data.papermc.io/v1/objects/c5df5fb9f6155e48380c67c6e2b2dc2581b7db1a4b665d2c3818057b7efb6692/paper-26.3-258.jar) 和 Java 25。这是最新版 UltiTools 的指定组合，下载时请和发布说明核对。Paper 下载首页默认提供更新的构建，请不要用它代替。
-- 首次启动时服务器需要能联网：Paper 要下载 UltiTools 使用的 5 个库。
-- 纯 Spigot 不受支持。较旧的 Paper 和 Java 版本请参阅[兼容性](/guide/compatibility)。
-
-还没有服务器？请参阅 [Paper 搭建指南](/guide/paper-server)。
-
-::: tip 可选前置插件
-- [Vault](https://www.spigotmc.org/resources/vault.34315/) — 经济接口。UltiEconomy 必须有它才会加载；UltiKits 只有收费礼包需要它
-- [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) — 变量占位符。请使用 2.12.3 或更高版本，更旧的版本在 Paper 26.3 上无法加载。没有它时 UltiSideBar 仍可运行，只是不解析它的变量
-- [LuckPerms](https://luckperms.net/) — 权限管理（推荐）
-:::
+- 从空文件夹开始，照[搭建 Paper 服务器](/guide/paper-server)装 Java 25 和 **Paper 26.3 build 258**。第一次启动时阅读并接受许可协议后再继续。看到 `Done` 后，在控制台输入 `stop`，等服务器完全关闭。
+- 已有服务器也要核对这两个版本。UltiTools 7.18.0 支持这套组合，别直接选下载页上更新的构建。纯 Spigot 不受支持。已有旧版 UltiTools 请看[升级指南](/guide/upgrade)。
+- 首次装插件要联网。进服请用 Minecraft Java 版 26.3 客户端。下面带 `/` 的命令由游戏管理员（OP）在聊天栏输入。在服务器控制台输入时去掉开头的 `/`。
 
 ## 安装步骤
 
 ### 1. 下载 UltiTools
 
-打开[最新版发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)，在 Assets 里下载 `UltiTools-API-<版本>.jar`。
-
-同一页还有文件名带 `-sources`、`-javadoc` 或以 `ultitools-testkit-` 开头的 JAR，那些是给开发者的，不是插件，不要下载。
-
-已经装有旧版本的，请改看[升级指南](/guide/upgrade)。
+在 [UltiTools 7.18.0 发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0)的 **Assets** 里下载 `UltiTools-API-7.18.0.jar`。跳过带 `sources`、`javadoc` 或 `testkit` 的开发用文件。
 
 ### 2. 安装插件
 
-1. 关闭服务端
-2. 将 `UltiTools-API-<版本>.jar` 放入服务器的 `plugins/` 文件夹
-3. 启动服务端
+1. 停服后，把下载的 JAR 放入服务器的 `plugins/` 文件夹。保留原文件名，不用解压。
+2. 启动服务器。Paper 会下载所需的库。如果控制台报 `Error resolving libraries`，检查服务器网络，修好后重新启动。
+3. 在控制台输入 `version UltiTools`，确认显示 `UltiTools version 7.18.0`。再检查是否生成了 `plugins/UltiTools/config.yml` 和空的 `plugins/UltiTools/plugins/`。
 
-控制台只显示 `Error resolving libraries` 时，说明库没有下载成功，请检查网络后重新启动。
-
-首次启动且未安装模块时，可找到 `plugins/UltiTools/config.yml` 和空的 `plugins/UltiTools/plugins/` 目录。选用 SQLite 时，使用 SQLite 的模块在打开数据库后会将数据存储在 `plugins/UltiTools/sqliteDB/<模块名>.db` 中，这里的模块名是 `/ul list` 显示的名字，例如 UltiChat 是 `UltiTools-Chat`。其他路径的创建时机见[目录结构](/guide/essentials/directory-structure)。
+想让示例菜单用中文？**在第一次加载 UltiMenu 之前**，把上面文件里的 `fallback-language` 改成 `"zh"`。默认值 `"auto"` 在使用 UTC 时区的服务器上可能会生成英文示例。之后改语言不会改写已有菜单。
 
 ### 3. 安装功能模块
 
-**方法一：使用 UPM 包管理器（推荐）**
+1. 进服输入 `/upm install UltiMenu`。等收到回复，再输入 `/upm pending`。清单里应有一项安装请求，模块名显示为 **UltiTools-Menu**。
+2. **完整重启服务器**。重启后重新进服，输入 `/upm pending` 看安装结果，再输入 `/ul list`。看到 `UltiTools-Menu` 和版本号才说明加载成功。
+3. 在游戏里输入 `/menu example`。把鼠标移到左边的书上，看看欢迎语里有没有你的玩家名。
 
-从 UltiTools 7.18.0 起，以管理员（OP）身份在游戏里输入 `/upm` 打开模块市场。搜索 UltiEssentials，点开详情，等一秒再点带版本号的「安装」按钮。面板材质包可选。
+<div class="module-gallery">
 
-在控制台或使用旧版 UltiTools 时，可以用这条命令安装 UltiEssentials。
+![清单中有一项等待重启的 UltiTools-Menu 安装请求](/images/modules/gallery/quick-start-queue-zh.webp "重启前，/upm pending 显示等待安装。")
 
-```
-/upm install UltiEssentials
-```
+![上次启动已安装 UltiTools-Menu，清单为空，末行列出模块名和版本](/images/modules/gallery/quick-loaded-zh.webp "重启后，/ul list 列出已加载的模块。版本号可能更新。")
 
-这两种方式默认都选用兼容的最新版。用 `/upm pending` 在聊天栏或控制台确认安装已加入清单，再重启服务器。
+![以玩家名为标题的箱子菜单，中间一排有书、知识之书、糖和书与笔](/images/modules/gallery/quick-first-zh.webp "打开示例菜单，看到四个按钮就可以开始用了。")
 
-UltiKits 的安装名是 `ultikits.kits`，其他模块的安装名就是模块名，见[模块总览](/module/)。
+</div>
 
-**方法二：手动安装**
+**没有安装请求？** 先看命令回复。也可以在游戏里输入 `/upm` 打开模块市场。想手动安装，先确认没有待生效的安装请求，再按 [UltiMenu 手动安装步骤](/module/ultimenu#方式二-手动安装)放好 JAR。两种方法选一种。
 
-从[模块总览](/module/)里各模块的发布页下载最新 JAR，放入 `plugins/UltiTools/plugins/` 目录，然后重启服务器。各模块要求的最低 UltiTools 版本不同，目前最高为 7.15.0。安装前请核对各模块页面的版本要求。模块要求的版本高于你安装的版本时会被拒绝加载。
-
-重启后执行 `/ul list`，确认模块已加载。加载成功时会显示模块名和版本号。例如只装了 UltiEssentials 时（你看到的版本号可能更新）：
-
-```
-UltiEssentials 4.0.2
-```
+**能打开示例，其他玩家却打不开？** 普通玩家需要[菜单使用权限](/module/ultimenu#给普通玩家授权)。
 
 ### 4. 基本配置
 
-编辑 `plugins/UltiTools/config.yml`：
+单服可以先用默认设置。需要调整时，编辑 `plugins/UltiTools/config.yml` 里已有的键。
 
-```yaml
-# 数据存储方式：json, sqlite, mysql
-datasource:
-  type: "sqlite"
+| 设置 | 默认值 | 修改后 |
+|---|---|---|
+| `language` | `auto`，跟随玩家客户端 | 统一语言可填 `zh` 或 `en`，执行 `/ul reload` |
+| `fallback-language` | `auto`，决定控制台和缺少翻译时使用的语言 | 可填 `zh` 或 `en`，执行 `/ul reload` |
+| `datasource.type` | `sqlite`，数据保存在本服 | 切换前先备份，修改后重启 |
 
-# 语言：auto 跟随每个玩家的客户端；写 zh 或 en 则所有玩家都用这一种
-language: "auto"
+::: danger 切换存储不会搬走原来的数据
+要用 MySQL，先看[数据库配置和迁移步骤](/guide/essentials/database)。除了选择 `mysql`，还要开启 `mysql.enable` 并配置连接。重启后确认控制台显示 `数据存储方式：mysql` 或 `Data Storage Method: mysql`。
 
-# 控制台语言，以及玩家的语言没有翻译时使用的语言
-fallback-language: "zh"
-```
-
-修改语言设置后，执行 `/ul reload` 使其生效。修改 `datasource.type` 后，需要重启服务器才能切换存储方式。切换存储方式不会自动迁移已有数据。
-
-如果选择 MySQL，还需设置 `mysql.enable: true`，并按照[数据库指南](/guide/essentials/database)配置可用的数据库连接。
-
-::: warning 改用 MySQL 后，先确认再开放服务器
-重启后，查看控制台里的「数据存储方式」（英文为 “Data Storage Method”），确认显示 `mysql`。
-
-连不上 MySQL，或没有设置 `mysql.enable: true` 时，UltiTools 会拒绝启动，控制台会有「UltiTools 没有启动」的报错并写明原因。这时服务器还在运行，但所有模块都不工作，包括登录保护。请不要让玩家进服，按[故障排除](/guide/essentials/troubleshoot#数据库连接失败)的步骤修好、重启并核对模块，之后再开放。7.9.0 及更早版本会改用本地 JSON 存储继续运行，看到显示的不是 `mysql`，请先停服再修复。
+连接失败时，UltiTools 默认拒绝启动，**服务器却可能仍在运行，连登录保护也会失效**。旧版或允许回退时还可能改写到本地 JSON。先阻止玩家进服，按[存储故障处理步骤](/guide/essentials/database#store-unusable)修好并核对模块，再开放服务器。
 :::
 
 ## 常用命令
 
-| 命令 | 说明 |
-|------|------|
-| `/ul list` | 查看已加载的模块和版本 |
-| `/ul reload` | 重载所有配置文件 |
-| `/ul reload <名字>` | 重载指定模块的配置，名字用 `/ul list` 显示的那个 |
-| `/upm`、`/upm list` | 7.18.0 起在游戏里打开模块市场。控制台或旧版用 `/upm list` 看文字列表 |
-| `/upm list 1` | 用文字列出第一页，每页 10 个。第二页用 `/upm list 2` |
-| `/upm install <安装名>` | 安装模块，重启后生效 |
+| 管理员命令 | 用途 |
+|---|---|
+| `/upm list 1` | 在聊天栏或控制台看模块目录第一页 |
 | `/upm pending` | 查看等待重启的变更和上次启动的结果 |
-| `/upm update all` | 更新所有模块，重启后生效。执行前先看[升级指南](/guide/upgrade) |
-
-::: warning 注意
-UltiChat、UltiEconomy、UltiKits、UltiMenu 在 `/ul list` 里显示为 `UltiTools-Chat`、`UltiTools-Economy`、`UltiTools-Kits`、`UltiTools-Menu`，所以要写 `/ul reload UltiTools-Chat`，`/ul reload UltiChat` 会提示找不到模块。
-
-以上命令均需要 OP 权限。`/ul reload` 只能重载配置文件，安装新模块或更新 JAR 后需要重启服务器。
-:::
+| `/ul list` | 核对已加载的模块名和版本 |
+| `/ul reload` | 重读配置和消息。更换 JAR 必须重启 |
+| `/ul reload UltiTools-Menu` | 按加载名重读模块设置。改菜单内容用 `/menu reload` |
 
 ## 下一步
 
-- [目录结构](/guide/essentials/directory-structure) — 了解 UltiTools 的文件结构
-- [模块管理](/guide/essentials/module) — 详细了解 UPM 包管理器
-- [配置文件](/guide/essentials/config) — 深入了解配置选项
-- [浏览模块](/module/) — 查看所有可用模块
+- [自己做一个菜单](/module/ultimenu#快速开始)
+- [查找模块、安装名和更新方法](/guide/essentials/module)
+- [查看目录结构](/guide/essentials/directory-structure)和[配置选项](/guide/essentials/config)
