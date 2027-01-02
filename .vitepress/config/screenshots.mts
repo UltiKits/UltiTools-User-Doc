@@ -6,9 +6,6 @@ const FOLDER = '/images/modules/'
 const GALLERY = FOLDER + 'gallery/'
 
 const labels: Record<string, string[]> = {
-    'paper-eula': ['首次启动', 'EULA'],
-    'paper-done': ['启动完成', 'Ready'],
-    'paper-version': ['核对版本', 'Version'],
     'quick-start-queue': ['待安装', 'Queued'],
     'quick-loaded': ['已加载', 'Loaded'],
     'quick-first': ['打开菜单', 'Menu'],

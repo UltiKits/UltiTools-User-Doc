@@ -25,19 +25,28 @@ java -Xms1G -Xmx2G -jar paper.jar --nogui
 
 In this example, `-Xms1G` starts the Java heap at 1 GB and `-Xmx2G` caps it at 2 GB. The initial size must fit within the limit. Leave room for your operating system, other memory Java uses and the game client.
 
-1. Paper creates `eula.txt` and exits. Read the [Minecraft EULA](https://www.minecraft.net/eula). Only if you agree, change `eula=false` to `eula=true` in that file and save it.
-2. Run the same command again. When you see `Done`, leave the window open. This is the **console**, where you type server commands. Enter `version` and look for `26.3-258`.
-3. If you see `Unable to access jarfile`, check the folder and file name. If the port is in use, check whether you already have a server running.
+1. On the first run, Paper creates `eula.txt` and exits. Look for the EULA prompt.
 
-<div class="module-gallery">
+   ```text
+   [03:43:51 WARN]: Failed to load eula.txt
+   [03:43:51 INFO]: You need to agree to the EULA in order to run the server. Go to eula.txt for more info.
+   ```
 
-![Paper asks you to read eula.txt and agree to the Minecraft EULA](/images/modules/gallery/paper-eula-en.webp "Paper stops here on the first run. Read the EULA before changing eula.txt.")
+   Read the [Minecraft EULA](https://www.minecraft.net/eula). Only if you agree, change `eula=false` to `eula=true` in `eula.txt` and save it.
 
-![The console shows Done and the startup time](/images/modules/gallery/paper-done-en.webp "Once you see Done, leave this window open and enter version.")
+2. Run the same command again. When you see `Done`, leave the window open. This is the **console**, where you enter server commands.
 
-![The version command reports Paper version 26.3-258](/images/modules/gallery/paper-version-en.webp "Look for 26.3-258 after Paper version. The last three digits are the build number.")
+   ```text
+   [04:25:43 INFO]: Done (8.583s)! For help, type "help"
+   ```
 
-</div>
+3. Enter `version` in the console. Look for `26.3-258` after `Paper version`. The build number is `258`.
+
+   ```text
+   [04:25:43 INFO]: This server is running Paper version 26.3-258-main@9ee1fac (2026-11-22T12:09:08Z) (Implementing API version 26.3.build.258-stable)
+   ```
+
+If you see `Unable to access jarfile`, check the folder and file name. If the port is in use, check whether you already have a server running.
 
 ## How do my friends and I join?
 
@@ -60,9 +69,14 @@ For a private game, run `whitelist add Alex` in the console for yourself and eac
 ## Make yourself an operator and stop the server
 
 1. Join the game, then type `list` in the console to find your player name.
-2. Enter `op Alex`, replacing `Alex` with your name. Look for a message confirming that you’re a server operator (OP). Only give this access to people you trust. Use `deop Alex` to remove it. Leave off the leading `/` in the console.
-3. Type `stop` in the console. Wait for the world to finish saving and the command prompt to return before closing the window.
+2. Enter `op Alex`, replacing `Alex` with your player name. Leave off the leading `/` in the console. Check that the operator confirmation names the right player.
 
-![The server confirms that Alex is now a server operator](/images/modules/paper-op-en.webp "After op Alex, check that the confirmation names the right player.")
+   ```text
+   [04:25:45 INFO]: System chat: Made Alex a server operator
+   ```
+
+   Only give operator access to people you trust. To revoke it, enter `deop Alex` with the player’s name.
+
+3. Type `stop` in the console. Wait for the world to finish saving and the command prompt to return before closing the window.
 
 Follow the [quick start](/en/guide/quick-start) to put UltiTools in `plugins/`. Use the [same command](#start-the-server) to start Paper again.
