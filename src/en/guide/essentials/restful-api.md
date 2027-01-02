@@ -72,6 +72,8 @@ Please note:
 3. Choose the module and the configuration file, make your changes and save.
 4. Reopen the file and verify the saved value. Follow the [reload instructions](./config#reloading-configuration) for that setting, then test the feature. To undo a change, restore the backup and apply it the same way. If you enabled writing just for this edit, switch it off again and run `/ul reload`.
 
+<HomeShot name="panel-4-files" alt="UltiMail attachment limit and login reminders in the configuration form under Settings and files" />
+
 The server must be online. For settings the form does not list, try “Files” on the same page. If a file is protected or outside the allowed folders, edit it locally.
 
 ## Network Requirements
