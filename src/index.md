@@ -4,7 +4,7 @@ tagline: 为你的 Minecraft 服务器按需添加功能
 game:
   install: 查看安装方法
   modules: 查看全部模块
-  note: 框架和 手册中的 15 个活跃模块免费开源
+  note: 框架和这里介绍的 15 个模块免费开源
   title: 精美的游戏界面
   intro: 在 UltiTools 的游戏内面板中，|玩家可以浏览列表、填写表单、确认选择。
   features:

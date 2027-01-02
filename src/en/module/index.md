@@ -18,7 +18,7 @@ Choose from 15 modules after [installing UltiTools](/en/guide/quick-start). Each
   ['Give players extra storage', 'UltiRemoteBag']
 ]" />
 
-Admins can use `/invsee` for inventories and `/endersee` for ender chests. To charge players, check [how Vault and economy plugins work together](/en/guide/compatibility#economy-plugins). For extra placeholders, use PlaceholderAPI 2.12.3 or later.
+With UltiEssentials, admins can inspect and edit another online player’s inventory or ender chest in game with `/invsee PlayerName` or `/endersee PlayerName`. To charge players, check [how Vault and economy plugins work together](/en/guide/compatibility#economy-plugins). For extra placeholders, use PlaceholderAPI 2.12.3 or later.
 
 ## Module List
 
@@ -27,7 +27,7 @@ Admins can use `/invsee` for inventories and `/endersee` for ender chests. To ch
 | [UltiEssentials](./ultiessentials) | Set homes, request teleports, fly, heal or set death penalties. Use PlaceholderAPI for extra placeholders. Requires UltiTools 7.15.0+. | `UltiEssentials` | [Latest](https://github.com/UltiKits/UltiEssentials/releases/latest) |
 | [UltiWorlds](./ultiworlds) | Create worlds, travel between them and give each its own rules. Requires UltiTools 7.15.0+. | `UltiWorlds` | [Latest](https://github.com/UltiKits/UltiWorlds/releases/latest) |
 | [UltiLogin](./ultilogin) | Offer registration and login by command or on screen. Set up framework email for password recovery. Avoid running two login plugins. Requires UltiTools 7.15.0+. | `UltiLogin` | [Latest](https://github.com/UltiKits/UltiLogin/releases/latest) |
-| [UltiChat](./ultichat) | Format chat, set up channels and auto-replies, and limit spam. Use PlaceholderAPI for extra placeholders and DiscordSRV for Discord forwarding. Requires UltiTools 7.8.0+. | `UltiChat` | [Latest](https://github.com/UltiKits/UltiChat/releases/latest) |
+| [UltiChat](./ultichat) | Format chat, set up channels and auto-replies, and limit spam. Use PlaceholderAPI for extra placeholders and DiscordSRV for Discord forwarding. Follow the module guide to avoid forwarding blocked messages. Requires UltiTools 7.8.0+. | `UltiChat` | [Latest](https://github.com/UltiKits/UltiChat/releases/latest) |
 | [UltiMenu](./ultimenu) | Build menus, bind items and link submenus. Paid buttons need Vault and an economy plugin. Use PlaceholderAPI for extra placeholders. Requires UltiTools 7.15.0+. | `UltiMenu` | [Latest](https://github.com/UltiKits/UltiMenu/releases/latest) |
 | [UltiKits](./ultikits) | Let players claim kits in a menu with cooldowns and permissions. Only paid kits need Vault and an economy plugin. Requires UltiTools 7.15.0+. | `ultikits.kits` | [Latest](https://github.com/UltiKits/UltiKits/releases/latest) |
 | [UltiMail](./ultimail) | Send messages and item attachments in game without setting up external email. Requires UltiTools 7.15.0+. | `UltiMail` | [Latest](https://github.com/UltiKits/UltiMail/releases/latest) |

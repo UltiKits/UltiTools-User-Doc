@@ -19,7 +19,9 @@
 删去密码、令牌、设备码、关联链接、玩家 IP 地址和其他个人信息。不要上传凭据文件。
 :::
 
-没有相同报告时，到[框架仓库](https://github.com/UltiKits/UltiTools-Reborn/issues)或出错模块的仓库提交。可以复制下面的清单，填上实际结果。
+涉嫌框架安全漏洞时，请按[安全说明](https://github.com/UltiKits/UltiTools-Reborn/blob/main/SECURITY.md)私下报告。
+
+其他问题没有相同报告时，到[框架仓库](https://github.com/UltiKits/UltiTools-Reborn/issues)或出错模块的仓库提交。可以复制下面的清单，填上实际结果。
 
 - Paper 版本和构建号、启动服务器时用的 Java 版本（在启动终端运行 `java -version`）
 - UltiTools 版本、`ul list` 中的模块和版本

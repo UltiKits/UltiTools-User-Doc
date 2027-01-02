@@ -18,7 +18,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
   ['增加随身储物空间', 'UltiRemoteBag']
 ]" />
 
-管理员查看和编辑背包用 `/invsee`，末影箱用 `/endersee`。需要收费时，先了解 [Vault 和经济插件的区别](/guide/compatibility#经济类插件)。要用 PlaceholderAPI 显示额外变量，请装 2.12.3 或更高版本。
+装好 UltiEssentials 后，管理员在游戏里用 `/invsee 玩家名` 查看和编辑其他在线玩家的背包，末影箱用 `/endersee 玩家名`。需要收费时，先了解 [Vault 和经济插件的区别](/guide/compatibility#经济类插件)。要用 PlaceholderAPI 显示额外变量，请装 2.12.3 或更高版本。
 
 ## 模块列表
 
@@ -27,7 +27,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 | [UltiEssentials](./ultiessentials) | 设置家、请求传送、飞行、治疗或设置死亡惩罚。额外变量可用 PlaceholderAPI。 需 UltiTools 7.15.0+。 | `UltiEssentials` | [最新版](https://github.com/UltiKits/UltiEssentials/releases/latest) |
 | [UltiWorlds](./ultiworlds) | 创建多个世界，在世界间传送，单独设置各世界的规则。 需 UltiTools 7.15.0+。 | `UltiWorlds` | [最新版](https://github.com/UltiKits/UltiWorlds/releases/latest) |
 | [UltiLogin](./ultilogin) | 用命令或界面注册和登录。用邮箱找回密码需配置框架发信服务。不要与其他登录插件同时启用。 需 UltiTools 7.15.0+。 | `UltiLogin` | [最新版](https://github.com/UltiKits/UltiLogin/releases/latest) |
-| [UltiChat](./ultichat) | 设置聊天格式、频道、自动回复和防刷屏。额外变量用 PlaceholderAPI，转发到 Discord 用 DiscordSRV。 需 UltiTools 7.8.0+。 | `UltiChat` | [最新版](https://github.com/UltiKits/UltiChat/releases/latest) |
+| [UltiChat](./ultichat) | 设置聊天格式、频道、自动回复和防刷屏。额外变量用 PlaceholderAPI，转发到 Discord 用 DiscordSRV。按模块说明设置转发，避免发出被拦截的消息。 需 UltiTools 7.8.0+。 | `UltiChat` | [最新版](https://github.com/UltiKits/UltiChat/releases/latest) |
 | [UltiMenu](./ultimenu) | 用配置文件做菜单，把物品绑定到菜单或打开子菜单。收费按钮需要经济插件和 Vault，额外变量用 PlaceholderAPI。 需 UltiTools 7.15.0+。 | `UltiMenu` | [最新版](https://github.com/UltiKits/UltiMenu/releases/latest) |
 | [UltiKits](./ultikits) | 让玩家从菜单领取礼包，设置领取间隔和权限。只有收费礼包需要 Vault 和经济插件。 需 UltiTools 7.15.0+。 | `ultikits.kits` | [最新版](https://github.com/UltiKits/UltiKits/releases/latest) |
 | [UltiMail](./ultimail) | 在游戏里收发消息和物品附件，无需配置外部邮箱。 需 UltiTools 7.15.0+。 | `UltiMail` | [最新版](https://github.com/UltiKits/UltiMail/releases/latest) |

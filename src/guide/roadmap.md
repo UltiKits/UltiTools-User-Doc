@@ -8,7 +8,7 @@
 2. 如果要查模块功能，用 `ul list` 看版本，再去[模块总览](/module/)点对应的下载链接。在 GitHub 点 Releases 可以看这个模块的历史版本。
 3. 功能需要更高版本？先核对 [Paper 和 Java 要求](/guide/compatibility)，再按[升级指南](/guide/upgrade)备份。
 
-总览列出 15 个在维护的模块。UltiTools 6.x 和 [UltiBot](/module/ultibot) 已停止更新。
+总览列出 15 个活跃模块。UltiTools 6.x 和 [UltiBot](/module/ultibot) 已停止更新。
 
 ## 发展方向
 

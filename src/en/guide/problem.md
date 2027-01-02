@@ -19,7 +19,9 @@ Search for a few words from the error that don’t contain personal details. Inc
 Remove passwords, tokens, device codes, pairing links, player IP addresses and other personal information. Never upload credential files.
 :::
 
-If there’s no matching report, open an issue in the [framework repository](https://github.com/UltiKits/UltiTools-Reborn/issues) or the affected module’s repository. Copy this checklist and fill in your results.
+For suspected framework vulnerabilities, use the [private reporting instructions](https://github.com/UltiKits/UltiTools-Reborn/blob/main/SECURITY.md).
+
+For other problems, if there’s no matching report, open an issue in the [framework repository](https://github.com/UltiKits/UltiTools-Reborn/issues) or the affected module’s repository. Copy this checklist and fill in your results.
 
 - Paper version and build, plus the Java version used to start the server (run `java -version` in the same terminal)
 - UltiTools version and the modules and versions from `ul list`

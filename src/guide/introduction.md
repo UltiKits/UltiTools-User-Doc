@@ -8,7 +8,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 # 简介
 
-想给 Minecraft Java 版服务器加菜单、聊天频道或玩家商店里的货币？先装 UltiTools，再选提供这些功能的模块。
+想给 Minecraft Java 版服务器加菜单、聊天频道或游戏货币？先装 UltiTools，再选提供这些功能的模块。
 
 ## 什么是 UltiTools？
 
@@ -34,4 +34,4 @@ UltiTools 7.18.0 使用 Paper 26.3 build 258 和 Java 25。玩家用 Minecraft J
 
 - 还没有服务器？从[搭建 Paper 服务器](/guide/paper-server)开始。
 - 已经在用旧版？先看[升级指南](/guide/upgrade)。
-- 想了解[费用](/guide/q-a#ultitools-是免费的吗)或查看[源代码和问题记录](https://github.com/UltiKits)？
+- 查看[费用说明](/guide/q-a#ultitools-是免费的吗)或[源代码和问题记录](https://github.com/UltiKits)。
