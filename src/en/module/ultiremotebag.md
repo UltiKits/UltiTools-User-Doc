@@ -77,9 +77,15 @@ If another plugin intercepts chest interactions, a temporary copy may appear on 
 
 ### When the Database Does Not Answer
 
+::: danger Check both inventories before replacing items after a crash
+The server saves the player’s inventory and the remote bag separately. A crash, power loss or forced stop during a move or return can save only one side. An item can disappear or end up in both places. Always stop the server cleanly. After a crash, check both inventories and pending returns. Replace only confirmed losses that will not be returned automatically.
+
+If one server loses its database connection for a full `lock.timeout_seconds` (300 seconds by default), another connected server can take over the page. Items withdrawn on the first server after its last save but before the page became read-only may still be in the bag.
+:::
+
 - If reading a bag takes too long, the module refuses to open it and says "The bag could not be loaded. Please try again later." This does not mean the bag is empty, so do not delete any data because of it.
 - If a refresh times out, the old contents stay on screen in read-only mode. Reopen after storage recovers to check the latest contents.
-- If a save gets no answer, the message says that the page is not saved yet. The changes are kept in memory and written when the database is back. Until then the page is read-only.
+- If a save gets no answer, the message says that the page is not saved yet. The server keeps the changes in memory and retries in the background. The page stays read-only while the save is pending.
 - If the database refuses the save, the items put in go back to the player. Items that do not fit drop at their feet. Only that player can pick them up, but a hopper can still collect them.
 
 For what server owners should do about items that were not stored, see [Item Returns and Recovery](#item-returns-and-recovery).
@@ -114,7 +120,7 @@ For what server owners should do about items that were not stored, see [Item Ret
 
 Use the [Quick Start](#quick-start) steps on any page. Here is what a player saw after buying page 2, storing an egg and reopening it with `/bag 2`.
 
-![An egg in the top left of page 2 and a feather in the bottom row](/images/modules/ultiremotebag-stored-en.webp "The five rows above the buttons hold items.")
+![An egg, apples, carrots and other items fill the top row of page 2. The feather indicates edit mode.](/images/modules/ultiremotebag-stored-en.webp "The five rows above the buttons hold items.")
 
 ### Scenario 2: Purchasing More Bags
 
@@ -123,7 +129,7 @@ Use a test player named Steve who already has `ultibag.use`. Run `lp user Steve 
 1. Run `/bag` and go to the last screen. The resource pack panel shows the purchase button and page number. It locks the button if funds are low. After topping up, reopen the list or turn the page.
 2. In the plain dialog, the button shows an integer price. A low balance warning replaces it, or appears as `!` with the price if space permits. Hover for the full description, formatted price and warning with colors and line breaks. Long usage labels also have hover text.
 
-![The button offers page 2 for 11000](/images/modules/ultiremotebag-bag-en.webp "Check which page the list offers next.")
+![Page 1 uses nine slots. The button offers page 2 for $11,000.00.](/images/modules/ultiremotebag-bag-en.webp "Check which page the list offers next.")
 
 3. Check the number and price. The plain dialog shows your **current balance**. Choose **Purchase New Bag** to pay and check funds, or **Back** to leave. The resource pack panel also shows the balance after payment. Choose **Pay** or **Cancel** there.
 
@@ -151,13 +157,13 @@ The price per page is capped at 2,147,483,647.
 2. Look for the book and the read-only indicator. You can inspect the contents but cannot deposit or withdraw.
 3. Once Alex closes the page, click **Refresh** in the bottom row to edit if nobody else has claimed it.
 
-![Admin viewing Alex’s first page with a book and refresh button](/images/modules/ultiremotebag-lock-en.webp "A book means read-only. A feather means editing is available.")
+![The book tooltip says Alex is using page 1 and the admin can only view it.](/images/modules/ultiremotebag-lock-en.webp "A book means read-only. A feather means editing is available.")
 
 ### Scenario 4: Admin Managing Bags
 
 Run `/bag list Steve` to check saved pages, item counts and occupied slots. Page 1 is absent if never saved.
 
-![The stored list shows one item in one slot on page 2](/images/modules/ultiremotebag-admin-en.webp "The owner can still open page 1 even though it is missing here.")
+![Pages 1 and 2 each use nine slots, with 201 and 107 items respectively.](/images/modules/ultiremotebag-admin-en.webp "Compare the total item count with the number of occupied slots.")
 
 Use `/bag create Steve` to create the next page for free.
 
@@ -198,7 +204,7 @@ Only one person can edit a bag page at a time.
 
 While one server edits a page, even the owner can only view it on another server. `/bag clear` and `/bag delete` are refused. Close the original window before reopening elsewhere. After a crash, the second server must observe the claim without renewal for a full `lock.timeout_seconds` (300 seconds by default), starting **when it first sees the claim**. Restarting does not unlock it immediately. Never empty `remote_bag_claims` or delete save receipts.
 
-**Lock timeout:** As long as a player is online with the page open, the timeout never takes it away, no matter how long they are idle.
+**Lock timeout:** As long as the server can renew the claim, leaving the page open and idle will not cause it to time out. After a crash or a lost connection, check both inventories before taking over. See [When the Database Does Not Answer](#when-the-database-does-not-answer).
 
 **Cleanup on quit:** When a player leaves the server, the bag pages they were using are released automatically.
 
@@ -467,7 +473,7 @@ An extra row does no harm in the database, so **you do not need to delete it**. 
   - If a player takes only part of a stack and the rest cannot be stored, the message is "There is too much data on this page to store what would be left of that stack, so nothing was moved. Take the whole stack, or take out items such as books with a lot of writing first."
   - If you made the `contents` column larger yourself, the module notices after a restart and sets no limit of its own. For that it writes one test row at start and removes it again.
   - With SQLite and JSON the module sets no limit on the size of a page.
-- **SQLite** (default): a power loss or system crash can undo the last few saves. To avoid this, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
+- **SQLite** (default): a power loss or system crash can undo the last few saves. To reduce the risk of a rollback after power loss, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart.
 - **JSON**: for a single server only.
 - If the database does not answer, stopping the server can take about 13 seconds. Let it finish and do not kill the process.
 - Do not edit the bag tables by hand while a server is running, and do not let other plugins write to them.
@@ -526,7 +532,7 @@ A: Look at the message you get. If there is none, look at the window title:
 
 **Q: Will bag data be lost when a player logs out?**
 
-A: Normally not, because every change is saved at once. If the database does not answer when the player leaves, the module keeps retrying in the background. Items that could not be stored are returned at the player's next join. See [Item Returns and Recovery](#item-returns-and-recovery).
+A: Logging out normally does not cancel a save. Each change starts a save, but the write may still be in progress when you log out. The server keeps retrying if the database does not answer. It returns deposits only after confirming that the write was refused. See [When the Database Does Not Answer](#when-the-database-does-not-answer) and [Item Returns and Recovery](#item-returns-and-recovery).
 
 **Q: Where is the data stored?**
 

@@ -73,7 +73,7 @@ Steve should see Alex online. Run `/friend` and select Alex to open the profile.
 
 If the plain dialog has a scrollbar, scroll down to see the remaining actions.
 
-![Alex is online in Survival mode, with Favorite and Messaging below.](/images/modules/ultisocial-detail-en.webp "Select a name to see the profile even without the resource pack.")
+![Alex is online in Survival mode, with Favorite and Messaging below.](/images/modules/ultisocial-detail-en.webp "Select a name to open the profile. This view uses the server resource pack.")
 
 If your client cannot display dialogs, use `/friend list` for a text list of friends. Viewing the blocklist requires dialogs.
 
@@ -104,7 +104,7 @@ When requests are pending, open them from the list or run `/friend requests`. Th
 
 `/friend blocklist` shows up to 8 players per page. Select a player to check the block date and any recorded reason before unblocking. Use the page buttons to read longer reasons. **Back** returns to the same page. You can also switch from the blacklist to the friend list.
 
-![Alex and the time the block took effect](/images/modules/ultisocial-unblock-en.webp "Check the name before unblocking. You can then send a new request.")
+![Block details for Alex with the time and the Unblock button at the bottom right.](/images/modules/ultisocial-unblock-en.webp "Check the name before unblocking. You can then send a new request.")
 
 ## Usage Tutorials
 
@@ -127,7 +127,7 @@ When you want to meet up with a friend:
 
 If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
 
-![A successful teleport followed by a message asking the player to wait 28 seconds.](/images/modules/ultisocial-tp-en.webp "The cooldown starts after a successful teleport. Rejoining does not reset it.")
+![A successful teleport followed by a message asking the player to wait 26 seconds.](/images/modules/ultisocial-tp-en.webp "The cooldown starts after a successful teleport. Rejoining does not reset it.")
 
 ### Scenario 3: Private Messaging
 
@@ -156,7 +156,7 @@ If you frequently play with certain friends, you can favorite them so they appea
 3. Return to the list to see the star.
 4. Choose **Unfavorite** in the details to undo it.
 
-![A star appears before Alex’s name and online status.](/images/modules/ultisocial-star-en.webp "Look for the star to confirm the change.")
+![A star appears after Alex’s name. The status reads Online.](/images/modules/ultisocial-star-en.webp "Look for the star to confirm the change.")
 
 ## Commands
 

@@ -73,7 +73,7 @@ Steve 应该看到 Alex 在线。输入 `/friend`，点 Alex 的名字打开名�
 
 普通对话框右侧有滚动条时，向下滚动可以看到更多按钮。
 
-![Alex 的名片显示在线、所在世界和生存模式，下方有收藏和私聊指引](/images/modules/ultisocial-detail-zh.webp "没有加载材质包时，点名字也能打开名片。")
+![Alex 的名片显示在线、所在世界和生存模式，下方有收藏和私聊指引](/images/modules/ultisocial-detail-zh.webp "点好友名字打开名片。图中使用了服务器材质包。")
 
 客户端无法显示对话框时，用 `/friend list` 查看文字好友列表。查看黑名单仍需对话框。
 
@@ -104,7 +104,7 @@ Steve 应该看到 Alex 在线。输入 `/friend`，点 Alex 的名字打开名�
 
 `/friend blocklist` 每页最多显示 8 人。选中玩家，核对拉黑时间和原因，再决定是否解除拉黑。原因较长时可翻页阅读。点「返回」回到原页，也可以从黑名单切换到好友列表。
 
-![黑名单详情显示 Alex 和拉黑时间](/images/modules/ultisocial-unblock-zh.webp "先核对名字。解除拉黑后可以重新申请好友。")
+![拉黑详情显示 Alex、拉黑时间和右下角的「解除拉黑」按钮](/images/modules/ultisocial-unblock-zh.webp "先核对名字。解除拉黑后可以重新申请好友。")
 
 ## 使用教程
 
@@ -127,7 +127,7 @@ Steve 应该看到 Alex 在线。输入 `/friend`，点 Alex 的名字打开名�
 
 如果管理员关闭了传送功能（`tp_to_friend.enabled: false`），使用传送命令会收到"传送到好友功能已禁用"的提示。
 
-![第一次传送成功，紧接着再试提示还要等 28 秒](/images/modules/ultisocial-tp-zh.webp "冷却从成功传送开始，重新进服不会清零。")
+![第一次传送成功，紧接着再试提示还要等 26 秒](/images/modules/ultisocial-tp-zh.webp "冷却从成功传送开始，重新进服不会清零。")
 
 ### 场景三：好友私聊
 
@@ -156,7 +156,7 @@ Steve 应该看到 Alex 在线。输入 `/friend`，点 Alex 的名字打开名�
 3. 回到列表查看星标。
 4. 要撤销，在详情页点「取消收藏」。
 
-![Alex 名字前出现星标，状态为在线](/images/modules/ultisocial-star-zh.webp "看到星标就说明收藏成功。")
+![Alex 名字右侧出现星标，状态为在线](/images/modules/ultisocial-star-zh.webp "看到星标就说明收藏成功。")
 
 ## 命令
 
