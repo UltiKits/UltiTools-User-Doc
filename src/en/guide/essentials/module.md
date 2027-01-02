@@ -87,7 +87,7 @@ If the server requires its own resource pack, UltiTools skips the separate panel
 
 1. From 7.16.0, use [ultitools-dialog-panel-3.zip](https://github.com/UltiKits/UltiTools-Reborn/releases/download/v7.18.0/ultitools-dialog-panel-3.zip). For earlier releases, get the matching pack from the corresponding UltiTools release.
 2. Extract the ZIP and replace the entire `assets/ultitools` directory in your server pack with the one from the ZIP. Update the checksum and distribute the new pack.
-3. Set `mode: merged` under `dialog-panel` in `config.yml` and run `/ul reload`. Changing the mode alone or keeping old assets can leave panels blank.
+3. Set `mode: merged` under `dialog-panel` in `config.yml` and run `/ul reload`. Changing the mode alone does not update the assets. From 7.16.0, if your merged pack still uses v2 assets, all text in confirmations and notices appears as empty boxes, including button labels.
 
 ## Listing Installed Modules
 
@@ -95,15 +95,44 @@ If the server requires its own resource pack, UltiTools skips the separate panel
 /ul list
 ```
 
-This shows all currently loaded modules and their versions. A module that you installed but that is missing here did not load; the startup log says why.
+Check the names and versions of loaded modules and connected external plugins. If a module is missing, look for its name in the startup problems below the list and in the startup log.
+
+## Server status in game (7.18.0 and later) {#server-status}
+
+As an operator, run `/ul` in game. Server status, [Scheduled tasks](#schedule) and [Owed items](./troubleshoot#owed-items) all work without the [panel pack](#dialog-panel). On each new screen, wait one second before clicking a button that changes anything. An earlier click has no effect.
+
+- Problems come first. Select a module that did not start or an external plugin that did not connect to see the reason and what to do. For a change that did not take effect, select **Pending changes** to check the last startup and what still needs a restart. **Module market** opens the same page as `/upm`.
+- Select a running module or connected plugin and click **Reload**. This immediately reads the settings and messages for that module or plugin. If the reload failed or was partial, fix the problem and click **Reload again**. Neither button asks for confirmation.
+- **Reload all** asks first. The server pauses while UltiTools reloads its own settings and those of all loaded modules and connected plugins. Go back to cancel. Once started, a reload has no undo button. To revert, restore the previous settings and reload again. A restart reads the files on disk. New JARs need a restart.
+- **UltiCloud** shows the link and connection status. On a linked server, **Reconnect** requests a connection without asking again. Allow 10 seconds between attempts. It leaves the link in place. Click **Refresh** to check the result. To link or unlink, use `/ulticloud login` or `/ulticloud logout` in the server console.
+
+Use the page arrows to read longer lists and **Back** to return from details. If the page cannot load, click **Try again**. If the running modules or plugins changed, refresh and check the list again. Closing the page does not cancel a reload or a connection request. Check chat for the result.
+
+## Scheduled tasks in game (7.18.0 and later) {#schedule}
+
+As an operator, run `/ul schedule` to see this server’s tasks and how many are enabled. Select a task for its next run, last result and any error message. Create, edit and enable tasks in the web panel. If the task file could not be read at startup, no tasks run. Check the startup log.
+
+Disabling all tasks stops all scheduled commands, announcements and restarts set up for this server in the web panel. It cancels restart countdowns, even one started manually from a disabled task. It cannot undo commands or announcements already sent.
+
+1. When at least one task is enabled, click **Disable all**. Check the count across all pages. Go back to cancel, or wait one second and confirm. If the tasks changed, the list reopens without disabling them. Check it again.
+2. Check the result on screen or in chat. Once saved, tasks stay disabled across restarts. To resume, enable them one by one in the web panel. If saving failed, they have stopped for now but may run again after a restart. Check disk space and file permissions, then click **Try again**. This repeats the stop and save without another question.
 
 ## Reloading Configuration
 
+For text output in game, in the console, over RCON or on older versions, use the commands below. Only players with OP can open pages. In the console and over RCON, `/ul` shows help and `/ul schedule` and `/ul owed` show usage.
+
 | Command | Description |
 |---------|-------------|
-| `/ul reload` | Reload the configuration of UltiTools and all modules |
-| `/ul reload <runtime name>` | Reload the configuration of one module, for example `/ul reload UltiTools-Chat` |
-| `/ul owed list` | List deliveries of owed items with an unknown result (from 7.10.0); see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
+| `/ul` | Open [Server status](#server-status) in game from 7.18.0 |
+| `/ul list` | List running modules, connected plugins and startup problems |
+| `/ul reload` | Reload UltiTools, loaded modules and connected plugins without confirmation |
+| `/ul reload <name>` | Reload one module by runtime name or one connected plugin, for example `/ul reload UltiTools-Chat` |
+| `/ul schedule` | Open [Scheduled tasks](#schedule) in game from 7.18.0 |
+| `/ul schedule list` | List this server’s tasks in text from 7.12.0 |
+| `/ul schedule disable all` | From 7.12.0, disable all tasks and cancel restart countdowns immediately, without confirmation. For RCON, read the result in the server console |
+| `/ul owed` | Open [Owed items](./troubleshoot#owed-items) in game from 7.18.0 |
+| `/ul owed list` | List deliveries with an unknown result from 7.10.0. See [how to deliver again or write off](./troubleshoot#owed-items) |
+| `/ul owed redeliver <id>`, `/ul owed void <id>` | From 7.10.0, request a confirmation code to deliver again or write off. [Check the record first](./troubleshoot#owed-items) |
 | `/ul help` | List the `/ul` commands |
 
 ## Updating Modules

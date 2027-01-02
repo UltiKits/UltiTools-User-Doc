@@ -6,9 +6,11 @@ UltiTools admin commands only check whether the sender is OP. They have no permi
 
 | Command | Description | Who can use it |
 |---------|-------------|----------------|
-| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, owed, help) | OPs and the console |
+| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, schedule, owed, help) | OPs and the console |
 | `/upm` | UPM package manager commands | OPs and the console |
 | `ulticloud` | Link the server to the web panel and manage the connection | Server console only |
+
+From 7.18.0, only players with OP can open [Server status](./module#server-status), [Scheduled tasks](./module#schedule), [Owed items](./troubleshoot#owed-items) and the module market. The console and RCON still use text commands.
 
 ## Module Permissions
 

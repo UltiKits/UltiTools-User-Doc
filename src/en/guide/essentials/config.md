@@ -101,7 +101,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 - `ultipanel.commands.blocklist` now also contains `execute`, `return` and `function`. Add them if your file does not have them.
 - `mysql.connectionTimeout` is now `3000`. An older file may still say `30000`.
 
-`datasource.allow-json-fallback` and `logging.redact-sensitive-commands`, new in 7.10.0, are not added to an older file. Without them, the defaults above apply. Add them yourself if you want to change them.
+From 7.18.0, startup adds missing settings such as `datasource.allow-json-fallback` and `logging.redact-sensitive-commands` with their defaults and comments. Earlier versions use the defaults for these two settings until you add them.
 
 `ultipanel.logging.batch` in an older file no longer does anything and can be deleted.
 :::
@@ -119,7 +119,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | `mysql.enable` | Enable the MySQL connection | `false` |
 | Other `mysql` keys | Connection, timeouts and pool; see the [database guide](/en/guide/essentials/database#mysql-setup) | See example above |
 | `email.enable` | Enable the optional SMTP email service | `false` |
-| `email.smtp` / `email.from` | SMTP connection and sender settings | See example above |
+| `email.smtp` / `email.from` | SMTP and sender settings | From 7.18.0, new files leave both sender fields empty. Mail then uses `email.smtp.username` and the name `UltiTools` |
 | `logging.redact-sensitive-commands` | Hide what follows a sensitive command in the server log (from 7.10.0); see [below](#redact-sensitive-commands) | `true` |
 | `snapshots.enabled` | Save copies of the data automatically (from 7.14.0); see [Data Snapshots](/en/guide/essentials/database#data-snapshots) | `true` |
 | `player-settings.enabled` | Offer players a page for their personal settings (from 7.14.0); see [Player Settings Page](/en/guide/essentials/player-settings) | `true` |
@@ -130,7 +130,7 @@ UltiTools never replaces a key that is already in your file with a new default. 
 | `ultipanel.files.editable-roots` | Directories the panel can access, relative to the server root | `plugins`, `logs` |
 | `ultipanel.capabilities` | Switches for the panel features; see [Web Panel](/en/guide/essentials/restful-api#features-and-switches) | See example above |
 
-`snapshots` and `player-settings`, new in 7.14.0, are not added to an older file. Without them, the defaults above apply. Add them yourself if you want to change them.
+From 7.14.0 through 7.17.0, add `snapshots` and `player-settings` yourself to change the defaults if these sections are missing. From 7.18.0, startup adds the missing sections.
 
 Link the panel by running `ulticloud login` in the server console; there are no `account.username` or `account.password` settings in the shipped config.
 
@@ -188,7 +188,7 @@ Each module's configuration files are in `plugins/UltiTools/pluginConfig/ModuleN
 
 ### Resetting and blanking a setting (from 6.3.0)
 
-This applies to module configuration files. The core `plugins/UltiTools/config.yml` is different: it is created when absent, but deleting an ordinary core key does not put it back in the file; its bundled default is used in memory. Some missing panel keys are added by a separate startup migration.
+The following instructions apply to module files. UltiTools creates the core file `plugins/UltiTools/config.yml` if it is missing. From 7.18.0, startup also restores deleted settings. To leave a section empty, keep just its name and colon, such as `email:`. The exception is `ultipanel:`, which is filled in again.
 
 - **Back to the default**: delete the setting and restart the server: its key line, every line of its value below it (for a list, each `- ...` line), and the comment lines directly above it. At start the framework puts the missing setting back with its default and its explanatory comment, and changes no other byte of the file when it can safely write the change. With layouts such as hand-aligned trailing comments, trailing spaces or YAML anchors, or when a missing setting would be inserted right after another setting left with nothing after its colon (unlike an emptied section, described below), it may refuse the write: the file stays untouched and defaults are used in memory. If the console shows `Configuration file <path> was not written: <reason>. Keys this write would have changed: <keys>. The values in memory are used; the file is unchanged.`, change the line named in the reason, or check the listed keys if no line is named, then restart (for anchors, follow its file-level warning). Deleting only the key line of a list leaves its `- ...` lines behind. Usually the file can then no longer be read: the console shows `Cannot load <file>: ...; file will not be overwritten`, and every setting in that file runs on its default until you remove those lines. Otherwise the setting above takes them as part of its value.
 - **Leave a text setting blank**: write an empty string, for example UltiChat's join title subtitle in `chat.yml`, `sub: ''` under `join-quit.title`. **Do not delete the line**: a deleted setting comes back with its default at the next start, which resets it rather than blanking it. An empty string is never rewritten by a start, a reload or a save. A number or true/false setting cannot be blank: with `''` the console shows a warning and the default is used, and the file is not changed. Some text settings must not be empty, for example `prefix` under `announcements.chat` in UltiChat's `announcements.yml`. With `''` there, the console says the module `refused to load` and names the field (for example `field 'chatPrefix' must not be empty`; this is the field name in the code, not the key in the file): the module does not load (a `/ul reload` is refused and keeps the running values). Give such a setting other text instead.
