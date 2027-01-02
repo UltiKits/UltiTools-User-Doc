@@ -1,6 +1,6 @@
 # UltiChat - 智能聊天管理
 
-UltiChat 是 UltiTools 框架的独立聊天模块，提供全面的聊天管理功能。它集成了自动回复、聊天格式化、入退服消息定制、定时广播、@提及、聊天频道、防刷屏和自定义表情八大功能，所有特性均可通过 YAML 配置文件灵活调整，无需编写代码即可打造个性化的服务器聊天体验。
+用 UltiChat 区分全服消息和附近聊天，还能定时发公告、自动回答玩家的问题。下面用一个村庄集市做例子。
 
 <div class="module-gallery">
 
@@ -14,76 +14,202 @@ UltiChat 是 UltiTools 框架的独立聊天模块，提供全面的聊天管理
 
 ## 功能概览
 
-UltiChat 将原来 UltiEssentials 中分散的聊天功能提取为独立模块，并做了大量增强。自动回复系统支持三种匹配模式（精确匹配、包含匹配和正则表达式），每条规则可以配置多行回复和控制台命令执行，触发冷却由所有规则共用。聊天格式化功能支持 PlaceholderAPI 变量，可以自由设计聊天消息的显示样式。聊天频道系统允许创建多个频道（全局、本地、员工等），通过距离范围和跨世界设置控制消息的传播范围。防刷屏系统提供发送冷却、重复消息检测、大写字母比例限制功能。默认情况下，触发检测只拒绝当前消息；你也可以开启自动禁言，让短时间内多次触发的玩家暂时不能发言。
+先改[聊天格式和频道](#快速开始)，再按需加[公告](#场景三-配置定时广播)和[自动回复](#directions)。还可以配置入退服消息、@ 提及、表情和防刷屏。已有转发插件的服主先看 [DiscordSRV 的转发范围](#与-discordsrv-等转发插件一起使用)。
 
 ## 安装
 
+需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0) 7.8.0 或更高版本、Paper 26.3 build 258 和 Java 25。下面两种方式选一种。
+
 ### 方式一：通过 UPM 安装（推荐）
 
-在服务器控制台或游戏内执行：
-
-```
-/upm install UltiChat
-```
-
-UPM 会选择与当前 UltiTools 兼容的最新版本。命令执行后需要重启服务器，模块才会加载。
+游戏管理员（OP）输入 `/upm install UltiChat`，用 `/upm pending` 确认请求后重启服务器。在控制台输入命令时，省略开头的 `/`。
 
 ### 方式二：手动安装
 
-1. 确认服务端是 Paper 26.3 build 258 和 Java 25，并已安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiChat 4.x 需要 UltiTools 7.8.0 或更高版本
-2. 从 [UltiChat 发布页](https://github.com/UltiKits/UltiChat/releases/latest)下载最新版 JAR，放入 `plugins/UltiTools/plugins/` 目录；如果目录里有旧版 UltiChat 的 JAR，先把它移走
-3. 重启服务器
+停服后，从 [UltiChat 发布页](https://github.com/UltiKits/UltiChat/releases/tag/v4.0.7)下载 `UltiChat-4.0.7.jar`。把旧包移出 `plugins/UltiTools/plugins/`，将新包放进去，再开服。
 
-> 注意：修改 JAR 文件后需要完整重启服务器，`/ul reload` 只能重载配置文件。
+两种方式都用 `/ul list` 核对。加载名是 **UltiTools-Chat**。换 JAR 必须重启，`/ul reload` 只能重读设置和消息。
 
 ## 快速开始
 
-安装并重启后，UltiChat 会使用默认配置开始工作。以下是一个常见场景——为你的服务器配置聊天格式和自动回复：
+先备份 `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/`。下面的文件都在这里。每次只改示例对应的部分，保留其他设置。不要在文件末尾再写一份同名设置。恢复时放回备份，按同样的方法重载。
 
-**1. 自定义聊天格式**
+### 设置聊天格式和两个频道
 
-编辑 `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/chat.yml`：
+1. 在 `chat.yml` 里替换 `chat` 这一段。大括号里的词会换成发言人的名字和原话。
 
 ```yaml
 chat:
   format-enabled: true
-  format: "&7[&f{world}&7] &f{player}&7: &f{message}"
+  format: "&b{player} &7» &f{message}"
 ```
 
-将 `format` 修改为你想要的样式。`{player}` 代表玩家名，`{message}` 代表消息内容，`{world}` 代表玩家所在的世界，`%xxx%` 是 PlaceholderAPI 变量。
+2. 在 `channels.yml` 里找到两层 `channels`。下面是新服只留两个公开频道的完整例子。已有员工频道时，只改 `global` 和 `local`，保留 `staff` 和其他受限频道。**不要删掉它们的权限限制。**
 
-**2. 把自动回复改成你的服务器地址**
+```yaml
+channels:
+  enabled: true
+  default-channel: global
+  channels:
+    global:
+      display-name: "&6[广场]"
+      permission: ""
+      range: -1
+      cross-world: true
+    local:
+      display-name: "&a[附近]"
+      permission: ""
+      range: 100
+      cross-world: false
+      format: "{display} &e{player}&7: &f{message}"
+```
 
-编辑 `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/autoreply.yml`。出厂文件里已经有一条 `server-ip` 规则，直接修改它，把关键词和回复**一起**改掉：
+3. 由 OP 执行 `/uchat reload`。如果改过 `channels.enabled`，请**重启服务器**，否则频道命令不会随之开关。
+4. 用普通玩家输入 `/ch global`，发送 `Hello!`。广场频道没有自己的格式，频道名会自动放在名字前。
+
+![广场里 Steve 的名字为青色，问候语为白色](/images/modules/ultichat-format-zh.webp "广场使用 chat.yml 的格式。")
+
+5. 输入 `/ch local`，发送 `Hi!`。附近频道用自己的格式。只有同一世界、同一频道、相距不超过 100 格的玩家能收到。请另一位玩家先留在广场，再切到附近试一次。用 `/ch global` 切回。
+
+![切换到附近后，Steve 的名字变成黄色](/images/modules/ultichat-channel-zh.webp "附近频道自己设置了名字颜色和分隔符。")
+
+### 让向导回答问路消息 {#directions}
+
+在 `autoreply.yml` 里把 `directions` 连同下方内容放到已有的 `rules` 下。保留其他规则。新服只需要这一条时，可以用整份示例。
 
 ```yaml
 autoreply:
   enabled: true
-  cooldown: 10  # 全局冷却时间（单位：秒）
+  cooldown: 10
   rules:
-    server-ip:
-      keyword: "服务器IP"
-      response:
-        - "服务器地址：mc.example.net"
+    directions:
+      keyword: "market"
       mode: contains
       case-sensitive: false
+      response:
+        - "&6向导 &7» &f{player}，集市在钟楼旁。"
 ```
 
-把 `mc.example.net` 换成你自己的地址，文件里的其他规则保持不变。
+执行 `/uchat reload`，再用 `/uchat autoreply list` 确认有 `directions`。让**非 OP** 玩家发 `Market?`。因为不区分大小写，句子含有 `market` 就能触发。提问发在频道里，向导只回复提问者。
 
-> 不要另外添加一条关键词同样是“服务器IP”的规则：系统按文件中的顺序使用第一条匹配的规则，玩家看到的仍会是出厂回复。也不要只改 `response`：新文件里的 `keyword` 是英文 `server IP`，只改回复后，“服务器IP”就不再触发。
+![Steve 发 Market? 后，向导提示集市在钟楼旁](/images/modules/ultichat-market-zh.webp "回复里的玩家名来自提问者。")
 
-**3. 重载配置**
+**没有回复？** OP 默认跳过自动回复和防刷屏。普通玩家触发任意规则后，默认要等 10 秒才能再次触发。UltiChat 先选第一条匹配的规则，再查权限。即使没权限，也不会继续试下一条。改出厂的 `server-ip` 时要[同时改关键词和回复](#内置文字与语言)，别再加一条相同关键词的规则。
 
-在游戏内或控制台执行：
+### 格式里的变量和颜色
 
+| 写法 | 显示结果 |
+|---|---|
+| `{player}`、`{displayname}` | 玩家名、显示名（可能带称号） |
+| `{message}`、`{world}` | 消息、所在世界 |
+| `{display}` | 频道显示名，只放在频道自己的 `format` 里 |
+| `&6`、`&a`、`&b`、`&e` | 金色、浅绿、青色、黄色 |
+| `&7`、`&f`、`&l`、`&r` | 灰色、白色、粗体、重置格式 |
+
+上表用于聊天格式。自动回复只替换 `{player}`，公告只写文字和颜色。其他位置见[变量对照](#软依赖)。玩家自己输入颜色需要 `ultichat.color`。
+
+## 使用教程
+
+下面每个例子改完后都执行 `/uchat reload`。
+
+### 场景一：配置服务器入退消息
+
+想让玩家进服和退服时看到自定义消息？编辑 `config/chat.yml`：
+
+```yaml
+join-quit:
+  join-message-enabled: true
+  join-message-format: "&a[+] &e%player_name% &7加入了服务器"
+  quit-message-enabled: true
+  quit-message-format: "&c[-] &e%player_name% &7离开了服务器"
+  welcome-enabled: true
+  welcome-lines:
+    - ""
+    - "&6欢迎，&e%player_name%&6！"
+    - "&7在线：&f%online_players%&7/&f%max_players%"
+    - "欢迎！输入 /help 获取帮助。"
+    - ""
+  title:
+    enabled: true
+    main: "&6欢迎回来"
+    sub: "&e%player_name%"
+  first-join-message: "&6欢迎新玩家 &e%player_name%&6！"
 ```
-/uchat reload
+
+### 场景二：创建员工专属频道
+
+**先检查转发插件和日志的可见范围。** 频道权限无法阻止控制台日志被转发。
+
+出厂的 `config/channels.yml` 里已经有 `staff` 频道，直接修改它，不要再添加一个同名频道。下面的例子给它加上了自己的聊天格式：
+
+```yaml
+channels:
+  channels:
+    staff:
+      display-name: "&c[管理]"
+      format: "{display} &f{player}&7: {message}"
+      permission: "ultichat.channel.staff"
+      range: -1
+      cross-world: true
 ```
 
-**4. 用普通玩家测试**
+确认员工有 `ultichat.channel` 和 `ultichat.channel.staff`，再执行 `/uchat reload`，他们就可以用 `/ch staff` 切换到员工频道，在这个频道里的消息只有同频道的人能看到。使用 DiscordSRV 时，它是否转发到 Discord 见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。
 
-用一个**不是 OP** 的账号在聊天中输入“服务器IP”，应收到你填写的服务器地址。OP 默认拥有 `ultichat.autoreply.bypass` 和 `ultichat.spam.bypass` 权限，不会触发自动回复，也不受防刷屏限制，所以用 OP 账号测试看不到效果。
+### 场景三：配置定时广播
+
+在 `announcements.yml` 中只替换 `announcements` 下的 `chat`。保留顶部进度条（`bossbar`）和屏幕标题（`title`）设置。
+
+```yaml
+announcements:
+  chat:
+    enabled: true
+    interval: 15
+    prefix: "&6[公告] &f"
+    messages:
+      - "村庄集市开张了！"
+```
+
+重载后等 15 秒左右，在聊天栏找金色的「公告」。有多条消息时按顺序轮播。测试后把 `interval` 改成 `600`（10 分钟），或将该段的 `enabled` 改成 `false`，再次重载。
+
+![公告通知村庄集市开张](/images/modules/ultichat-news-zh.webp "前缀和正文分别设置。")
+
+### 场景四：使用正则表达式自动回复
+
+如果你想匹配更复杂的聊天内容，可以使用正则表达式模式。编辑 `config/autoreply.yml`，把出厂的 `server-ip` 规则改成：
+
+```yaml
+autoreply:
+  rules:
+    server-ip:
+      keyword: "(服务器IP|服务器地址|\\bip\\b)"
+      mode: regex
+      case-sensitive: false
+      response:
+        - "服务器地址：mc.example.net"
+```
+
+这条规则会在玩家消息中包含“服务器IP”、“服务器地址”或单独的单词 `ip` 时自动回复。`\b` 表示单词边界（在双引号里要写成 `\\b`），有了它，`ship`、`skip` 这类单词不会误触发。
+
+### 场景五：添加自定义表情
+
+编辑 `config/emojis.yml`：
+
+```yaml
+emojis:
+  enabled: true
+  mappings:
+    ":heart:": "&c❤&r"
+    ":star:": "&e★&r"
+    ":check:": "&a✔&r"
+    ":cross:": "&c✘&r"
+    ":fire:": "&c&l🔥&r"
+```
+
+玩家在聊天中输入 `:heart:` 就会自动替换为红色的心形符号。使用表情需要 `ultichat.emoji` 权限，映射里的颜色对所有能使用表情的玩家生效，不需要 `ultichat.color`。`ultichat.color` 只控制玩家自己能不能在聊天中输入颜色代码。
+
+- 颜色和样式只作用于表情本身，后面的文字恢复原来的颜色，写不写 `&r` 都一样。
+- 替换文本里要显示普通的 `&` 时，在它后面加一个空格，例如 `R & D`；写成 `R&D` 会把 `&D` 当成颜色代码。
+- 想让自动回复匹配带颜色的表情，关键词里的颜色代码用 `§` 和小写字母，例如 `§c❤`。只写 `❤` 时，只在 `contains` 或 `regex` 模式下有效，而且关键词里表情前面不能有别的文字。
 
 ## 命令
 
@@ -99,7 +225,13 @@ autoreply:
 | `/uchat autoreply setkeyword <名称> <关键词...>` | 把关键词改成规则名称以外的词或词组 |
 | `/uchat autoreply remove <名称>` | 移除一条自动回复规则 |
 
-例如 `/uchat autoreply add faq 服务器地址是 play.example.com`、`/uchat autoreply setkeyword faq 服务器IP`、`/uchat autoreply remove faq`。
+在控制台试一条临时规则。每次用 `uchat autoreply list` 核对关键词，最后一条命令删除这条规则。
+
+```text
+uchat autoreply add ferry Boats leave at noon
+uchat autoreply setkeyword ferry dock hours
+uchat autoreply remove ferry
+```
 
 ### 频道命令
 
@@ -114,6 +246,57 @@ autoreply:
 
 > 频道系统受 `config/channels.yml` 中 `channels.enabled` 控制，关闭后频道命令将不可用。修改这个开关后必须**重启服务器**，`/uchat reload` 不会启用或停用频道命令。
 
+## 权限
+
+`ultichat.channel` 由模块注册为默认授予所有玩家，`ultichat.admin` 默认仅 OP 拥有。其他固定节点未注册默认授权，默认仅 OP 拥有；普通玩家需显式授权。例如用 LuckPerms 给默认玩家组授予表情权限：
+
+```text
+/lp group default permission set ultichat.emoji true
+```
+
+要限制 `/ch` 的使用，先对默认玩家组明确拒绝频道命令权限，再给需要使用的组单独授权：
+
+```text
+/lp group default permission set ultichat.channel false
+```
+
+| 权限节点 | 说明 | 默认 |
+|----------|------|------|
+| `ultichat.admin` | 使用管理命令（`/uchat`） | OP |
+| `ultichat.channel` | 使用频道命令（`/ch`） | 所有玩家（模块注册为默认授予） |
+| `ultichat.channel.<频道名>` | 加入并使用指定频道（在频道配置中的 `permission` 字段设置） | 视配置 |
+| `ultichat.color` | 在聊天中输入 `&` 颜色代码；表情映射里的颜色不需要它 | OP |
+| `ultichat.emoji` | 在聊天中使用表情短代码 | OP（需显式授权普通玩家） |
+| `ultichat.spam.bypass` | 豁免防刷屏检测和自动禁言 | OP |
+| `ultichat.autoreply.bypass` | 豁免自动回复触发 | OP |
+
+## 软依赖
+
+| 插件 | 用途 |
+|------|------|
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 或更高版本 | 在聊天格式、频道格式和进退服、欢迎文字中使用 `%xxx%` 变量 |
+| [DiscordSRV](https://github.com/DiscordSRV/DiscordSRV/releases) 1.26.0 或更高的 1.x 版本 | 把玩家聊天转发到 Discord，见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用) |
+
+各处能用的变量：
+
+| 位置 | 不需要 PlaceholderAPI | 安装 PlaceholderAPI 后 |
+|------|------|------|
+| 聊天格式、频道格式 | `{player}`、`{displayname}`、`{message}`、`{world}` | 可用 `%xxx%` 变量 |
+| 进退服、欢迎、首次入服文字 | `%player_name%`、`{player}`、`{displayname}`、`%online_players%`、`%max_players%` | 可用 `%xxx%` 变量 |
+| 自动回复的回复和命令 | `{player}` | 不支持 `%xxx%` 变量 |
+| 定时广播 | 无 | 不支持 `%xxx%` 变量 |
+
+没有安装 PlaceholderAPI 时，其他 `%xxx%` 变量会原样显示。聊天格式里的 `%player_world%` 是例外，仍会显示世界名。
+
+安装 PlaceholderAPI 后，UltiChat 也向其他插件（例如计分板）提供两个变量：
+
+| 变量 | 内容 |
+|------|------|
+| `%ultichat_channel%` | 玩家当前频道的名称，如 `global` |
+| `%ultichat_channel_display%` | 玩家当前频道的显示名（含颜色），如 `[本地]` |
+
+关闭频道系统时，这两个变量为空。安装或移除 PlaceholderAPI 后请重启服务器。
+
 ## 配置文件
 
 UltiChat 使用 5 个独立的配置文件，全部位于 `plugins/UltiTools/pluginConfig/UltiTools-Chat/config/` 目录下。
@@ -122,6 +305,7 @@ UltiChat 使用 5 个独立的配置文件，全部位于 `plugins/UltiTools/plu
 
 ### chat.yml - 主聊天配置
 
+::: details 查看出厂配置
 ```yaml
 # UltiChat - 主聊天配置
 
@@ -174,6 +358,7 @@ anti-spam:
     window: 60  # 统计触发次数的时间窗口（单位：秒，范围：1-600）
     duration: 30  # 禁言时长（单位：秒，范围：5-600）
 ```
+:::
 
 **@提及的写法**：要写在线玩家的完整名字，大小写也要一致，例如 `@Steve`。写成 `@steve` 或 `@Ste` 时不会高亮，也没有提示音。
 
@@ -183,6 +368,7 @@ anti-spam:
 
 ### autoreply.yml - 自动回复配置
 
+::: details 查看出厂配置
 ```yaml
 # UltiChat - 自动回复配置
 
@@ -201,8 +387,11 @@ autoreply:
       mode: contains
       case-sensitive: false
 ```
+:::
 
-自动回复规则的高级用法：
+::: danger 自动回复可以执行控制台命令
+下面的示例每次触发都会发 5 个面包。冷却结束后还可以再领。只想显示消息就删掉 `commands` 和它下面的命令。不要让玩家用聊天触发管理操作。
+:::
 
 ```yaml
 autoreply:
@@ -233,10 +422,17 @@ UltiChat 会等 2 个游戏刻（通常约 0.1 秒），先发送回复，再执
 
 如果玩家提问后立刻下线，规则里的命令仍会执行。但针对该玩家的命令可能找不到人，因而不生效。
 
-命令创建规则可用完整句子回复，再用 `setkeyword` 设置词组；新规则名不能包含点。成功时只写入点名的规则（`setkeyword` 只改关键词），保留其他规则和文件内容。重复名称会被拒绝；缺少关键词行时需手动补上。规则写成一行（例如 `rules: {one: {keyword: hi, ...}}`）时命令会拒绝保存，请先备份文件，把每个规则名及其每项设置各写成一个缩进行，再执行 `/uchat reload`。写入失败会回滚并说明原因，面板同时替换规则则提示重新执行。删除过 `autoreply.yml` 后先 `/uchat reload` 再 add，否则只生成新规则，不恢复出厂示例。无法识别的颜色、音效或匹配模式会在日志说明回退值；非法正则不会触发。
+**用命令改规则**
+
+命令创建规则可用完整句子回复，再用 `setkeyword` 设置词组；新规则名不能包含点。成功时只写入点名的规则（`setkeyword` 只改关键词），保留其他规则和文件内容。重复名称会被拒绝；缺少关键词行时需手动补上。
+
+规则写成一行（例如 `rules: {one: {keyword: hi, ...}}`）时命令会拒绝保存，请先备份文件，把每个规则名及其每项设置各写成一个缩进行，再执行 `/uchat reload`。写入失败会回滚并说明原因，面板同时替换规则则提示重新执行。
+
+删除过 `autoreply.yml` 后先 `/uchat reload` 再 add，否则只生成新规则，不恢复出厂示例。无法识别的颜色、音效或匹配模式会在日志说明回退值；非法正则不会触发。
 
 ### channels.yml - 频道配置
 
+::: details 查看出厂配置
 ```yaml
 # UltiChat - 频道配置
 
@@ -260,6 +456,7 @@ channels:
       range: -1
       cross-world: true
 ```
+:::
 
 只有和发送者**在同一频道**的玩家才能看到消息，`range` 和 `cross-world` 在此基础上进一步限制范围。`range` 大于 0 时只有同一世界的玩家能收到，即使 `cross-world` 为 `true`。
 
@@ -272,10 +469,13 @@ channels:
 
 `permission` 还决定 DiscordSRV 是否转发这个频道的聊天：设了就不转发，留空则照常转发。规则和例外见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。如果为了继续转发而去掉 `permission`，所有玩家都能加入这个频道。
 
-出厂频道不设置 `format`，聊天显示为“频道显示名 + 全局聊天格式”。仅当 `channels.enabled` 与 `chat.format-enabled` 都为 true 时，频道自己的 `format` 才生效。旧版出厂的三条频道格式即使还留在文件里也不会使用；自定义格式应含 `{player}` 或 `{displayname}` 及 `{message}`，`{display}` 是频道显示名。默认频道不存在时会警告并优先回退到不需要权限的 global，否则选文件中第一个免权限频道；没有合适频道时保留未定义名称，聊天无世界或范围过滤。重载删除了玩家所在频道时，会按[频道配置](#channels-yml-频道配置)里的规则把玩家移到可用的频道并通知。
+出厂频道不设置 `format`，聊天显示为“频道显示名 + 全局聊天格式”。仅当 `channels.enabled` 与 `chat.format-enabled` 都为 true 时，频道自己的 `format` 才生效。旧版出厂的三条频道格式即使还留在文件里也不会使用；自定义格式应含 `{player}` 或 `{displayname}` 及 `{message}`，`{display}` 是频道显示名。
+
+默认频道不存在时会警告并优先回退到不需要权限的 global，否则选文件中第一个免权限频道；没有合适频道时保留未定义名称，聊天无世界或范围过滤。重载删除了玩家所在频道时，会按[频道配置](#channels-yml-频道配置)里的规则把玩家移到可用的频道并通知。
 
 ### announcements.yml - 定时广播配置
 
+::: details 查看出厂配置
 ```yaml
 # UltiChat - 定时广播配置
 
@@ -308,11 +508,13 @@ announcements:
     messages:  # 广播消息列表，用 || 分隔主标题和副标题
       - "&6Welcome!||&7Enjoy your stay"
 ```
+:::
 
 三个公告间隔按配置运行，单位秒，范围 1-107374182。重载保持周期位置；启动时非法间隔会让模块拒绝加载，重载时忽略非法值并保留运行间隔。其他有取值范围的设置（例如防刷屏的各项数值）不同：只要有一项超出范围，整次重载就会失败，改正后需要再重载一次。`/uchat reload` 会报告部分完成或失败原因。
 
 ### emojis.yml - 表情符号配置
 
+::: details 查看出厂配置
 ```yaml
 # UltiChat - 表情符号配置
 
@@ -324,6 +526,7 @@ emojis:
     ":smile:": "\u263A"  # 笑脸 ☺
     ":sword:": "\u2694"  # 剑 ⚔
 ```
+:::
 
 你可以添加更多自定义映射，格式为 `":短代码:": "替换文本"`。替换文本里可以写 `&` 颜色代码，颜色只作用于表情本身，见[添加自定义表情](#场景五-添加自定义表情)。
 
@@ -335,156 +538,6 @@ emojis:
 - 示例回复规则的关键词和回复要一起改。只要改了其中一项，整条规则就完全按文件内容执行：例如只改 `response`，关键词就只剩文件里的 `server IP`，“服务器IP”不再触发。
 - `language` 为 `auto` 时，两条示例规则的中英文关键词都能触发；固定为某种语言时，只认该语言的关键词。
 - 命令回复、防刷屏提示等其他消息不在这些配置文件里。要修改它们，在 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/` 中创建 `zh.yml`，做法见[自定义语言与国际化](/guide/essentials/language)。
-
-## 使用教程
-
-### 场景一：配置服务器入退消息
-
-想让玩家进服和退服时看到自定义消息？编辑 `config/chat.yml`：
-
-```yaml
-join-quit:
-  join-message-enabled: true
-  join-message-format: "&a[+] &e%player_name% &7加入了服务器"
-  quit-message-enabled: true
-  quit-message-format: "&c[-] &e%player_name% &7离开了服务器"
-  welcome-enabled: true
-  welcome-lines:
-    - ""
-    - "&6欢迎，&e%player_name%&6！"
-    - "&7在线：&f%online_players%&7/&f%max_players%"
-    - "欢迎！输入 /help 获取帮助。"
-    - ""
-  title:
-    enabled: true
-    main: "&6欢迎回来"
-    sub: "&e%player_name%"
-  first-join-message: "&6欢迎新玩家 &e%player_name%&6！"
-```
-
-### 场景二：创建员工专属频道
-
-出厂的 `config/channels.yml` 里已经有 `staff` 频道，直接修改它，不要再添加一个同名频道。下面的例子给它加上了自己的聊天格式：
-
-```yaml
-channels:
-  channels:
-    staff:
-      display-name: "&c[管理]"
-      format: "{display} &f{player}&7: {message}"
-      permission: "ultichat.channel.staff"
-      range: -1
-      cross-world: true
-```
-
-给管理员添加权限 `ultichat.channel.staff` 后执行 `/uchat reload`，他们就可以用 `/ch staff` 切换到员工频道，在这个频道里的消息只有同频道的人能看到。使用 DiscordSRV 时，它是否转发到 Discord 见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)。
-
-### 场景三：配置定时广播
-
-想在聊天中定期提醒服务器规则？编辑 `config/announcements.yml`：
-
-```yaml
-announcements:
-  chat:
-    enabled: true
-    interval: 600  # 每 10 分钟广播一次
-    prefix: "&6[公告] &f"
-    messages:
-      - "请遵守服务器规则！"
-      - "欢迎！输入 /help 获取帮助。"
-      - "请输入 /rules 查看服务器规则。"
-```
-
-消息会按顺序轮播，第一次显示第一条，第二次显示第二条，依此类推。
-
-### 场景四：使用正则表达式自动回复
-
-如果你想匹配更复杂的聊天内容，可以使用正则表达式模式。编辑 `config/autoreply.yml`，把出厂的 `server-ip` 规则改成：
-
-```yaml
-autoreply:
-  rules:
-    server-ip:
-      keyword: "(服务器IP|服务器地址|\\bip\\b)"
-      mode: regex
-      case-sensitive: false
-      response:
-        - "服务器地址：mc.example.net"
-```
-
-这条规则会在玩家消息中包含“服务器IP”、“服务器地址”或单独的单词 `ip` 时自动回复。`\b` 表示单词边界（在双引号里要写成 `\\b`），有了它，`ship`、`skip` 这类单词不会误触发。
-
-### 场景五：添加自定义表情
-
-编辑 `config/emojis.yml`：
-
-```yaml
-emojis:
-  enabled: true
-  mappings:
-    ":heart:": "&c❤&r"
-    ":star:": "&e★&r"
-    ":check:": "&a✔&r"
-    ":cross:": "&c✘&r"
-    ":fire:": "&c&l🔥&r"
-```
-
-玩家在聊天中输入 `:heart:` 就会自动替换为红色的心形符号。使用表情需要 `ultichat.emoji` 权限，映射里的颜色对所有能使用表情的玩家生效，不需要 `ultichat.color`。`ultichat.color` 只控制玩家自己能不能在聊天中输入颜色代码。
-
-- 颜色和样式只作用于表情本身，后面的文字恢复原来的颜色，写不写 `&r` 都一样。
-- 替换文本里要显示普通的 `&` 时，在它后面加一个空格，例如 `R & D`；写成 `R&D` 会把 `&D` 当成颜色代码。
-- 想让自动回复匹配带颜色的表情，关键词里的颜色代码用 `§` 和小写字母，例如 `§c❤`。只写 `❤` 时，只在 `contains` 或 `regex` 模式下有效，而且关键词里表情前面不能有别的文字。
-
-## 权限
-
-`ultichat.channel` 由模块注册为默认授予所有玩家，`ultichat.admin` 默认仅 OP 拥有。其他固定节点未注册默认授权，默认仅 OP 拥有；普通玩家需显式授权。例如用 LuckPerms 给默认玩家组授予表情权限：
-
-```text
-/lp group default permission set ultichat.emoji true
-```
-
-要限制 `/ch` 的使用，先对默认玩家组明确拒绝频道命令权限，再给需要使用的组单独授权：
-
-```text
-/lp group default permission set ultichat.channel false
-```
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultichat.admin` | 使用管理命令（`/uchat`） | OP |
-| `ultichat.channel` | 使用频道命令（`/ch`） | 所有玩家（模块注册为默认授予） |
-| `ultichat.channel.<频道名>` | 加入并使用指定频道（在频道配置中的 `permission` 字段设置） | 视配置 |
-| `ultichat.color` | 在聊天中输入 `&` 颜色代码；表情映射里的颜色不需要它 | OP |
-| `ultichat.emoji` | 在聊天中使用表情短代码 | OP（需显式授权普通玩家） |
-| `ultichat.spam.bypass` | 豁免防刷屏检测和自动禁言 | OP |
-| `ultichat.autoreply.bypass` | 豁免自动回复触发 | OP |
-
-## 软依赖
-
-| 插件 | 用途 |
-|------|------|
-| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) 2.12.3 或更高版本 | 在聊天格式、频道格式和进退服、欢迎文字中使用 `%xxx%` 变量 |
-| [DiscordSRV](https://github.com/DiscordSRV/DiscordSRV/releases) 1.26.0 或更高的 1.x 版本 | 把玩家聊天转发到 Discord，见[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用) |
-
-各处能用的变量：
-
-| 位置 | 不需要 PlaceholderAPI | 安装 PlaceholderAPI 后 |
-|------|------|------|
-| 聊天格式、频道格式 | `{player}`、`{displayname}`、`{message}`、`{world}` | 可用 `%xxx%` 变量 |
-| 进退服、欢迎、首次入服文字 | `%player_name%`、`{player}`、`{displayname}`、`%online_players%`、`%max_players%` | 可用 `%xxx%` 变量 |
-| 自动回复的回复和命令 | `{player}` | 不支持 `%xxx%` 变量 |
-| 定时广播 | 无 | 不支持 `%xxx%` 变量 |
-
-没有安装 PlaceholderAPI 时，其他 `%xxx%` 变量会原样显示。聊天格式里的 `%player_world%` 是例外，仍会显示世界名。
-
-安装 PlaceholderAPI 后，UltiChat 也向其他插件（例如计分板）提供两个变量：
-
-| 变量 | 内容 |
-|------|------|
-| `%ultichat_channel%` | 玩家当前频道的名称，如 `global` |
-| `%ultichat_channel_display%` | 玩家当前频道的显示名（含颜色），如 `[本地]` |
-
-关闭频道系统时，这两个变量为空。安装或移除 PlaceholderAPI 后请重启服务器。
 
 ## 与 DiscordSRV 等转发插件一起使用
 
@@ -561,16 +614,16 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
 
 ### 频道切换后消息还是全服可见？
 
-每条消息只有同一频道的玩家能看到。玩家进服后默认都在 `global` 频道，所以在 `global` 里说话相当于全服可见。如果切换到其他频道后仍然全服可见，请检查：
+每条消息只有同一频道的玩家能看到。新服默认进入 `global`，切到其他频道的玩家就收不到广场消息。如果切换到其他频道后仍然全服可见，请检查：
 
 - `config/channels.yml` 中 `channels.enabled` 是否为 `true`。改过这个开关要重启服务器才生效。
-- 其他玩家是否也在这个频道。`range` 为 `-1` 或 `0` 时，频道内的所有人不论距离都能看到；想限制距离，请设置为具体数字（如 `100`）。
+- 其他玩家是否也在这个频道。`range` 为 `-1` 或 `0` 时，频道内不限距离，但 `cross-world: false` 仍会限制在同一世界；想限制距离，请设置为具体数字（如 `100`）。
 
 ### 自动回复的正则表达式不生效？
 
 先换成**不是 OP** 的账号测试，OP 默认不会触发自动回复。
 
-然后确保 `mode` 设置为 `regex`，并且正则表达式语法正确。常见错误包括忘记转义特殊字符：要匹配 `.` 本身，在双引号里写 `\\.`，在单引号里写 `\.`。可以先在在线正则测试工具中验证表达式。
+然后确保 `mode` 设置为 `regex`，并且正则表达式语法正确。常见错误包括忘记转义特殊字符：要匹配 `.` 本身，在双引号里写 `\\.`，在单引号里写 `\.`。用应该命中的词和不应命中的词各试一次。
 
 ### 防刷屏误判正常玩家？
 
@@ -584,9 +637,10 @@ UltiChat 的权限通过你使用的权限插件（如 LuckPerms、PermissionsEx
 ## 从旧版本升级
 
 1. 停止服务器，备份 UltiChat 的 JAR 和 `plugins/UltiTools/pluginConfig/UltiTools-Chat/` 目录。
-2. 先更新 UltiTools，再更换 UltiChat 的 JAR，然后启动服务器。
-3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/master/docs/migration-6x-to-7x.md)。
+2. **开服前先完成下方适用于你的全部警告项**，特别是控制台命令和聊天转发。先更新 UltiTools，再更换 UltiChat 的 JAR。
+3. 如果改过 `lang/` 里的文字，手工把它们搬到 `plugins/UltiTools/pluginConfig/UltiTools-Chat/messages/<语言>.yml`。UltiTools 7.x 不再读取 `lang/`；旧文字与新键名的对照见[迁移说明](https://github.com/UltiKits/UltiChat/blob/v4.0.7/docs/migration-6x-to-7x.md)。
 4. 如果使用 DiscordSRV 或其他聊天转发插件，按[与 DiscordSRV 等转发插件一起使用](#与-discordsrv-等转发插件一起使用)检查设置。
+5. 检查完毕后开服，核对 `/ul list`、自动回复规则和控制台警告。
 
 ::: warning 写过自动回复规则，从 4.0.5 或更早版本升级：先检查 config/autoreply.yml
 **以前没有执行的控制台命令，升级后可能会开始执行。** 升级前请通读每条规则的 `commands`，删掉不想执行的：
