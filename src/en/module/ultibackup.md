@@ -246,9 +246,13 @@ Until 2026-12-25 this page recommended `ultibackup.use`, `ultibackup.create` and
 /lp group default permission unset ultibackup.create
 /lp group default permission unset ultibackup.delete
 ```
+
+**What happens if you leave them:** in 4.0.1 and earlier, a player who has `ultibackup.use` can restore their own old inventory again and again. Items they have put in a chest or given to someone else are not taken back, so the same items exist twice. With the default settings, XP they have spent comes back too. Since 4.0.2, restoring also needs `ultibackup.restore`, so players who have only the old permissions can no longer restore. They can still create and delete their own backups, so take the permissions back even if you have updated.
+
+Neither taking the permissions back nor updating the module removes extra items that already exist. For details, see the security advisories on [the old advice on this page](https://github.com/UltiKits/UltiTools-User-Doc/security/advisories/GHSA-3233-j3rg-cmp9) and [the permission to restore backups](https://github.com/UltiKits/UltiBackup/security/advisories/GHSA-h4mq-xgq9-5f7h).
 :::
 
-If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`.
+If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`. The same backup can be restored again and again, and items that have left the inventory are not taken back, so anyone with `ultibackup.restore` can multiply items.
 
 | Permission | Description | Default | Recommended for |
 |------------|-------------|---------|---------|
@@ -435,7 +439,7 @@ To update from 5.1.0 to 5.1.1, follow the steps below to back up, replace the JA
 4. Start the server and check with `/backup list` that the earlier backups are still listed.
 
 ::: warning From 4.0.1 or earlier: check who may restore backups
-- Restoring now needs `ultibackup.restore`; `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups after the update. To let them keep it, grant `ultibackup.restore` as well.
+- Restoring now needs `ultibackup.restore`; `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups after the update. Grant `ultibackup.restore` only to people you trust, not to all players: anyone who can restore their own backups can multiply items, see [Permissions](#permissions).
 - A backup made in another world is no longer restored right away, see [Backups from another world](#backups-from-another-world).
 - Until 2026-12-25 this page recommended `ultibackup.use` for all players. Check your default group and take the permission back if players do not need it, also if you are not updating yet: up to 4.0.1, `ultibackup.use` alone is enough to restore. The command is in [Permissions](#permissions).
 :::
@@ -478,7 +482,7 @@ Requires UltiTools 7.8.0 or later. Read [Upgrading](#upgrading) first. See the [
 
 #### Changed
 
-- Restoring a backup now needs `ultibackup.restore`, with the commands and in the menu. `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups; to let them keep it, grant `ultibackup.restore`. Viewing, previewing, creating and deleting backups need the same permissions as before.
+- Restoring a backup now needs `ultibackup.restore`, with the commands and in the menu. `ultibackup.admin` includes it. Players who have only `ultibackup.use` can no longer restore their own backups. Grant `ultibackup.restore` only to people you trust, see [Permissions](#permissions). Viewing, previewing, creating and deleting backups need the same permissions as before.
 - If a backup is from another world than the one the player is in, or has no world name, an admin has to confirm on a page that shows both worlds. Without `ultibackup.admin` the restore is refused.
 - If the permission is taken away while the confirmation page is open, or the player changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
 - The menu and `/backup help` show how to restore only to people who may restore.

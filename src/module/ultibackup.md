@@ -246,9 +246,13 @@ Alex 会看到提示「管理员 XXX 已恢复你的背包备份」。那个时�
 /lp group default permission unset ultibackup.create
 /lp group default permission unset ultibackup.delete
 ```
+
+**不收回会怎样：** 在 4.0.1 及更早版本里，玩家只要有 `ultibackup.use`，就能反复恢复自己的旧背包。已经放进箱子或交给别人的物品不会被收回，所以同样的物品会多出一份。默认设置下，用掉的经验也会回来。从 4.0.2 起，恢复还需要 `ultibackup.restore`，玩家如果只有这几项旧权限，就不能再恢复，但仍能创建和删除自己的备份，所以更新后也请收回。
+
+收回权限或更新模块，都不会清掉已经多出来的物品。详情见安全公告：[旧文档的授权建议](https://github.com/UltiKits/UltiTools-User-Doc/security/advisories/GHSA-3233-j3rg-cmp9)、[恢复备份的权限](https://github.com/UltiKits/UltiBackup/security/advisories/GHSA-h4mq-xgq9-5f7h)。
 :::
 
-如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。
+如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。同一份备份可以反复恢复，已经转移出去的物品也不会被收回，所以有 `ultibackup.restore` 的人能让物品变多。
 
 | 权限节点 | 说明 | 默认 | 建议授予 |
 |----------|------|------|------|
@@ -435,7 +439,7 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 4. 启动服务器，用 `/backup list` 确认原来的备份还能列出。
 
 ::: warning 从 4.0.1 或更早版本升级：检查谁可以恢复备份
-- 恢复备份现在需要 `ultibackup.restore`，`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家，更新后不能再恢复自己的备份。要照旧，请同时授予 `ultibackup.restore`。
+- 恢复备份现在需要 `ultibackup.restore`，`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家，更新后不能再恢复自己的备份。`ultibackup.restore` 只授给信得过的人，不要授给所有玩家：能恢复自己备份的人就能让物品变多，见[权限](#权限)。
 - 在别的世界创建的备份不再直接恢复，见[备份来自别的世界](#备份来自别的世界)。
 - 2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`。请检查默认组，玩家用不着就收回。暂时不升级也要检查：在 4.0.1 及更早版本里，只要有 `ultibackup.use` 就能恢复。命令见[权限](#权限)。
 :::
@@ -478,7 +482,7 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 
 #### 变更
 
-- 恢复备份现在需要 `ultibackup.restore`，命令和菜单都一样。`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家不能再恢复自己的备份；要照旧，请授予 `ultibackup.restore`。查看、预览、创建和删除备份所需的权限不变。
+- 恢复备份现在需要 `ultibackup.restore`，命令和菜单都一样。`ultibackup.admin` 自带这项权限。只有 `ultibackup.use` 的玩家不能再恢复自己的备份。`ultibackup.restore` 只授给信得过的人，见[权限](#权限)。查看、预览、创建和删除备份所需的权限不变。
 - 备份来自别的世界，不是玩家现在所在的世界，或备份里没有世界名时，管理员要在写明两边世界的页面上确认后才恢复；没有 `ultibackup.admin` 时会被拒绝。
 - 确认页面打开期间，如果权限被收回，或玩家换了世界、离开或重新进服，就不会恢复，并提示原因。
 - 菜单和 `/backup help` 只对可以恢复的人显示恢复的操作方法。
