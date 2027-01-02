@@ -1,16 +1,65 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 权限与 LuckPerms
 
-## 命令权限
+想让普通玩家设家、回家？**OP** 是能管理服务器的管理员。**权限节点**是某项权限的名字，例如 `ultiessentials.sethome`。给玩家开通需要的节点就够了，不必把他设为 OP。
 
-UltiTools 的管理命令只看是不是 OP，没有对应的权限节点，所以 LuckPerms 等权限插件无法把它们授权给别人：
+<ManualDiagram kind="choice" title="要让谁用这个功能？" :items="[
+  ['默认组里的所有人', 'group default'],
+  ['只给玩家 Steve', 'user Steve']
+]" />
 
-| 命令 | 说明 | 谁能用 |
-|------|------|--------|
-| `/ul`（也可写 `/ultitools`、`/ulti`） | UltiTools 核心命令（reload、list、schedule、owed、help） | OP 和控制台 |
-| `/upm` | UPM 包管理器命令 | OP 和控制台 |
-| `ulticloud` | 关联和管理网页面板连接 | 只能在服务器控制台使用 |
+## 使用 LuckPerms
 
-7.18.0 起，只有游戏里的 OP 能打开[服务器状态](./module#server-status)、[定时任务](./module#schedule)、[待发物品](./troubleshoot#owed-items)和模块市场。控制台和 RCON 仍用文字命令。
+下面用开启了家园功能的 [UltiEssentials](/module/ultiessentials) 举例。停服，把 [LuckPerms](https://luckperms.net/) 的 Bukkit 版放进 `plugins/`，再开服。在控制台输入 `plugins` 确认有 LuckPerms，输入 `ul list` 确认有 UltiEssentials。下文的 `lp` 命令都在服务器控制台逐行执行。
+
+### 按组设置权限
+
+组里的人会继承这个组的权限。新玩家通常属于默认组 `default`。要让他们设家和回家，只需两条命令。
+
+```text
+lp group default permission set ultiessentials.sethome true
+lp group default permission set ultiessentials.home true
+```
+
+让**非 OP** 玩家试一次。先确认还有空余的家园名额，用没用过的名字，例如 `cabin`。输入 `/sethome cabin`，看到设家成功后走远几步，输入 `/home cabin`。倒计时期间站着别动，传送结束应回到设家的位置。
+
+要撤销这两项授权，逐条把 `set` 改成 `unset`，去掉末尾的 `true`。例如 `lp group default permission unset ultiessentials.home` 只撤销默认组的回家授权。玩家仍可能从别处获得权限。
+
+想另外开放家园列表、删家和传送请求，再按需执行下面的命令。
+
+```text
+lp group default permission set ultiessentials.homes true
+lp group default permission set ultiessentials.delhome true
+lp group default permission set ultiessentials.tpa true
+lp group default permission set ultiessentials.tpaccept true
+lp group default permission set ultiessentials.tpdeny true
+```
+
+### 给单个玩家设置权限
+
+只想给 Steve 开通，就跳过上面的组授权。把下面的 `Steve` 换成实际玩家名。
+
+```text
+lp user Steve permission set ultiessentials.sethome true
+lp user Steve permission set ultiessentials.home true
+```
+
+### 查看权限
+
+用 `check` 查看这个玩家实际有没有权限，包括从组里继承的。用 `info` 查直接给他的权限。
+
+```text
+lp user Steve permission check ultiessentials.sethome
+lp user Steve permission check ultiessentials.home
+lp user Steve permission info
+```
+
+两次检查都应看到 `Result: true`。游戏里提示“未知命令”时，先查模块是否已加载、功能是否开启，再核对两个节点。也可以在控制台输入 `lp editor` 打开 [LuckPerms 网页编辑器](https://luckperms.net/editor)，不要把生成的链接发给别人。
+
+模块使用 Bukkit 权限。已经有其他权限插件时，可以在里面使用相同的节点。
 
 ## 模块权限
 
@@ -24,42 +73,17 @@ UltiTools 的管理命令只看是不是 OP，没有对应的权限节点，所�
 - `ultiessentials.tpaccept` — 使用 `/tpaccept` 接受请求
 - `ultiessentials.tpdeny` — 使用 `/tpdeny` 拒绝请求
 
-## 使用 LuckPerms
+## 命令权限
 
-模块使用普通的 Bukkit 权限，所以任何权限插件都可以用。下面以 [LuckPerms](https://luckperms.net/) 为例。
+UltiTools 的管理命令只看是不是 OP，没有对应的权限节点，所以 LuckPerms 等权限插件无法把它们授权给别人：
 
-### 按组设置权限
+| 命令 | 说明 | 谁能用 |
+|------|------|--------|
+| `/ul`（也可写 `/ultitools`、`/ulti`） | UltiTools 核心命令（reload、list、schedule、owed、help） | OP 和控制台 |
+| `/upm` | UPM 包管理器命令 | OP 和控制台 |
+| `ulticloud` | 关联和管理网页面板连接 | 只能在服务器控制台使用 |
 
-以下命令让所有普通玩家都能使用家园和传送请求：
-
-```
-/lp group default permission set ultiessentials.home true
-/lp group default permission set ultiessentials.sethome true
-/lp group default permission set ultiessentials.homes true
-/lp group default permission set ultiessentials.delhome true
-/lp group default permission set ultiessentials.tpa true
-/lp group default permission set ultiessentials.tpaccept true
-/lp group default permission set ultiessentials.tpdeny true
-```
-
-### 给单个玩家设置权限
-
-把 `group default` 换成 `user <玩家名>`：
-
-```
-/lp user <玩家名> permission set ultiessentials.home true
-/lp user <玩家名> permission set ultiessentials.sethome true
-```
-
-### 查看权限
-
-```
-/lp user <玩家名> permission info
-```
-
-::: tip
-推荐使用 LuckPerms 的网页编辑器来管理权限，比命令行更加直观。访问 [luckperms.net/editor](https://luckperms.net/editor)。
-:::
+7.18.0 起，只有游戏里的 OP 能打开[服务器状态](./module#server-status)、[定时任务](./module#schedule)、[待发物品](./troubleshoot#owed-items)和模块市场。控制台和 RCON 仍用文字命令。
 
 ## 默认权限
 
