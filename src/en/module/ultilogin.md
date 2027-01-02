@@ -161,7 +161,9 @@ Closing the login keypad with Esc makes it open again. After a click on Exit it 
 
 #### Link an account and sign in as a player
 
-Run `/panel` in game and click the link in chat. It lasts 10 minutes. Opening it alone does not sign you in. **Keep the link private. Only approve a login if you just ran `/panel` yourself and recognize both the server and character.** Otherwise choose “Not me” to keep someone else from playing as you.
+Run `/panel` in game and click the link in chat. It lasts 10 minutes. Opening it alone does not sign you in. **Keep the link private. Only approve a login if you just ran `/panel` yourself and recognize both the server and character.** Otherwise, choose “Not me” or “Cancel”. If neither button appears, close the page to keep someone else from playing as you.
+
+When you link a character for the first time, you’ll see “Replace and bind” if your website account is already linked to another character on this server. **Confirming unlinks the previous character from your website account.** Choose “Cancel” to keep the existing link.
 
 **You already play here and want to link your character.** Sign in with `/login` first, then run `/panel`. If you open the page too early, it asks you to log in to the game first. Get a new link after signing in.
 
@@ -172,7 +174,9 @@ Run `/panel` in game and click the link in chat. It lasts 10 minutes. Opening it
 
 **Your character is already linked.** Next time you join, you can go straight to `/panel`. Enter the linked website account’s password when prompted, or choose “Yes, log me in” on a device that remembers the account. You can play when chat says “You have been logged in via UltiCloud.”
 
-**You do not have a game account on this server yet.** Register on the web through `/panel`. The server creates a local account without a game password and signs you in. Follow the prompt to set your first game password with `/setpassword <new> <confirm>`, for example `/setpassword MyPass123 MyPass123`. This gives you a backup when UltiCloud is unreachable. Choose a different password from your website password. If you already have a game password, use [`/changepassword`](#changing-your-password).
+**You do not have a game account on this server yet.** Run `/panel` and open the link. Create a website account or choose “Have an account? Sign in and bind” to use an existing one. If you’re already signed in, check the character name and confirm the link. Once you link your character, the server creates a local account without a game password and signs you in.
+
+Follow the prompt to set your first game password with `/setpassword <new> <confirm>`, for example `/setpassword MyPass123 MyPass123`. This gives you a backup when UltiCloud is unreachable. Choose a different password from your website password. If you already have a game password, use [`/changepassword`](#changing-your-password).
 
 Until you set a game password, `/login` refuses access without counting a wrong attempt, and the numeric keypad stays closed.
 
@@ -636,7 +640,7 @@ The email feature depends on UltiTools framework's EmailService. If you see "Ema
 2. Make sure the server address, port, username and password under `email.smtp` are right, and restart the server after changing them
 3. Check the server console for email-related errors
 
-### What if login or email binding reports a database error?
+### What if login or email binding reports a database error? {#what-if-login-or-email-binding-reports-a-database-error}
 
 When a database write fails, a `/login` or email binding stops and the player sees an error. Fix the database error shown in the console first, then let the player try again.
 
