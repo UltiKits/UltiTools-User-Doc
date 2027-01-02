@@ -13,6 +13,8 @@ Players can use `/settings` to change features such as a scoreboard or automatic
 3. Press `Save`. Closing the page without saving changes nothing.
 4. Open the page again and check your choice. If saving failed, reopen it to see what was stored before you try again.
 
+![Personal settings with Fell trees checked in the example module TreeUat](/images/modules/guide-settings-en.webp "Your list depends on the installed modules and your permissions. Here the example module offers a tree-felling switch.")
+
 <ManualDiagram kind="choice" title="Why can’t I change a setting?" :items="[
   ['No permission', 'Switch hidden'],
   ['Set by the server', 'Text only'],
@@ -35,6 +37,8 @@ player-settings:
 Use the ID from your own log in place of `module:MyTree/fell-tree`. You can start with the commented line in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
 
 3. Run `/ul reload` as an operator. Have a player with access reopen the page. The setting should read `set by the server` and show its state.
+
+![Fell trees is on and marked as set by the server](/images/modules/guide-fixed-en.webp "The owner fixed this switch to on. Text replaces the checkbox.")
 
 - If you delete the line and reload, the earlier choices of the players apply again.
 - With `on`, the toggle is still off for players without its permission. Give them the permission if they should have it.
