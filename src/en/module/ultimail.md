@@ -1,6 +1,6 @@
 # UltiMail - In-Game Mail System
 
-UltiMail is the mail system module for the UltiTools ecosystem, providing a full-featured player-to-player mail system for Minecraft servers.
+UltiMail lets players leave messages and items for each other, even when the recipient is offline. Reading a message and collecting its items are separate actions.
 
 <div class="module-gallery">
 
@@ -12,72 +12,48 @@ UltiMail is the mail system module for the UltiTools ecosystem, providing a full
 
 </div>
 
-Requires UltiTools-API 7.15.0 or later. To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiMail JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
-
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
 :::
 
 ## Feature Overview
 
-UltiMail provides a complete in-game mail system for your server. Players can send text messages to both online and offline players, and attach items from their inventory as mail attachments. When a recipient logs in, they receive a clickable notification about unread mail that opens the inbox directly. Mail content and attachments can be browsed and claimed through a paginated GUI. Administrators can broadcast mail, with or without attachments, to every player who has joined the server. The recall feature sends in-game mail to the players who are currently offline, and they see it at their next login.
+Players can check their inbox and sent mail in game. By default, a clickable reminder appears after login if there is unread mail. Administrators can send a broadcast or invite offline players back with an in-game letter.
 
 ## Installation
 
-**Method 1: Install via UPM (Recommended)**
+Install [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-```
-/upm install ultimail
-```
+- **In game as an operator** run `/upm install ultimail`. UPM selects a compatible version. Check `/upm pending` and restart.
+- **Manually** stop the server, put the JAR from the [UltiMail release page](https://github.com/UltiKits/UltiMail/releases/latest) in `plugins/UltiTools/plugins/`, then start the server.
 
-**Method 2: Manual Installation**
-
-1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest).
-2. Download the latest JAR file from the [UltiMail releases page](https://github.com/UltiKits/UltiMail/releases/latest)
-3. Place the JAR file in the `plugins/UltiTools/plugins/` directory
-4. Restart the server
-
-`/upm install` picks a version that your UltiTools can load; it needs a server restart as well.
+Run `/ul list` and look for `UltiMail` and its version (5.1.1 here). Replacing the JAR always requires a restart.
 
 ## Quick Start
 
-After installation, operators can use the mail commands right away; other players need the [permissions](#permissions) first. Here is a typical workflow:
+Use two regular players, Alex and Steve. Steve must have joined this server before. Grant [mail permissions](#permissions) first.
 
-**Send a mail to Steve:**
+### Send and read a message
 
-```
-/sendmail Steve Hello
-```
+1. Alex types `/sendmail Steve Thanks`. Wait for the prompt before typing the body. If you see `Looking up player Steve...`, the lookup is still running. An unknown name stops the send.
+2. Alex types `Meet at spawn` in chat, without a slash. This sends the message. Type `cancel` instead to stop. The default 10-second cooldown starts after a successful send.
+3. Steve runs `/mail inbox`. Find **Thanks** from Alex and check its number. If it is 1, run `/mail read 1` and check for `Meet at spawn`. Alex can check `/mail sent`.
 
-The system looks up the receiver first. The receiver must have joined this server before; if there is no such player, you are told at once and not asked for the text. If the lookup takes time, you see `Looking up player Steve...`.
+### Send and collect an attachment
 
-Once the receiver is found, the system will prompt you to enter the mail body content. Once you finish typing, the mail is sent automatically. Type `cancel` at any time to abort. The send cooldown starts only after a mail was sent successfully.
+1. Alex holds one apple in the main hand and types `/sendmail Steve Snack attach`. Do not swap items while the server looks up Steve. A change cancels the send.
+2. When prompted, check the apple has left your hand. Type `Apple` in chat. A regular sender hands over **the entire stack**. Players with `ultimail.admin.multiattach` get the [item selector](#attachments-and-attached-commands) instead.
+3. Steve runs `/mail inbox` again. Find **Snack**, check its number, read it and leave one slot empty. If it is 1, run `/mail claim 1`. Verify the apple in the inventory and the claimed status in the inbox. A second attempt gives no extra apple.
 
-**Send a mail with an item attachment:**
+**Use the number from your latest `/mail inbox` list.** New mail can change the order when you refresh. List again after reconnecting. If the inventory is full, [make room and retry](#q-what-if-my-inventory-is-full-when-claiming-attachments). If delivery is uncertain, check the log before sending a replacement.
 
-Hold the item you want to send in your main hand, then type:
+![Alex types Apple at the prompt and sees Mail sent to Steve!](/images/modules/ultimail-sent-en.webp "Apple is the message text. The attachment came from Alex’s main hand.")
 
-```
-/sendmail Steve Here is a sword attach
-```
+![Steve sees Snack as message 1 with a prompt to run /mail claim 1 below the text.](/images/modules/ultimail-letter-en.webp "Reading leaves the apple attached. Use the number from the current inbox.")
 
-Once the receiver is found, the system will take the item from your main hand and include it as an attachment. Do not change the item in your hand before that, or the mail is not sent. Administrators with the `ultimail.admin.multiattach` permission get a selection GUI instead and can attach several stacks at once: up to the smaller of `max-items` and 45, 27 by default.
+### Read mail on screen
 
-**View your inbox:**
-
-```
-/mail inbox
-```
-
-This displays a text list of all your mail, showing read/unread status and attachment indicators. Use the numbers in the list with `/mail read`, `/mail claim` and `/mail delete`, for example `/mail claim 1`.
-
-A number refers to the list you last saw with `/mail inbox`, so run `/mail inbox` before you use a number, and again after you log back in.
-
-**Browse inbox via GUI:**
-
-```
-/mail read
-```
+Run `/mail read` without a number.
 
 Select a message to read it. Opening an inbox message marks it as read and triggers pending commands. Choose **Claim attachments** separately to collect items. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
@@ -131,11 +107,11 @@ A custom recall message can contain `{SERVER}` (server name), `{SENDER}` (sender
 
 ### Permissions
 
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultimail.use`, `ultimail.send` as needed. For example, with LuckPerms:
+Only operators have these permissions by default. With [LuckPerms](/en/guide/essentials/permission), run these in the console. For an inbox that players can only read and manage, grant just the first permission.
 
 ```text
-/lp group default permission set ultimail.use true
-/lp group default permission set ultimail.send true
+lp group default permission set ultimail.use true
+lp group default permission set ultimail.send true
 ```
 
 | Permission | Description | Default |
@@ -217,7 +193,14 @@ By default, mail is kept until a player deletes it. To clean up automatically:
 2. Set `expiry.retention-days` to the number of days to keep, for example `90`
 3. Run `/ul reload UltiMail`
 
-From then on, read mail sent longer ago than that is permanently deleted from the inbox and the sentbox; the check runs about once a minute. Unread mail, mail with unclaimed attachments and mail whose attached commands have not run yet are always kept. Setting the value back to `0` stops the cleanup but does not bring deleted mail back.
+The server checks about once a minute. Once the retention period has elapsed **since sending**, an eligible message disappears from both inbox and sent mail. Setting the value back to `0` stops future cleanup. It cannot restore deleted mail.
+
+| Message at the cutoff | Result |
+|---|---|
+| Unread, unclaimed items or pending commands | Kept |
+| Read, no items or commands outstanding | Permanently deleted |
+
+For example, a two-day-old message with an unclaimed apple survives a one-day limit. If already read, it may disappear on the next check after collection. **Claiming does not restart the clock.**
 
 ### Custom messages
 
@@ -241,7 +224,7 @@ You want to tell your friend Alex about a mining trip tomorrow:
 3. Type: `Let's meet at the usual spot at 3 PM tomorrow. Bring your diamond pickaxe!`
 4. The mail is sent automatically and you see a confirmation message
 
-Even if Alex is offline, they will receive a notification when they next log in.
+If Alex is offline, the unread reminder appears on the next login as long as `notify-on-join` is enabled and the message is still unread.
 
 ### Scenario 2: Sending an Item to a Friend
 
@@ -319,7 +302,13 @@ A: It won't happen. If a mail has unclaimed item attachments, the delete operati
 
 ### Q: What if my inventory is full when claiming attachments?
 
-A: The system checks for sufficient inventory space before claiming. If there isn't enough room, it tells you how many empty slots are needed and does not drop any items. When another plugin claims the attachment for you, what does not fit is kept in your mailbox, in a mail named `Returned items`.
+Leave one **empty storage slot per attached stack**, even if a stack could merge with items you already have. The warning gives the total number of slots needed. A failed space check leaves the items in the message. Free up space, run `/mail inbox` and claim the right number again. If another plugin claims for you, look for a message titled `Returned items` for anything that did not fit.
+
+![Chat shows a full inventory, a successful claim and a rejected second claim.](/images/modules/ultimail-claim-en.webp "Steve made room for the apple and collected it once. Repeating the command gave no extra item.")
+
+::: warning If the server crashed during collection
+The server records the claim before delivering the items. Check the inventory, returned mail, message status and logs on **all servers sharing the database**. If a write is uncertain, wait for the database to recover. Do not replace items that can still be claimed. If delivery failed partway through, replace only what is missing, once per message.
+:::
 
 ### Q: Does the recall feature require UltiLogin?
 
@@ -380,7 +369,7 @@ Other plugins can attach commands to a mail, which run when it is read:
 
 - Opening an inbox message triggers pending commands even if you leave the items unclaimed
 - A command that fails or does not exist is logged, does not stop the later ones and is not retried
-- The module records "claimed" or "executed" before it hands out items or runs commands. If that record fails, nothing is given or run; the player is told and can try again
+- The server records claims and commands before delivery or execution. A failed write stops the action. If the failure is confirmed, try again. If the result is uncertain, check the stored status and logs first.
 - If the player leaves before the commands run, they run the next time the mail is read
 
 A failed deletion says that the mail was not deleted. Batch deletion continues with the rest and reports the deleted and the not deleted mail separately.

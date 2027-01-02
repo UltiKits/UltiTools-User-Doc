@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiEconomy - Economy System
 
-UltiEconomy is a UltiTools framework module that provides a full Vault economy implementation. It uses a dual-wallet design where players have both a cash balance and a bank balance. Cash is used for everyday transactions through Vault, while bank savings earn interest over time. The module includes player-to-player transfers, deposit/withdrawal, a wealth leaderboard, and admin economy commands. As a Vault Economy Provider, it integrates seamlessly with all Vault-compatible plugins (shops, claims, lotteries, etc.). PlaceholderAPI support lets you display balances and rankings on scoreboards, tab lists, and chat formats.
+Use UltiEconomy to give players cash they can spend in shops or send to each other. They can also put money in a personal bank account. New installations pay no interest until you enable it.
 
 <div class="module-gallery">
 
@@ -14,31 +18,14 @@ Read [Upgrading](#upgrading-to-the-latest-version) first. Stop the server and ma
 
 ## Installation
 
-There are two ways to install:
+Install [UltiTools](/en/guide/quick-start) 7.8.0 or later and put [Vault](https://www.spigotmc.org/resources/vault.34315/) in the server's `plugins/` folder. This guide uses Java 25, Paper 26.3 build 258 and UltiTools 7.18.0. For scoreboard placeholders, add PlaceholderAPI (2.12.3 with this setup).
 
-**Option 1: Via UltiTools Plugin Manager (Recommended)**
+Choose one way to install the module.
 
-Run in the server console or in-game:
+- **In game as an operator** run `/upm install UltiEconomy`. Check `/upm pending`, then restart. Omit the leading slash in the console.
+- **Manually** stop the server, download `UltiEconomy-5.0.3.jar` from [GitHub Releases](https://github.com/UltiKits/UltiEconomy/releases) and put it in `plugins/UltiTools/plugins/`. Start the server.
 
-```
-/upm install UltiEconomy
-```
-
-Restart the server afterwards; the module is only loaded at the next start.
-
-**Option 2: Manual Installation**
-
-1. Install UltiTools-API 7.8.0 or later first, then download the latest UltiEconomy JAR from [GitHub Releases](https://github.com/UltiKits/UltiEconomy/releases)
-2. Place the JAR file into the `plugins/UltiTools/plugins/` directory
-3. Restart the server
-
-After installation, the configuration files `config.yml` and `currencies.yml` are generated in `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/`.
-
-:::tip
-- Server: Paper 26.3 build 258 and Java 25.
-- Prerequisite: The server must have [Vault](https://www.spigotmc.org/resources/vault.34315/) installed for UltiEconomy to register as an economy provider.
-- Optional: PlaceholderAPI 2.12.3 or later.
-:::
+Check `/ul list` for `UltiTools-Economy` and its version. Look for `config.yml` and `currencies.yml` under `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/`.
 
 :::warning Choose the primary currency before you open the server
 The primary currency is the one marked `primary: true` in `currencies.yml`, `coins` by default. It cannot be changed once there is a player account, and every player gets one on the first join. If you want a different one, edit `currencies.yml` before you open the server. See [Currency file and commands](#currency-file-and-commands).
@@ -46,26 +33,38 @@ The primary currency is the one marked `primary: true` in `currencies.yml`, `coi
 
 ## Quick Start
 
-No extra configuration is needed after installation. The plugin automatically registers as the Vault economy provider. Players get an account with 1000 starting cash (configurable) when they first join the server.
+Use two new players, Alex and Steve, on a test server with the default settings. First grant the [player permissions](#permissions) in the console. Use regular players so you can see the transfer tax.
 
-Try it out:
+### Check the wallet
 
-```
-/money                  # Check your balance
-/bank                   # Check your bank savings
-/deposit 500            # Deposit 500 into the bank
-/withdraw 200           # Withdraw 200 from the bank
-/pay Steve 100          # Transfer 100 to Steve
-```
+Have Alex run `/money`. A new account starts with 1,000 cash and no savings. The total is the sum of the two balances.
 
-Admins can manage player economies with `/eco`:
+### Deposit and withdraw
 
-```
-/eco check Steve        # View Steve's balances
-/eco give Steve 1000    # Give Steve 1000 cash
-/eco take Steve 500     # Take 500 cash from Steve
-/eco set Steve 5000     # Set Steve's balance to 5000
-```
+1. Alex runs `/deposit 500`, then `/bank`. The bank should hold 500.
+2. Run `/withdraw 150` and check `/money` again. Look for 650 cash, 350 in the bank and 1,000 total, as in the screenshot above.
+
+![Chat shows a deposit of 500, a bank balance of 500 and a withdrawal of 150.](/images/modules/ultieconomy-bank-en.webp "After both transactions, 350 remains in the bank.")
+
+### Send cash
+
+With Steve online, Alex runs `/pay Steve 100` **once**. Both messages show 95, the amount Steve receives. Check the balances with `/money`.
+
+| Account | Before | After |
+|---|---:|---:|
+| Alex's cash | 650 | 550 |
+| Steve's cash | 1,000 | 1,095 |
+| Treasury (`/eco treasury` as an operator) | 0 | 5 |
+
+The default tax is 5%. An exempt sender, including an operator by default, sends the full 100. Savings stay put. If a payment is unclear, [check both accounts](#admin-commands) before trying again.
+
+<div class="module-gallery">
+
+![Alex sees a transfer of 95, with 550 in cash and 350 in the bank.](/images/modules/gallery/ultieconomy-pay-en.webp "Alex spent 100. The transfer message shows the 95 that reached Steve.")
+
+![Steve receives 95 from Alex and now has 1,095 in cash.](/images/modules/gallery/ultieconomy-receive-en.webp "Steve can check the incoming payment against the new balance.")
+
+</div>
 
 ## Commands
 
@@ -102,23 +101,23 @@ These commands all need `ultieconomy.admin`.
 | `/eco set <player> <amount>` | Set a player's cash balance |
 | `/eco check <player>` | View a player's cash, bank, and total wealth |
 
-For example: `/eco give Steve 1000`, `/eco check Steve`.
+Start with `/eco check Steve`. Use `give` or `take` for a difference. **`set` replaces the entire cash balance** and leaves savings alone. Check again after each change.
 
 If the player is offline and the server has not cached the name, these four commands look it up in the background and reply a moment later. A panel or RCON client that only shows immediate output may not show that reply. Check with `/eco check` or the console log instead of simply repeating the command.
 
-If Mojang cannot be reached, the server treats the name as unknown: the reply is only `Player not found`, the balance stays the same, and the console records nothing. If the lookup ends in an error, or the player who ran the command leaves or the server stops before it ends, the command is not carried out either, the balance stays the same, and the console records the whole command.
+The target must be online or have joined this server before. Use the exact spelling on offline-mode servers. A failed name service can look like `Player not found` with no additional log entry. An explicit lookup failure, the sender leaving or the server stopping while the lookup is pending cancels the command and logs it. None of these cases changes the balance.
 
 ## Permissions
 
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultieconomy.money`, `ultieconomy.bank`, `ultieconomy.pay`, `ultieconomy.deposit`, `ultieconomy.withdraw`, `ultieconomy.note` as needed. For example, with LuckPerms:
+Only operators have these permissions by default. In the [LuckPerms](/en/guide/essentials/permission) console commands below, the first five cover the walkthrough. Add the last one only if players should issue notes.
 
 ```text
-/lp group default permission set ultieconomy.money true
-/lp group default permission set ultieconomy.bank true
-/lp group default permission set ultieconomy.pay true
-/lp group default permission set ultieconomy.deposit true
-/lp group default permission set ultieconomy.withdraw true
-/lp group default permission set ultieconomy.note true
+lp group default permission set ultieconomy.money true
+lp group default permission set ultieconomy.bank true
+lp group default permission set ultieconomy.pay true
+lp group default permission set ultieconomy.deposit true
+lp group default permission set ultieconomy.withdraw true
+lp group default permission set ultieconomy.note true
 ```
 
 | Permission | Description | Default |
@@ -212,7 +211,10 @@ wealth-tax:
 | `wealth-tax.exempt-permission` | string | `ultieconomy.wealthtax.exempt` | Wealth tax exemption permission |
 | `wealth-tax.brackets` | list | 1% above 10000, 2% above 100000 | Tax brackets; list `above` from low to high, `rate` is 0-1 |
 
-`interest.rate` and the transfer tax rate must be 0-1; invalid values warn and fall back to 0.03 / 0.05. `interest.max-interest` defaults to 10000; -1 or 0 both mean no per-payment cap. Other negatives and infinity fall back to the default. Disable interest with its switch, not a zero cap. Bank caps accept only -1 or a positive number: 0 does not disable banking and instead warns and falls back to unlimited. Old `leaderboard.display-count` and the three `tax.wealth-tax.*` keys are unused and may be deleted individually; the current wealth tax uses the top-level `wealth-tax` section, not those old keys. Each top-N placeholder specifies its own N.
+- Interest and transfer tax rates must be between 0 and 1. Invalid rates produce warnings and fall back to 0.03 and 0.05 respectively.
+- `interest.max-interest` defaults to 10,000. Both 0 and -1 remove the cap. Other negative values and infinity revert to the default. Turn off interest with `interest.enabled: false`.
+- Set `bank.max-balance` to -1 or a positive number. Zero triggers a warning and removes the limit. Use `bank.enabled` to switch off banking.
+- You can remove `leaderboard.display-count` and the three old `tax.wealth-tax.*` keys. Each top-N placeholder specifies its own rank. Put `wealth-tax` at the top level.
 
 **With the bank off, the primary currency earns no interest.** With `bank.enabled: false`, money already deposited is kept. After you set it back to `true` and run `/ul reload UltiTools-Economy`, interest resumes with the next payment; the time the bank was off is not paid. Interest on other currencies depends only on their own `bank-enabled` in `currencies.yml`.
 
@@ -262,7 +264,15 @@ For example, to add a second currency `gems` below `coins`:
 
 For example: `/note 100 coins`, `/eco treasury withdraw 100 coins`.
 
-Notes can also be redeemed by right-clicking while holding them. The right click does not check `ultieconomy.note`, so any player who holds a note can redeem it. `/note` is refused, without taking money, when the inventory is full. A note for a removed currency is refused but kept; restoring the currency makes it redeemable again. A note shows the currency's display name; stored data identifies old notes, so an old name on them does not prevent redemption. Transfer tax defaults to 5%; a payer with `ultieconomy.tax.exempt` is exempt. With defaults, `/pay Steve 100` from a player without the exemption credits 95, and both players see the actual credited amount. Operators are exempt by default, so the same command from an operator credits 100. A treasury withdrawal only reduces treasury funds; it does not automatically credit the sender's wallet.
+- **Issue a note.** `/note 100 coins` takes 100 cash and gives you a note. If it cannot fit, the command takes nothing.
+- **Redeem it.** Hold the note in your main hand and run `/note redeem`. Right-clicking works even without `ultieconomy.note`. Anyone holding the note can spend it. Renaming the currency display leaves old notes usable. Removing the currency blocks redemption but leaves the note intact until you restore the currency.
+- **Withdraw from the treasury.** `/eco treasury withdraw 100 coins` reduces treasury funds by 100. It does **not** credit your wallet.
+
+::: warning If the server cannot confirm a note transaction
+An issue may have debited cash without giving you a note. A redemption may have credited cash while you still hold the note. Stop and ask an operator to check the wallet and log before issuing, redeeming or compensating again.
+:::
+
+![Steve creates a 100 note and redeems it for the same amount.](/images/modules/ultieconomy-note-en.webp "The first line confirms the issue. The second confirms redemption of the same note.")
 
 ### Wealth tax
 
@@ -313,19 +323,19 @@ Write the currency id exactly as in `currencies.yml`. Ids with underscores or ca
 
 ### Scenario 1: Everyday Economy Flow
 
-Your server has shops and an economy system. Here's how the money flows:
+With 1,000 cash, run `/pay Steve 200`, `/deposit 500` and `/withdraw 100` in order. You should finish with 400 cash and 400 in the bank. Check with `/money`. See [bank interest](#scenario-3-configuring-bank-interest) to pay interest on savings.
 
-1. New players automatically get 1000 starting cash when they first join
-2. Players can transfer cash to each other with `/pay Steve 200`
-3. Spare cash can be saved in the bank with `/deposit 5000`
-4. New installations pay no interest by default. When explicitly enabled, defaults pay 3% every 30 minutes, subject to payment and bank caps; online players are notified after credit
-5. Cash can be withdrawn anytime with `/withdraw 1000`
+![A transfer of 190 reaches Steve. After a deposit of 500 and withdrawal of 100, both balances are 400.](/images/modules/ultieconomy-flow-en.webp "The last three lines show where the remaining 800 is held.")
 
 ### Scenario 2: Working with Shop Plugins
 
-UltiEconomy registers as a Vault economy provider, so all Vault-compatible plugins (ShopGUI+, ChestShop, Essentials, etc.) automatically use it to manage player balances.
+<ManualDiagram kind="steps" title="How a shop charges a player" :items="[
+  ['Shop or paid kit', 'Requests a payment'],
+  ['Vault', 'Routes it to the selected provider'],
+  ['UltiEconomy', 'Debits primary currency cash']
+]" />
 
-One important thing to know: **Vault only operates on the cash balance.** When a shop plugin charges a player, it deducts from cash, not from the bank. If a player has enough money in the bank but not enough cash, they need to `/withdraw` first.
+Vault connects plugins to an economy. Check which provider the server selected. With UltiEconomy, try a small purchase and compare `/money` before and after. **Only cash in the primary currency should change.** If cash runs short, withdraw savings first with `/withdraw`.
 
 ### Scenario 3: Configuring Bank Interest
 
@@ -349,28 +359,29 @@ The formula is: `interest = bank balance x rate`, capped per payment only when `
 
 ### Scenario 4: Admin Fixing Player Balances
 
-If a player reports incorrect balance data, an admin can fix it directly:
+Run `/eco check Steve` and verify the missing amount against the transaction log. If Steve is short by 10, run `/eco give Steve 10` once, then `/eco check Steve`. A balance of 795 should become 805. Use `/eco take Steve 10` only to reverse a confirmed overpayment. For offline players, [wait for the lookup](#admin-commands).
 
-```
-/eco check Steve        # Check current balances first
-/eco set Steve 5000     # Set the correct amount
-```
-
-The `/eco` command operates on cash balance. These commands work from the console and support offline players (as long as the player has logged in before).
+![Two checks show Steve’s cash rising from 795 to 805 after a credit of 10.](/images/modules/ultieconomy-admin-en.webp "Credit only the missing amount, then check the new balance.")
 
 ### Scenario 5: Building a Wealth Leaderboard Scoreboard
 
-If you use a scoreboard plugin (like UltiSideBar or any PlaceholderAPI-compatible scoreboard), you can create a leaderboard display:
+For [UltiSideBar](/en/module/ultisidebar), install PlaceholderAPI and back up `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`. Replace just `title` and `lines` with the following entries.
 
-```
-#1: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%
-#2: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%
-#3: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%
-My Rank: %ultieconomy_rank%
-My Balance: %ultieconomy_cash_formatted%
+```yaml
+title: "&6&lWealth leaderboard"
+lines:
+  - "Rank 1: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%"
+  - "Rank 2: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%"
+  - "Rank 3: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%"
+  - "My Rank: %ultieconomy_rank%"
+  - "My Balance: %ultieconomy_cash_formatted%"
 ```
 
-Note: The leaderboard ranks by **total wealth** (cash + bank), not just cash. Leaderboard data refreshes every 60 seconds (configurable).
+Save the file and run `/sidebar reload`. Players need both `ultisidebar.toggle` and `ultisidebar.admin`. By default, only operators have these permissions.
+
+Rankings use **cash plus savings** and refresh every 60 seconds by default. You can change the interval in the economy settings. Start each row with text such as `Rank 1`. A row starting with `#1` can disappear in game. To undo the change, restore the backup and reload again.
+
+![The leaderboard shows 1,000 for Alex, while My Balance shows 650.](/images/modules/ultieconomy-rank-en.webp "The extra 350 on the leaderboard is in the bank.")
 
 ### Custom messages and known limitations
 
@@ -411,21 +422,9 @@ A: With JSON storage, UltiEconomy does not start while even one file cannot be r
 
 A: After modifying `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/config.yml`, run `/ul reload` to reload the configuration. Make sure you have not broken the YAML indentation format (use spaces, not tabs).
 
-**Q: How to set up permissions?**
+**The command is missing for regular players**
 
-A: All UltiEconomy permissions start with `ultieconomy.`. We recommend using a permissions plugin like LuckPerms:
-
-```
-/lp group default permission set ultieconomy.money true
-/lp group default permission set ultieconomy.pay true
-/lp group admin permission set ultieconomy.admin true
-```
-
-Basic permissions (money, bank, pay, deposit, withdraw) are operators-only by default; grant them explicitly to players. The admin permission is OP-only by default.
-
-**Q: Which balance does Vault use?**
-
-A: The Vault API only operates on the **cash balance**. The bank is a private UltiEconomy feature accessible only through `/deposit`, `/withdraw`, and `/bank` commands. When other plugins (shops, claims, lotteries) interact with Vault, they see and modify cash only. If a player can't afford something but has money in the bank, they need to withdraw first.
+Check the [permissions](#permissions) for the specific command. Keep `ultieconomy.admin` restricted to trusted staff. For an existing LuckPerms admin group, the console command is `lp group admin permission set ultieconomy.admin true`.
 
 **Q: How does interest work?**
 
@@ -437,7 +436,9 @@ A: The message gives the reason: `Bank feature is not enabled` means that this c
 
 **Q: Are transfers safe?**
 
-A: `/pay` requires a positive amount, an online recipient other than yourself and enough cash. The debit and the credit are made in one storage transaction: either both happen or neither does. If you see a database error, check both balances before paying again. When servers sharing a database change the same balance at the same moment, a player may be asked to try again; no money was taken, so just repeat the command. Amounts with too many decimals, such as `0.1234567`, are refused with `Invalid amount`.
+Use a positive amount you have in cash and the full name of another online player. Too many decimals (such as `0.1234567`) give `Invalid amount`.
+
+The two player balances change together. A busy message when two servers compete for the same balance means no debit and you can retry. **If the database reports an error, check both wallets first.** The treasury receives tax separately. A treasury error alone is no reason to repeat a payment.
 
 **Q: Where is the data stored?**
 

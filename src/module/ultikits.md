@@ -1,6 +1,6 @@
 # UltiKits - 礼包系统
 
-UltiKits 是 UltiTools 的礼包（Kit）管理模块，让你可以创建、管理和分发物品礼包给玩家。
+用 UltiKits 把几样物品打包送给玩家。先做一份每人只能领一次的免费礼包，再试试加冷却时间或收费。
 
 <div class="module-gallery">
 
@@ -18,7 +18,7 @@ UltiKits 是 UltiTools 的礼包（Kit）管理模块，让你可以创建、管
 
 ## 功能概述
 
-UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通过命令快速创建礼包，也可以用可视化编辑器修改礼包内容。玩家可以通过分页 GUI 界面浏览所有可用礼包，查看物品和条件后再领取。每个礼包支持独立的价格设定（需要 Vault 经济插件）、等级要求、权限节点、冷却时间和一次性领取限制。领取礼包时还可以自动执行指定的玩家命令和控制台命令。礼包配置采用每个礼包一个 YAML 文件的形式，方便管理。
+`/kits create` 可以直接复制背包里的物品。要收费或限制领取人，先[写好价格和权限](#创建一个付费-vip-礼包)，避免有人提前免费领取。
 
 ## 安装
 
@@ -30,7 +30,7 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 /upm install ultikits.kits
 ```
 
-命令会选择你当前的 UltiTools 能加载的版本。装好后重启服务器才会加载。
+UPM 会选择兼容版本。用 `/upm pending` 核对安装请求，再重启服务器。
 
 ### 方法二：手动安装
 
@@ -40,21 +40,26 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 
 如果安装了 PlaceholderAPI，它必须是 2.12.3 或更高版本。UltiKits 本身不使用任何变量。
 
-模块有两个名字：安装和 `/upm update` 使用 **`ultikits.kits`**（保留点号），重载和卸载使用 `UltiTools-Kits`。
+用 `/ul list` 确认出现 `UltiTools-Kits` 和版本号（本页用 5.1.1）。安装、更新时用 `ultikits.kits`，重载、卸载时用 `UltiTools-Kits`。
 
 ## 快速开始
 
-安装完成后，按照以下步骤创建你的第一个礼包：
+在测试服准备一个管理员（OP）和一个从没领过 `welcome` 的普通玩家。
 
-1. **准备物品** - 在你的物品栏里放入想要包含在礼包里的物品
-2. **创建礼包** - 执行 `/kits create welcome`，插件会把物品栏 36 个储存格里的物品复制成一个名为 `welcome` 的礼包。穿着的盔甲和副手物品不算在内，原物品仍留在你的物品栏里
-3. **查看礼包** - 执行 `/kits` 打开 GUI 浏览器，你应该能看到刚创建的礼包
-4. **领取礼包** - 选中 `welcome`，查看物品后点「领取」，也可以执行 `/kits claim welcome`
-5. **编辑礼包** - 执行 `/kits edit welcome` 打开可视化编辑器，可以直接拖放物品来修改礼包内容
+1. 管理员在背包和快捷栏的 36 格里**只放 2 个面包**。命令会复制这 36 格里的**全部物品**，不包括穿戴的盔甲和副手。
+2. 在游戏里执行 `/kits create welcome`。面包还在管理员身上，礼包立即开放，每人可免费领一次。
+3. 先确认所有未设权限限制的礼包都适合公开。用 [LuckPerms](/guide/essentials/permission) 时，在控制台给默认组授权。
 
-用 `/kits create` 新建的礼包免费、没有权限要求，而且马上可以领取。收费礼包和 VIP 礼包请按[使用教程](#创建一个付费-vip-礼包)的步骤创建。
+```text
+lp group default permission set ultikits.kits.use true
+```
 
-插件首次启动时会自动生成一个名为 `starter` 的示例礼包配置文件，你可以参考它来手动编写更多礼包。
+4. 普通玩家输入 `/kits list`，找到 `welcome`。留一个空格，执行 `/kits claim welcome`。核对背包多了 2 个面包，再领一次不会多拿。
+5. 用 `/kits` 浏览礼包。管理员想换物品时可以用[编辑器](#用-gui-编辑器修改礼包内容)。改物品不会清除领取记录。
+
+**知道价格再用领取命令，收费礼包会直接扣款。** 想先确认价格，请从 `/kits` 打开礼包详情。
+
+![首次领取 welcome 成功，再次领取提示已经领过](/images/modules/ultikits-welcome-zh.webp "两次命令只发一份礼包。背包里应该多出 2 个面包。")
 
 ## 命令
 
@@ -76,11 +81,7 @@ UltiKits 提供了一套完整的礼包系统。管理员可以在游戏内通�
 
 ## 权限
 
-这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultikits.kits.use`。例如用 LuckPerms 给默认玩家组授权：
-
-```text
-/lp group default permission set ultikits.kits.use true
-```
+以下权限默认仅 OP 拥有。普通玩家只需第一项，授权命令见[快速开始](#快速开始)。
 
 | 权限节点 | 说明 | 默认 |
 |----------|------|------|
@@ -165,59 +166,68 @@ items: ""
 
 ### 创建一个付费 VIP 礼包
 
-假设你想创建一个价格为 500 游戏币的 VIP 礼包，需要 VIP 权限才能领取。先写好价格和权限，最后再放物品，这样礼包从出现起就只对 VIP 开放：
+先装好 Vault 和[经济插件](/module/ultieconomy)。这份礼包每人限领一次，收费 500。**不要先执行 `/kits create vip`**，否则在你设置好限制前，有基础权限的人都可以免费领取。
 
-1. 新建文件 `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/vip.yml`，`items` 留空：
+在 `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/` 下面新建 `vip.yml`。已有同名文件先备份到目录外。Linux 上文件必须归运行服务器的账号所有并且可写，必要时先执行 `chown <服务器账号> vip.yml` 修正归属。
 
 ```yaml
-displayName: "&b&lVIP 专属礼包"
-description:
-  - "&7VIP 玩家专属物品"
-  - "&e包含全套钻石装备"
-icon: DIAMOND_SWORD
+displayName: "vip"
+icon: BREAD
 price: 500
-levelRequired: 0
 permission: "ultikits.kit.vip"
 reBuyable: false
 cooldown: 0
-playerCommands: []
-consoleCommands:
-  - "say {player} 领取了 VIP 礼包!"
 items: ""
 ```
 
-2. 执行 `/kits reload` 加载这个文件。礼包还是空的，领取会被拒绝，不扣款，也不留下领取记录
-3. 执行 `/kits edit vip`，放入钻石剑、钻石甲等 VIP 专属物品，点击绿宝石保存。保存后立即可以领取
-4. 给 VIP 玩家添加权限 `ultikits.kit.vip`
+1. 执行 `/kits reload`。现在礼包还是空的，领取会被拒绝，不扣款，也不记领取记录。
+2. 执行 `/kits edit vip`，在前五行放入 2 个面包，左键点绿宝石保存。
+3. 先用普通玩家执行 `/kits list`，确认看不到 `vip`。要开放给 Alex，在控制台执行 `lp user Alex permission set ultikits.kit.vip true`。
+4. 让 Alex 留够背包空间，准备至少 500 现金。先查余额，执行 `/kits claim vip`，再核对背包多了 2 个面包、现金少了 500。用 UltiEconomy 时可输入 `/money` 查账。要撤销额外授权，执行 `lp user Alex permission unset ultikits.kit.vip`。
 
-不要先用 `/kits create vip` 再补价格和权限：在你改完并重载之前，所有拥有 `ultikits.kits.use` 的玩家都能免费领取。
+![vip 详情显示价格 500、所需权限 ultikits.kit.vip、每人限领一次和 2 个面包](/images/modules/ultikits-vip-detail-zh.webp "在 /kits 里点 vip 可以先看价格和领取条件。")
 
-Linux 上，`vip.yml` 要归运行服务器的账号所有并且可写，否则第 3 步保存会失败。如果文件是用 root 等其他账号上传的，先执行 `chown <服务器账号> vip.yml`，再 `/kits reload`。
+![Alex 领到 vip 后现金剩 150，银行存款仍为 350](/images/modules/ultikits-vip-zh.webp "这次从 650 现金中扣了 500，银行存款没动。")
 
 ### 创建一个每日礼包
 
-每天可以免费领一次。步骤同上：先建文件，`/kits reload`，再用 `/kits edit <名称>` 放入物品：
+在同一目录新建 `daily.yml`。执行 `/kits reload`，再用 `/kits edit daily` 放入 2 个面包，点绿宝石保存。连续执行两次 `/kits claim daily`，第二次应显示剩余时间。冷却从领取起算 24 小时，跨过午夜也要等满。
 
 ```yaml
-displayName: "&e&l每日签到礼包"
-description:
-  - "&7每天领取一次"
-  - "&a免费"
-icon: CAKE
+displayName: "daily"
+icon: BREAD
 price: 0
-levelRequired: 0
 permission: ""
 reBuyable: true
-# 24小时 = 86400秒
 cooldown: 86400
-playerCommands: []
-consoleCommands: []
 items: ""
 ```
 
+![daily 礼包详情显示冷却中、冷却 86,400 秒，内含 2 个面包](/images/modules/ultikits-daily-detail-zh.webp "左边的状态显示还要等多久，右边的 86,400 秒是完整冷却时间。")
+
+![首次领取 daily 成功，第二次提示还要等 23 小时 59 分 58 秒](/images/modules/ultikits-daily-zh.webp "第一次领完立刻再试，能看到剩余时间。")
+
+### 创建一个免费的一次性礼包
+
+在同一目录新建 `once.yml`。执行 `/kits reload`，再用 `/kits edit once` 放入 2 个面包并保存。连续执行两次 `/kits claim once`，第二次应该被拒绝。`reBuyable: false` 表示只能领一次，即使冷却为 0 也一样。
+
+```yaml
+displayName: "once"
+icon: BREAD
+price: 0
+permission: ""
+reBuyable: false
+cooldown: 0
+items: ""
+```
+
+![once 的详情显示免费、已领取、每人限领一次和 2 个面包](/images/modules/ultikits-once-detail-zh.webp "一次性礼包领过后显示「已领取」，没有倒计时。")
+
+![领取 once 成功后，第二次提示已领过](/images/modules/ultikits-once-zh.webp "把冷却设为 0 也不能再领这份礼包。")
+
 ### 创建一个带命令奖励的礼包
 
-领取后同时执行命令（比如给玩家经验）：
+把下面内容保存为同一目录的 `reward.yml`。执行 `/kits reload`，再用 `/kits edit reward` 放入物品并保存。**只写命令、没有物品的礼包领不了。** 玩家需要达到 10 级并备好 100 现金，领取后核对物品、余额和额外的 100 点经验。
 
 ```yaml
 displayName: "&d&l奖励礼包"
@@ -233,10 +243,12 @@ cooldown: 3600
 playerCommands:
   - "me 领取了奖励礼包"
 consoleCommands:
-  - "xp give {player} 100"
+  - "xp add {player} 100 points"
   - "say {player} 领取了奖励礼包"
 items: ""
 ```
+
+![Steve 领到 reward 后，聊天栏出现玩家动作和服务器公告](/images/modules/ultikits-reward-zh.webp "两条消息分别来自 me 和 say。另查经验条，确认经验奖励也到了。")
 
 加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。
 
@@ -287,11 +299,17 @@ items: ""
 
 ### 领取失败与奖励命令
 
-领取按扣款 → 保存领取记录 → 发物品 → 安排奖励命令的顺序执行。付费但无经济提供者会明确提示缺少经济插件，不是余额不足；扣款被拒就不发物品、不写记录，日志每个礼包每会话警告一次，`/kits reload` 重置。记录写入失败会拒绝领取并退款，退款也失败会提示并记下玩家、礼包、金额供管理员退回。如果玩家打开浏览界面之后礼包价格变了，点击不会扣款，而是提示重新打开 `/kits`。
+1. **扣款。** 缺经济插件和余额不足的提示不同。扣款被拒绝就不记领取记录、不发物品。每个礼包每次开服只警告一次，`/kits reload` 后重新计数。价格变了要重新打开 `/kits`，点旧报价不会扣钱。
+2. **保存领取记录。** 写入失败就停止发放并尝试退款。退款失败时玩家会收到提示，管理员按日志里的玩家、礼包和金额核对后手动退还。
+3. **发物品，再安排奖励命令。** 崩服后先对照领取记录、背包、余额和控制台日志，再决定补发或退款。仅凭领取记录无法证明物品已到账。第二次领取提示余额不足也要核对，因为系统先查余额，再查领取记录。
 
 领取记录并不保证在任何故障下都能留住：使用默认的 SQLite 存储时，断电或操作系统崩溃可能丢失最后几条领取记录，只是服务器进程崩溃则不会。要让每条记录都立即写入磁盘，在 `plugins/UltiTools/config.yml` 中设置 `sqlite.synchronous: FULL` 并重启，写入会慢一些。使用 JSON 存储时，数据是定时写入的，写入失败在领取时看不出来。
 
-背包空间按服务器实际堆叠行为检查，放不下在扣款前拒绝；发放时仍剩下的物品会掉在玩家脚下并提示，而不是销毁。玩家奖励命令在下一刻按列表顺序执行，然后执行控制台命令，可安全打开另一个界面；如果玩家领取后马上离线，玩家命令不会执行，日志逐条记录；控制台命令仍会执行，但针对已离线玩家的命令通常不起作用，也不一定有日志。失败的玩家命令会通知玩家，玩家或控制台命令失败均记录礼包、命令和玩家；领取仍有效、不退款、不自动重试；管理员补发前请先核对玩家实际拿到了什么。`/kits list` 和余额不足提示的价格使用经济系统的格式，不写死美元符号。
+背包空间按服务器实际堆叠行为检查，放不下在扣款前拒绝；发放时仍剩下的物品会掉在玩家脚下并提示，而不是销毁。
+
+玩家奖励命令在下一刻按列表顺序执行，然后执行控制台命令，可安全打开另一个界面；如果玩家领取后马上离线，玩家命令不会执行，日志逐条记录；控制台命令仍会执行，但针对已离线玩家的命令通常不起作用，也不一定有日志。失败的玩家命令会通知玩家，玩家或控制台命令失败均记录礼包、命令和玩家；领取仍有效、不退款、不自动重试；管理员补发前请先核对玩家实际拿到了什么。
+
+`/kits list` 和余额不足提示的价格使用经济系统的格式，不写死美元符号。
 
 ### 编辑、保存与文件冲突
 

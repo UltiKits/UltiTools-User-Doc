@@ -1,6 +1,6 @@
 # UltiKits - Kit System
 
-UltiKits is the kit/gift package management module for UltiTools, allowing you to create, manage, and distribute item kits to players.
+Give players a set of items with one command. Start with a free, one-time kit, then set up a cooldown or charge for a kit.
 
 <div class="module-gallery">
 
@@ -18,7 +18,7 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiKits provides a full-featured kit system. Admins can quickly create kits in-game from their inventory or use a visual editor to modify kit contents. Players browse available kits through a paginated GUI and check the items and requirements before claiming. Each kit supports independent pricing (requires Vault economy plugin), level requirements, permission nodes, cooldown timers, and one-time claim restrictions. Kits can also trigger player commands and console commands on claim. Kit configurations are stored as individual YAML files for easy management.
+Use `/kits create` to copy items from your inventory. For a paid or restricted kit, [set the terms first](#creating-a-paid-vip-kit) so nobody can claim it for free.
 
 ## Installation
 
@@ -30,7 +30,7 @@ Run in-game or from the console:
 /upm install ultikits.kits
 ```
 
-The command picks a version that your UltiTools can load. Restart the server to load it.
+UPM picks a compatible version. Check `/upm pending`, then restart the server.
 
 ### Method 2: Manual Installation
 
@@ -40,21 +40,26 @@ The command picks a version that your UltiTools can load. Restart the server to 
 
 PlaceholderAPI, if installed, must be 2.12.3 or later. UltiKits itself uses no placeholders.
 
-The module has two names: installation and `/upm update` use **`ultikits.kits`**, including the dot; reload and uninstall use `UltiTools-Kits`.
+Check `/ul list` for `UltiTools-Kits` and its version (5.1.1 here). Use `ultikits.kits` with `/upm install` and `/upm update`. Use `UltiTools-Kits` to reload or uninstall.
 
 ## Quick Start
 
-After installation, follow these steps to create your first kit:
+On a test server, use an operator account and a regular player who has never claimed `welcome`.
 
-1. **Prepare items** - Place the items you want in the kit into your inventory
-2. **Create the kit** - Run `/kits create welcome` to copy the items in the 36 storage slots of your inventory into a kit named `welcome`. Worn armor and the off-hand item are not included, and the originals stay in your inventory
-3. **Browse kits** - Run `/kits` to open the GUI browser and see the kit you just created
-4. **Claim the kit** - Select `welcome`, check the items and choose **Claim**. You can also run `/kits claim welcome`.
-5. **Edit a kit** - Run `/kits edit welcome` to open the visual editor where you can drag and drop items
+1. As the operator, put **only two loaves of bread** in your 36 inventory and hotbar slots. The command copies **everything** in those slots. It skips armor and the offhand.
+2. Run `/kits create welcome` in game. You keep the bread. The kit immediately becomes available for free, once per player.
+3. Check that every unrestricted kit is safe to share. With [LuckPerms](/en/guide/essentials/permission), run this in the server console to give the default group access.
 
-A kit made with `/kits create` is free, needs no permission and can be claimed at once. For paid and VIP kits, follow the steps in the [tutorial](#creating-a-paid-vip-kit) instead.
+```text
+lp group default permission set ultikits.kits.use true
+```
 
-On first run, the plugin automatically generates an example kit configuration file called `starter` that you can use as a reference.
+4. As the regular player, run `/kits list` and look for `welcome`. Leave one slot free and run `/kits claim welcome`. Check for two more loaves. A second attempt should give you no more bread.
+5. Open `/kits` to browse the kit. To change its contents, the operator can use [the editor](#using-the-gui-editor). Editing the items does not reset claims.
+
+**Only use the claim command when you know the price.** It charges immediately. To review a paid kit before paying, open `/kits` instead.
+
+![The first welcome claim succeeds and the second says the kit was already claimed.](/images/modules/ultikits-welcome-en.webp "Two attempts give one kit. Check for two extra loaves.")
 
 ## Commands
 
@@ -76,11 +81,7 @@ A new kit name can have up to 32 characters and cannot contain `/`, `\` or `..`.
 
 ## Permissions
 
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultikits.kits.use` as needed. For example, with LuckPerms:
-
-```text
-/lp group default permission set ultikits.kits.use true
-```
+Only operators have these permissions by default. Give regular players just the first one, as in [Quick Start](#quick-start).
 
 | Permission | Description | Default |
 |------------|-------------|---------|
@@ -165,59 +166,68 @@ Put the entries you want to change into `plugins/UltiTools/pluginConfig/UltiTool
 
 ### Creating a Paid VIP Kit
 
-Suppose you want to create a VIP kit that costs 500 in-game currency and requires VIP permission. Write the price and the permission first and add the items last, so that the kit is for VIPs only from the start:
+Install Vault and [an economy provider](/en/module/ultieconomy) first. This example charges 500 once per player. **Do not start with `/kits create vip`.** Anyone with basic access could claim it for free before you set the restrictions.
 
-1. Create the file `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/vip.yml` and leave `items` empty:
+Save `vip.yml` in `plugins/UltiTools/pluginConfig/UltiTools-Kits/kits/`. Back up any existing file outside this folder first. On Linux, the server account must own the file and be able to write it. Correct ownership with `chown <server-user> vip.yml` if necessary.
 
 ```yaml
-displayName: "&b&lVIP Exclusive Kit"
-description:
-  - "&7Exclusive items for VIP players"
-  - "&eIncludes full diamond gear"
-icon: DIAMOND_SWORD
+displayName: "vip"
+icon: BREAD
 price: 500
-levelRequired: 0
 permission: "ultikits.kit.vip"
 reBuyable: false
 cooldown: 0
-playerCommands: []
-consoleCommands:
-  - "say {player} claimed the VIP Kit!"
 items: ""
 ```
 
-2. Run `/kits reload` to load the file. The kit is still empty: a claim is refused, charges nothing and leaves no claim record
-3. Run `/kits edit vip`, put in the diamond sword, diamond armor and other VIP items, and click the emerald to save. The kit can be claimed right away
-4. Grant VIP players the `ultikits.kit.vip` permission
+1. Run `/kits reload`. The kit is empty and cannot be claimed yet. No charge or claim is recorded.
+2. Run `/kits edit vip`, put two loaves in the top five rows and left-click the emerald to save.
+3. Check that a regular player cannot see `vip` in `/kits list`. To allow Alex to claim it, run `lp user Alex permission set ultikits.kit.vip true` in the console.
+4. Give Alex room for the bread and at least 500 in cash. Check the balance, run `/kits claim vip`, then check again. Alex should have two more loaves and 500 less cash. With UltiEconomy, use `/money`. To remove the extra grant, run `lp user Alex permission unset ultikits.kit.vip`.
 
-Do not start with `/kits create vip` and add the price and permission afterwards: until you have edited the file and reloaded, every player with `ultikits.kits.use` can claim the kit for free.
+![The vip details show a price of 500, permission ultikits.kit.vip, one claim per player and two loaves.](/images/modules/ultikits-vip-detail-en.webp "Open vip in /kits to check the price and requirements before claiming.")
 
-On Linux, `vip.yml` must belong to the account that runs the server and be writable, otherwise saving in step 3 fails. If you uploaded the file with another account such as root, run `chown <server account> vip.yml` and then `/kits reload`.
+![After Alex claims vip, the wallet holds 150 and the bank still holds 350.](/images/modules/ultikits-vip-en.webp "The kit cost 500 of the original 650 in cash. Savings stayed untouched.")
 
 ### Creating a Daily Kit
 
-A free kit that can be claimed once every 24 hours. The steps are the same as above: create the file, run `/kits reload`, then add the items with `/kits edit <name>`:
+Save `daily.yml` alongside `vip.yml`. Run `/kits reload`, then `/kits edit daily`. Add two loaves and save with the emerald. Try `/kits claim daily` twice. The second attempt shows the time remaining. The 24 hours start when you claim the kit, even if midnight comes first.
 
 ```yaml
-displayName: "&e&lDaily Reward"
-description:
-  - "&7Claim once per day"
-  - "&aFree"
-icon: CAKE
+displayName: "daily"
+icon: BREAD
 price: 0
-levelRequired: 0
 permission: ""
 reBuyable: true
-# 24 hours = 86400 seconds
 cooldown: 86400
-playerCommands: []
-consoleCommands: []
 items: ""
 ```
 
+![The daily kit shows time remaining, a cooldown of 86,400 seconds and two loaves.](/images/modules/ultikits-daily-detail-en.webp "The countdown on the left shows how long to wait. The cooldown on the right shows the full interval.")
+
+![The first daily claim succeeds. A second attempt shows 23 hours, 59 minutes and 58 seconds remaining.](/images/modules/ultikits-daily-en.webp "Try again immediately to see the countdown.")
+
+### Creating a Free One-Time Kit
+
+Save `once.yml` in the same folder. Run `/kits reload` and `/kits edit once`. Add two loaves and save. Run `/kits claim once` twice. With `reBuyable: false` the second claim is refused, even with a zero cooldown.
+
+```yaml
+displayName: "once"
+icon: BREAD
+price: 0
+permission: ""
+reBuyable: false
+cooldown: 0
+items: ""
+```
+
+![The free once kit shows Claimed and One claim per player above two loaves.](/images/modules/ultikits-once-detail-en.webp "A one-time kit stays claimed with no countdown.")
+
+![Chat confirms the once claim and rejects the next attempt.](/images/modules/ultikits-once-en.webp "A zero cooldown does not make this kit repeatable.")
+
 ### Creating a Kit with Command Rewards
 
-A kit that also runs commands on claim (e.g., giving XP):
+Save as `reward.yml` in the same folder. Run `/kits reload`, then use `/kits edit reward` to add an item and save. **Commands alone cannot be claimed.** The player needs level 10 and 100 in cash. Check the item, balance and extra 100 experience points after claiming.
 
 ```yaml
 displayName: "&d&lReward Kit"
@@ -233,10 +243,12 @@ cooldown: 3600
 playerCommands:
   - "me claimed the Reward Kit"
 consoleCommands:
-  - "xp give {player} 100"
+  - "xp add {player} 100 points"
   - "say {player} claimed the Reward Kit"
 items: ""
 ```
+
+![After Steve claims reward, chat shows a player action and a server announcement.](/images/modules/ultikits-reward-en.webp "The messages come from me and say. Check the XP bar separately to verify the points.")
 
 Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
@@ -287,11 +299,17 @@ After changing these keys run `/ul reload UltiTools-Kits`. After editing kit YAM
 
 ### Claim failures and reward commands
 
-Claims charge → record → deliver items → schedule reward commands. A paid kit without an economy provider explicitly reports the missing economy, not insufficient funds. A refused withdrawal delivers and records nothing; the console warns once per kit per server session, reset by `/kits reload`. A failed record refuses the claim and refunds; a failed refund also tells the player and logs player, kit and amount for an admin to repay. If the price of a kit changes after a player opened the browser, a click charges nothing and asks the player to reopen `/kits`.
+1. **Charge.** A missing economy provider and insufficient funds give different messages. A refused charge delivers and records nothing. The console warns once per kit per session, reset by `/kits reload`. If the price changed, reopen `/kits`. The stale offer costs nothing.
+2. **Record the claim.** If the write fails, the module stops and tries to refund the price. A failed refund alerts the player and logs the player, kit and amount for manual repayment.
+3. **Deliver items, then schedule rewards.** After a crash, compare the claim record, inventory, balance and console log before replacing items or refunding money. A recorded claim alone does not prove delivery. Check these even if a second attempt says the player cannot afford the kit. The balance check comes first.
 
 Claim records do not survive every failure. With SQLite, the default storage, a power loss or a crash of the operating system can lose the last few claim records; a crash of the server process alone does not. To write every record to disk at once, set `sqlite.synchronous: FULL` in `plugins/UltiTools/config.yml` and restart; writes become a little slower. JSON storage writes at intervals, and a failed write cannot be seen at claim time.
 
-Space checks follow the running server's stack behavior, refusing before payment when items will not fit. Any leftovers during delivery are dropped at the player's feet with a message, not destroyed. Player reward commands run next tick in list order, before console commands, so a reward can open another GUI. If the player leaves right after claiming, the player commands do not run and each is logged. The console commands still run, but a command aimed at a player who is offline usually does nothing and may leave no log line. Failed player commands notify the player; every failed player/console reward logs kit, command and player. The claim still stands, with no refund or automatic retry. Check what the player really received before you give a reward by hand. `/kits list` and insufficient-funds prices use the economy's own format rather than a hard-coded dollar sign.
+Space checks follow the running server's stack behavior, refusing before payment when items will not fit. Any leftovers during delivery are dropped at the player's feet with a message, not destroyed.
+
+Player reward commands run next tick in list order, before console commands, so a reward can open another GUI. If the player leaves right after claiming, the player commands do not run and each is logged. The console commands still run, but a command aimed at a player who is offline usually does nothing and may leave no log line. Failed player commands notify the player; every failed player/console reward logs kit, command and player. The claim still stands, with no refund or automatic retry. Check what the player really received before you give a reward by hand.
+
+`/kits list` and insufficient-funds prices use the economy's own format rather than a hard-coded dollar sign.
 
 ### Editing, saving and file conflicts
 
