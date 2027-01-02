@@ -117,6 +117,8 @@ Read every group that includes a release newer than yours, up to your target ver
 | 7.15.2 | If a normal stop cancels an item delivery before it begins, the items go back on the waiting list | The player receives them on the next join. For a delivery that began but has no known result, [check the record](./essentials/troubleshoot#owed-items) first |
 | 7.16.0 | Panel pack v3 replaces v2. Players may be asked to download it again | Automatic downloads need no change. **Before upgrading**, if you [merge packs](./essentials/module#dialog-panel), replace all of `assets/ultitools` with the v3 copy and update the checksum. With v2 assets, all text in confirmations and notices appears as empty boxes, including button labels. Clear an old `dialog-panel.url` or point it to the exact v3 ZIP |
 
+![An optional resource pack prompt with Yes and No buttons](/images/modules/guide-pack-en.webp "For the optional panel pack, players can choose No and still use plain dialogs.")
+
 #### 7.17 · Data conversion and disk space {#v717}
 
 | Version | Change | What to do |
@@ -198,6 +200,8 @@ Check [what to do before upgrading](#prepare), including the changes for each ve
 - `/ul list` shows every module with the right version.
 - `/upm pending` shows no module that failed or was put back to its previous version.
 - The “Data Storage Method” line in the console matches your setting, and there are no red errors.
+
+![An empty queue and UltiTools-Menu 5.1.0 in the list of loaded modules](/images/modules/gallery/quick-loaded-en.webp "Check /upm pending for failures, then compare each name and version in /ul list with the versions you intended to install.")
 
 If the console says “UltiTools did not start”, or there is no `/ul` command, no module is working; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
 

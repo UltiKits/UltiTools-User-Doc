@@ -117,6 +117,8 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 | 7.15.2 | 正常停服时，排队但还没开始发放的物品会回到待发放清单 | 玩家下次进服时会收到。如果发放已经开始但结果不明，先[核对记录](./essentials/troubleshoot#owed-items) |
 | 7.16.0 | 面板材质包从第 2 版升到第 3 版，玩家可能再次收到下载询问 | 自动下载不用改。自行[合包](./essentials/module#dialog-panel)的，**升级前**用第 3 版的 `assets/ultitools` 整个替换旧目录，更新校验值。沿用第 2 版资源，确认页和提示页上的文字会全部变成空方框，包括按钮上的文字。自定义的 `dialog-panel.url` 还指向旧包时，清空它或改成第 3 版原始 ZIP 的地址 |
 
+![玩家进服后可选择是否下载资源包](/images/modules/guide-pack-zh.webp "这是可选的面板包询问。选「否」仍能使用普通对话框。")
+
 #### 7.17 · 数据转换和磁盘空间 {#v717}
 
 | 版本 | 变化 | 要不要做什么 |
@@ -198,6 +200,8 @@ mysqldump -u root -p ultitools > ultitools-backup.sql
 - `/ul list` 里每个模块都在，版本号正确；
 - `/upm pending` 里没有失败或被恢复成旧版本的模块；
 - 控制台显示的「数据存储方式」和你的设置一致，没有红色报错。
+
+![清单中没有等待中的变更，已加载的模块为 UltiTools-Menu 5.1.0](/images/modules/gallery/quick-loaded-zh.webp "先用 /upm pending 查有没有失败项，再对照 /ul list 核对每个模块的名称和目标版本。")
 
 控制台出现「UltiTools 没有启动」，或者没有 `/ul` 命令时，模块都没有工作，处理办法见[故障排除](/guide/essentials/troubleshoot#数据库连接失败)。
 
