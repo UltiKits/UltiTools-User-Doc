@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiEssentials
 
-Essential server commands module -- teleportation, player management, bans, chest locks, scoreboard, and more.
+Use UltiEssentials to let players set homes, visit friends and travel to public warps. Server owners can also add name tags, manage bans and protect chests. Choose the features you want, then grant access to them.
 
 <div class="module-gallery">
 
@@ -18,50 +22,189 @@ Read [Upgrading](#upgrading-an-older-installation) first. Stop the server and ma
 
 ## Feature Overview
 
-UltiEssentials is the most feature-rich base module in the UltiTools framework, covering the majority of tools needed for day-to-day Minecraft server operation. Teleportation features include spawn point, lobby, random wild teleport, back to last teleport location, a staff command that brings a player to you (`/recall`), a multi-home system, warp points, and TPA player-to-player teleport requests. Player status tools provide flight toggle, health/hunger restore, movement speed adjustment, game mode switching with shortcut commands, and vanish mode. Management tools include viewing other players' inventories/ender chests/equipment, whitelist management, and a ban system (permanent bans, temporary bans, IP bans, unbans, ban list). Server customization covers MOTD, Tab bar, overhead name prefixes, command aliases, scheduled command execution, chest locks, death penalties, and a configurable scoreboard. Every feature can be independently toggled on or off in the configuration.
+| What players or staff need | Settings under `features` |
+|---|---|
+| Homes, teleport requests, warps and return trips | `home`, `tpa`, `warp`, `back` |
+| Spawn, lobby, random travel and recall | `spawn`, `lobby`, `wild`, `recall` |
+| Name tags, sidebar, Tab list and server list description | `nameprefix`, `scoreboard`, `tab-bar`, `motd` |
+| Flight, health and hunger, speed, game mode and vanish | `fly`, `heal`, `speed`, `gamemode`, `hide` |
+| Inventory inspection, whitelist, bans and chest locks | `invsee`, `whitelist`, `ban`, `chestlock` |
+| Aliases, scheduled commands and death penalties | `commandalias`, `scheduled-commands`, `deathpunish` |
 
 ## Installation
 
-**Method 1: Install via UPM (UltiTools Package Manager) (Recommended)**
+Install [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0) 7.15.0 or later. See [Quick Start](/en/guide/quick-start) if you need help. PlaceholderAPI is optional. If installed, use 2.12.3 or later.
 
-```
-/upm install UltiEssentials
-```
+- **Install via UPM.** As an operator (OP), run `/upm install UltiEssentials`. Check for the request with `/upm pending`, then restart. Omit the leading slash in the console.
+- **Install manually.** Stop the server. Download `UltiEssentials-5.1.1.jar` from the [UltiEssentials release](https://github.com/UltiKits/UltiEssentials/releases/tag/v5.1.1). Move any old JAR out of `plugins/UltiTools/plugins/`, put the new one there and start the server.
 
-UPM picks the latest version that is compatible with your UltiTools. Restart the server afterwards; the module loads only after a restart.
-
-**Method 2: Manual installation**
-
-1. Make sure you have the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) installed. UltiEssentials needs UltiTools-API 7.15.0 or later
-2. Download the latest JAR from the [UltiEssentials releases page](https://github.com/UltiKits/UltiEssentials/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory. If an older UltiEssentials JAR is there, move it away first
-3. Restart the server
-
-PlaceholderAPI is optional. If you install it, it must be version 2.12.3 or later.
+Choose one method. Check for `UltiEssentials` and a version number in `/ul list`. Restart whenever you change the JAR.
 
 ## Quick Start
 
-After installation, administrators can start using the module immediately. Here is a typical initial setup workflow:
+### Choose which features to offer
 
+Back up `plugins/UltiTools/pluginConfig/UltiEssentials/config/essentials.yml`. The settings above are under `features` in that file. Name tags, scheduled commands and death penalties start off. The other features in the table start on.
+
+<ManualDiagram kind="choice" title="Who needs access?" :items="[
+  ['Only certain players', 'Grant permissions by command'],
+  ['Disable a feature for everyone', 'Change its enabled setting and reload']
+]" />
+
+::: danger Check existing protections first
+Turning off `ban.enabled` stops this module from checking bans. Banned players may be able to join. Turning off `chestlock.enabled` removes protection from locked containers. Leave both on when you just want to limit commands.
+:::
+
+To offer regular players only homes, leave `home.enabled` set to `true` and grant the three permissions below. To disable random travel server-wide, change `enabled` under the existing `wild` section to `false`. Keep the distance and cooldown settings. **Never overwrite the file with a snippet or add a second `features` section.**
+
+Save and run `/ul reload UltiEssentials`. Check with someone who could use `/wild` before. To bring it back, restore the original value and reload.
+
+### Set a home as a regular player
+
+1. With [LuckPerms](/en/guide/essentials/permission) installed, run these lines in the server console. They apply to everyone in the default group.
+
+```text
+lp group default permission set ultiessentials.sethome true
+lp group default permission set ultiessentials.home true
+lp group default permission set ultiessentials.homes true
 ```
-1. Stand where you want the spawn point to be
-   /setspawn
 
-2. Stand where you want the lobby to be
-   /setlobby
+2. As a non-OP, stand by your front door and run `/sethome base`. Your first home should show a count of `1/3`. **Reusing a name moves that home here.** Test with a new name.
+3. Walk a few blocks away, run `/homes` and click `base`. Stand still for three seconds. You should be back at your door. You can also run `/home base`.
 
-3. Create a warp point
-   /setwarp shop
+## Usage Tutorials
 
-4. Set a home
-   /sethome base
+### Using the Home System {#tutorial-2-using-the-home-system}
 
-5. Test the features
-   /spawn        -- teleport to spawn
-   /lobby        -- teleport to lobby
-   /warp shop    -- teleport to warp
-   /home base    -- teleport to home
-   /back         -- return to previous location
+Run `/sethome` without a name to set your default home. Save a second location with `/sethome farm` and return with `/home farm`. To allow deletion, grant `ultiessentials.delhome`. Check the name and coordinates in `/homes` before removing a home with `/delhome farm`.
+
+Run `/homes` to see up to eight homes per page. Hover for the full name, world and coordinates. Select a home to teleport. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
+
+If your client cannot display dialogs, use `/home <name>` or `/warp <name>` to teleport.
+
+By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
+
+### Using TPA Teleport {#tutorial-3-using-tpa-teleport}
+
+A TPA request asks another player for permission to teleport. Give both players the following permissions to invite, accept and decline.
+
+```text
+lp group default permission set ultiessentials.tpa true
+lp group default permission set ultiessentials.tpahere true
+lp group default permission set ultiessentials.tpaccept true
+lp group default permission set ultiessentials.tpdeny true
 ```
+
+- To visit Steve, run `/tpa Steve`. When Steve runs `/tpaccept`, you move to Steve.
+- To invite Steve over, run `/tpahere Steve`. Steve moves to you after accepting.
+- The recipient can decline with `/tpdeny`. Requests expire after 30 seconds by default. Wait 10 seconds before sending another. If either player leaves, the request clears.
+
+### Creating and Using Warps {#tutorial-4-creating-and-using-warps}
+
+1. As an OP, stand on a safe landing spot and run `/setwarp shop`. For a restricted destination, add a permission name, as in `/setwarp vip vip.warp.access`. Grant `vip.warp.access` only to the players you select.
+2. To let regular players browse and use warps, run these commands in the console.
+
+```text
+lp group default permission set ultiessentials.warp.list true
+lp group default permission set ultiessentials.warp.use true
+```
+
+3. As a regular player, run `/warps` from another location and click `shop`, or type `/warp shop`. Wait three seconds. Each page shows up to eight accessible warps. To undo the example, an admin can run `/delwarp shop` and check the list.
+
+**List permissions only open the list.** Clicking also requires permission to teleport. Homes and warps share `features.home.cancel-on-move`. By default, moving more than one block cancels the countdown. Clicks teleport directly. If another plugin blocks home commands during combat, check that it also blocks teleportation itself.
+
+With `features.warp.enabled: false`, players cannot create or travel to warps. Existing warps can still be listed or deleted. To prevent that, revoke `ultiessentials.warp.list` and `ultiessentials.warp.delete` respectively.
+
+### Add a name tag {#name-tags}
+
+**If you use teams, test on a copy first.** A name tag moves the player to a new scoreboard team. Record current team membership before enabling tags. Check it after disabling them and restore memberships as needed.
+
+Edit the existing `features.nameprefix` in `essentials.yml`. This gold prefix applies to everyone without a placeholder expansion.
+
+```yaml
+features:
+  nameprefix:
+    enabled: true
+    prefix-format: "&6[Guide] &r"
+    suffix-format: ""
+    update-interval: 5
+```
+
+Run `/ul reload UltiEssentials` and ask another player to look above your head. They should see `[Guide]` within about five seconds. Set `enabled` back to `false` and reload to turn it off.
+
+The default name prefix uses `%vault_prefix%`, which needs PlaceholderAPI and its Vault expansion (`/papi ecloud download Vault`, then `/papi reload`). Without them the placeholder is shown as it is written. The prefix and the suffix can each have up to 64 characters; the rest is cut off.
+
+### Setting Up Spawn and Lobby {#tutorial-1-setting-up-spawn-and-lobby}
+
+**Setting spawn changes where players respawn by default.** To keep beds and respawn anchors working, set `spawn.teleport-on-respawn` to `false` in [spawn.yml](#spawn-config-config-spawn-yml) and reload first.
+
+1. As an OP, stand at a safe spawn location and run `/setspawn`. Move to the lobby and run `/setlobby`. New players go to spawn on their first visit by default.
+2. Grant `ultiessentials.spawn.teleport` and `ultiessentials.lobby.teleport`. Ask a regular player to check both destinations with `/spawn` and `/lobby`.
+
+### Configuring Scheduled Commands {#tutorial-5-configuring-scheduled-commands}
+
+**Try each command in the console first.** In both examples, change only the matching section under `features` and run `/ul reload UltiEssentials`.
+
+Enable scheduled commands in `config/essentials.yml`:
+
+```yaml
+features:
+  scheduled-commands:
+    enabled: true
+    commands:
+      - "300:say Use /spawn to return to spawn."  # Runs every 300 seconds
+      - "600:say Reminder: follow server rules!" # Runs every 600 seconds
+      - "3600:save-all"                                  # Auto-save every hour
+```
+
+The format is `interval_seconds:console_command`. Commands run as console with full permissions.
+
+### Configuring Death Penalty {#tutorial-6-configuring-death-penalty}
+
+::: danger This example takes money and changes death drops
+Back up player and economy data. Test on a copy with a non-OP account. Withdrawals require Vault and a compatible economy plugin. A `money.max` of `0` removes the cap. To disable withdrawals, set `money.enabled` to `false`.
+:::
+
+```yaml
+features:
+  deathpunish:
+    enabled: true
+    money:
+      enabled: true          # Lose money on death (requires Vault)
+      percent: 10.0          # Lose 10% of balance
+      max: 1000.0            # Max loss of 1000
+    item:
+      enabled: true
+      drop-chance: 50.0      # 50% chance each stack drops
+      keep-other: true       # Keep items that didn't drop
+      whitelist:
+        - "DIAMOND_SWORD"    # Diamond sword never drops
+    exp:
+      enabled: true
+      percent: 20.0          # XP dropped at the death location is lowered by 20% of total XP
+    world-whitelist:
+      - "world_creative"     # No penalty in creative world
+```
+
+- `exp` only lowers the experience orbs dropped at the death location. It takes nothing else from the player.
+- The death penalty message names only the money and experience actually taken. A part is left out if the economy plugin refuses the withdrawal or the death drops no experience, and no message is sent if nothing was taken and no item dropped.
+- `whitelist` only protects items while `keep-other` is `true`. With `false`, the module leaves all original drops in place.
+- Players with the `ultiessentials.deathpunish.bypass` permission are exempt from death penalties. Operators have it by default, so test with an account that is not an operator.
+
+### Using Chest Locks {#tutorial-7-using-chest-locks}
+
+1. Stand within 5 blocks and look at the chest (or other container) you want to lock
+2. Type `/lock`. Placing a container does not automatically create a lock or make you its owner. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
+3. To view lock info, type `/unlock info`.
+4. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
+
+You can lock chests, trapped chests, barrels, shulker boxes of every color, furnaces, blast furnaces, smokers, hoppers, droppers, dispensers and brewing stands.
+
+Explosions do not destroy a locked container, pistons cannot move it, and hoppers cannot take items out of it.
+
+To let an administrator open a container locked by another player, set `features.chestlock.admin-bypass` to `true` and grant the administrator the `ultiessentials.lock.admin` permission.
+
+**Breaking a container has a separate check.** Even with `admin-bypass` off, someone with `ultiessentials.lock.admin` can break another player’s locked container. An admin with both permissions can also unlock it.
 
 ## Commands
 
@@ -73,7 +216,7 @@ These commands can only be run by players in the game.
 
 | Command | Description | Permission |
 |---------|-------------|------------|
-| `/back` | Return to previous teleport location (only records command-triggered teleports) | `ultiessentials.back` |
+| `/back` | Return to previous teleport location (this module’s teleports only, cleared on logout) | `ultiessentials.back` |
 | `/spawn` | Teleport to spawn point. On a new installation, set it with `/setspawn` first; until then the command reports "Spawn world does not exist" | `ultiessentials.spawn.teleport` |
 | `/setspawn` | Set current location as spawn point | `ultiessentials.spawn.set` |
 | `/lobby` or `/hub` | Teleport to lobby. Until `/setlobby` has been used, this is 0, 64, 0 in the world named `world` | `ultiessentials.lobby.teleport` |
@@ -122,20 +265,22 @@ Warp names can have up to 32 characters and ignore upper and lower case. `/setwa
 
 ### Player Status Commands
 
+A plus sign means both permissions are required. For example, `ultiessentials.fly.other` alone does not let someone run `/fly Steve`.
+
 These commands can only be run by players in the game.
 
 | Command | Description | Permission |
 |---------|-------------|------------|
 | `/fly` | Toggle your flight mode | `ultiessentials.fly` |
-| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly.other` |
+| `/fly <player>` | Toggle another player's flight mode | `ultiessentials.fly` + `ultiessentials.fly.other` |
 | `/heal` | Restore your health to full | `ultiessentials.heal.self` |
-| `/heal <player>` | Restore another player's health | `ultiessentials.heal.other` |
+| `/heal <player>` | Restore another player's health | `ultiessentials.heal.self` + `ultiessentials.heal.other` |
 | `/feed` | Restore your hunger to full | `ultiessentials.heal.self` |
-| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.other` |
+| `/feed <player>` | Restore another player's hunger | `ultiessentials.heal.self` + `ultiessentials.heal.other` |
 | `/speed <0-10>` | Set movement speed (0 = reset, 1-10 = multiplier) | `ultiessentials.speed` |
 | `/speed reset` | Reset movement speed to default | `ultiessentials.speed` |
 | `/gm <mode>` | Change your game mode | `ultiessentials.gamemode.self` |
-| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.other` |
+| `/gm <mode> <player>` | Change another player's game mode | `ultiessentials.gamemode.self` + `ultiessentials.gamemode.other` |
 | `/gms` | Shortcut to survival mode | `ultiessentials.gamemode.self` |
 | `/gmc` | Shortcut to creative mode | `ultiessentials.gamemode.self` |
 | `/gma` | Switch yourself to adventure mode | `ultiessentials.gamemode.self` |
@@ -197,12 +342,43 @@ These commands can be run by players and from the console and all need `ultiesse
 | `/wl off` | Disable whitelist |
 | `/wl status` | View whitelist status |
 
+## Permissions
+
+Decide how to protect shared storage and public farms before granting `ultiessentials.lock` to the default group. Players in that group can claim unlocked containers, including ones placed by someone else.
+
+The [command tables](#commands) group permissions by feature. Only OPs have them by default. For homes, warps and requests, use the examples above. For other features, run only the lines you need in the console.
+
+```text
+lp group default permission set ultiessentials.back true
+lp group default permission set ultiessentials.spawn.teleport true
+lp group default permission set ultiessentials.lobby.teleport true
+lp group default permission set ultiessentials.wild true
+lp group default permission set ultiessentials.delhome true
+lp group default permission set ultiessentials.lock true
+lp group default permission set ultiessentials.scoreboard true
+```
+
+**Additional permissions**
+
+Grant these only where needed.
+
+| Permission | Effect |
+|---|---|
+| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. Has no effect together with `ultiessentials.home.unlimited`. |
+| `ultiessentials.home.unlimited` | Allow unlimited homes; takes precedence over a numbered limit. `/homes` and `/sethome` show the limit as "unlimited". |
+| `ultiessentials.home.nowarmup` | Skip the home teleport warmup. |
+| `ultiessentials.warp.nowarmup` | Skip the warp teleport warmup. |
+| `ultiessentials.hide.see` | See vanished players |
+| `ultiessentials.lock.admin` | [Different checks apply to opening, breaking and unlocking](#tutorial-7-using-chest-locks) |
+| `ultiessentials.deathpunish.bypass` | Bypass death penalty |
+
 ## Configuration
 
 All configuration files are located in `plugins/UltiTools/pluginConfig/UltiEssentials/`.
 
 ### Main Config: config/essentials.yml
 
+::: details Show all default settings
 ```yaml
 features:
   # ===== Teleport Features =====
@@ -341,6 +517,7 @@ features:
       day: "time set day"
       night: "time set night"
 ```
+:::
 
 ### Spawn Config: config/spawn.yml
 
@@ -407,23 +584,31 @@ At startup a single value outside the range in the comments above, or an empty s
 
 `/ul reload UltiEssentials` re-reads configuration, refreshes language and restarts scheduled commands, scoreboard and name prefixes separately. One failure does not stop the other services; the reply names the partial reload and its cause. Scheduled-command intervals start again on reload, so frequent reloads postpone them. After a reload, everyone sees the new Tab text the next time someone joins or leaves. After changing the framework's `language`, use a full `/ul reload` or restart, not only a module reload.
 
-`features.wild.cooldown` defaults to 60 seconds and accepts 0-2147483647; 0 disables cooldown. A negative value refuses startup; reload keeps the running value, warns and completes the other work. Existing cooldowns keep their end time. `/wild` loads candidate chunks asynchronously, then checks safety and teleports on the main thread; its height message is the player's feet position. A player who disconnects or a search pending at unload is not teleported later. `/back` records only this module's `/home`, `/warp`, `/spawn`, `/lobby`, `/wild`, `/recall`, accepted teleport requests and `/back`, not vanilla `/tp` or another plugin's teleports; quitting clears it.
+`features.wild.cooldown` defaults to 60 seconds and accepts 0-2147483647; 0 disables cooldown. A negative value refuses startup; reload keeps the running value, warns and completes the other work. Existing cooldowns keep their end time. `/wild` loads candidate chunks asynchronously, then checks safety and teleports on the main thread; its height message is the player's feet position. A player who disconnects or a search pending at unload is not teleported later.
+
+`/back` records only this module's `/home`, `/warp`, `/spawn`, `/lobby`, `/wild`, `/recall`, accepted teleport requests and `/back`, not vanilla `/tp` or another plugin's teleports; quitting clears it.
 
 `features.ban.broadcast-ban: false` sends the reason only to the issuer; `broadcast-unban: false` keeps the issuer's confirmation without broadcasting.
 
+::: danger Disabling ban checks can let banned players in
 `features.ban.enabled: false` turns off more than the ban commands: logins are not checked either, so banned players can join. `/banlist`, `/unban` and `/unbanip` keep working.
+:::
 
 With `features.ban.enabled: true`, the ban records of the player and the IP address are read before a player joins. If that fails, for example because the database goes down while the server is running, nobody can join, including players who are not banned. They see "The server cannot complete your login right now. Please try again in a few minutes.", and the console logs one line with the reason for each refused login. If the database stops responding in the middle of a lookup, the player may wait about 30 seconds and see the server's own timeout message. Once the database is back, players just reconnect; no server restart is needed.
 
 `features.recall.enabled` defaults to `true`; set it to `false` to turn off `/recall`. A teleport request is silently cleared when either party leaves; `/tpaccept` and `/tpdeny` then report no pending request. Vanish applies to later joiners too; senders who cannot see a vanished player cannot find them through teleport requests or ban completion. An already vanished player can un-vanish even if the feature is switched off.
 
-`/setspawn` and `/setlobby` write only the six coordinates under their location setting, preserving every other line including hand edits. A refused write says not saved, logs the reason and restores the running location from before the command. Failed home moves, warp deletions, unbans and lock removals report failure: do not mistake that for deletion. Either half of a double chest checks the shared lock; unlock removes all its records together or leaves it locked.
+`/setspawn` and `/setlobby` write only the six coordinates under their location setting, preserving every other line including hand edits. A refused write says not saved, logs the reason and restores the running location from before the command.
+
+Failed home moves, warp deletions, unbans and lock removals report failure: do not mistake that for deletion. Either half of a double chest checks the shared lock; unlock removes all its records together or leaves it locked.
 
 Command aliases only work for commands typed by players. In the console and in scheduled commands, write the original command.
 
-The default name prefix uses `%vault_prefix%`, which needs PlaceholderAPI and its Vault expansion (`/papi ecloud download Vault`, then `/papi reload`). Without them the placeholder is shown as it is written. The prefix and the suffix can each have up to 64 characters; the rest is cut off.
+The sidebar yields to the plugin shown first, appearing only after the other sidebar is closed. `/scoreboard on` reports an occupied slot; `off` does not remove another plugin's board. Turning it off immediately after joining lasts until quitting or turning it on. Reload preserves individual choices while the feature stays enabled; disabling removes it, and enabling applies auto-enable to online players.
 
-The sidebar yields to the plugin shown first, appearing only after the other sidebar is closed. `/scoreboard on` reports an occupied slot; `off` does not remove another plugin's board. Turning it off immediately after joining lasts until quitting or turning it on. Reload preserves individual choices while the feature stays enabled; disabling removes it, and enabling applies auto-enable to online players. Main-scoreboard team prefixes remain visible. The private board is updated in place rather than rebuilt, and lines differing only after character 40 no longer overwrite each other. Other plugins must not write onto this private board; its own objective, slot and lines are restored if altered. One player's failed refresh affects only that player, retried every update without log spam. Built-in placeholders are filled first, then optional PlaceholderAPI placeholders; `%online_players%` and the other built-ins do not require PlaceholderAPI.
+Main-scoreboard team prefixes remain visible. The private board is updated in place rather than rebuilt, and lines differing only after character 40 no longer overwrite each other. Other plugins must not write onto this private board; its own objective, slot and lines are restored if altered. One player's failed refresh affects only that player, retried every update without log spam.
+
+Built-in placeholders are filled first, then optional PlaceholderAPI placeholders; `%online_players%` and the other built-ins do not require PlaceholderAPI.
 
 ### Built-in texts and languages
 
@@ -447,190 +632,6 @@ Save it and run `/ul reload UltiEssentials`. See [Custom languages](/en/guide/es
 `/upm uninstall UltiEssentials` takes effect **at the next restart**, and the module keeps running until then. To cancel before the restart, run `/upm revoke UltiEssentials`.
 
 At shutdown the module reveals vanished players, stops scheduled commands and clears sidebars and name prefixes. The teams whose names start with `up_` lose their members but may remain; remove them with vanilla `team remove`.
-
-## Usage Tutorials
-
-### Tutorial 1: Setting Up Spawn and Lobby
-
-1. Walk to the location where you want the spawn point
-2. Type `/setspawn` -- new players and respawning players will be teleported here, so players no longer respawn at their bed (you can turn this off in the [spawn configuration](#spawn-config-config-spawn-yml))
-3. Walk to the location where you want the lobby
-4. Type `/setlobby` -- players granted `ultiessentials.lobby.teleport` can now use `/lobby` to get here
-
-### Tutorial 2: Using the Home System
-
-```
-/sethome                 -- set your default home
-/sethome farm            -- set a home called "farm"
-/sethome mine            -- set a home called "mine"
-/homes                   -- list all your homes
-/home                    -- teleport to default home
-/home farm               -- teleport to "farm"
-/delhome mine            -- delete "mine"
-```
-
-Run `/homes` to see up to eight homes per page. Hover for the full name, world and coordinates. Select a home to teleport. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
-
-If your client cannot display dialogs, use `/home <name>` or `/warp <name>` to teleport.
-
-By default each player can have up to 3 homes (configurable via `features.home.default-max-homes`). Operators have no limit by default, so test the limit for normal players with an account that is not an operator.
-
-### Tutorial 3: Using TPA Teleport
-
-```
-/tpa Steve               -- request to teleport to Steve
-                           Steve sees a notification
-Steve types: /tpaccept   -- accepts, you are teleported to Steve
-Steve types: /tpdeny     -- denies the request
-
-/tpahere Steve           -- request Steve to teleport to you
-Steve types: /tpaccept   -- Steve is teleported to you
-```
-
-Requests expire after 30 seconds by default, with a 10-second cooldown between requests.
-
-### Tutorial 4: Creating and Using Warps
-
-```
-/setwarp shop                      -- create a warp named "shop" at current location
-/setwarp vip vip.warp.access       -- create a permission-restricted warp
-/warps                             -- list all accessible warps
-/warp shop                         -- teleport to "shop"
-/delwarp shop                      -- delete the "shop" warp
-```
-
-Run `/warps` to see up to eight accessible warps per page. Select a warp to travel there. Both lists follow the same permissions, delays and movement restrictions as `/warp <name>` and `/home <name>`.
-
-### Tutorial 5: Configuring Scheduled Commands
-
-Enable scheduled commands in `config/essentials.yml`:
-
-```yaml
-features:
-  scheduled-commands:
-    enabled: true
-    commands:
-      - "300:say Server has been online for 5 minutes!"  # Runs every 300 seconds
-      - "600:say Reminder: follow server rules!" # Runs every 600 seconds
-      - "3600:save-all"                                  # Auto-save every hour
-```
-
-The format is `interval_seconds:console_command`. Commands run as console with full permissions.
-
-### Tutorial 6: Configuring Death Penalty
-
-```yaml
-features:
-  deathpunish:
-    enabled: true
-    money:
-      enabled: true          # Lose money on death (requires Vault)
-      percent: 10.0          # Lose 10% of balance
-      max: 1000.0            # Max loss of 1000
-    item:
-      enabled: true
-      drop-chance: 50.0      # 50% chance each item drops
-      keep-other: true       # Keep items that didn't drop
-      whitelist:
-        - "DIAMOND_SWORD"    # Diamond sword never drops
-    exp:
-      enabled: true
-      percent: 20.0          # XP dropped at the death location is lowered by 20% of total XP
-    world-whitelist:
-      - "world_creative"     # No penalty in creative world
-```
-
-- `exp` only lowers the experience orbs dropped at the death location. It takes nothing else from the player.
-- The death penalty message names only the money and experience actually taken. A part is left out if the economy plugin refuses the withdrawal or the death drops no experience, and no message is sent if nothing was taken and no item dropped.
-- `whitelist` only protects items while `keep-other` is `true`. With `false`, every item drops.
-- Players with the `ultiessentials.deathpunish.bypass` permission are exempt from death penalties. Operators have it by default, so test with an account that is not an operator.
-
-### Tutorial 7: Using Chest Locks
-
-1. Stand within 5 blocks and look at the chest (or other container) you want to lock
-2. Type `/lock`. Placing a container does not automatically create a lock or make you its owner. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
-3. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
-4. To view lock info, type `/unlock info`
-
-You can lock chests, trapped chests, barrels, shulker boxes of every color, furnaces, blast furnaces, smokers, hoppers, droppers, dispensers and brewing stands.
-
-Explosions do not destroy a locked container, pistons cannot move it, and hoppers cannot take items out of it.
-
-To let an administrator open a container locked by another player, set `features.chestlock.admin-bypass` to `true` and grant the administrator the `ultiessentials.lock.admin` permission.
-
-## Permissions
-
-Decide how to protect shared storage and public farms before granting `ultiessentials.lock` to the default group. Players in that group can claim unlocked containers, including ones placed by someone else.
-
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultiessentials.back`, `ultiessentials.spawn.teleport`, `ultiessentials.lobby.teleport`, `ultiessentials.wild`, `ultiessentials.home`, `ultiessentials.sethome`, `ultiessentials.delhome`, `ultiessentials.homes`, `ultiessentials.tpa`, `ultiessentials.tpahere`, `ultiessentials.tpaccept`, `ultiessentials.tpdeny`, `ultiessentials.warp.use`, `ultiessentials.warp.list`, `ultiessentials.lock`, `ultiessentials.scoreboard` as needed. For example, with LuckPerms:
-
-```text
-/lp group default permission set ultiessentials.back true
-/lp group default permission set ultiessentials.spawn.teleport true
-/lp group default permission set ultiessentials.lobby.teleport true
-/lp group default permission set ultiessentials.wild true
-/lp group default permission set ultiessentials.home true
-/lp group default permission set ultiessentials.sethome true
-/lp group default permission set ultiessentials.delhome true
-/lp group default permission set ultiessentials.homes true
-/lp group default permission set ultiessentials.tpa true
-/lp group default permission set ultiessentials.tpahere true
-/lp group default permission set ultiessentials.tpaccept true
-/lp group default permission set ultiessentials.tpdeny true
-/lp group default permission set ultiessentials.warp.use true
-/lp group default permission set ultiessentials.warp.list true
-/lp group default permission set ultiessentials.lock true
-/lp group default permission set ultiessentials.scoreboard true
-```
-
-| Permission | Description | Default |
-|------------|-------------|---------|
-| `ultiessentials.back` | Use /back command | OP (grant explicitly to players) |
-| `ultiessentials.spawn.teleport` | Teleport to spawn | OP (grant explicitly to players) |
-| `ultiessentials.spawn.set` | Set spawn point | OP |
-| `ultiessentials.lobby.teleport` | Teleport to lobby | OP (grant explicitly to players) |
-| `ultiessentials.lobby.set` | Set lobby | OP |
-| `ultiessentials.wild` | Use random teleport | OP (grant explicitly to players) |
-| `ultiessentials.home` | Teleport to home | OP (grant explicitly to players) |
-| `ultiessentials.sethome` | Set a home | OP (grant explicitly to players) |
-| `ultiessentials.delhome` | Delete a home | OP (grant explicitly to players) |
-| `ultiessentials.homes` | List all homes | OP (grant explicitly to players) |
-| `ultiessentials.home.max.<number>` | Set the home limit to a number from 1 to 100. The highest matching number takes precedence. Has no effect together with `ultiessentials.home.unlimited`. | OP |
-| `ultiessentials.home.unlimited` | Allow unlimited homes; takes precedence over a numbered limit. `/homes` and `/sethome` show the limit as "unlimited". | OP |
-| `ultiessentials.home.nowarmup` | Skip the home teleport warmup. | OP |
-| `ultiessentials.tpa` | Send TPA request | OP (grant explicitly to players) |
-| `ultiessentials.tpahere` | Send TPA-here request | OP (grant explicitly to players) |
-| `ultiessentials.tpaccept` | Accept teleport request | OP (grant explicitly to players) |
-| `ultiessentials.tpdeny` | Deny teleport request | OP (grant explicitly to players) |
-| `ultiessentials.recall.other` | Use `/recall` to summon another online player to your location (since 3.0.0). | OP |
-| `ultiessentials.warp.use` | Use warp teleport | OP (grant explicitly to players) |
-| `ultiessentials.warp.list` | View warp list | OP (grant explicitly to players) |
-| `ultiessentials.warp.set` | Create warps | OP |
-| `ultiessentials.warp.delete` | Delete warps | OP |
-| `ultiessentials.warp.nowarmup` | Skip the warp teleport warmup. | OP |
-| `ultiessentials.fly` | Toggle own flight mode | OP |
-| `ultiessentials.fly.other` | Toggle another player's flight | OP |
-| `ultiessentials.heal.self` | Restore own health/hunger | OP |
-| `ultiessentials.heal.other` | Restore other players' health/hunger | OP |
-| `ultiessentials.speed` | Adjust movement speed | OP |
-| `ultiessentials.gamemode.self` | Change own game mode | OP |
-| `ultiessentials.gamemode.other` | Change other players' game mode | OP |
-| `ultiessentials.hide` | Use vanish mode | OP |
-| `ultiessentials.hide.see` | See vanished players | OP |
-| `ultiessentials.ban` | Permanently ban players | OP |
-| `ultiessentials.ban.temp` | Temporarily ban players | OP |
-| `ultiessentials.unban` | Unban players | OP |
-| `ultiessentials.banip` | Use `/banip` to permanently ban an IP address in UltiEssentials (since 3.0.0). | OP |
-| `ultiessentials.unbanip` | Use `/unbanip` to remove an UltiEssentials IP ban (since 3.0.0). | OP |
-| `ultiessentials.banlist` | View ban list | OP |
-| `ultiessentials.invsee` | View and edit player inventory | OP |
-| `ultiessentials.endersee` | View and edit player ender chest | OP |
-| `ultiessentials.armorsee` | View player equipment | OP |
-| `ultiessentials.lock` | Use chest lock | OP (grant explicitly to players) |
-| `ultiessentials.lock.admin` | Open or break containers locked by other players when `features.chestlock.admin-bypass` is enabled. With or without the bypass setting, use `/unlock` to remove their locks if you also have `ultiessentials.lock`. | OP |
-| `ultiessentials.scoreboard` | Toggle scoreboard | OP (grant explicitly to players) |
-| `ultiessentials.whitelist.manage` | Manage whitelist | OP |
-| `ultiessentials.deathpunish.bypass` | Bypass death penalty | OP |
 
 ## FAQ
 
@@ -667,9 +668,10 @@ A: Confirm `features.scheduled-commands.enabled` is set to `true`. The format is
 Old home and warp list translations do not affect dialogs. Use `essentials.destinations.*` instead. See the [translation changes](https://github.com/UltiKits/UltiEssentials/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 1. Stop the server and back up the `plugins/UltiTools/pluginConfig/UltiEssentials/` directory and your data (the database or the data files).
+   **The first start can repair old records automatically. There is no dry run.** Read the repair notes at the end of this section before starting.
 2. Remove the old UltiTools and UltiEssentials JARs, then install the new ones. An older UltiTools refuses to load the new module.
 3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
-4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example, because missing settings are added for you.
+4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example. Compare your settings with the defaults and add any missing entries you need.
 
 ### Upgrading to 4.0.1 or 4.0.2
 
@@ -687,7 +689,7 @@ Old home and warp list translations do not affect dialogs. Use `essentials.desti
 
 ### Upgrading from 2.0.0 or earlier
 
-- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/master/docs/migration-6x-to-7x.md) list the old texts and their new keys.
+- UltiTools 7.x no longer reads the `lang/` folder. Move edited texts by hand to `plugins/UltiTools/pluginConfig/UltiEssentials/messages/<language>.yml`. The [migration notes](https://github.com/UltiKits/UltiEssentials/blob/v5.1.1/docs/migration-6x-to-7x.md) list the old texts and their new keys.
 - `/recall` is available since 3.0.0, and `features.recall.enabled` defaults to `true`. Set it to `false` if you do not want the command.
 - An old scheduled `broadcast` entry still runs as written. Use `say` unless another plugin supplies `/broadcast`.
 
