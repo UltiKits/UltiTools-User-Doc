@@ -59,6 +59,8 @@ lp group default permission set ultikits.kits.use true
 
 **知道价格再用领取命令，收费礼包会直接扣款。** 想先确认价格，请从 `/kits` 打开礼包详情。
 
+![首次领取 welcome 成功，再次领取提示已经领过](/images/modules/ultikits-welcome-zh.webp "两次命令只发一份礼包。背包里应该多出 2 个面包。")
+
 ## 命令
 
 | 命令 | 说明 | 执行者 |
@@ -183,6 +185,10 @@ items: ""
 3. 先用普通玩家执行 `/kits list`，确认看不到 `vip`。要开放给 Alex，在控制台执行 `lp user Alex permission set ultikits.kit.vip true`。
 4. 让 Alex 留够背包空间，准备至少 500 现金。先查余额，执行 `/kits claim vip`，再核对背包多了 2 个面包、现金少了 500。用 UltiEconomy 时可输入 `/money` 查账。要撤销额外授权，执行 `lp user Alex permission unset ultikits.kit.vip`。
 
+![vip 详情显示价格 500、所需权限 ultikits.kit.vip、每人限领一次和 2 个面包](/images/modules/ultikits-vip-detail-zh.webp "在 /kits 里点 vip 可以先看价格和领取条件。")
+
+![Alex 领到 vip 后现金剩 150，银行存款仍为 350](/images/modules/ultikits-vip-zh.webp "这次从 650 现金中扣了 500，银行存款没动。")
+
 ### 创建一个每日礼包
 
 在同一目录新建 `daily.yml`。执行 `/kits reload`，再用 `/kits edit daily` 放入 2 个面包，点绿宝石保存。连续执行两次 `/kits claim daily`，第二次应显示剩余时间。冷却从领取起算 24 小时，跨过午夜也要等满。
@@ -197,6 +203,10 @@ cooldown: 86400
 items: ""
 ```
 
+![daily 礼包详情显示冷却中、冷却 86,400 秒，内含 2 个面包](/images/modules/ultikits-daily-detail-zh.webp "状态一行是还要等多久，下面的 86,400 秒是完整冷却时间。")
+
+![首次领取 daily 成功，第二次提示还要等 23 小时 59 分 58 秒](/images/modules/ultikits-daily-zh.webp "第一次领完立刻再试，能看到剩余时间。")
+
 ### 创建一个免费的一次性礼包
 
 在同一目录新建 `once.yml`。执行 `/kits reload`，再用 `/kits edit once` 放入 2 个面包并保存。连续执行两次 `/kits claim once`，第二次应该被拒绝。`reBuyable: false` 表示只能领一次，即使冷却为 0 也一样。
@@ -210,6 +220,10 @@ reBuyable: false
 cooldown: 0
 items: ""
 ```
+
+![once 的详情显示免费、已领取、每人限领一次和 2 个面包](/images/modules/ultikits-once-detail-zh.webp "一次性礼包领过后显示「已领取」，没有倒计时。")
+
+![领取 once 成功后，第二次提示已领过](/images/modules/ultikits-once-zh.webp "把冷却设为 0 也不能再领这份礼包。")
 
 ### 创建一个带命令奖励的礼包
 
@@ -233,6 +247,8 @@ consoleCommands:
   - "say {player} 领取了奖励礼包"
 items: ""
 ```
+
+![Steve 领到 reward 后，聊天栏出现玩家动作和服务器公告](/images/modules/ultikits-reward-zh.webp "两条消息分别来自 me 和 say。另查经验条，确认经验奖励也到了。")
 
 加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。
 

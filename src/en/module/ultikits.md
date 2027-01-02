@@ -59,6 +59,8 @@ lp group default permission set ultikits.kits.use true
 
 **Only use the claim command when you know the price.** It charges immediately. To review a paid kit before paying, open `/kits` instead.
 
+![The first welcome claim succeeds and the second says the kit was already claimed.](/images/modules/ultikits-welcome-en.webp "Two attempts give one kit. Check for two extra loaves.")
+
 ## Commands
 
 | Command | Description | Who Can Run |
@@ -183,6 +185,10 @@ items: ""
 3. Check that a regular player cannot see `vip` in `/kits list`. To allow Alex to claim it, run `lp user Alex permission set ultikits.kit.vip true` in the console.
 4. Give Alex room for the bread and at least 500 in cash. Check the balance, run `/kits claim vip`, then check again. Alex should have two more loaves and 500 less cash. With UltiEconomy, use `/money`. To remove the extra grant, run `lp user Alex permission unset ultikits.kit.vip`.
 
+![The vip details show a price of 500, permission ultikits.kit.vip, one claim per player and two loaves.](/images/modules/ultikits-vip-detail-en.webp "Open vip in /kits to check the price and requirements before claiming.")
+
+![After Alex claims vip, the wallet holds 150 and the bank still holds 350.](/images/modules/ultikits-vip-en.webp "The kit cost 500 of the original 650 in cash. Savings stayed untouched.")
+
 ### Creating a Daily Kit
 
 Save `daily.yml` alongside `vip.yml`. Run `/kits reload`, then `/kits edit daily`. Add two loaves and save with the emerald. Try `/kits claim daily` twice. The second attempt shows the time remaining. The 24 hours start when you claim the kit, even if midnight comes first.
@@ -197,6 +203,10 @@ cooldown: 86400
 items: ""
 ```
 
+![The daily kit shows time remaining, a cooldown of 86,400 seconds and two loaves.](/images/modules/ultikits-daily-detail-en.webp "Status counts down to the next claim. Cooldown shows the full interval.")
+
+![The first daily claim succeeds. A second attempt shows 23 hours, 59 minutes and 58 seconds remaining.](/images/modules/ultikits-daily-en.webp "Try again immediately to see the countdown.")
+
 ### Creating a Free One-Time Kit
 
 Save `once.yml` in the same folder. Run `/kits reload` and `/kits edit once`. Add two loaves and save. Run `/kits claim once` twice. With `reBuyable: false` the second claim is refused, even with a zero cooldown.
@@ -210,6 +220,10 @@ reBuyable: false
 cooldown: 0
 items: ""
 ```
+
+![The free once kit shows Claimed and One claim per player above two loaves.](/images/modules/ultikits-once-detail-en.webp "A one-time kit stays claimed with no countdown.")
+
+![Chat confirms the once claim and rejects the next attempt.](/images/modules/ultikits-once-en.webp "A zero cooldown does not make this kit repeatable.")
 
 ### Creating a Kit with Command Rewards
 
@@ -233,6 +247,8 @@ consoleCommands:
   - "say {player} claimed the Reward Kit"
 items: ""
 ```
+
+![After Steve claims reward, chat shows a player action and a server announcement.](/images/modules/ultikits-reward-en.webp "The messages come from me and say. Check the XP bar separately to verify the points.")
 
 Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
