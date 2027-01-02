@@ -28,6 +28,10 @@ lp group default permission set ultiessentials.home true
 
 要撤销这两项授权，逐条把 `set` 改成 `unset`，去掉末尾的 `true`。例如 `lp group default permission unset ultiessentials.home` 只撤销默认组的回家授权。玩家仍可能从别处获得权限。
 
+![普通玩家输入 /sethome cabin 后看到未知命令](/images/modules/guide-denied-zh.webp "授权前，命令明明存在，玩家也可能看到这个提示。")
+
+![玩家收到已设置家园 cabin 的提示](/images/modules/guide-granted-zh.webp "授权后，同一条命令会显示家园名和已用名额。")
+
 想另外开放家园列表、删家和传送请求，再按需执行下面的命令。
 
 ```text

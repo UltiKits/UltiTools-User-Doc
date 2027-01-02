@@ -28,6 +28,10 @@ Test with a **non-OP** player who has a free home slot. Pick an unused name, suc
 
 To undo these grants, replace `set` with `unset` and omit `true`. For example, `lp group default permission unset ultiessentials.home` removes the group’s grant. A player may still have access through another grant.
 
+![Unknown command error for /sethome cabin](/images/modules/guide-denied-en.webp "Before the grant, the command can look as if it does not exist.")
+
+![Home set confirmation for cabin](/images/modules/guide-granted-en.webp "After the grant, the same command shows the home name and the number of homes used.")
+
 Only add these if you also want players to list and delete homes and handle teleport requests.
 
 ```text
