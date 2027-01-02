@@ -1,6 +1,35 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Troubleshooting
 
+**Keep players out** if login protection is missing, balances look wrong or inventories appear empty. Stop the server and preserve the logs and data. Paper can still print `Done` when UltiTools has failed to start.
+
+<ManualDiagram kind="choice" title="What do you see?" :items="[
+  ['Only a player gets “unknown command”', 'Check permissions'],
+  ['A module is missing', 'Check upm pending'],
+  ['Data looks wrong', 'Check the storage log']
+]" />
+
+- [Unknown command](#commands-not-working) · [UltiTools missing](#plugin-won-t-load) · [Module missing](#modules-won-t-load)
+- [Storage error or missing data](#database-connection-failed) · [Partial reload](#partial-reload)
+- [Interrupted item delivery](#owed-items) · [Inventory held during a game](#player-holds)
+
+Use the server console for the checks below and omit the leading `/`. If the server is stopped, start with its most recent startup log.
+
 ## Common Issues
+
+### Commands Not Working
+
+**Symptoms:** `/ul` or `/upm` commands don't respond or show errors.
+
+**Possible Causes:**
+- No OP permission. You then see the server's own unknown-command message, the same as for a command that does not exist
+- `ulticloud` was run in game; it works only from the server console
+- Plugin not loaded correctly
+
+**Solution:** Confirm you are OP (`/ul` and `/upm` have no permission node, so a permission plugin cannot grant them) or run the command in the server console, and check that UltiTools appears green (loaded) in the `/plugins` list.
 
 ### Plugin Won't Load
 
@@ -26,11 +55,11 @@
 **Solution:**
 1. Run `/upm pending`. It shows the result of each module change at the last start, and the changes still waiting for a restart. Restart the server if any are waiting
 2. Search `logs/latest.log` for the module name and fix the cause listed above: install the missing plugin, or use a module version that matches your UltiTools
-3. Only if the module still won't load, delete the JAR and reinstall
+3. Only if the module still won't load, stop the server, back up the module and its data, move its JAR outside the server folder and install a compatible copy. Restart and check `ul list` again.
 
 ### Database Connection Failed
 
-**Symptoms:** MySQL connection errors in the startup log, and one of these two lines:
+**Symptoms:** The startup log contains one of these messages, sometimes alongside a MySQL connection error.
 
 - One that starts with `UltiTools did not start` (`UltiTools 没有启动` when the console language is Chinese): this is what 7.10.0 and later do. The server is running, but no module works, and `/ul` and `/upm` are not available either.
 - One that starts with `Data store downgraded` (`数据存储降级` in Chinese): this is what 7.9.0 and earlier do, or later versions with `datasource.allow-json-fallback` turned on. UltiTools uses local JSON storage instead, and player data seems to be gone.
@@ -47,15 +76,18 @@ While UltiTools is not running, nothing the modules provide is in effect, includ
 - Database doesn't exist (must be created beforehand)
 - Firewall blocking the connection
 
-**Solution:**
+**If you intended to use SQLite or JSON**, restore the original configuration and data path, restart, then verify the storage type, modules and a known player record.
+
+**If you intended to use MySQL**
+
 1. Stop the Minecraft server
 2. Read the reason in the console, and verify MySQL is running
 3. Check `datasource.type`, `mysql.enable`, host, port, username, and password in `config.yml`
-4. Confirm the database exists; if not, run `CREATE DATABASE ultitools;`
+4. Confirm the host and database name. For an existing server, find the original database or restore a backup. **Do not point it at an empty database.** For a fresh installation only, create the database, for example `CREATE DATABASE ultitools;`
 5. Test connectivity from the server to MySQL
 6. Start the server and check that the console prints `Data Storage Method: mysql` (`数据存储方式：mysql` in Chinese). Do not let players in yet
 7. Check with `/ul list` that every module you expect is loaded with the right version, then check the results of module changes with `/upm pending`. If a module update or new install was applied at the start where UltiTools did not start, this start takes it back: run `/upm update` or `/upm install` again, restart, and repeat these checks
-8. Let players in only after everything checks out
+8. Verify a known player record, such as a balance. Let players in only after everything checks out.
 
 For the retry times and the `allow-json-fallback` switch, see [When the Configured Store Cannot Be Used](/en/guide/essentials/database#store-unusable).
 
@@ -119,17 +151,6 @@ From 7.14.0, modules and plugins can keep a player's inventory and experience fo
 Before you go back to a version below 7.14.0, let all players leave their games or the server, and stop the server normally. An older version does not give the kept things back. After a later upgrade, they replace the items the player gained under the older version.
 :::
 
-### Commands Not Working
-
-**Symptoms:** `/ul` or `/upm` commands don't respond or show errors.
-
-**Possible Causes:**
-- No OP permission. You then see the server's own unknown-command message, the same as for a command that does not exist
-- `ulticloud` was run in game; it works only from the server console
-- Plugin not loaded correctly
-
-**Solution:** Confirm you are OP (`/ul` and `/upm` have no permission node, so a permission plugin cannot grant them) or run the command in the server console, and check that UltiTools appears green (loaded) in the `/plugins` list.
-
 ## Log Location
 
 - Server log: `logs/latest.log`
@@ -146,5 +167,5 @@ Please include:
 - Server software and version (e.g., Paper 26.3 build 258)
 - Java version
 - UltiTools version
-- Full error log
+- Full error and surrounding log lines, with passwords, tokens, IP addresses and personal details removed
 - Steps to reproduce
