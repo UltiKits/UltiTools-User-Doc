@@ -1,16 +1,23 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Player Settings Page
 
-From 7.14.0, players can open a page with `/settings` and decide for themselves whether some features are on or off, for example a scoreboard or automatic selling. The modules and plugins you install decide which toggles are on it.
+Players can use `/settings` to change features such as a scoreboard or automatic selling. Since 7.14.0, UltiTools offers this command **only when a module or connected plugin supplies a switch**.
 
 ## How Players Use It
 
 1. Run `/settings` in the game.
 2. Tick or untick the toggles. The brackets in front of each one show its module or plugin.
 3. Press `Save`. Closing the page without saving changes nothing.
+4. Open the page again and check your choice. If saving failed, reopen it to see what was stored before you try again.
 
-Toggles a player has no permission for are not shown. Toggles that you fixed are shown as text with the note `set by the server`.
-
-If no module or plugin uses this feature, there is no `/settings` command.
+<ManualDiagram kind="choice" title="Why can’t I change a setting?" :items="[
+  ['No permission', 'Switch hidden'],
+  ['Set by the server', 'Text only'],
+  ['Free to choose', 'Tick or untick, then save']
+]" />
 
 ## Fixing a Toggle {#fixed}
 
@@ -25,9 +32,9 @@ player-settings:
     module:MyTree/fell-tree: off
 ```
 
-You can also use the example in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
+Use the ID from your own log in place of `module:MyTree/fell-tree`. You can start with the commented line in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
 
-3. Run `/ul reload`.
+3. Run `/ul reload` as an operator. Have a player with access reopen the page. The setting should read `set by the server` and show its state.
 
 - If you delete the line and reload, the earlier choices of the players apply again.
 - With `on`, the toggle is still off for players without its permission. Give them the permission if they should have it.
@@ -41,15 +48,15 @@ player-settings:
   command: settings
 ```
 
-- `command`: the command that opens the page. It cannot contain spaces or colons. Put words like `on`, `off`, `yes` and `no` in quotes.
+- `command`: the command that opens the page. Use a single word without spaces, colons or slashes. Put words like `on`, `off`, `yes` and `no` in quotes.
 - `enabled`: `false` removes the page. Earlier choices of players and the entries in `fixed` stay in effect. Everyone else gets the default of the module or plugin.
 
-Restart the server after changing one of these. An older `config.yml` has no `player-settings`; add it yourself if you want to change something.
+Restart the server after changing one of these. Edit the existing `player-settings` section. Since 7.18.0, startup fills in missing settings. On older versions that support the page, add the section if it is missing.
 
 ## Common Questions
 
 **`/settings` opens the page of another plugin.** That plugin already uses the command name. UltiTools leaves it to that plugin and names it in the log. Set `command` to another name and restart.
 
-**A module is installed, but there is no `/settings` command.** If the log says that the first toggle was registered after the server had started, restart once and the command appears. If it does not, the module does not use this feature.
+**A module is installed, but there is no `/settings` command.** If the log says that the first toggle was registered after the server had started, restart once and the command appears. Otherwise check `enabled`, the command name, and the list of switch IDs in the startup log. Installing a module alone does not guarantee a settings page.
 
 **Where are the choices stored?** With the other data of UltiTools; see [Database & Sync](/en/guide/essentials/database). Sub-servers that share one MySQL database share the choices.
