@@ -70,7 +70,12 @@ lp group default permission set ultiessentials.homes true
 ```
 
 2. As a non-OP, stand by your front door and run `/sethome base`. Your first home should show a count of `1/3`. **Reusing a name moves that home here.** Test with a new name.
+
+![Chat confirms that base is saved and one home slot is in use](/images/modules/ultiessentials-sethome-en.webp "The name base and the count 1/3 confirm that the first home was saved.")
+
 3. Walk a few blocks away, run `/homes` and click `base`. Stand still for three seconds. You should be back at your door. You can also run `/home base`.
+
+![The home countdown ends with a successful teleport](/images/modules/ultiessentials-home-en.webp "Wait for the success message before moving.")
 
 ## Usage Tutorials
 
@@ -95,9 +100,13 @@ lp group default permission set ultiessentials.tpaccept true
 lp group default permission set ultiessentials.tpdeny true
 ```
 
-- To visit Steve, run `/tpa Steve`. When Steve runs `/tpaccept`, you move to Steve.
-- To invite Steve over, run `/tpahere Steve`. Steve moves to you after accepting.
+- To visit Sam, run `/tpa Sam`. When Sam runs `/tpaccept`, you move to Sam.
+- To invite Sam over, run `/tpahere Sam`. Sam moves to you after accepting.
 - The recipient can decline with `/tpdeny`. Requests expire after 30 seconds by default. Wait 10 seconds before sending another. If either player leaves, the request clears.
+
+![A player asks to teleport to Sam and waits for a response](/images/modules/ultiessentials-ask-en.webp "After /tpa Sam, the sender waits for Sam to respond.")
+
+![An incoming request from Sam with commands to accept or deny](/images/modules/ultiessentials-receive-en.webp "When Sam sends the request, you see both ways to respond.")
 
 ### Creating and Using Warps {#tutorial-4-creating-and-using-warps}
 
@@ -191,12 +200,16 @@ features:
 - `whitelist` only protects items while `keep-other` is `true`. With `false`, the module leaves all original drops in place.
 - Players with the `ultiessentials.deathpunish.bypass` permission are exempt from death penalties. Operators have it by default, so test with an account that is not an operator.
 
+![The death penalty message lists lost experience](/images/modules/ultiessentials-penalty-en.webp "Only the XP penalty is on here. The player had 100 XP, so a 20% penalty reduced the drop by 20 XP.")
+
 ### Using Chest Locks {#tutorial-7-using-chest-locks}
 
 1. Stand within 5 blocks and look at the chest (or other container) you want to lock
 2. Type `/lock`. Placing a container does not automatically create a lock or make you its owner. The first player with `ultiessentials.lock` who successfully locks it becomes the lock owner, regardless of who placed it.
 3. To view lock info, type `/unlock info`.
 4. To remove the lock, look at the chest and type `/unlock`. The lock owner can do this, as can an administrator with `ultiessentials.lock.admin`. Both need `ultiessentials.lock` to use the command.
+
+![Chat confirms the lock, names the owner and confirms removal](/images/modules/ultiessentials-locks-en.webp "Check the owner before unlocking the container.")
 
 You can lock chests, trapped chests, barrels, shulker boxes of every color, furnaces, blast furnaces, smokers, hoppers, droppers, dispensers and brewing stands.
 
@@ -223,6 +236,8 @@ These commands can only be run by players in the game.
 | `/setlobby` or `/sethub` | Set current location as lobby | `ultiessentials.lobby.set` |
 | `/wild` or `/rtp` | Random teleport to a safe outdoor location around your current position (60-second cooldown by default, configurable). Tries up to 10 places, then asks you to try again later | `ultiessentials.wild` |
 | `/recall <player>` | Bring an online player to you at once, without asking them | `ultiessentials.recall.other` |
+
+![Chat confirms a return to the previous location](/images/modules/ultiessentials-back-en.webp "Use /back after going home to return to where you started.")
 
 ### Home System Commands
 
@@ -287,7 +302,11 @@ These commands can only be run by players in the game.
 | `/gmsp` | Shortcut to spectator mode | `ultiessentials.gamemode.self` |
 | `/hide` or `/vanish` | Toggle vanish mode (invisible to other players) | `ultiessentials.hide` |
 
+![Flight mode switches on and then off](/images/modules/ultiessentials-flight-en.webp "Try /fly twice while standing on the ground. The second command turns flight off.")
+
 The number for `/speed` is a multiple of the default speed. Walking stops at five times the default, so `/speed 5` to `/speed 10` are the same on foot; flying goes up to ten times. `features.speed.max-speed` sets the highest number you can enter.
+
+![Speed changes to 2 and then returns to the default](/images/modules/ultiessentials-speed-en.webp "Try /speed 2 for double speed, then use /speed reset to return to normal.")
 
 Game mode arguments: `0` / `s` / `survival` = Survival, `1` / `c` / `creative` = Creative, `2` / `a` / `adventure` = Adventure, `3` / `sp` / `spectator` = Spectator.
 
@@ -328,6 +347,10 @@ These commands can only be run by players in the game.
 | `/scoreboard` | Toggle scoreboard display | `ultiessentials.scoreboard` |
 | `/scoreboard on` | Enable scoreboard | `ultiessentials.scoreboard` |
 | `/scoreboard off` | Disable scoreboard | `ultiessentials.scoreboard` |
+
+![Sam’s inventory with bread and apples in the upper slots](/images/modules/ultiessentials-invsee-en.webp "/invsee Sam opens Sam’s live inventory. Moving an item changes what Sam has.")
+
+![Equipment view showing Sam’s armor and offhand](/images/modules/ultiessentials-armor-en.webp "Use /armorsee Sam for a read-only check of armor and the offhand.")
 
 ### Whitelist Commands
 

@@ -70,7 +70,12 @@ lp group default permission set ultiessentials.homes true
 ```
 
 2. 用非 OP 玩家站在家门口，输入 `/sethome base`。第一次会看到 `1/3`。**已有同名的家会被移到这里**，测试请用新名字。
+
+![聊天栏确认已设置 base，已用 1 个家的名额](/images/modules/ultiessentials-sethome-zh.webp "看到 base 和 1/3，说明第一个家已保存。")
+
 3. 走远几格，输入 `/homes`，点 `base`。原地等 3 秒，确认回到了家门口。也可以直接输入 `/home base`。
+
+![回家倒计时结束后提示传送成功](/images/modules/ultiessentials-home-zh.webp "等到传送成功再移动。")
 
 ## 使用教程
 
@@ -95,9 +100,13 @@ lp group default permission set ultiessentials.tpaccept true
 lp group default permission set ultiessentials.tpdeny true
 ```
 
-- 想去 Steve 身边，输入 `/tpa Steve`。让 Steve 输入 `/tpaccept`，你就会过去。
-- 想请 Steve 过来，输入 `/tpahere Steve`。他同意后会来到你身边。
+- 想去 Sam 身边，输入 `/tpa Sam`。让 Sam 输入 `/tpaccept`，你就会过去。
+- 想请 Sam 过来，输入 `/tpahere Sam`。他同意后会来到你身边。
 - 接收方可用 `/tpdeny` 拒绝。请求默认 30 秒过期，发送后要等 10 秒才能再发。任一方离线，请求就会清除。
+
+![玩家向 Sam 发出传送请求并等待同意](/images/modules/ultiessentials-ask-zh.webp "发起方运行 /tpa Sam 后，先等 Sam 答复。")
+
+![收到 Sam 的传送请求，提示可同意或拒绝](/images/modules/ultiessentials-receive-zh.webp "换成 Sam 发起时，你会看到接受和拒绝两条命令。")
 
 ### 创建和使用地标点 {#教程四-创建和使用地标点}
 
@@ -191,12 +200,16 @@ features:
 - `whitelist` 只在 `keep-other: true` 时保住物品。设为 `false` 后，模块不会保留原掉落列表里的任何物品。
 - 拥有 `ultiessentials.deathpunish.bypass` 权限的玩家不受死亡惩罚影响。OP 默认拥有它，所以请用非 OP 账号测试。
 
+![死亡惩罚提示显示经验损失](/images/modules/ultiessentials-penalty-zh.webp "这里只开启了经验惩罚。玩家有 100 点经验，按 20% 计算，死亡时少掉落 20 点。")
+
 ### 使用箱子锁 {#教程七-使用箱子锁}
 
 1. 在 5 格以内看向你想要锁定的箱子（或其他容器）
 2. 输入 `/lock`。放置容器本身不会创建锁，也不会让你成为锁的所有者。无论容器是谁放置的，第一个拥有 `ultiessentials.lock` 权限并成功上锁的玩家就是锁的所有者。
 3. 要查看锁定信息，输入 `/unlock info`。
 4. 要移除锁，看向箱子并输入 `/unlock`。锁的所有者或拥有 `ultiessentials.lock.admin` 权限的管理员可以移除锁。两者都需要 `ultiessentials.lock` 权限才能使用此命令。
+
+![聊天栏依次显示上锁、所有者和解锁结果](/images/modules/ultiessentials-locks-zh.webp "先核对锁的所有者，再解锁。")
 
 可以上锁的方块：箱子、陷阱箱、木桶、各种颜色的潜影盒、熔炉、高炉、烟熏炉、漏斗、投掷器、发射器和酿造台。
 
@@ -223,6 +236,8 @@ features:
 | `/setlobby` 或 `/sethub` | 将当前位置设为主城 | `ultiessentials.lobby.set` |
 | `/wild` 或 `/rtp` | 以你当前的位置为圆心，随机传送到野外安全位置（默认 60 秒冷却，可配置）。最多尝试 10 个地点，都不合适时提示稍后再试 | `ultiessentials.wild` |
 | `/recall <玩家>` | 把一名在线玩家立即传送到你身边，不需要对方同意 | `ultiessentials.recall.other` |
+
+![提示已传送到上一个位置](/images/modules/ultiessentials-back-zh.webp "回家后执行 /back，就能返回出发点。")
 
 ### 家系统命令
 
@@ -287,7 +302,11 @@ features:
 | `/gmsp` | 快捷切换到旁观模式 | `ultiessentials.gamemode.self` |
 | `/hide` 或 `/vanish` | 切换隐身模式（对其他玩家不可见） | `ultiessentials.hide` |
 
+![飞行模式先开启、再关闭](/images/modules/ultiessentials-flight-zh.webp "在地面上试两次 /fly，第二次关闭飞行。")
+
 `/speed` 的数字是默认速度的倍数。步行速度最高只到 5 倍，所以 `/speed 5` 到 `/speed 10` 走起来一样快，飞行速度可以到 10 倍。能填的最大数字由 `features.speed.max-speed` 决定。
+
+![速度设为 2 后重置为默认值](/images/modules/ultiessentials-speed-zh.webp "用 /speed 2 试试双倍速度，再用 /speed reset 恢复。")
 
 游戏模式参数说明：`0` / `s` / `survival` = 生存，`1` / `c` / `creative` = 创造，`2` / `a` / `adventure` = 冒险，`3` / `sp` / `spectator` = 旁观。
 
@@ -328,6 +347,10 @@ features:
 | `/scoreboard` | 切换计分板显示 | `ultiessentials.scoreboard` |
 | `/scoreboard on` | 开启计分板 | `ultiessentials.scoreboard` |
 | `/scoreboard off` | 关闭计分板 | `ultiessentials.scoreboard` |
+
+![查看 Sam 背包时，上方格子里有面包和苹果](/images/modules/ultiessentials-invsee-zh.webp "/invsee Sam 打开的是对方正在使用的背包。移动物品会改变对方的背包。")
+
+![装备查看窗口列出 Sam 的护甲和副手](/images/modules/ultiessentials-armor-zh.webp "只想检查装备时，用只读的 /armorsee Sam。")
 
 ### 白名单管理命令
 
