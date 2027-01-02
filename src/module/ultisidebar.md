@@ -1,12 +1,6 @@
 # UltiSideBar - 自定义侧边栏计分板
 
-UltiSideBar 是一个 UltiTools 模块，可以在玩家屏幕右侧显示自定义的动态信息面板。
-
-<div class="module-gallery">
-
-![星河生存侧边栏显示全服频道、现金 650、存款 350 和总资产 1,000](/images/modules/gallery/ultisidebar-1-wallet-zh.webp "侧边栏通过 PlaceholderAPI 显示当前频道和钱包余额。")
-
-</div>
+用 UltiSideBar 在玩家屏幕右侧放一张村庄路牌。只写文字就能用。想显示当前人数和服务器时间，再装变量扩展。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -14,101 +8,149 @@ UltiSideBar 是一个 UltiTools 模块，可以在玩家屏幕右侧显示自定
 
 ## 功能概述
 
-UltiSideBar 提供完全可配置的侧边栏计分板（Scoreboard Sidebar）。你可以自定义标题和每一行的内容，支持 Minecraft 颜色代码和 PlaceholderAPI 变量，实现动态数据实时更新。侧边栏会按照你设置的间隔自动刷新内容，例如在线人数、玩家余额、服务器时间等都能实时显示。
-
-拥有权限的玩家可以自主选择是否显示侧边栏（默认只有 OP 有这个权限，见[权限节点](#权限节点)），选择会自动保存到数据库，下次上线仍然保持。你还可以为特定世界禁用侧边栏（比如小游戏世界），玩家在这些世界中侧边栏会自动隐藏，离开后自动恢复。
-
-配置修改后执行 `/sidebar reload` 即可实时生效，无需重启服务器。
+玩家进服就能看到侧边栏。你可以在小游戏世界隐藏它，也可以[让玩家自己开关](#场景三-玩家自己关闭侧边栏)。玩家的选择会保留到下次进服。
 
 ## 安装
 
 ### 前置依赖
 
-- **UltiTools** 7.8.0 或更高版本，从 [UltiTools 发布页](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)下载最新版。服务端和 Java 的要求见[兼容性](/guide/compatibility)
-- **PlaceholderAPI** 2.12.3 或更高版本（可选，但强烈推荐安装，否则变量不会生效）。2.11.6 无法在 Paper 26.3 上加载
+需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0) 7.8.0 或更高版本。先核对[服务端和 Java 版本](/guide/compatibility)。下面两种安装方式选一种。
 
 ### 安装方式一：通过 UPM 安装
 
-在服务器控制台或游戏内执行：
-
-```
-/upm install UltiSideBar
-```
-
-安装在下次重启时完成。
+游戏管理员（OP）输入 `/upm install UltiSideBar`，用 `/upm pending` 确认有安装请求，再重启服务器。控制台里输入命令时去掉开头的 `/`。
 
 ### 安装方式二：手动安装
 
-1. 从 [UltiSideBar 发布页](https://github.com/UltiKits/UltiSideBar/releases/latest)下载最新版 JAR
-2. 将 JAR 文件放入服务器的 `plugins/UltiTools/plugins/` 目录
-3. 重启服务器
-4. 编辑配置文件 `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`
-5. 执行 `/sidebar reload` 使配置生效
+停服后，从 [UltiSideBar 发布页](https://github.com/UltiKits/UltiSideBar/releases/tag/v4.0.1)下载 `UltiSideBar-4.0.1.jar`，放入 `plugins/UltiTools/plugins/`，再开服。
 
-### 安装变量扩展
-
-默认的内容行用到三个 PlaceholderAPI 扩展。装好 PlaceholderAPI 并重启后，在控制台执行：
-
-```
-/papi ecloud download Player
-/papi ecloud download Server
-/papi ecloud download Vault
-/papi reload
-```
-
-余额一行还需要 Vault 和一个经济插件。
+无论用哪种方式，先用 `/ul list` 确认有 `UltiSideBar` 和版本号。换 JAR 必须重启。
 
 ## 快速开始
 
-安装完成后，侧边栏会使用内置内容自动显示给所有在线玩家，每位玩家看到自己语言的标题和内容。要定制你自己的侧边栏，打开配置文件 `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`，填写标题和内容行：
+用管理员账号先做一张路牌。备份 `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`，再用下面的内容替换这个文件。这个例子不需要其他插件。
 
 ```yaml
-# 启用侧边栏
 enabled: true
-
-# 侧边栏标题（支持颜色代码和 PlaceholderAPI 变量）
-title: "&6&l星辰生存服"
-
-# 更新间隔（单位：tick，20 tick = 1 秒）
-update-interval: 20
-
-# 侧边栏内容行（支持 PlaceholderAPI 变量）
+title: "&6&l星河生存"
+update-interval: 40
 lines:
-  - "&7欢迎, &f%player_name%"
-  - ""
-  - "&e在线人数: &f%server_online%/%server_max_players%"
-  - "&e世界: &f%player_world%"
-  - ""
-  - "&e金币: &f%vault_eco_balance_formatted%"
-  - "&ePing: &f%player_ping%ms"
-  - ""
-  - "&7现在时间"
-  - "&f%server_time_HH:mm:ss%"
-  - ""
-  - "&6play.starsurv.com"
-
-# 禁用侧边栏的世界列表
-world-blacklist:
-  - "world_event"
-
-# 玩家首次进入服务器时，侧边栏默认是否开启
+  - "&f欢迎来到村庄"
+  - "&e集市 &7· &f钟楼旁"
+  - "&b码头 &7· &f南门外"
+world-blacklist: ["world_event"]
 default-enabled: true
 ```
 
-保存后执行 `/sidebar reload`，所有在线玩家的侧边栏会立即更新。你填写的标题和内容行会原样显示给所有玩家，不再随玩家语言变化。
+保存后由 OP 执行 `/sidebar reload`。屏幕右边应出现「星河生存」和三行文字。想恢复原样，把备份放回去，再执行同一条命令。
+
+**看不到？** 用 `/sidebar on` 打开自己的侧边栏。如果同时装了 UltiEssentials，先[处理计分板冲突](#_5-侧边栏和其他插件的计分板冲突了怎么办)。
+
+![星河生存下方列出集市和码头的方向](/images/modules/ultisidebar-village-zh.webp "固定文字不依赖变量扩展。")
+
+## 使用教程
+
+### 安装变量扩展
+
+变量是写在两个 `%` 之间的名字，显示时会换成实际数据。先把 [PlaceholderAPI 2.12.3](https://github.com/PlaceholderAPI/PlaceholderAPI/releases/tag/2.12.3)（简称 PAPI）放到服务器的 `plugins/` 下，重启。Paper 26.3 请用 2.12.3 或更新的兼容版，2.11.6 无法加载。
+
+在控制台逐条下载下面两个扩展，等它们都提示下载成功后再执行最后一行。
+
+```text
+papi ecloud download Player
+papi ecloud download Server
+papi reload
+```
+
+### 场景一：给服务器配置一个简洁的信息栏
+
+让一位玩家在线，把下面整份配置写入 `sidebar.yml`，再执行 `/sidebar reload`。Player 扩展提供名字和世界，Server 扩展提供人数、人数上限和时间。
+
+```yaml
+enabled: true
+title: "&b&l星河生存"
+update-interval: 20
+lines:
+  - "&f%player_name%"
+  - "&e在线 &f%server_online%/%server_max_players%"
+  - "&a世界 &f%player_world%"
+  - "&b时间 &f%server_time_HH:mm%"
+world-blacklist: ["world_event"]
+default-enabled: true
+```
+
+![Steve 在 village 世界，在线人数为 1/10](/images/modules/ultisidebar-online-zh.webp "时间来自服务器，世界名随玩家变化。")
+
+让第二位玩家进服。正常情况下，约 1 秒后人数就会增加。如果还显示 `%server_online%`，在控制台执行 `papi parse Steve %server_online%`，把 Steve 换成在线玩家。仍是原文就[检查扩展](#_4-placeholderapi-变量显示原始文本-没有被替换)。
+
+### 场景二：在小游戏世界隐藏侧边栏
+
+如果你的服务器有小游戏世界（比如 `minigames`、`bedwars`），这些世界有自己的计分板，本模块会对它们的私有计分板让路；若不希望在那里尝试显示，可加黑名单：
+
+```yaml
+world-blacklist:
+  - "minigames"
+  - "bedwars"
+  - "world_event"
+```
+
+玩家从这些世界回到普通世界时，侧边栏会自动恢复。
+
+### 场景三：玩家自己关闭侧边栏
+
+有些玩家不喜欢侧边栏遮挡视野。先给玩家切换权限，默认只有 OP 有：
+
+```
+/lp group default permission set ultisidebar.toggle true
+```
+
+之后玩家可以随时使用 `/sidebar off` 关闭，下次上线也不会重新出现。想恢复的话执行 `/sidebar on` 即可。
+
+如果你希望玩家默认不看到侧边栏（让玩家自己选择开启），把 `default-enabled` 改为 `false`，并同样给玩家切换权限：
+
+```yaml
+default-enabled: false
+```
+
+它只影响没有保存过选择的玩家。从 3.0.0 或更早版本升级的服务器见[升级](#升级)。
+
+### 场景四：显示多种经济信息
+
+内置侧边栏的余额行和下面的金币行都需要 Vault、支持它的经济插件和 PAPI 的 Vault 扩展。安装插件并重启后，执行 `/papi ecloud download Vault`，等下载完成再执行 `/papi reload`。
+
+只替换 `sidebar.yml` 的 `lines`。点券需要 PlayerPoints 提供变量，游戏时长需要 Statistic 扩展，延迟需要 Player 扩展。缺哪个就删掉对应行。保存后执行 `/sidebar reload`。
+
+```yaml
+lines:
+  - "&6&l经济信息"
+  - "&e金币: &f%vault_eco_balance_formatted%"
+  - "&e点券: &f%playerpoints_points%"
+  - ""
+  - "&6&l个人信息"
+  - "&ePing: &f%player_ping%ms"
+  - "&e游戏时长: &f%statistic_hours_played%h"
+```
+
+下图是另一种搭配。频道来自 [UltiChat](/module/ultichat#软依赖)，钱包来自 [UltiEconomy](/module/ultieconomy)。
+
+<div class="module-gallery">
+
+![星河生存侧边栏显示全服频道、现金 650、存款 350 和总资产 1,000](/images/modules/gallery/ultisidebar-1-wallet-zh.webp "另一种布局用聊天和经济模块提供的变量显示频道和余额。")
+
+</div>
 
 ## 命令
 
-| 命令 | 说明 | 权限 | 执行者 |
-|------|------|------|--------|
-| `/sidebar` | 显示帮助信息 | `ultisidebar.toggle` | 玩家 / 控制台 |
-| `/sidebar help` | 与 `/sidebar` 相同 | `ultisidebar.toggle` | 玩家 / 控制台 |
-| `/sidebar toggle` | 切换侧边栏显示 | `ultisidebar.toggle` | 仅玩家 |
-| `/sidebar on` | 开启侧边栏 | `ultisidebar.toggle` | 仅玩家 |
-| `/sidebar off` | 关闭侧边栏 | `ultisidebar.toggle` | 仅玩家 |
-| `/sidebar reload` | 重载配置文件 | `ultisidebar.toggle` 和 `ultisidebar.admin` | 玩家 / 控制台 |
+`/sb` 是 `/sidebar` 的简写。所有命令都需要 `ultisidebar.toggle`。
 
-命令别名：`/sb`（例如 `/sb toggle` 等价于 `/sidebar toggle`）。帮助里的重载一行只显示给有 `ultisidebar.admin` 的人。控制台不能执行 toggle、on、off，会提示未知命令。
+| 命令 | 谁能执行 | 结果 |
+|---|---|---|
+| `/sidebar` 或 `/sidebar help` | 玩家、控制台 | 显示帮助。有管理权限才显示重载命令 |
+| `/sb on` 或 `/sb off` | 玩家 | 打开或关闭自己的侧边栏 |
+| `/sb toggle` | 玩家 | 切换显示状态 |
+| `/sidebar reload` | 玩家、控制台 | 重读配置，另需 `ultisidebar.admin` |
+
+控制台执行玩家专用命令会提示未知命令。
 
 - 全局关闭（`enabled: false`）时执行 on，会回复「服务器已全局禁用侧边栏。」，这次选择不保存。
 - 全局关闭时执行 toggle，结果取决于玩家当前的选择：是开启时（包括没有选择过、而 `default-enabled` 为 `true`），会保存为关闭，以后重新打开全局开关，这名玩家也看不到侧边栏；是关闭时，与执行 on 相同。
@@ -164,54 +206,6 @@ default-enabled: true
 - `lines: []` 或不是列表的值也显示内置内容，并在控制台警告。不要用空列表来关闭侧边栏，请用 `enabled: false`。
 - 填写了自己的内容：所有玩家看到同一份。
 
-一份完整的自定义配置：
-
-```yaml
-# 是否启用侧边栏功能
-# 设为 false 将完全关闭侧边栏，所有玩家都看不到
-enabled: true
-
-# 侧边栏标题
-# 支持 & 颜色代码和 PlaceholderAPI 变量
-# 长度限制：最多 32 个字符，留空使用内置标题
-title: "&6&l星辰生存服"
-
-# 内容刷新间隔（单位：tick，20 tick = 1 秒）
-# 范围：1-1200（最短 0.05 秒，最长 60 秒）
-# 推荐值：20（每秒刷新一次）
-# 如果侧边栏内容不需要频繁更新，可以设大一些来降低性能开销
-update-interval: 20
-
-# 侧边栏内容行
-# 每一行支持 & 颜色代码和 PlaceholderAPI 变量
-# 空字符串 "" 表示空行
-# 行数限制：1-15 行
-lines:
-  - "&7欢迎, &f%player_name%"          # 欢迎信息，显示玩家名
-  - ""                                  # 空行
-  - "&e在线人数: &f%server_online%/%server_max_players%"  # 在线/最大人数
-  - "&e世界: &f%player_world%"            # 当前世界名
-  - ""                                  # 空行
-  - "&e金币: &f%vault_eco_balance_formatted%"  # Vault 经济余额
-  - "&ePing: &f%player_ping%ms"         # 玩家网络延迟
-  - ""                                  # 空行
-  - "&7现在时间"                         # 静态文字
-  - "&f%server_time_HH:mm:ss%"          # 服务器当前时间
-  - ""                                  # 空行
-  - "&6play.starsurv.com"              # 服务器地址
-
-# 禁用侧边栏的世界
-# 进入列表中的世界时，侧边栏会自动隐藏
-# 离开这些世界后会自动恢复
-world-blacklist:
-  - "world_event"
-
-# 没有自己选择过的玩家是否看到侧边栏
-# true: 自动看到侧边栏
-# false: 需要执行 /sidebar on 才能看到（需要 ultisidebar.toggle 权限）
-default-enabled: true
-```
-
 ### 自定义内置文字
 
 想改内置的标题、内容行或命令回复，又要保留每种语言各一份，不要填 `sidebar.yml`，而是改消息文件：
@@ -250,92 +244,22 @@ default-enabled: true
 
 ### 常用 PlaceholderAPI 变量
 
-| 变量 | 说明 |
-|------|------|
-| `%player_name%` | 玩家名称 |
-| `%player_ping%` | 玩家延迟（ms） |
-| `%player_health%` | 玩家生命值 |
-| `%player_food_level%` | 玩家饥饿值 |
-| `%server_online%` | 在线人数 |
-| `%server_max_players%` | 最大人数 |
-| `%server_tps%` | 服务器 TPS，一次显示三个数字（1、5、15 分钟） |
-| `%server_tps_1%` | 最近 1 分钟的 TPS，只有一个数字 |
-| `%player_world%` | 当前世界名称 |
-| `%vault_eco_balance%` | 玩家余额，精确数字 |
-| `%vault_eco_balance_formatted%` | 缩写的余额（例如 1.2k），不带货币符号，不显示完整小数 |
-| `%server_time_HH:mm:ss%` | 服务器时间 |
+| 变量 | 说明 | 扩展 |
+|---|---|---|
+| `%player_name%` | 玩家名称 | Player |
+| `%player_ping%` | 玩家延迟（ms） | Player |
+| `%player_health%` | 玩家生命值 | Player |
+| `%player_food_level%` | 玩家饥饿值 | Player |
+| `%server_online%` | 在线人数 | Server |
+| `%server_max_players%` | 最大人数 | Server |
+| `%server_tps%` | 服务器 TPS，一次显示三个数字（1、5、15 分钟） | Server |
+| `%server_tps_1%` | 最近 1 分钟的 TPS，只有一个数字 | Server |
+| `%player_world%` | 当前世界名称 | Player |
+| `%vault_eco_balance%` | 玩家余额数值 | Vault |
+| `%vault_eco_balance_formatted%` | 缩写的余额（例如 1.2k），不带货币符号，不显示完整小数 | Vault |
+| `%server_time_HH:mm:ss%` | 服务器时间 | Server |
 
 更多变量请参考 [PlaceholderAPI Wiki](https://github.com/PlaceholderAPI/PlaceholderAPI/wiki/Placeholders)。使用变量前需要先安装 PlaceholderAPI 和对应的扩展，见[安装变量扩展](#安装变量扩展)。
-
-## 使用教程
-
-### 场景一：给服务器配置一个简洁的信息栏
-
-假设你想显示服务器名称、在线人数和服务器IP，配置这样写就够了：
-
-```yaml
-enabled: true
-title: "&b&l星辰生存服"
-update-interval: 40
-lines:
-  - "&f欢迎来到星辰生存服!"
-  - ""
-  - "&e在线: &a%server_online% &7/ &f%server_max_players%"
-  - ""
-  - "&dplay.starsurv.com"
-default-enabled: true
-world-blacklist: []
-```
-
-`update-interval: 40` 表示每 2 秒刷新一次，内容简单的话不用太频繁。
-
-### 场景二：在小游戏世界隐藏侧边栏
-
-如果你的服务器有小游戏世界（比如 `minigames`、`bedwars`），这些世界有自己的计分板，本模块会对它们的私有计分板让路；若不希望在那里尝试显示，可加黑名单：
-
-```yaml
-world-blacklist:
-  - "minigames"
-  - "bedwars"
-  - "world_event"
-```
-
-玩家从这些世界回到普通世界时，侧边栏会自动恢复。
-
-### 场景三：玩家自己关闭侧边栏
-
-有些玩家不喜欢侧边栏遮挡视野。先给玩家切换权限，默认只有 OP 有：
-
-```
-/lp group default permission set ultisidebar.toggle true
-```
-
-之后玩家可以随时使用 `/sidebar off` 关闭，下次上线也不会重新出现。想恢复的话执行 `/sidebar on` 即可。
-
-如果你希望玩家默认不看到侧边栏（让玩家自己选择开启），把 `default-enabled` 改为 `false`，并同样给玩家切换权限：
-
-```yaml
-default-enabled: false
-```
-
-它只影响没有保存过选择的玩家。从 3.0.0 或更早版本升级的服务器见[升级](#升级)。
-
-### 场景四：显示多种经济信息
-
-如果你的服务器安装了 Vault 和经济插件，可以显示详细的经济信息：
-
-```yaml
-lines:
-  - "&6&l经济信息"
-  - "&e金币: &f%vault_eco_balance_formatted%"
-  - "&e点券: &f%playerpoints_points%"
-  - ""
-  - "&6&l个人信息"
-  - "&ePing: &f%player_ping%ms"
-  - "&e游戏时长: &f%statistic_hours_played%h"
-```
-
-注意：`%playerpoints_points%` 需要安装 PlayerPoints 插件和对应的 PAPI 扩展。
 
 ## 常见问题
 
@@ -402,7 +326,7 @@ Minecraft 每个玩家同时只能显示一个侧边栏。其他插件（如小�
 
 - **标题和内容行**：与旧版出厂文本完全相同的标题或整份内容行，现在算作内置文本，按每位玩家的语言显示。改过的文本原样保留，全服显示同一份。
 - **失效的变量**：如果改过的内容行里还有 `%world_name%` 或 `%server_time_hh:mm:ss%`（来自 1.0.0），请手动改成 `%player_world%` 和 `%server_time_HH:mm:ss%`。模块不再自动修改你的内容行。
-- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[自定义内置文字](#自定义内置文字)重新填写。6.x 的旧键名见 [UltiSideBar 键名对照表](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md)。
+- **自定义语言文件**：从 UltiTools 6.x 升级时，旧 `lang/` 文件里的文字不再读取，请按[自定义内置文字](#自定义内置文字)重新填写。6.x 的旧键名见 [UltiSideBar 键名对照表](https://github.com/UltiKits/UltiSideBar/blob/v4.0.1/docs/migration-6x-to-7x.md)。
 - **`default-enabled: false`**：3.0.0 及更早版本会把自动显示也存成玩家的选择。改为 `false` 后，这些玩家仍会看到侧边栏，直到自己关闭。4.0.0 起不再保存自动显示。
 
 如果用 UPM 更新，`/upm update` 按目录标识 `ultisidebar` 查找本模块；重载和卸载使用模块名 `UltiSideBar`。`/upm uninstall UltiSideBar` 在下次重启时生效，重启前侧边栏照常工作。
