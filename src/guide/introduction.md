@@ -2,36 +2,38 @@
 footer: false
 ---
 
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 简介
 
-UltiTools 是一款面向 Minecraft Paper 服务器的模块化基础插件框架。
+想给 Minecraft Java 版服务器加菜单、聊天频道或游戏货币？先装 UltiTools，再选提供这些功能的模块。
 
 ## 什么是 UltiTools？
 
-UltiTools 最初发布于 2020 年，经过多次重构，现在是 7.x 系列。它采用 **核心 + 模块** 的架构：核心框架负责模块加载、数据存储和配置管理，所有功能（基础指令、聊天、菜单、经济等）以独立模块的形式按需安装。
+<ManualDiagram kind="steps" title="以游戏菜单为例，按这个顺序安装" :items="[
+  ['Paper', '运行服务器，让玩家进服'],
+  ['UltiTools', '作为 Paper 插件加载，管理模块、配置和数据'],
+  ['模块', '装上 UltiMenu，玩家就能按权限打开菜单']
+]" />
 
-## 特点
+只装 UltiTools 还没有菜单。照[快速上手](/guide/quick-start)装好 UltiMenu，管理员就能在游戏里用 `/menu example` 打开示例。
 
-- **模块化**：15 个官方模块，按需安装，不臃肿不冗余
-- **UPM 包管理器**：通过 `/upm install` 一键安装和更新模块
-- **多存储后端**：支持 JSON、SQLite、MySQL 三种数据存储方式
-- **云端面板**：先在控制台用 `ulticloud login` [关联服务器](/guide/essentials/account-bind)，再通过 [panel.ultikits.com](https://panel.ultikits.com) 查看状态和日志。执行命令、修改文件等操作默认关闭，要在 `config.yml` 的 `ultipanel.capabilities` 里开启
-- **多语言**：内置中英文支持，可自定义语言文件
-- **免费开源**：UltiTools 框架和全部官方模块免费、开源。网页面板可以免费使用，另有付费的 Pro 套餐
+![示例菜单标题里有玩家名，中间一排有四个按钮](/images/modules/gallery/quick-first-zh.webp "装好 UltiMenu 后，输入 /menu example 就能看到这四个按钮。")
+
+## 先选你需要的功能 {#特点}
+
+- 在[模块总览](/module/)里按用途选模块。管理员可以用游戏里的 `/upm` 打开市场，安装或更新后要重启服务器。
+- 单服可先用默认的 SQLite 保存数据。要改用 JSON 或 MySQL，先看[备份和迁移](/guide/essentials/database)。提示文字默认跟随玩家的语言，支持[自定义中英文提示](/guide/essentials/language)。
+- [网页面板](https://panel.ultikits.com)可以查看状态和日志。需要时再[关联服务器](/guide/essentials/account-bind)。远程执行命令和修改文件默认关闭。
 
 ## 系统要求
 
-| 项目 | 要求 |
-|------|------|
-| Minecraft 版本 | 26.3 |
-| 服务端 | Paper 26.3 build 258（最新版 UltiTools 的指定构建） |
-| Java 版本 | Java 25 |
-| 可选前置 | Vault、PlaceholderAPI、LuckPerms |
-
-纯 Spigot 不受支持。旧版本要求见[兼容性](/guide/compatibility)。
+UltiTools 7.18.0 使用 Paper 26.3 build 258 和 Java 25。玩家用 Minecraft Java 版 26.3 进服。纯 Spigot 不受支持。旧版本和 Vault 等额外插件的要求见[兼容性](/guide/compatibility)。
 
 ## 快速链接
 
-- [快速上手](/guide/quick-start) — 5 分钟安装并运行
-- [模块列表](/module/) — 浏览所有官方模块
-- [GitHub](https://github.com/UltiKits) — 源代码和问题反馈
+- 还没有服务器？从[搭建 Paper 服务器](/guide/paper-server)开始。
+- 已经在用旧版？先看[升级指南](/guide/upgrade)。
+- 查看[费用说明](/guide/q-a#ultitools-是免费的吗)或[源代码和问题记录](https://github.com/UltiKits)。

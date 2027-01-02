@@ -2,36 +2,38 @@
 footer: false
 ---
 
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Introduction
 
-UltiTools is a modular plugin framework for Minecraft Paper servers.
+Want menus, chat channels or a currency for shops on your Minecraft Java Edition server? Install UltiTools, then choose the modules that provide those features.
 
 ## What is UltiTools?
 
-First released in 2020 and now in its 7.x series, UltiTools uses a **core + modules** architecture: the core framework handles module loading, data storage, and configuration, while all features (essentials, chat, menus, economy, etc.) are provided as independent modules that you install on demand.
+<ManualDiagram kind="steps" title="What to install for an in-game menu, in order" :items="[
+  ['Paper', 'Runs the server that players join'],
+  ['UltiTools', 'Runs as a Paper plugin and manages modules, settings and data'],
+  ['Module', 'UltiMenu lets players with permission open menus']
+]" />
 
-## Features
+UltiTools alone won’t add a menu. Follow the [quick start](/en/guide/quick-start) to install UltiMenu. As an operator, run `/menu example` in game to open the sample menu.
 
-- **Modular**: 15 official modules, install only what you need
-- **UPM Package Manager**: Install and update modules with `/upm install`
-- **Multiple Storage Backends**: JSON, SQLite, and MySQL
-- **Cloud Panel**: First [link the server](/en/guide/essentials/account-bind) with `ulticloud login` in the console, then view its status and logs at [panel.ultikits.com](https://panel.ultikits.com). Actions such as running commands and changing files are off by default; turn them on under `ultipanel.capabilities` in `config.yml`
-- **Multi-Language**: Built-in Chinese and English support with customizable language files
-- **Free and Open Source**: The UltiTools framework and all official modules are free and open source. The web panel can be used for free and also has a paid Pro plan
+![The sample menu shows four buttons under the player’s name](/images/modules/gallery/quick-first-en.webp "Run /menu example after installing UltiMenu to open this menu.")
 
-## System Requirements
+## Choose what you need {#features}
 
-| Requirement | Details |
-|-------------|---------|
-| Minecraft Version | 26.3 |
-| Server Software | Paper 26.3 build 258 (exact target of the latest UltiTools release) |
-| Java Version | Java 25 |
-| Optional Dependencies | Vault, PlaceholderAPI, LuckPerms |
+- [Browse modules](/en/module/) by task. Operators can open the market with `/upm` in game. Restart the server after installing or updating a module.
+- For one server, start with the default SQLite database. Read about [backups and migration](/en/guide/essentials/database) before switching to JSON or MySQL. Messages follow each player’s language by default. You can [customize the English and Chinese text](/en/guide/essentials/language).
+- To see server status and logs in the [web panel](https://panel.ultikits.com), [link your server](/en/guide/essentials/account-bind). Remote commands and file changes are off by default.
 
-Plain Spigot is unsupported. For older releases, see [Compatibility](/en/guide/compatibility).
+## System requirements
 
-## Quick Links
+UltiTools 7.18.0 requires Paper 26.3 build 258 and Java 25. Players join with Minecraft Java Edition 26.3. Plain Spigot is unsupported. See [compatibility](/en/guide/compatibility) for older releases and plugins such as Vault.
 
-- [Quick Start](/en/guide/quick-start) — Install and run in 5 minutes
-- [Module List](/en/module/) — Browse all official modules
-- [GitHub](https://github.com/UltiKits) — Source code and issue tracking
+## Quick links
+
+- New server? [Set up Paper](/en/guide/paper-server).
+- Already running an older release? Read the [upgrade guide](/en/guide/upgrade).
+- Check [what’s free](/en/guide/q-a#is-ultitools-free) or browse [source code and issues](https://github.com/UltiKits).

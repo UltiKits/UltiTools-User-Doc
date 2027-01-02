@@ -4,12 +4,12 @@ tagline: Add the features your Minecraft server needs
 game:
   install: How to install
   modules: All modules
-  note: The framework and all 15 official modules are free and open source.
+  note: The framework and the 15 active modules in this guide are free and open source.
   title: In-game panels
   intro: Players can browse lists, fill in forms and confirm choices in Minecraft.
   features:
     - { icon: layers, title: Consistent design, text: "Pages can share a color scheme and mix cards, buttons and tables." }
-    - { icon: check, title: Keep what you typed, text: "Forms flag errors and keep the player’s entries so they can make corrections." }
+    - { icon: check, title: Keep what you typed, text: "Forms flag errors and keep non-sensitive entries for corrections." }
     - { icon: dialog, title: Optional resource pack, text: "Players can skip the resource pack and use the same actions in standard dialogs." }
   slides:
     - { name: ultimenu-1-main, alt: "A sunset over the islands heads a travel menu with six buttons for exploring, going home and more." }
@@ -36,8 +36,8 @@ cloud:
     - { name: panel-5-schedule, tab: "Scheduled tasks", short: "Tasks", alt: "Scheduled tasks with the next run and the previous result" }
 safety:
   title: Protect your data
-  intro: UltiTools saves and verifies a snapshot every day and takes another before it first reads your data after an update.
-  limit: Snapshots cover SQLite and JSON only. Export MySQL data separately.
+  intro: By default, UltiTools saves and checks a daily snapshot. It takes another before an updated module or plugin first opens its data.
+  limit: Snapshots cover SQLite and JSON data up to 1 GB. Export MySQL data separately.
   restore: How to stop the server and restore a snapshot
   guide: UltiBackup guide
   slides:

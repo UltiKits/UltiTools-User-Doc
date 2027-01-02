@@ -4,12 +4,12 @@ tagline: 为你的 Minecraft 服务器按需添加功能
 game:
   install: 查看安装方法
   modules: 查看全部模块
-  note: 框架和 15 个官方模块免费开源
+  note: 框架和这里介绍的 15 个模块免费开源
   title: 精美的游戏界面
   intro: 在 UltiTools 的游戏内面板中，|玩家可以浏览列表、填写表单、确认选择。
   features:
     - { icon: layers, title: 统一的面板样式, text: "不同页面可以共用一套配色，自由组合卡片、按钮和表格。" }
-    - { icon: check, title: 填错不用重来, text: "表单会提示哪里填错了，|已经填好的内容会保留。" }
+    - { icon: check, title: 填错不用重来, text: "表单会提示哪里填错了，|已填的非敏感内容会保留。" }
     - { icon: dialog, title: 材质包可选, text: "玩家即使不下载面板材质包，|也能用普通对话框完成相同操作。" }
   slides:
     - { name: ultimenu-1-main, alt: "星湾群岛的旅人指南，夕阳下方有出发探险、我的家等六个图标按钮" }
@@ -36,8 +36,8 @@ cloud:
     - { name: panel-5-schedule, tab: "定时任务", alt: "定时任务列表显示下次执行时间和上次执行结果" }
 safety:
   title: 数据安全
-  intro: UltiTools 每天自动保存并核对数据副本。更新后，首次读取数据前会再存一份。
-  limit: 自动副本只支持 SQLite 和 JSON。MySQL 请自行导出。
+  intro: UltiTools 默认每天保存并核对数据副本。模块或插件换版后，首次读取数据前会再存一份。
+  limit: 仅支持 SQLite 和 JSON。超过 1 GB 的数据不会保存副本。MySQL 请自行导出。
   restore: 查看停服后手动恢复数据的步骤
   guide: 查看 UltiBackup 指南
   slides:
