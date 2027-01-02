@@ -50,13 +50,13 @@ Automatic backups are on by default, but they are made **only for players with t
 With the defaults, eligible players get a backup on death, on quit and every 30 minutes while online. Leave viewing and restoring to [staff](#permissions).
 
 1. Have a non-operator test player log out with three diamonds and rejoin.
-2. As a staff member in game, run `/backup admin Steve`, replacing Steve with the test player's name. Select the recent **Quit Backup** and choose **Preview**. Look for three diamonds.
+2. As a staff member in game, run `/backup admin Steve`, replacing Steve with the test player's name. Select **On exit** (**Quit Backup** in the plain dialog) and choose **Preview**. Look for three diamonds.
 3. To try a restore, check that there is room for at least two more backups. On a test server, remove two diamonds from the player's inventory. Keep the player online in the same world. Run `/backup admin create Steve`, wait for confirmation and reopen their backup menu.
 4. Check the time and select the **quit backup**, not the latest admin backup. Choose **Restore** and confirm. The player should have three diamonds again. **Items put in regular chests stay there**, so practice on a test server to avoid giving out extra items. To undo the restore, restore the copy from step 3.
 
 ![The quit backup from world contains three diamonds in slot one](/images/modules/ultibackup-quit-en.webp "Check the time, world and stack size in the preview.")
 
-Scroll down if Restore is out of view. For your own backups, open `/backup`, save with `/backup create` and list recent copies with `/backup list`.
+In the plain dialog, scroll down if Restore is out of view. For your own backups, open `/backup`, save with `/backup create` and list recent copies with `/backup list`.
 
 `/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
@@ -64,7 +64,7 @@ If your client cannot display dialogs, use `/backup list` for up to five backups
 
 Choose **Preview** to inspect items without restoring them. With the resource pack, the panel shows all 36 inventory slots with the hotbar at the bottom. Without it, the plain dialog lists up to nine stacks per page. Hover for item details. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
 
-![Back, Preview, Delete and Restore in the plain dialog](/images/modules/ultibackup-scroll-en.webp "Scroll down in the details dialog to find Restore.")
+![Backup details with Back, Preview, Delete and Restore](/images/modules/ultibackup-scroll-en.webp "With the resource pack, Restore is on the right.")
 
 **Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 
@@ -102,7 +102,7 @@ If items in the backup are damaged and cannot be read, the restore is refused an
 
 Deletion removes the database record before the file. If the console reports that a file could not be deleted, the record is already gone and only that file is left to deal with.
 
-![Cancel and Delete buttons on a permanent deletion prompt](/images/modules/ultibackup-delete-en.webp "Deletion is permanent. Check the player and time first.")
+![Cancel and Delete backup buttons on a permanent deletion prompt](/images/modules/ultibackup-delete-en.webp "Deletion is permanent. Check the player and time first.")
 
 ### Backups from another world
 
@@ -112,7 +112,7 @@ Every backup records the world it was made in. If that is not the world the play
 - **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
 
 
-![A backup from garden would be restored in meadow](/images/modules/ultibackup-cross-en.webp "Cancel and check the inventory groups if the worlds differ.")
+![A backup from myworld would be restored in world](/images/modules/ultibackup-cross-en.webp "Cancel and check the inventory groups if the worlds differ.")
 
 If the permission is taken away while the confirmation page is open, or the player whose backup it is changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
 
@@ -123,7 +123,7 @@ Steve falls into lava while exploring and loses everything. UltiBackup created a
 1. Make sure Steve has respawned and is online
 2. Run `/backup admin Steve` and see whether he is at the backup limit. If so, raise the limit and reload first, as described in [Before restoring or deleting](#before-restoring-or-deleting)
 3. Run `/backup admin create Steve` to save what he has now
-4. Run `/backup admin Steve` again and find the backup whose reason is "Death Backup"
+4. Run `/backup admin Steve` again and find **On death** (**Death Backup** in the plain dialog).
 5. Select the backup and choose **Preview** to check the items.
 6. Close the preview, reopen the menu, select the same backup and choose **Restore**.
 7. Check the player, time and, for a cross-world restore, both world names before confirming.

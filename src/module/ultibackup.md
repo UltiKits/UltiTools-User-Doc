@@ -56,7 +56,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 ![退出备份来自 world，第一格有 3 颗钻石](/images/modules/ultibackup-quit-zh.webp "先预览，确认时间、世界和物品数量。")
 
-菜单没看到「恢复」时，向下滚动。管理自己的备份用 `/backup`，手动保存用 `/backup create`，查看最近记录用 `/backup list`。
+普通对话框里没看到「恢复」时，向下滚动。管理自己的备份用 `/backup`，手动保存用 `/backup create`，查看最近记录用 `/backup list`。
 
 `/backup` 每页列出最多 8 份备份。选一份查看时间、原因、世界、坐标和等级。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，玩家看到页首所示的面板。未加载时会打开普通对话框，操作相同。
 
@@ -64,7 +64,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 点「预览」只查看物品，不会恢复背包。加载材质包时，面板一次显示背包的 36 格，快捷栏在最下方。未加载时，普通对话框每页列出最多 9 组物品。悬停查看详情。点「恢复」或「删除」后，还要在下一页确认。第一个按钮是「取消」。请先看[恢复与删除前要知道的事](#恢复与删除前要知道的事)。跨世界恢复时，管理员要核对正文中的来源世界和目标世界。
 
-![普通对话框依次列出返回、预览、删除和恢复](/images/modules/ultibackup-scroll-zh.webp "找不到「恢复」时，在详情页向下滚动。")
+![备份详情页依次列出返回、预览、删除和恢复](/images/modules/ultibackup-scroll-zh.webp "加载材质包后，「恢复」在详情页右下角。")
 
 在列表点「创建新备份」需要 `ultibackup.create`，和 `/backup create` 共用 30 秒冷却。
 
@@ -102,7 +102,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 删除时先删数据库记录，再删文件。如果控制台报告文件删除失败，说明记录已经删除，只剩那个文件需要处理。
 
-![永久删除备份前的取消与删除按钮](/images/modules/ultibackup-delete-zh.webp "删除无法撤销。先核对玩家和时间。")
+![永久删除备份前的取消与确认删除按钮](/images/modules/ultibackup-delete-zh.webp "删除无法撤销。先核对玩家和时间。")
 
 ### 备份来自别的世界
 
@@ -112,7 +112,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 - **没有 `ultibackup.admin`**：恢复会被拒绝，并提示备份来自哪个世界。玩家可以回到那个世界再恢复，或请管理员帮忙。死亡备份也一样：在下界创建的，要在下界恢复。如果备份里没有世界名，提示会说明这一点，只能由管理员恢复。
 
 
-![备份来自 garden，准备恢复到 meadow](/images/modules/ultibackup-cross-zh.webp "世界不同先取消，核对背包隔离分组后再决定。")
+![备份来自 myworld，准备恢复到 world](/images/modules/ultibackup-cross-zh.webp "世界不同先取消，核对背包隔离分组后再决定。")
 
 确认页面打开期间，如果权限被收回，或被恢复的玩家换了世界、离开或重新进服，就不会恢复，并提示原因。
 
