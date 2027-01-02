@@ -45,6 +45,10 @@ A key identifies one message. For example, the nested entries `ul`, `reload` and
 
 To check the example, run `/ul reload` and then `/ul reload MissingModule` as an operator whose message language is English. Choose a different name if `MissingModule` is already in use. The reply should show the new wording with the name you entered.
 
+![Default reply suggesting /ul list for loaded modules](/images/modules/guide-before-en.webp "Before the change, the reply suggests a command to list modules.")
+
+![Shorter custom reply containing MissingModule](/images/modules/guide-after-en.webp "After the change, the shorter reply still includes the name you entered.")
+
 Here `<red>` sets the color and `<module>` stands for the name you enter. To restore the original message, remove only your override and reload again. If the text stays the same, check the active language and the location of the file.
 
 ## Migrating from 6.x

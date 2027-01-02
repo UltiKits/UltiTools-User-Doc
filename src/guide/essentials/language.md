@@ -45,6 +45,10 @@ fallback-language: zh
 
 要验证示例，请使用消息语言为中文的 OP 账户先执行 `/ul reload`，再执行 `/ul reload MissingModule`。如果 `MissingModule` 已被占用，请换一个未使用的名称。回复应显示新的措辞及你输入的名称。
 
+![默认回复提醒使用 /ul list 查已加载的模块](/images/modules/guide-before-zh.webp "修改前，提示里有查看模块列表的方法。")
+
+![自定义提示里带有刚才输入的 MissingModule](/images/modules/guide-after-zh.webp "修改后，提示变短了，模块名还在。")
+
 这里的 `<red>` 用来设置红色，`<module>` 是占位符，显示时会换成你输入的名字。想恢复原文，删掉自己加的这条覆盖，再重载一次。文字没变时，先查当前使用的语言和文件位置。
 
 ## 从 6.x 迁移
