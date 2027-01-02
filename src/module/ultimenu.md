@@ -1,14 +1,12 @@
 # UltiMenu - 自定义 GUI 菜单
 
-UltiMenu 是 UltiTools 框架的自定义 GUI 菜单模块，允许服务器管理员通过简单的 YAML 配置文件创建任意数量的图形界面菜单。每个菜单支持按钮命令执行、经济扣费、子菜单跳转、物品绑定打开和 PlaceholderAPI 变量，无需编写任何 Java 代码即可实现丰富的菜单交互。
+用 UltiMenu 把常用命令做成按钮。玩家点一下就能查看在线名单、打开下一级菜单，或花游戏币买东西。你只要编辑文本文件。
 
 <div class="module-gallery">
 
 ![海港横幅下的六个按钮分成两列](/images/modules/gallery/ultimenu-1-main-zh.webp "主菜单用 6 个图文按钮集中展示常用功能。")
 
 ![樱花横幅下有世界列表、出生点、随机传送和返回选项](/images/modules/gallery/ultimenu-2-sub-zh.webp "点击「出发探险」打开樱花主题的子菜单，随时可以返回。")
-
-![左侧是菜单配置，右侧是对应的游戏菜单](/images/modules/gallery/ultimenu-3-yaml-zh.webp "对照完整的菜单 YAML，查看标题、横幅和 6 个按钮如何呈现。")
 
 </div>
 
@@ -18,282 +16,277 @@ UltiMenu 是 UltiTools 框架的自定义 GUI 菜单模块，允许服务器管�
 
 ## 功能概览
 
-UltiMenu 采用"一个菜单一个文件"的设计，所有菜单定义文件存放在 `menus/` 目录下。默认的箱子菜单可以配置 1-6 行（9-54 格）的大小、自定义标题、权限控制和物品绑定。按钮功能丰富：可以设置物品图标（Material）、显示名称、描述文本（lore）、玩家命令和控制台命令、Vault 经济扣费、子菜单跳转、独立权限和自定义模型数据（CustomModelData，用于资源包）。所有文本内容均支持 `&` 颜色代码和 PlaceholderAPI 变量。玩家可以用 `/menu <菜单名>`、菜单自己的独立命令（如 `/shop`）、右键点击绑定的物品，或其他菜单里的按钮打开菜单。
+上图是服主自制的菜单。首次创建菜单目录时会生成两个示例，`/menu example` 打开箱子，`/menu quick` 打开对话框。下面先做一个不用经济插件的按钮。
 
 ## 安装
 
+UltiMenu 需要 UltiTools 7.15.0 或更高版本。还没装框架？按[快速上手](/guide/quick-start)操作，做完就能直接跳到[快速开始](#快速开始)。
+
 ### 方式一：通过 UPM 安装（推荐）
 
-在服务器控制台或游戏内执行：
-
-```
-/upm install UltiMenu
-```
+以管理员（OP）身份输入 `/upm install UltiMenu`。用 `/upm pending` 确认请求已加入清单，然后重启服务器。在控制台输入命令时省略开头的 `/`。
 
 ### 方式二：手动安装
 
-1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。UltiMenu 需要 UltiTools-API 7.15.0 或更高版本，详见[版本要求](/guide/compatibility)
-2. 从 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
-3. 重启服务器
-4. 首次启动后会在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录生成 `example.yml` 和 `quick.yml` 示例菜单
+停服后，从 [UltiMenu 发布页](https://github.com/UltiKits/UltiMenu/releases/tag/v5.1.0)下载 `UltiMenu-5.1.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
 
-> 注意：新安装模块需要完整重启服务器，`/ul reload` 只能重载配置文件。`/upm install` 会选择你当前的 UltiTools 能加载的版本，装好后同样要重启。
-
-示例菜单只在 `menus` 目录不存在时生成，已有目录不会改动。里面的按钮不需要其他插件或菜单文件就能用。
-
-示例的语言由 UltiTools 的 `fallback-language` 决定：中文（包括 `zh-CN`、`zh_TW` 等写法）得到中文示例，其他语言得到英文示例。它是 `auto` 时跟随 `language`；两项都是 `auto` 时按服务器时区选择，许多云主机使用 UTC，得到的是英文。想要中文示例，请在首次启动前设置 `fallback-language: zh`。
-
-模块有两个名字：安装和 `/upm update` 使用 `ultimenu`，重载和卸载使用 `UltiTools-Menu`。`/upm uninstall UltiTools-Menu` 在下次重启时才卸载，重启之前 `/menu` 和绑定物品照常可用。
+两种方式选一种。用 `/ul list` 确认出现 `UltiTools-Menu` 和版本号。安装、更新用 `UltiMenu`，重载用 `UltiTools-Menu`。换 JAR 必须重启。
 
 ## 快速开始
 
-以下是创建你自己的菜单的完整步骤：
+1. 在游戏里输入 `/menu example`。看到四个按钮后，按 Esc 关闭。缺少示例时直接做第 2 步。
+2. 打开 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`。下面所有菜单文件都直接放在这里。一个文件对应一个菜单，先新建 `welcome.yml`，贴入下面的内容。
 
-**1. 创建菜单文件**
-
-在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录下创建一个新文件，比如 `shop.yml`：
+`welcome.yml`
 
 ```yaml
-# 菜单标题，支持颜色代码和 PlaceholderAPI
-title: "&6&l商店菜单"
-# 菜单大小，必须是 9 的倍数（9/18/27/36/45/54）
-size: 27
-
+title: "欢迎，{player}"
+size: 9
+open-command: handbook
 buttons:
-  diamond:
-    item: DIAMOND
-    position: 13
-    name: "&b&l购买钻石"
-    lore:
-      - "&7点击购买一颗钻石"
-      - "&7价格：&e$500"
-    price: 500
-    console-commands:
-      - "give {player} diamond 1"
+  online:
+    item: PAPER
+    position: 4
+    name: "&b谁在线？"
+    player-commands: list
 ```
 
-**2. 加载菜单**
+3. 执行 `/menu reload`，再输入 `/menu welcome` 或 `/handbook`。标题里应该出现你的名字。
+4. 点击中间的纸。菜单关闭，聊天栏列出在线玩家。
 
-执行命令重载菜单：
-
-```
-/menu reload
-```
-
-**3. 打开菜单**
-
-在游戏内执行：
-
-```
-/menu shop
-```
-
-现在你可以看到一个包含钻石购买按钮的菜单了。点击钻石按钮会扣除 500 金币并给予玩家一颗钻石。扣费需要 Vault 和一个经济插件。
+![欢迎菜单的正中间有一张纸，提示为“谁在线？”](/images/modules/ultimenu-book-zh.webp "第一格编号为 0，所以第 5 格写 position: 4。")
 
 ### 给普通玩家授权
 
-打开任何菜单都需要 `ultikits.menu.use`，它默认只给 OP。用 LuckPerms 给默认玩家组授权：
+打开任何菜单都需要 `ultikits.menu.use`，默认只有 OP 有。使用 LuckPerms 时，在控制台输入 `lp group default permission set ultikits.menu.use true`。这会让默认组使用所有没有额外限制的菜单。先检查已有的控制台命令按钮，再授权。
 
-```
-/lp group default permission set ultikits.menu.use true
-```
+## 使用教程
 
-菜单自己的 `permission` 是额外的要求，不设置它也仍然需要 `ultikits.menu.use`。玩家看到「你没有权限打开此菜单：需要 ultikits.menu.use」时，缺的是基础权限；看到「你没有权限打开此菜单！」时，缺的是菜单自己的权限。
+每个例子都能独立使用。按标出的文件名保存，已有同名文件先备份。用空格缩进，每层两个空格。每次保存后执行 `/menu reload`，再打开菜单。子菜单例子的两个文件要一起保存。
 
-## 用对话框打开菜单
+### 用对话框打开菜单
 
-在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 下新建 `quick.yml`。如果已有这个示例，直接使用即可。不写 `style: modern` 时，菜单仍用箱子。
+输入 `/menu pocket`，点「查看菜单列表」，聊天栏会列出已加载的菜单。
 
-面板使用统一的标题颜色。普通对话框和箱子菜单保留你设置的标题颜色。新生成的经典示例使用箱子的默认标题颜色，已有菜单不变。
+`pocket.yml`
 
 ```yaml
 style: modern
-title: 随身手册
+title: "随身指南"
+scene: harbor
+theme: mint
 buttons:
-  help: {item: BOOK, name: 帮助, player-commands: help}
-  list: {item: PAPER, name: 在线玩家, player-commands: list}
-  menus: {item: MAP, name: 更多菜单, player-commands: menu list}
+  menus:
+    item: MAP
+    name: "查看菜单列表"
+    player-commands: menu list
 ```
 
-管理员执行 `/menu reload`（需要 `ultikits.menu.admin` 和 `ultikits.menu.use`）。有 `ultikits.menu.use` 的玩家执行 `/menu quick`，点「帮助」就会以自己的权限执行 `/help`。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
+![随身指南的海港横幅下面有一个查看菜单列表的按钮](/images/modules/ultimenu-panel-zh.webp "图中已加载面板材质包。没有材质包时，同一个按钮出现在普通对话框里。")
 
-每页最多放 8 个按钮。**收费按钮点下就扣款，没有确认页。** 如果按钮命令会打开另一个对话框，保留默认的 `close-on-click: true`，不要同时设置 `open-menu`，以免菜单刷新盖住新窗口。
+第一次打开对话框后，下次进服可能会收到[可选材质包提示](/guide/essentials/module#dialog-panel)。若按钮命令还要打开另一个对话框，保留 `close-on-click: true`，不要同时写 `open-menu`。
+
+### 场景一：创建商店菜单
+
+::: danger 收费按钮点下就扣款，没有确认页
+商店和下面的 VIP 示例都需要 Vault 和支持它的经济插件。先在测试服检查余额、背包空位和实际到账情况。命令存在却执行失败时，玩家可能拿不到东西也不退款。详见[扣费与退款](#点击按钮后发生什么)。
+:::
+
+用 `/menu shop` 打开面包店。点击面包，核对背包多了 16 个面包，余额少了 50。
+
+`shop.yml`
+
+```yaml
+title: "村庄面包店"
+size: 9
+buttons:
+  bread:
+    item: BREAD
+    position: 4
+    name: "&6面包 × 16"
+    lore:
+      - "&e点击购买，花费 50"
+    price: 50
+    console-commands:
+      - "minecraft:give {player} bread 16"
+```
+
+![面包店按钮显示面包数量 16 和价格 50](/images/modules/ultimenu-shop-zh.webp "说明文字给玩家看，price 决定实际扣款。改价时两处一起改。")
+
+### 场景二：创建多级子菜单
+
+输入 `/menu main`。点木门进入服务台，点纸查看在线名单，或点箭头回到广场。
+
+`main.yml`
+
+```yaml
+title: "村庄广场"
+size: 9
+buttons:
+  visit:
+    item: OAK_DOOR
+    position: 4
+    name: "&a打开服务台"
+    open-menu: desk
+```
+
+![村庄广场中央的木门提示打开服务台](/images/modules/ultimenu-main-zh.webp "open-menu 填目标文件名，省略 .yml。")
+
+`desk.yml`
+
+```yaml
+title: "服务台"
+size: 9
+buttons:
+  online:
+    item: PAPER
+    position: 2
+    name: "&b在线玩家"
+    player-commands: list
+  back:
+    item: ARROW
+    position: 6
+    name: "&a返回广场"
+    open-menu: main
+```
+
+![服务台中左边是纸，右边是返回广场的箭头](/images/modules/ultimenu-desk-zh.webp "箭头指回 main，两个菜单可以来回切换。")
+
+### 场景三：物品绑定菜单
+
+手持普通的钟，朝空中点右键。点向日葵即可查看菜单列表。
+
+`clock.yml`
+
+```yaml
+title: "随身时钟"
+size: 9
+bind-item: CLOCK
+buttons:
+  time:
+    item: SUNFLOWER
+    position: 4
+    name: "&e查看菜单列表"
+    player-commands: menu list
+```
+
+![随身时钟菜单里有查看菜单列表的向日葵](/images/modules/ultimenu-clock-zh.webp "绑定普通的钟，玩家不用记打开菜单的命令。")
+
+优先检查主手，再检查副手。不要让多个菜单匹配同一件物品。只想绑定特定的钟，可加 `bind-name` 要求名称相同，或加 `bind-lore` 要求某一行描述包含指定文字。比较时忽略颜色。
+
+### 场景四：带费用的 VIP 功能菜单
+
+先给测试玩家 `ultikits.menu.use` 和 `server.vip`，确认余额至少有 100。用 `/menu vip` 打开，**点击就会扣款**。点末影之眼，核对余额少了 100，并出现约 5 分钟的夜视效果。
+
+`vip.yml`
+
+```yaml
+title: "VIP 探险补给"
+size: 9
+permission: server.vip
+buttons:
+  vision:
+    item: ENDER_EYE
+    position: 4
+    name: "&b夜视 5 分钟"
+    lore:
+      - "&e点击使用，花费 100"
+    price: 100
+    console-commands:
+      - "minecraft:effect give {player} night_vision 300"
+```
+
+![VIP 探险补给中的末影之眼标明夜视 5 分钟，花费 100](/images/modules/ultimenu-vip-zh.webp "把 permission 写在菜单顶层，限制整个菜单的访问。")
 
 ## 命令
 
-基础命令：`/menu`。需要权限 `ultikits.menu.use`。玩家和控制台均可执行列表和重载命令，打开菜单仅限玩家。
+| 命令 | 作用 | 谁能用 |
+|---|---|---|
+| `/menu <菜单名>` | 用文件名打开，省略 `.yml` | 玩家 |
+| `/menu open <菜单名>` | 明确指定菜单名 | 玩家 |
+| `/handbook` | 示例里用 `open-command` 设置的独立命令 | 玩家 |
+| `/menu list` | 列出已加载的菜单 | 玩家和控制台 |
+| `/menu reload` | 重读菜单，更新独立命令 | 管理员和控制台 |
 
-| 命令 | 说明 | 执行者 |
-|------|------|--------|
-| `/menu <菜单名>` | 快捷打开指定菜单 | 仅玩家 |
-| `/menu open <菜单名>` | 显式打开指定菜单 | 仅玩家 |
-| `/<open-command>` | 打开设置了 `open-command` 的菜单，不带参数 | 仅玩家 |
-| `/menu list` | 列出所有已加载的菜单 | 玩家/控制台 |
-| `/menu reload` | 重新加载所有菜单配置（需要 use 与 `ultikits.menu.admin` 权限） | 玩家/控制台 |
+菜单名不区分大小写。用 `/menu` 打开名为 `list`、`open`、`reload` 或 `help` 的菜单时，写全 `/menu open <菜单名>`。卸载用 `/upm uninstall UltiTools-Menu`，重启后生效。
 
-例如 `/menu shop`、`/menu open shop`。菜单里写了 `open-command: shop` 时，也可以用 `/shop`。
+## 权限
 
-> 菜单名是 YAML 文件名（不含 `.yml` 后缀），不区分大小写。例如文件 `Shop.yml` 的菜单名是 `shop`。名为 `list`、`open`、`reload` 或 `help` 的菜单只能用 `/menu open <菜单名>` 打开。
+| 权限节点 | 说明 | 默认 |
+|----------|------|------|
+| `ultikits.menu.use` | 所有路径打开菜单和 `/menu` 命令 | OP（普通玩家需授权） |
+| `ultikits.menu.admin` | 使用 `/menu reload` 重载菜单配置 | OP |
+
+菜单或按钮上的 `permission` 增加一道限制。重载菜单要同时具备上面两项权限。
+
+## 软依赖
+
+只用免费按钮可以不装其他插件。收费需要 [Vault](https://github.com/MilkBowl/Vault/releases/tag/1.7.3) 和兼容的经济插件，例如 [UltiEconomy](/module/ultieconomy)。只有 Vault 仍然不能扣款。
+
+`{player}` 直接替换为玩家名。要用 `%server_online%`，另装 [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI/releases/tag/2.12.3)（2.12.3 或更高版本）和它的 Server 扩展。菜单标题、按钮名称、说明和命令里都能用变量。没有 PlaceholderAPI 时，百分号变量保留原文。
 
 ## 配置文件
 
 ### 全局配置 - config/config.yml
 
-位于 `plugins/UltiTools/pluginConfig/UltiTools-Menu/config/config.yml`：
+在 `plugins/UltiTools/pluginConfig/UltiTools-Menu/config/config.yml` 里，`click_cooldown_ms` 控制同一玩家两次点击之间的最短间隔，默认 200 毫秒，可填 50 到 5000。所有按钮共用这个间隔，点击进入子菜单也不会清零。用命令或物品重新打开时重新计时。
 
-```yaml
-# 全局点击防抖时间（单位：毫秒，范围：50-5000）
-# 防止玩家快速连点导致重复执行
-click_cooldown_ms: 200
-```
-
-一个菜单里的所有按钮共用这个冷却时间。按钮打开另一个菜单时，冷却会延续到新菜单；如果把它设为几秒，玩家进入新菜单后也要等冷却结束才能点击。玩家自己用命令或绑定物品打开的菜单从无冷却开始。
-
-修改后执行 `/ul reload UltiTools-Menu`，再重新打开菜单。
+改完执行 `/ul reload UltiTools-Menu`，再打开菜单。
 
 ### 菜单文件 - menus/*.yml
 
-所有菜单文件位于 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录。每个 `.yml` 文件代表一个菜单。只读取直接放在这个目录里的 `.yml` 文件，子目录和 `.yaml` 文件不会加载。修改后执行 `/menu reload`。
+只读 `menus/` 下第一层的 `.yml` 文件。用空格缩进，键名后面写冒号和空格。每个按钮在 `buttons` 下取一个不同的名字，比如 `bread`。
 
-以下是完整的菜单文件结构说明：
+| 菜单设置 | 怎么填 |
+|---|---|
+| `title` | 窗口标题，可用 `{player}`。箱子和普通对话框可用 `&` 颜色代码，面板有统一的标题颜色 |
+| `size` | 箱子格数，默认 27。每行 9 格，最多 6 行 |
+| `style` | 省略时显示箱子。填 `modern` 改用对话框，按文件顺序排按钮，忽略 `size` 和 `position` |
+| `permission` | 留空只要求基础权限 |
+| `bind-item` | 右键打开菜单的物品类型。可再限定 `bind-name` 和 `bind-lore` |
+| `open-command` | 这个菜单的独立命令 |
 
-```yaml
-# 菜单标题，支持 & 颜色代码和 PlaceholderAPI 变量
-# {player} 会被替换为玩家名
-title: "&6&lServer Menu &r&7- {player}"
-
-# 菜单大小，必须是 9 的倍数：9 / 18 / 27 / 36 / 45 / 54
-size: 27
-
-# 打开菜单所需权限（可选，null 或留空只是不增加菜单权限，仍需 ultikits.menu.use）
-permission: null
-
-# 独立命令（可选）：玩家可以用 /servermenu 打开此菜单
-open-command: servermenu
-
-# 物品绑定（可选）— 玩家右键点击匹配的物品时自动打开此菜单
-bind-item: COMPASS  # 绑定物品类型（Material 名称）
-bind-name: "&6Server Menu"  # 绑定物品的显示名称（可选，用于精确匹配）
-bind-lore: "&eRight-click to open"  # 绑定物品的 lore 关键词（可选，包含匹配）
-
-# 按钮定义
-buttons:
-  info:  # 按钮唯一标识
-    item: BOOK  # 物品类型（Material 名称，必填）
-    position: 10  # 在菜单中的位置，0 到 size-1 的整数，不加引号，从左上角开始，从左到右从上到下
-    name: "&b&lServer Info"  # 按钮显示名称，支持颜色代码和 PlaceholderAPI
-    lore:  # 按钮描述文本（列表），支持颜色代码和 PlaceholderAPI
-      - "&7Welcome to the server!"
-      - "&7Online: &a%server_online%"
-    player-commands: []  # 以玩家身份执行的命令列表
-    console-commands: []  # 以控制台身份执行的命令列表
-    price: 0  # 点击扣费金额，只写数字（需要 Vault，0 = 免费）
-    close-on-click: false  # 点击后是否关闭菜单（默认 true）
-
-  spawn:
-    item: ENDER_PEARL
-    position: 12
-    name: "&d&lSpawn"
-    lore:
-      - "&7Teleport to spawn"
-      - "&7Cost: &aFree"
-    player-commands:  # 玩家命令，不带开头的 /，{player} 会被替换为玩家名
-      - "spawn"  # 由 UltiEssentials 提供
-    console-commands: []
-    price: 0
-
-  kit-starter:
-    item: IRON_SWORD
-    position: 14
-    name: "&e&lStarter Kit"
-    lore:
-      - "&7Get starter items"
-      - "&7Cost: &c$100"
-    player-commands: []
-    console-commands:  # 控制台命令，不带开头的 /，{player} 会被替换为玩家名
-      - "give {player} iron_sword 1"
-      - "give {player} iron_pickaxe 1"
-      - "give {player} bread 16"
-    price: 100  # 需要扣除 100 金币
-
-  rules:
-    item: WRITABLE_BOOK
-    position: 16
-    name: "&c&lServer Rules"
-    lore:
-      - "&7Click to view rules"
-    open-menu: rules  # 点击后打开另一个菜单（菜单名对应 menus/rules.yml，需要自己创建）
-    price: 0
-
-  vip-item:
-    item: GOLD_INGOT
-    position: 22
-    name: "&6&lVIP Item"
-    lore:
-      - "&7Only VIP players can use"
-    permission: "server.vip"  # 按钮独立权限，没有权限的玩家点击会提示无权限
-    console-commands:
-      - "give {player} diamond 5"
-    custom-model-data: 1001  # 自定义模型数据（资源包使用，默认 0 = 不设置）
-```
+对话框每页最多 8 个按钮，分组和突出显示会占用空间。面板横幅 `scene` 可选 `lift`（默认）、`grove`、`harbor`、`none`。配色 `theme` 可选 `snow`（默认）、`apricot`、`blossom`、`mint` 或加引号的六位色值，如 `"#286954"`。
 
 ### 按钮属性参考
 
-| 属性 | 类型 | 必填 | 默认值 | 说明 |
-|------|------|------|--------|------|
-| `item` | Material 名称 | 是 | - | 按钮图标物品类型 |
-| `position` | 整数 (0 到 `size`-1) | 否 | 0 | 按钮在菜单中的位置。必须是不加引号的整数；超出范围、`"11"` 或 `11.0` 都会跳过该按钮并记录警告 |
-| `name` | 字符串 | 否 | 空 | 按钮显示名称 |
-| `lore` | 字符串列表 | 否 | 空 | 按钮描述文本。以 `&` 开头或含有冒号加空格的行要加引号，否则这一行可能缺字或不显示 |
-| `player-commands` | 字符串列表，或一行文字 | 否 | 空 | 以玩家身份执行的命令，不带开头的 `/`。只有一条时可以直接写成一行文字；写成其他类型会跳过该按钮并记录警告 |
-| `console-commands` | 字符串列表，或一行文字 | 否 | 空 | 以控制台身份执行的命令，写法与 `player-commands` 相同 |
-| `price` | 小数 | 否 | 0 | 点击扣费金额。必须是纯数字；`"500"`、`$500`、`1,000` 都会跳过该按钮并记录警告。不写则免费 |
-| `open-menu` | 字符串 | 否 | null | 点击后打开的子菜单名 |
-| `close-on-click` | 布尔值 | 否 | true | 点击后是否关闭菜单。对带 `open-menu` 的按钮无效：打开新菜单时当前菜单总会关闭 |
-| `permission` | 字符串 | 否 | null | 使用按钮所需权限 |
-| `custom-model-data` | 整数 | 否 | 0 | 自定义模型数据 |
+| 设置 | 默认 | 用法 |
+|---|---|---|
+| `item` | 必填 | 图标用的物品类型，例如 `PAPER` |
+| `position` | 0 | 箱子从左上角开始，向右数完再换行。整数范围从 0 到格数减 1 |
+| `name`、`lore` | 空 | 名称写一行，描述写成列表。对话框未填名称时可显示物品名。以 `&` 开头或包含冒号加空格的文字要加引号 |
+| `player-commands` | 空 | 用玩家的权限执行。单条可写一行，多条写列表 |
+| `console-commands` | 空 | 同上，但用控制台权限执行。不要让玩家控制命令内容 |
+| `price` | 0 | 正数才扣款。只写数字，不加引号、货币符号或千位分隔符 |
+| `open-menu` | 空 | 要打开的子菜单名 |
+| `close-on-click` | `true` | 点击后关闭。改成 `false` 也不妨碍切换子菜单 |
+| `permission` | 空 | 点这个按钮需要的额外权限 |
+| `custom-model-data` | 0 | 箱子图标的自定义模型编号，面板使用基础图标 |
 
-> 命令中的 `{player}` 会被替换为点击按钮的玩家名。PlaceholderAPI 变量（如 `%player_name%`）也可在命令中使用。命令写成 `give …`，不要写成 `/give …`，否则服务器找不到该命令。大小写要与实际命令一致。命令里有冒号加空格时，给整条命令加引号，例如 `- "say 规则: 友善待人"`。
-
-`size`、`close-on-click` 和 `custom-model-data` 的值也不要加引号。类型不对时，菜单照常加载，但这一项改用默认值（`size` 为 27），控制台会写明文件、键名和原来的值。
-
-菜单的 `title`、`permission`、`bind-name`、`bind-lore`，以及按钮的 `name`、`permission`、`open-menu`，都要写成一行文字，拿不准时加上引号。写成列表、缩进块或没加引号的日期时，控制台会警告，写明文件、键名和值，按钮上的键还会写明是哪个按钮。这个值仍会当作文字使用，所以 `permission` 写错的菜单或按钮不对玩家开放。改好后执行 `/menu reload`。
+命令开头不写 `/`。按服务器上的命令名填写大小写。`size`、`position`、`custom-model-data` 填整数，`close-on-click` 填 `true` 或 `false`，都不加引号。菜单名、权限和绑定文字都用一行文本。写错类型时先查日志里的文件名、键名和按钮名。
 
 ### 菜单的独立命令
 
-在菜单文件顶层写 `open-command: shop`，再执行 `/menu reload`，玩家就能用 `/shop` 打开这个菜单；`/ultimenu:shop` 作用相同。
+在文件顶层写 `open-command: handbook`，重载后玩家就能用 `/handbook` 或 `/ultimenu:handbook`，不带参数。仍然要有打开这个菜单的权限。
 
-- 名称不带斜杠，以英文字母开头，最多 32 个字符，只能用英文字母、数字、`_` 和 `-`；不能用 `menu`
-- 仅限玩家使用，不带参数，同样需要 `ultikits.menu.use` 和菜单自己的 `permission`
-- 名称已被其他插件或另一个菜单占用时，这个命令不会注册，控制台会写明原因；菜单仍可用其他方式打开
+名称以英文字母开头，最多 32 个字符，只用英文字母、数字、`_`、`-`。不能用 `menu`。和其他命令重名时，控制台会警告，仍可用 `/menu welcome` 这类命令打开。
 
 ### 点击按钮后发生什么
 
-点击时依次检查冷却、按钮权限和目标子菜单。子菜单不存在或玩家无权进入时，不扣费、不执行命令，当前菜单保持打开。
+1. 检查点击间隔、权限和目标子菜单。目标不存在或玩家无权打开时，不扣款，不执行命令。
+2. 收费按钮还要检查所有命令是否存在。缺一条就拒绝整次点击，不扣款。控制台写明缺的命令。免费按钮跳过这项检查。
+3. 检查通过才扣款。先执行玩家命令，再执行控制台命令，最后按设置进入子菜单。
 
-收费按钮还会检查它的每条命令在服务器上是否存在。只要缺一条，这次点击就会被拒绝：不扣费，不执行任何命令，不打开子菜单，当前菜单保持打开。玩家看到「这个按钮暂时不能用，没有扣费。」，控制台写明缺的是哪条命令。免费按钮不做这项检查，其余命令照常执行。
+**扣款后，命令存在但被拒绝或返回失败，不退款。** 命令抛出异常时，会尝试退款一次，余下命令和子菜单被跳过，已经执行的操作不会撤销。玩家在命令执行前离线也会触发退款处理。
 
-检查通过后才扣费、关闭菜单（设置了 `close-on-click: false` 的按钮除外），再执行命令和打开子菜单。
+关服或卸载后查下面的日志。经济插件即使报错也可能已经入账，**手动补款前先查余额**。
 
-命令没有成功时，是否退款取决于情况：
-
-- 命令执行时抛出错误：退款一次，其余命令和子菜单不再执行，已执行的命令不会撤销
-- 玩家在命令执行前离开：退款，命令不执行
-- 命令存在，但执行者无权使用，或命令报告失败：**不退款**。收费按钮请先用普通玩家的账号测试一遍
-
-命令没有成功时，控制台通常会记录一条警告，写明菜单、按钮、玩家和命令。但命令自己拒绝执行者时（例如由控制台执行仅玩家可用的命令）没有警告，所以没有警告不等于命令成功。
-
-模块卸载或关服时如果有无法安全退回的扣款，控制台会记录 `需手动退款给 <玩家>（<uuid>），菜单 <菜单>，金额 <金额>。尚未尝试入账。`（控制台为英文时是 `Manual refund required for …`）。关服后请在日志中查找这一行，并手动退款。
-
-退款本身没有成功时，控制台会记录另外几种消息，也请在日志中搜索：
-
-| 搜索 | 英文控制台 | 含义 |
+| 搜索中文日志 | 搜索英文日志 | 含义 |
 |---|---|---|
-| `未尝试向` | `was not attempted` | 没有可用的经济系统，没有尝试退款 |
-| `无法向` | `Could not refund` | 经济系统拒绝入账或报错，不会重试 |
-| `无法确认退款` | `Could not confirm refund` | 命令抛出错误后，退款没有确认成功 |
-
-经济系统报错时，钱也可能已经到账，手动退款前请先核对玩家的余额。
+| `需手动退款给` | `Manual refund required` | 无法安全退款，尚未尝试入账 |
+| `未尝试向` | `was not attempted` | 没有可用的经济系统 |
+| `无法向` | `Could not refund` | 经济插件拒绝或报错，不会重试 |
+| `无法确认退款` | `Could not confirm refund` | 命令报错后，无法确认退款结果 |
 
 ### 两种重载
 
@@ -304,288 +297,53 @@ buttons:
 
 执行 `/menu reload` 后，玩家之前已经打开的菜单不再执行按钮，菜单文件没有改动也一样。点击时不扣款、不执行命令，菜单会关闭，玩家看到「菜单已重新加载，请重新打开。」，重新打开即可。
 
-如果点击生效后菜单才重载，例如由按钮自己的命令触发，命令仍会执行，价格照收，但不再打开该按钮的子菜单，玩家会看到同一条提示。
+如果点击生效后菜单才重载，例如由按钮自己的命令触发，重载本身不会退款或撤销命令。此时不会再打开该按钮的子菜单，玩家会看到同一条提示。
 
 ### 自定义提示文字
 
-把要改的条目写进 `plugins/UltiTools/pluginConfig/UltiTools-Menu/messages/zh.yml`（英文为 `en.yml`），使用 MiniMessage 格式，然后执行 `/ul reload UltiTools-Menu`。做法见[自定义语言](/guide/essentials/language)。从 6.x 搬运旧文字时，用[新旧键名对照表](https://github.com/UltiKits/UltiMenu/blob/master/docs/migration-6x-to-7x.md)查找新键名。菜单文件里你自己写的标题和描述不会自动翻译。
-
-## 使用教程
-
-### 场景一：创建商店菜单
-
-创建文件 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/shop.yml`：
-
-```yaml
-title: "&6&l商 店"
-size: 27
-
-buttons:
-  bread:
-    item: BREAD
-    position: 10
-    name: "&e面包 x16"
-    lore:
-      - "&7购买 16 个面包"
-      - "&7价格：&e$50"
-    price: 50
-    console-commands:
-      - "give {player} bread 16"
-
-  iron-set:
-    item: IRON_CHESTPLATE
-    position: 12
-    name: "&f铁甲套装"
-    lore:
-      - "&7购买完整铁甲套装"
-      - "&7价格：&e$500"
-    price: 500
-    console-commands:
-      - "give {player} iron_helmet 1"
-      - "give {player} iron_chestplate 1"
-      - "give {player} iron_leggings 1"
-      - "give {player} iron_boots 1"
-
-  diamond-sword:
-    item: DIAMOND_SWORD
-    position: 14
-    name: "&b&l钻石剑"
-    lore:
-      - "&7购买一把钻石剑"
-      - "&7价格：&e$1000"
-      - ""
-      - "&c需要 VIP 权限"
-    price: 1000
-    permission: "server.vip"
-    console-commands:
-      - "give {player} diamond_sword 1"
-```
-
-### 场景二：创建多级子菜单
-
-先创建主菜单 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/main.yml`：
-
-```yaml
-title: "&6&l服务器主菜单"
-size: 27
-
-buttons:
-  shop:
-    item: EMERALD
-    position: 11
-    name: "&a&l商店"
-    lore:
-      - "&7打开商店菜单"
-    open-menu: shop
-
-  teleport:
-    item: ENDER_PEARL
-    position: 13
-    name: "&d&l传送"
-    lore:
-      - "&7打开传送菜单"
-    open-menu: teleport
-
-  info:
-    item: BOOK
-    position: 15
-    name: "&b&l服务器信息"
-    lore:
-      - "&7服务器地址：play.example.com"
-      - "&7当前在线：&a%server_online%"
-    close-on-click: false
-```
-
-然后创建子菜单 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/teleport.yml`：
-
-```yaml
-title: "&d&l传送菜单"
-size: 27
-
-buttons:
-  spawn:
-    item: RED_BED
-    position: 11
-    name: "&c&l出生点"
-    lore:
-      - "&7传送到出生点"
-    player-commands:
-      - "spawn"
-
-  home:
-    item: OAK_DOOR
-    position: 13
-    name: "&6&l我的家"
-    lore:
-      - "&7传送到家"
-    player-commands:
-      - "home"
-
-  back:
-    item: ARROW
-    position: 22
-    name: "&7返回主菜单"
-    open-menu: main
-```
-
-现在执行 `/menu main` 就可以看到主菜单，点击"传送"按钮会打开传送子菜单。
-
-`spawn` 和 `home` 命令来自 UltiEssentials，需要另外安装。玩家分别需要 `ultiessentials.spawn.teleport` 和 `ultiessentials.home` 权限；管理员要先用 `/setspawn` 设置出生点，玩家要先用 `/sethome` 设置家（需要 `ultiessentials.sethome`）。
-
-### 场景三：物品绑定菜单
-
-如果你想让玩家拿着特定物品右键就能打开菜单，添加绑定配置：
-
-```yaml
-title: "&6&l导航菜单"
-size: 27
-bind-item: COMPASS  # 绑定到指南针
-bind-name: "&6导航仪"  # 可选：还要求物品名称匹配
-
-buttons:
-  # ... 你的按钮配置
-```
-
-给玩家一个名为"导航仪"（使用 `&6` 颜色代码）的指南针，右键点击即可打开此菜单。
-
-> 绑定匹配逻辑：先匹配物品类型（`bind-item`），如果设置了 `bind-name` 则还要求显示名称匹配（颜色代码无关），如果设置了 `bind-lore` 则要求 lore 中包含指定文本。
-
-先检查主手，再检查副手，所以副手拿着绑定物品时右键也会打开菜单。不要让两个菜单使用相同的绑定，否则打开哪一个是不确定的。`bind-item` 写错或不是物品时，控制台会提示并忽略这个绑定，菜单仍可用其他方式打开。
-
-### 场景四：带费用的 VIP 功能菜单
-
-此例全部使用原版的 `effect` 命令，不需要其他插件。如果要换成其他插件的命令，先在控制台里试一遍：很多命令只允许玩家使用，由控制台执行时不起作用，而收费按钮不会退款。
-
-```yaml
-title: "&6&lVIP 特权中心"
-size: 45
-permission: "server.vip"
-
-buttons:
-  fly:
-    item: ELYTRA
-    position: 20
-    name: "&b&l缓降 (10分钟)"
-    lore:
-      - "&7获得缓降效果 10 分钟"
-      - "&7费用：&e$2000"
-    price: 2000
-    console-commands:
-      - "effect give {player} slow_falling 600 0"
-
-  heal:
-    item: GOLDEN_APPLE
-    position: 22
-    name: "&c&l满血恢复"
-    lore:
-      - "&7完全恢复生命值"
-      - "&7费用：&e$100"
-    price: 100
-    console-commands:
-      - "effect give {player} instant_health 1 10"
-
-  night-vision:
-    item: ENDER_EYE
-    position: 24
-    name: "&9&l夜视 (5分钟)"
-    lore:
-      - "&7获得 5 分钟夜视效果"
-      - "&7费用：&e$500"
-    price: 500
-    console-commands:
-      - "effect give {player} night_vision 300 1"
-```
-
-## 权限
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultikits.menu.use` | 所有路径打开菜单和 `/menu` 命令 | OP（普通玩家需授权） |
-| `ultikits.menu.admin` | 使用 `/menu reload` 重载菜单配置 | OP |
-
-此外，每个菜单和按钮都可以通过 `permission` 字段设置额外的自定义权限。
-
-## 软依赖
-
-| 插件 | 用途 |
-|------|------|
-| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | 在菜单标题、按钮名称、lore 和命令中使用 `%xxx%` 变量；需要 2.12.3 或更高版本 |
-| [Vault](https://www.spigotmc.org/resources/vault.34315/) | 按钮点击扣费功能（`price` 字段） |
-
-不安装 PlaceholderAPI 时，`%xxx%` 变量会原样显示，但 `{player}` 占位符始终可用。不安装 Vault 时，设置了 `price` 的按钮点击会提示"经济系统不可用"。
+把要改的条目写进 `plugins/UltiTools/pluginConfig/UltiTools-Menu/messages/zh.yml`（英文为 `en.yml`），使用 MiniMessage 格式，然后执行 `/ul reload UltiTools-Menu`。做法见[自定义语言](/guide/essentials/language)。从 6.x 搬运旧文字时，用[新旧键名对照表](https://github.com/UltiKits/UltiMenu/blob/v5.1.0/docs/migration-6x-to-7x.md)查找新键名。菜单文件里你自己写的标题和描述不会自动翻译。
 
 ## 常见问题
 
 ### 安装后不生效怎么办？
 
-请按以下步骤排查：
-1. 确认 UltiTools 版本满足要求：UltiMenu 需要 7.15.0 或更高版本
-2. 确认 JAR 文件放在了 `plugins/UltiTools/plugins/` 目录（不是 `plugins/` 根目录）
-3. 重启服务器（不是 `/ul reload`，新安装模块需要完整重启）
-4. 检查控制台日志是否有 UltiMenu 相关的报错信息
-5. 确认 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/` 目录下有 `.yml` 文件
+先看 `/ul list`。没有 `UltiTools-Menu`，检查[安装目录和版本](#安装)，再查启动日志。已经加载就看 `/menu list`。
+
+只有首次创建 `menus/` 时才会生成 `example.yml` 和 `quick.yml`。已有目录不会补文件。缺示例就从[快速开始](#快速开始)第 2 步做起。示例跟随框架的后备语言，想要中文请在第一次加载前设置 `fallback-language: zh`。两项语言设置都是 `auto` 时，服务器时区决定示例语言。
 
 ### 改了配置文件没效果？
 
-执行 `/menu reload` 重新加载所有菜单文件。如果还是没效果，检查 YAML 格式是否正确——缩进必须使用空格而不是 Tab，冒号后面要有空格。控制台会显示加载失败的菜单及错误原因。
+先核对[重载命令](#两种重载)，关闭旧菜单再打开。检查文件后缀是不是 `.yml`、是否误放进子目录，缩进里有没有 Tab。想撤销改动，把新文件移出 `menus/` 或放回原件，再执行 `/menu reload`。
 
 ### 按钮从菜单里消失了？
 
-在控制台日志里搜索 `跳过`（英文控制台是 `Skipping button`），会写明文件、按钮和原因。常见原因是 `price` 或 `position` 加了引号，或命令里有冒号加空格却没加引号，改法见[升级前检查菜单文件](#升级前检查菜单文件)。改好后执行 `/menu reload`。
+搜日志里的文件名和按钮名，留意 `跳过` 或 `Skipping button`。检查物品、价格和位置，多个按钮别用同一个格子。例子见[升级前检查](#升级前检查菜单文件)。
 
 ### 点击收费按钮提示“暂时不能用”？
 
-这个按钮有一条命令在服务器上不存在。控制台会写明是哪一条：检查拼写和大小写、对应的插件是否已安装，以及命令前是否多写了 `/`。
+看到「这个按钮暂时不能用，没有扣费。」时，查控制台写的命令名。确认提供命令的插件已经加载，拼写和大小写正确，命令开头没有 `/`。
 
 ### 权限怎么设置？
 
-UltiMenu 的权限通过你使用的权限插件来管理。例如在 LuckPerms 中：
-
-```
-/lp group default permission set ultikits.menu.use true
-/lp group admin permission set ultikits.menu.admin true
-/lp group vip permission set server.vip true
-```
+先给[基础权限](#给普通玩家授权)，再给菜单和按钮要求的额外权限。比如 VIP 示例中的 `server.vip` 由你定义，只给指定玩家或组。不要把重载权限给所有人。
 
 ### 菜单大小报错怎么办？
 
-菜单大小（`size`）必须是 9 的倍数，且范围为 9-54：
-- `9` = 1 行
-- `18` = 2 行
-- `27` = 3 行（默认）
-- `36` = 4 行
-- `45` = 5 行
-- `54` = 6 行
-
-其他数值会导致菜单加载失败，控制台会提示 `菜单大小 … 无效`（控制台为英文时是 `Invalid menu size`）。
+箱子的 `size` 填 9、18、27、36、45 或 54。比如 9 格只能放在 0 到 8。填 10 会导致整个菜单加载失败，写成 `"9"` 会退回默认的 27 格。
 
 ### 按钮物品名称（Material）写什么？
 
-物品名称使用 Minecraft 的 Material 枚举名，全部大写，用下划线分隔。例如：
-- `DIAMOND_SWORD`（钻石剑）
-- `IRON_CHESTPLATE`（铁胸甲）
-- `ENDER_PEARL`（末影珍珠）
-- `OAK_PLANKS`（橡木板）
-- `GOLDEN_APPLE`（金苹果）
-
-完整列表参考 [Paper Material 文档](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html)。写错名称时控制台会提示 `物品材质无效`（英文为 `has invalid material`）；名称存在但不是物品时，提示 `的材质不是物品`（英文为 `uses a material that is not an item`）。
+用游戏物品的英文标识，如 `BREAD`、`OAK_DOOR`、`ENDER_EYE`。拼错名称或选了不能放进背包的方块，按钮就会被跳过。
 
 ### 经济扣费不生效？
 
-确保以下条件满足：
-1. 安装了 Vault 插件
-2. 安装了支持 Vault 的经济插件（如 EssentialsX、UltiEconomy 等）
-3. 按钮的 `price` 是大于 0 的纯数字，不带引号、货币符号或千位分隔符
+先查 [Vault 和经济插件](#软依赖)，再看余额够不够、`price` 是不是没加引号的正数。`lore` 里的价格只是给玩家看的文字。
 
 ### 子菜单打不开？
 
-检查 `open-menu` 的值是否与目标菜单文件名匹配。例如 `open-menu: rules` 需要存在 `menus/rules.yml` 文件；4.0.0 及更早版本生成的示例菜单有这个按钮，但不附带该文件，需要自己创建。菜单名不区分大小写。
+核对 `open-menu` 指向的文件是否出现在 `/menu list`，再查目标菜单的权限。比如 `open-menu: desk` 需要 `desk.yml`。
 
 ## 升级
-
-1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录
-2. 移走旧的 UltiTools 和 UltiMenu JAR，放入新的 JAR
-3. 启动服务器，查看控制台有没有菜单相关的警告
 
 ::: warning 从 4.0.1 或更早版本升级：先检查 menus/ 里的每个 .yml 文件
 - **以前没生效的命令会开始执行。** `player-commands` 或 `console-commands` 直接写成一行文字（不是列表）时，4.0.1 及更早版本会忽略它；现在玩家一点按钮就会执行，`console-commands` 由控制台执行。不想执行的，升级前删掉。
@@ -595,12 +353,16 @@ UltiMenu 的权限通过你使用的权限插件来管理。例如在 LuckPerms 
 检查方法见[升级前检查菜单文件](#升级前检查菜单文件)。
 :::
 
-从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。已有的配置和菜单文件不会被改动。升级后按你原来的版本检查：
+从 UltiTools 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。备份好现有的配置和菜单文件。升级前按你原来的版本检查：
 
 - **从 3.0.0 或更早版本升级**：按钮的 `position` 必须是不带引号的整数。以前 `11.0` 会舍去小数，`"11"` 会放到 0 号格；现在两种写法都会跳过该按钮并记录警告
 - **从 2.x 或更早版本升级**：旧的 `lang/` 自定义文字不再读取，见[自定义提示文字](#自定义提示文字)
 - **从 1.0.0 升级**：所有打开菜单的方式都要求 `ultikits.menu.use`，包括绑定物品。没有授权的玩家右键绑定物品会被拦截，请按[给普通玩家授权](#给普通玩家授权)操作
 - **菜单文件里还有顶层的 `command: servermenu`**：它从未生效，每次加载都会警告，直接删除即可。想给菜单单独的命令，请用 `open-command`
+
+1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录
+2. 把要升级的旧 JAR 移出插件目录，保留原件。把新 JAR 放入对应目录
+3. 启动服务器，查看控制台有没有菜单相关的警告
 
 ### 升级前检查菜单文件
 
@@ -615,7 +377,7 @@ UltiMenu 的权限通过你使用的权限插件来管理。例如在 LuckPerms 
 | `- say 规则:`（列表里的命令以冒号结尾，又没加引号） | 按钮消失 | 给整条命令加引号：`- "say 规则:"` |
 | `- /give {player} diamond 1`、命令拼错、大小写不对，或对应的插件没装 | 收费按钮拒绝点击 | 去掉 `/`，按实际命令书写 |
 
-Linux 和 macOS 可以在服务器目录执行下面两条命令。第一条列出所有价格，以及和键名写在同一行的命令，其中 `[]` 是空列表，不用管；第二条列出没加引号，又含有冒号加空格或以冒号结尾的列表条目，描述文本（`lore`）里的也会列出，同样需要加引号：
+在 Linux 和 macOS 上，可以从服务器目录执行下面两条搜索。第一条找和键名写在同一行的价格和命令。第二条找列表里可能漏写引号的条目，也包括描述文字。请逐个检查，搜索不能代替 YAML 校验。
 
 ```bash
 grep -nE '^ *(price|player-commands|console-commands): *[^[:space:]]' plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/*.yml
@@ -624,7 +386,7 @@ grep -nE "^ *- *[^ \"'#].*:([[:space:]]|$)" plugins/UltiTools/pluginConfig/UltiT
 
 命令写在键名下一行、前面又没有 `-` 的，这两条命令都列不出来，升级后也没有警告。请在每个文件里逐个查看 `player-commands:` 和 `console-commands:` 的下一行。
 
-升级并启动后，再在控制台日志里搜索 `跳过`（英文控制台是 `Skipping button`）。每个消失的按钮都有一行，写明文件、按钮和原因。改好文件后执行 `/menu reload`，警告不再出现就说明改对了。最后把每个收费按钮都点一遍：命令不存在时，控制台会写明缺哪一条。
+升级启动后，在日志里搜文件名和 `跳过`。改好后执行 `/menu reload`，重新打开每个菜单。在测试服用普通玩家账号逐个试收费按钮，核对权限、实际结果和余额变化。只看日志没有警告，无法确认玩家拿到了东西。
 
 ## 更新日志
 
