@@ -8,7 +8,7 @@ const sidebarGuideEN: DefaultTheme.SidebarItem[] = [
             {text: 'Quick Start', link: '/en/guide/quick-start'},
             {text: 'Paper Server Setup', link: '/en/guide/paper-server'},
             {text: 'Compatibility', link: '/en/guide/compatibility'},
-            {text: 'Upgrade from 6.x', link: '/en/guide/upgrade'},
+            {text: 'Upgrade Guide', link: '/en/guide/upgrade'},
             {text: 'Known Issues', link: '/en/guide/problem'},
             {text: 'FAQ', link: '/en/guide/q-a'},
             {text: 'Support UltiKits', link: '/en/guide/sponsor'},
