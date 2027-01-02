@@ -121,11 +121,11 @@ Make sure the server named in the record has stopped delivering. Another server 
 
 #### In game from 7.18.0
 
-![Owed items lists one unresolved delivery for Alex](/images/modules/guide-owed-en.webp "Select Alex to inspect the delivery.")
+![Sam and Alex each have an unresolved delivery of three diamonds](/images/modules/guide-owed-en.webp "The same items can go to different players. Select Alex in the second row to inspect that delivery.")
 
 As an operator, run `/ul owed`. The page lists deliveries with an unknown result. Select a record to check the player, items, source, reason, start time, server and record ID. A delivery marked **Running** is still in progress here. Wait for it to finish and return to the list. Neither action is available while it runs.
 
-![Delivery details for Alex with Back, Write off and Deliver again](/images/modules/guide-owed-detail-en.webp "Check whether Alex received the three diamonds. If you are unsure, select Back.")
+![Alex’s fishing contest prize with Back, Write off and Deliver again below the details](/images/modules/guide-owed-detail-en.webp "Check whether Alex received the three diamonds. If you are unsure, select Back.")
 
 - **Deliver again** if the player received nothing. This puts the items back on the waiting list for delivery now or on the next join. A player who already got them can end up with two copies.
 - **Write off** if the player received the items. This stops further delivery of this record permanently. If the player received nothing, they will get nothing.
