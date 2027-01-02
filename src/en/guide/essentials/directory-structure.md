@@ -1,4 +1,19 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Directory Structure
+
+Start in the folder that contains `server.properties`. Open `plugins/` to find the UltiTools JAR, then open `UltiTools/` to find its settings and modules. Run `ul list` in the server console to check which modules loaded.
+
+<ManualDiagram kind="choice" title="What can I change under plugins/UltiTools/?" :items="[
+  ['config.yml, pluginConfig/', 'Back up, then edit settings'],
+  ['plugins/', 'Stop before swapping JARs'],
+  ['sqliteDB/, data/', 'Stop and back up in full'],
+  ['messages/reference/', 'Read only']
+]" />
+
+**Before an upgrade, [back up the server](/en/guide/upgrade#backup).** Include the worlds and hidden `.ultikits/` folder. Export MySQL separately during the same shutdown. A snapshot of local data covers only part of the server.
 
 On a clean first start without modules, UltiTools creates the following:
 
@@ -20,7 +35,7 @@ Other directories appear when they are needed; see below.
 
 ### plugins/
 
-Stores all module JAR files. Modules installed via `/upm install` are placed here at the next restart. You can also manually place module JARs in this directory.
+This is the inner folder, `plugins/UltiTools/plugins/`. Keep the UltiTools JAR in the outer `plugins/` folder. Modules installed via `/upm install` are placed here at the next restart. You can also manually place module JARs in this directory.
 
 ### pluginConfig/
 
@@ -52,6 +67,10 @@ With SQLite selected, UltiTools creates `sqliteDB/` when a module first requests
 ### snapshots/
 
 From 7.14.0, copies of the data that UltiTools saves by itself, in one folder each, with the restore steps in `RESTORE.txt`. UltiTools removes old copies. See [Data Snapshots](/en/guide/essentials/database#data-snapshots).
+
+### step-backups/
+
+Since 7.17.0, UltiTools saves local data here before a module or connected plugin converts it, even when automatic snapshots are off. Leave these copies in place. [Recovery after a failed update](/en/guide/upgrade#check) depends on how you updated.
 
 ### config.yml
 

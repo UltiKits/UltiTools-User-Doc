@@ -1,4 +1,19 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 目录结构
+
+从放着 `server.properties` 的服务器根目录开始。打开 `plugins/` 找到 UltiTools 的 JAR，再进 `UltiTools/` 找配置和模块。想确认哪些模块已加载，在控制台输入 `ul list`。
+
+<ManualDiagram kind="choice" title="plugins/UltiTools/ 下的文件怎么处理？" :items="[
+  ['config.yml 和 pluginConfig/', '先备份，再改设置'],
+  ['plugins/', '停服后换模块包'],
+  ['sqliteDB/ 和 data/', '停服后整目录备份'],
+  ['messages/reference/', '只查阅，别改']
+]" />
+
+**升级前要[备份整台服](/guide/upgrade#backup)**，包括世界和隐藏的 `.ultikits/` 目录。用 MySQL 的还要在同一次停服期间单独导出数据库。只留本地数据快照，无法恢复整台服。
 
 全新安装 UltiTools 后，首次启动且未安装模块时，会创建以下内容：
 
@@ -20,7 +35,7 @@ plugins/UltiTools/
 
 ### plugins/
 
-存放所有功能模块的 JAR 文件。通过 `/upm install` 安装的模块会在下次重启时自动放入此目录。你也可以手动放入模块 JAR 文件。
+这里是内层的 `plugins/UltiTools/plugins/`，存放模块 JAR。UltiTools 自己的 JAR 放在外层的 `plugins/`。通过 `/upm install` 安装的模块会在下次重启时自动放入此目录。你也可以手动放入模块 JAR 文件。
 
 ### pluginConfig/
 
@@ -52,6 +67,10 @@ plugins/UltiTools/
 ### snapshots/
 
 7.14.0 起，UltiTools 自动保存的数据副本，每份一个文件夹，里面有恢复步骤 `RESTORE.txt`。旧的副本由 UltiTools 自行清理。见[数据快照](/guide/essentials/database#data-snapshots)。
+
+### step-backups/
+
+7.17.0 起，模块或已连接的插件转换本地数据前，会在这里留一份副本。即使关了自动快照也会保留。请别移走，更新失败时按[启动检查](/guide/upgrade#check)里的说明恢复。
 
 ### config.yml
 
