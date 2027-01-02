@@ -68,124 +68,6 @@ Choose **Preview** to inspect items without restoring them. With the resource pa
 
 **Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 
-## Commands
-
-All commands are player-only and cannot be used from the console.
-
-Command aliases: `/backup`, `/invbackup`, `/bk`
-
-### Basic Commands
-
-| Command | Description | Permission | Cooldown |
-|---------|-------------|------------|----------|
-| `/backup` | Open the backup menu | `ultibackup.use` | None |
-| `/backup list` | List your 5 most recent backups | `ultibackup.use` | None |
-| `/backup create` | Create a backup. At the limit, this deletes the oldest without confirmation | `ultibackup.use` and `ultibackup.create` | 30 seconds |
-| `/backup restore <number>` | Restore your backup immediately without confirmation if the checksum is valid and the world matches | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
-| `/backup help` | Show help message | `ultibackup.use` | None |
-
-For example: `/backup restore 1`, `/backup restore 2 force`.
-
-With `ultibackup.admin` you do not need `ultibackup.restore`. `/backup help` lists the two restore commands only for people who may restore.
-
-Number 1 is the newest backup. Every new backup moves the earlier ones down by one, so run `/backup list` right before you restore.
-
-### Admin Commands
-
-These commands all need `ultibackup.use` and `ultibackup.admin`.
-
-| Command | Description | Cooldown |
-|---------|-------------|----------|
-| `/backup saveall` | Back up all online players who have `ultibackup.auto` | 60 seconds |
-| `/backup admin <player>` | Open a player's backup menu | None |
-| `/backup admin create <player>` | Create a backup for a player, who must be online | 30 seconds |
-
-For example: `/backup admin Steve`, `/backup admin create Steve`.
-
-While a player is offline, an admin can still open their backup menu to view, preview and delete backups. Creating and restoring have to wait until the player is online.
-
-## Permissions
-
-By default only operators have these permissions. We recommend this setup:
-
-- **Ordinary players**: only `ultibackup.auto`, so that they get automatic backups.
-- **Staff**: `ultibackup.use` and `ultibackup.admin`, so that they can do restores. Grant both: with `ultibackup.admin` alone, no `/backup` command works.
-
-`ultibackup.admin` includes restoring, so staff do not need `ultibackup.restore` as well. With LuckPerms, assuming your staff group is called `admin`:
-
-```text
-/lp group default permission set ultibackup.auto true
-/lp group admin permission set ultibackup.auto true
-/lp group admin permission set ultibackup.use true
-/lp group admin permission set ultibackup.create true
-/lp group admin permission set ultibackup.admin true
-```
-
-::: warning Did you ever grant these permissions to all players? Check your default group
-Until 2026-12-25 this page recommended `ultibackup.use`, `ultibackup.create` and `ultibackup.delete` for all players. These permissions are meant for staff, and ordinary players do not need them. **Take them back:**
-
-```text
-/lp group default permission unset ultibackup.use
-/lp group default permission unset ultibackup.create
-/lp group default permission unset ultibackup.delete
-```
-:::
-
-If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`.
-
-| Permission | Description | Default | Recommended for |
-|------------|-------------|---------|---------|
-| `ultibackup.auto` | Receive automatic backups (death, quit, timed). Also decides whether `/backup saveall` includes the player | OP | All players |
-| `ultibackup.use` | Required for every `/backup` command. Open the menu, list and preview your own backups | OP | Staff |
-| `ultibackup.restore` | Restore your own backups, with the command or in the menu. Not needed with `ultibackup.admin` | OP | Only people you trust |
-| `ultibackup.create` | Create a backup of yourself. Both `/backup create` and the "Create New Backup" button in the menu need it, and they share a 30-second cooldown | OP | Staff |
-| `ultibackup.delete` | Delete backups after confirmation in the menu. Not needed with `ultibackup.admin` | OP | Staff |
-| `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
-
-## Configuration
-
-Configuration file path: `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`
-
-```yaml
-# Automatic backup settings
-auto_backup:
-  enabled: true        # Enable timed backups
-  interval_seconds: 1800  # Seconds between timed backups (1-107374182); also the first delay
-  interval: 30            # Deprecated minutes key, no scheduling effect; still requires 1-1440
-  on_death: true       # Backup inventory when a player dies
-  on_quit: true        # Backup inventory when a player quits
-
-# Maximum number of backups to keep per player (range: 1-1000)
-# Oldest backups are automatically deleted when the limit is exceeded
-max_backups_per_player: 10
-
-# Backup content settings
-backup_armor: true       # Include armor (helmet, chestplate, leggings, boots) and off-hand
-backup_enderchest: true  # Include ender chest contents
-backup_exp: true         # Include experience level and progress
-```
-
-When upgrading an existing file, set `auto_backup.interval_seconds` in that file; do not replace your settings with this complete example.
-
-- Run `/ul reload` to apply a changed `interval_seconds`. The first timed backup after a start waits one full interval.
-- If `interval_seconds` is out of range at startup, the module refuses to load. If you break it during a reload, the running interval is kept, the reload is reported as partial, and the other settings you changed still apply. If you are not sure what to enter, delete the line and restart; the module adds it back with the default 1800.
-- The old `interval` is not converted. A value other than 30 gives a warning at load and reload. A value outside 1-1440 stops the module from loading or makes its whole reload fail. You can delete this line too and restart; the module adds it back as 30.
-- If `max_backups_per_player` is outside 1-1000, the module refuses to load at startup. A reload fails as a whole: the other settings you changed do not apply either, and the module keeps all its previous settings. Correct the value and reload again.
-
-| Setting | Type | Default | Meaning |
-|---|---|---|---|
-| `auto_backup.enabled` | Boolean | `true` | Enable timed backups |
-| `auto_backup.interval_seconds` | Integer | `1800` | Seconds, 1-107374182 |
-| `auto_backup.interval` | Integer | `30` | Deprecated, still validates 1-1440 |
-| `auto_backup.on_death` / `auto_backup.on_quit` | Boolean | `true` | Death / quit backups |
-| `max_backups_per_player` | Integer | `10` | Retained count, 1-1000 |
-| `backup_armor` / `backup_enderchest` / `backup_exp` | Boolean | `true` | Armor and off-hand / ender chest / experience |
-
-::: tip Consider keeping more backups
-Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. A full day online adds 48 timed backups alone. Start with `50` and allow extra space for deaths, logouts and manual backups.
-:::
-
 ## Usage Tutorials
 
 ### Before restoring or deleting
@@ -299,6 +181,113 @@ If you prefer not to open the menu, you can quickly check with a command:
 
 If the checksum is valid and the world matches, the command overwrites your inventory immediately without confirmation. Check the number before using `/backup restore <number>`, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
 
+## Commands
+
+All commands are player-only and cannot be used from the console.
+
+Command aliases: `/backup`, `/invbackup`, `/bk`
+
+### Basic Commands
+
+| Command | Description | Permission | Cooldown |
+|---------|-------------|------------|----------|
+| `/backup` | Open the backup menu | `ultibackup.use` | None |
+| `/backup list` | List your 5 most recent backups | `ultibackup.use` | None |
+| `/backup create` | Create a backup. At the limit, this deletes the oldest without confirmation | `ultibackup.use` and `ultibackup.create` | 30 seconds |
+| `/backup restore <number>` | Restore your backup immediately without confirmation if the checksum is valid and the world matches | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup restore <number> force` | Open the force-restore confirmation page; nothing is restored until you confirm | `ultibackup.use` and `ultibackup.restore` | 30 seconds |
+| `/backup help` | Show help message | `ultibackup.use` | None |
+
+For example: `/backup restore 1`, `/backup restore 2 force`.
+
+With `ultibackup.admin` you do not need `ultibackup.restore`. `/backup help` lists the two restore commands only for people who may restore.
+
+Number 1 is the newest backup. Every new backup moves the earlier ones down by one, so run `/backup list` right before you restore.
+
+### Admin Commands
+
+These commands all need `ultibackup.use` and `ultibackup.admin`.
+
+| Command | Description | Cooldown |
+|---------|-------------|----------|
+| `/backup saveall` | Back up all online players who have `ultibackup.auto` | 60 seconds |
+| `/backup admin <player>` | Open a player's backup menu | None |
+| `/backup admin create <player>` | Create a backup for a player, who must be online | 30 seconds |
+
+For example: `/backup admin Steve`, `/backup admin create Steve`.
+
+While a player is offline, an admin can still open their backup menu to view, preview and delete backups. Creating and restoring have to wait until the player is online.
+
+## Permissions
+
+By default only operators have these permissions. We recommend this setup:
+
+- **Ordinary players**: only `ultibackup.auto`, so that they get automatic backups.
+- **Staff**: `ultibackup.use` and `ultibackup.admin`, so that they can do restores. Grant both: with `ultibackup.admin` alone, no `/backup` command works.
+
+`ultibackup.admin` includes restoring, so staff do not need `ultibackup.restore` as well. With LuckPerms, assuming your staff group is called `admin`:
+
+```text
+/lp group default permission set ultibackup.auto true
+/lp group admin permission set ultibackup.auto true
+/lp group admin permission set ultibackup.use true
+/lp group admin permission set ultibackup.create true
+/lp group admin permission set ultibackup.admin true
+```
+
+::: warning Did you ever grant these permissions to all players? Check your default group
+Until 2026-12-25 this page recommended `ultibackup.use`, `ultibackup.create` and `ultibackup.delete` for all players. These permissions are meant for staff, and ordinary players do not need them. **Take them back:**
+
+```text
+/lp group default permission unset ultibackup.use
+/lp group default permission unset ultibackup.create
+/lp group default permission unset ultibackup.delete
+```
+:::
+
+If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`.
+
+| Permission | Description | Default | Recommended for |
+|------------|-------------|---------|---------|
+| `ultibackup.auto` | Receive automatic backups (death, quit, timed). Also decides whether `/backup saveall` includes the player | OP | All players |
+| `ultibackup.use` | Required for every `/backup` command. Open the menu, list and preview your own backups | OP | Staff |
+| `ultibackup.restore` | Restore your own backups, with the command or in the menu. Not needed with `ultibackup.admin` | OP | Only people you trust |
+| `ultibackup.create` | Create a backup of yourself. Both `/backup create` and the "Create New Backup" button in the menu need it, and they share a 30-second cooldown | OP | Staff |
+| `ultibackup.delete` | Delete backups after confirmation in the menu. Not needed with `ultibackup.admin` | OP | Staff |
+| `ultibackup.admin` | View, restore, create and delete backups of others, and back up everyone online | OP | Staff |
+
+## Configuration
+
+Configuration file path: `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`
+
+These settings control the timer. The table below covers other triggers and retention.
+
+```yaml
+auto_backup:
+  enabled: true
+  interval_seconds: 1800
+```
+
+When upgrading an existing file, set `auto_backup.interval_seconds` in that file; do not replace your settings with this excerpt.
+
+- Run `/ul reload` to apply a changed `interval_seconds`. The first timed backup after a start waits one full interval.
+- If `interval_seconds` is out of range at startup, the module refuses to load. If you break it during a reload, the running interval is kept, the reload is reported as partial, and the other settings you changed still apply. If you are not sure what to enter, delete the line and restart; the module adds it back with the default 1800.
+- The old `interval` is not converted. A value other than 30 gives a warning at load and reload. A value outside 1-1440 stops the module from loading or makes its whole reload fail. You can delete this line too and restart; the module adds it back as 30.
+- If `max_backups_per_player` is outside 1-1000, the module refuses to load at startup. A reload fails as a whole: the other settings you changed do not apply either, and the module keeps all its previous settings. Correct the value and reload again.
+
+| Setting | Type | Default | Meaning |
+|---|---|---|---|
+| `auto_backup.enabled` | Boolean | `true` | Enable timed backups |
+| `auto_backup.interval_seconds` | Integer | `1800` | Seconds, 1-107374182 |
+| `auto_backup.interval` | Integer | `30` | Deprecated, still validates 1-1440 |
+| `auto_backup.on_death` / `auto_backup.on_quit` | Boolean | `true` | Death / quit backups |
+| `max_backups_per_player` | Integer | `10` | Retained count, 1-1000 |
+| `backup_armor` / `backup_enderchest` / `backup_exp` | Boolean | `true` | Armor and off-hand / ender chest / experience |
+
+::: tip Consider keeping more backups
+Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. A full day online adds 48 timed backups alone. Start with `50` and allow extra space for deaths, logouts and manual backups.
+:::
+
 ## Backup Storage Details
 
 UltiBackup stores each backup in two parts:
@@ -346,7 +335,7 @@ When several servers share MySQL, each server lists, restores, deletes and prune
 
 ### Backup File Format
 
-Each backup file starts with a warning and a SHA-256 checksum used to verify that the file has not been modified:
+Each backup starts with this warning. The next line begins with `# Checksum:` and contains a 64-digit hexadecimal SHA-256 checksum to detect changes.
 
 ```
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -354,7 +343,6 @@ Each backup file starts with a warning and a SHA-256 checksum used to verify tha
 # Any modification will cause checksum verification failure
 # 任何修改都会导致校验和验证失败，备份将无法恢复
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# Checksum: <64-character checksum>
 ```
 
 ### Backup Reasons

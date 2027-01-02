@@ -68,124 +68,6 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 在列表点「创建新备份」需要 `ultibackup.create`，和 `/backup create` 共用 30 秒冷却。
 
-## 命令
-
-所有命令都只能由玩家在游戏内执行，不支持控制台。
-
-命令别名：`/backup`、`/invbackup`、`/bk`
-
-### 基础命令
-
-| 命令 | 说明 | 权限 | 冷却 |
-|------|------|------|------|
-| `/backup` | 打开备份菜单 | `ultibackup.use` | 无 |
-| `/backup list` | 列出最近 5 个备份 | `ultibackup.use` | 无 |
-| `/backup create` | 手动创建备份，达到上限时直接删除最旧的一份，不再确认 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
-| `/backup restore <编号>` | 恢复自己的备份。校验通过且世界相同时立即覆盖，无需确认 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
-| `/backup help` | 显示帮助信息 | `ultibackup.use` | 无 |
-
-例如 `/backup restore 1`、`/backup restore 2 force`。
-
-有 `ultibackup.admin` 时不需要 `ultibackup.restore`。`/backup help` 只对可以恢复的人列出两条恢复命令。
-
-编号 1 是最新的备份。每多一个新备份，原来的编号就往后移一位，所以恢复之前请先执行一次 `/backup list`。
-
-### 管理员命令
-
-下面的命令都需要 `ultibackup.use` 和 `ultibackup.admin`。
-
-| 命令 | 说明 | 冷却 |
-|------|------|------|
-| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | 60 秒 |
-| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | 无 |
-| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | 30 秒 |
-
-例如 `/backup admin Steve`、`/backup admin create Steve`。
-
-玩家离线时，管理员仍可以打开他的备份菜单，查看、预览和删除备份；创建和恢复都要等玩家上线。
-
-## 权限
-
-所有权限默认都只有 OP 拥有。推荐这样分配：
-
-- **普通玩家**：只给 `ultibackup.auto`，让他们享受自动备份。
-- **管理人员**：给 `ultibackup.use` 和 `ultibackup.admin`，由他们负责恢复。两个都要给，只有 `ultibackup.admin` 时用不了任何 `/backup` 命令。
-
-`ultibackup.admin` 自带恢复，所以管理人员不用再授 `ultibackup.restore`。以 LuckPerms 为例，假设管理人员所在的组叫 `admin`：
-
-```text
-/lp group default permission set ultibackup.auto true
-/lp group admin permission set ultibackup.auto true
-/lp group admin permission set ultibackup.use true
-/lp group admin permission set ultibackup.create true
-/lp group admin permission set ultibackup.admin true
-```
-
-::: warning 给所有玩家授过这些权限？请检查默认组
-2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`、`ultibackup.create` 和 `ultibackup.delete`。这几项权限是给管理人员用的，普通玩家不需要，**请收回：**
-
-```text
-/lp group default permission unset ultibackup.use
-/lp group default permission unset ultibackup.create
-/lp group default permission unset ultibackup.delete
-```
-:::
-
-如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。
-
-| 权限节点 | 说明 | 默认 | 建议授予 |
-|----------|------|------|------|
-| `ultibackup.auto` | 享受自动备份（死亡、退出、定时），也决定 `/backup saveall` 是否包含该玩家 | OP | 所有玩家 |
-| `ultibackup.use` | 使用 `/backup` 的全部命令都需要它；可以打开菜单、查看列表、预览自己的备份 | OP | 管理人员 |
-| `ultibackup.restore` | 用命令或在菜单中恢复自己的备份。拥有 `ultibackup.admin` 时不需要它 | OP | 只给信得过的人 |
-| `ultibackup.create` | 为自己创建备份：`/backup create` 和菜单里的「创建新备份」按钮都需要它，两者共用 30 秒冷却 | OP | 管理人员 |
-| `ultibackup.delete` | 在菜单中确认删除备份。拥有 `ultibackup.admin` 时不需要它 | OP | 管理人员 |
-| `ultibackup.admin` | 查看、恢复、创建、删除他人的备份，以及批量备份 | OP | 管理人员 |
-
-## 配置
-
-配置文件路径：`plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`
-
-```yaml
-# 自动备份设置
-auto_backup:
-  enabled: true        # 是否启用定时备份
-  interval_seconds: 1800  # 定时备份间隔（秒，1-107374182）；首次备份也等待此间隔
-  interval: 30            # 旧分钟键，已弃用，不再控制间隔；仍需在 1-1440 内
-  on_death: true       # 玩家死亡时自动备份
-  on_quit: true        # 玩家退出时自动备份
-
-# 每个玩家最多保留的备份数量（单位：个，范围：1-1000）
-# 超出上限时自动删除最旧的备份
-max_backups_per_player: 10
-
-# 备份内容设置
-backup_armor: true       # 是否备份护甲（头盔、胸甲、护腿、靴子）和副手
-backup_enderchest: true  # 是否备份末影箱
-backup_exp: true         # 是否备份经验等级和经验进度
-```
-
-升级旧配置时，只在现有文件中设置 `auto_backup.interval_seconds`，不要用上面的整份示例覆盖自己的文件。
-
-- 修改 `interval_seconds` 后执行 `/ul reload` 生效。启动后的第一次定时备份，要等一个完整的间隔。
-- `interval_seconds` 超出范围时，启动会拒绝加载本模块；如果是在重载时改错，则保留原来的间隔，并报告只重载了一部分，同一次修改的其他设置照常生效。不确定该填多少时，删掉这一行再重启，模块会补回默认值 1800。
-- 旧的 `interval` 不会自动换算。它不是 30 时，加载和重载会给出警告；超出 1-1440 时，模块会拒绝加载，或整个重载失败。同样可以删掉这一行再重启，模块会补回 30。
-- `max_backups_per_player` 超出 1-1000 时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。改正后请再重载一次。
-
-| 配置项 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `auto_backup.enabled` | 布尔 | `true` | 启用定时备份 |
-| `auto_backup.interval_seconds` | 整数 | `1800` | 秒，1-107374182 |
-| `auto_backup.interval` | 整数 | `30` | 已弃用，仍校验 1-1440 |
-| `auto_backup.on_death` / `auto_backup.on_quit` | 布尔 | `true` | 死亡 / 退出备份 |
-| `max_backups_per_player` | 整数 | `10` | 保留数量，1-1000 |
-| `backup_armor` / `backup_enderchest` / `backup_exp` | 布尔 | `true` | 护甲与副手 / 末影箱 / 经验 |
-
-::: tip 建议调高保留数量
-死亡、退出、定时、手动和管理员备份共用同一个上限。按默认的 10 个和 30 分钟间隔，玩家在线约 5 小时后，一份死亡备份就会被新的定时备份挤掉。全天在线仅定时备份就有 48 份。可从 `50` 起算，再给死亡、退出和手动备份留足空间。
-:::
-
 ## 使用教程
 
 ### 恢复与删除前要知道的事
@@ -299,6 +181,113 @@ Alex 会看到提示「管理员 XXX 已恢复你的背包备份」。那个时�
 
 校验通过且世界相同时，命令会立即覆盖当前背包，不会要求确认。核对编号后，用 `/backup restore <编号>` 恢复对应备份，这需要 `ultibackup.restore` 或 `ultibackup.admin`。列表只显示最近 5 个，更早的备份请在菜单中查看。
 
+## 命令
+
+所有命令都只能由玩家在游戏内执行，不支持控制台。
+
+命令别名：`/backup`、`/invbackup`、`/bk`
+
+### 基础命令
+
+| 命令 | 说明 | 权限 | 冷却 |
+|------|------|------|------|
+| `/backup` | 打开备份菜单 | `ultibackup.use` | 无 |
+| `/backup list` | 列出最近 5 个备份 | `ultibackup.use` | 无 |
+| `/backup create` | 手动创建备份，达到上限时直接删除最旧的一份，不再确认 | `ultibackup.use` 和 `ultibackup.create` | 30 秒 |
+| `/backup restore <编号>` | 恢复自己的备份。校验通过且世界相同时立即覆盖，无需确认 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup restore <编号> force` | 打开强制恢复的确认页面，点击确认后才恢复 | `ultibackup.use` 和 `ultibackup.restore` | 30 秒 |
+| `/backup help` | 显示帮助信息 | `ultibackup.use` | 无 |
+
+例如 `/backup restore 1`、`/backup restore 2 force`。
+
+有 `ultibackup.admin` 时不需要 `ultibackup.restore`。`/backup help` 只对可以恢复的人列出两条恢复命令。
+
+编号 1 是最新的备份。每多一个新备份，原来的编号就往后移一位，所以恢复之前请先执行一次 `/backup list`。
+
+### 管理员命令
+
+下面的命令都需要 `ultibackup.use` 和 `ultibackup.admin`。
+
+| 命令 | 说明 | 冷却 |
+|------|------|------|
+| `/backup saveall` | 备份所有在线且拥有 `ultibackup.auto` 的玩家 | 60 秒 |
+| `/backup admin <玩家>` | 打开指定玩家的备份菜单 | 无 |
+| `/backup admin create <玩家>` | 为指定玩家创建备份，对方必须在线 | 30 秒 |
+
+例如 `/backup admin Steve`、`/backup admin create Steve`。
+
+玩家离线时，管理员仍可以打开他的备份菜单，查看、预览和删除备份；创建和恢复都要等玩家上线。
+
+## 权限
+
+所有权限默认都只有 OP 拥有。推荐这样分配：
+
+- **普通玩家**：只给 `ultibackup.auto`，让他们享受自动备份。
+- **管理人员**：给 `ultibackup.use` 和 `ultibackup.admin`，由他们负责恢复。两个都要给，只有 `ultibackup.admin` 时用不了任何 `/backup` 命令。
+
+`ultibackup.admin` 自带恢复，所以管理人员不用再授 `ultibackup.restore`。以 LuckPerms 为例，假设管理人员所在的组叫 `admin`：
+
+```text
+/lp group default permission set ultibackup.auto true
+/lp group admin permission set ultibackup.auto true
+/lp group admin permission set ultibackup.use true
+/lp group admin permission set ultibackup.create true
+/lp group admin permission set ultibackup.admin true
+```
+
+::: warning 给所有玩家授过这些权限？请检查默认组
+2026-12-25 之前，这个页面推荐过给所有玩家授予 `ultibackup.use`、`ultibackup.create` 和 `ultibackup.delete`。这几项权限是给管理人员用的，普通玩家不需要，**请收回：**
+
+```text
+/lp group default permission unset ultibackup.use
+/lp group default permission unset ultibackup.create
+/lp group default permission unset ultibackup.delete
+```
+:::
+
+如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。
+
+| 权限节点 | 说明 | 默认 | 建议授予 |
+|----------|------|------|------|
+| `ultibackup.auto` | 享受自动备份（死亡、退出、定时），也决定 `/backup saveall` 是否包含该玩家 | OP | 所有玩家 |
+| `ultibackup.use` | 使用 `/backup` 的全部命令都需要它；可以打开菜单、查看列表、预览自己的备份 | OP | 管理人员 |
+| `ultibackup.restore` | 用命令或在菜单中恢复自己的备份。拥有 `ultibackup.admin` 时不需要它 | OP | 只给信得过的人 |
+| `ultibackup.create` | 为自己创建备份：`/backup create` 和菜单里的「创建新备份」按钮都需要它，两者共用 30 秒冷却 | OP | 管理人员 |
+| `ultibackup.delete` | 在菜单中确认删除备份。拥有 `ultibackup.admin` 时不需要它 | OP | 管理人员 |
+| `ultibackup.admin` | 查看、恢复、创建、删除他人的备份，以及批量备份 | OP | 管理人员 |
+
+## 配置
+
+配置文件路径：`plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`
+
+下面是定时备份的默认开关和间隔。其他备份方式和保留数量见下表。
+
+```yaml
+auto_backup:
+  enabled: true
+  interval_seconds: 1800
+```
+
+升级旧配置时，只在现有文件中设置 `auto_backup.interval_seconds`，不要用上面的片段覆盖自己的文件。
+
+- 修改 `interval_seconds` 后执行 `/ul reload` 生效。启动后的第一次定时备份，要等一个完整的间隔。
+- `interval_seconds` 超出范围时，启动会拒绝加载本模块；如果是在重载时改错，则保留原来的间隔，并报告只重载了一部分，同一次修改的其他设置照常生效。不确定该填多少时，删掉这一行再重启，模块会补回默认值 1800。
+- 旧的 `interval` 不会自动换算。它不是 30 时，加载和重载会给出警告；超出 1-1440 时，模块会拒绝加载，或整个重载失败。同样可以删掉这一行再重启，模块会补回 30。
+- `max_backups_per_player` 超出 1-1000 时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。改正后请再重载一次。
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `auto_backup.enabled` | 布尔 | `true` | 启用定时备份 |
+| `auto_backup.interval_seconds` | 整数 | `1800` | 秒，1-107374182 |
+| `auto_backup.interval` | 整数 | `30` | 已弃用，仍校验 1-1440 |
+| `auto_backup.on_death` / `auto_backup.on_quit` | 布尔 | `true` | 死亡 / 退出备份 |
+| `max_backups_per_player` | 整数 | `10` | 保留数量，1-1000 |
+| `backup_armor` / `backup_enderchest` / `backup_exp` | 布尔 | `true` | 护甲与副手 / 末影箱 / 经验 |
+
+::: tip 建议调高保留数量
+死亡、退出、定时、手动和管理员备份共用同一个上限。按默认的 10 个和 30 分钟间隔，玩家在线约 5 小时后，一份死亡备份就会被新的定时备份挤掉。全天在线仅定时备份就有 48 份。可从 `50` 起算，再给死亡、退出和手动备份留足空间。
+:::
+
 ## 备份存储说明
 
 UltiBackup 把备份分成两部分保存：
@@ -346,7 +335,7 @@ UltiBackup 把备份分成两部分保存：
 
 ### 备份文件格式
 
-每个备份文件的开头都有一段警告和一个 SHA-256 校验和，用来验证文件是否被修改过：
+每个备份文件都以这段警告开头。下一行的 `# Checksum:` 后是 64 位十六进制的 SHA-256 校验和，用来检查内容是否改变。
 
 ```
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -354,7 +343,6 @@ UltiBackup 把备份分成两部分保存：
 # Any modification will cause checksum verification failure
 # 任何修改都会导致校验和验证失败，备份将无法恢复
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# Checksum: <64 位校验和>
 ```
 
 ### 备份原因
