@@ -38,6 +38,8 @@ const labels: Record<string, string[]> = {
     'ultitrade-1-window': ['交易', 'Trade'],
     'ultitrade-2-review': ['核对', 'Review'],
     'ultitrade-3-request': ['请求', 'Request'],
+    'ultitrade-offer': ['双方报价', 'Both offers'],
+    'ultitrade-confirm': ['一方已确认', 'Alex confirms'],
     'ultiworlds-1-list': ['世界列表', 'Worlds'],
     'ultiworlds-2-teleport': ['传送', 'Teleport'],
     'ultiworlds-3-inventory': ['背包', 'Inventory'],

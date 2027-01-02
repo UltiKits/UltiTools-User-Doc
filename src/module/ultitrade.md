@@ -72,6 +72,8 @@ lp group default permission set ultitrade.use true
 
 想试试反悔，可以反过来再换一次。只让一人确认，另一人点左下角屏障。两人应各自取回刚放入的物品。没看到时，先查[物品去向](#物品会退回到哪里)。
 
+![Alex 先收到 Steve 已确认的消息，随后看到交易完成](/images/modules/ultitrade-done-zh.webp "看到第二行再查背包。只收到对方确认的消息，还不能断定交易完成。")
+
 ## 交易规则
 
 ### 放入与取回物品
@@ -86,9 +88,11 @@ lp group default permission set ultitrade.use true
 
 客户端无法显示对话框时，玩家仍可交易物品，但不能填写金币或经验数额。
 
-点自己一侧的金粒填金币，点经验瓶填经验点数。先核对面板上的交易对象、当前报价和可用数额，再输入新数额，点「提交」。服务器会再次检查数额。经验点数必须是整数。
+点自己一侧的金粒填金币，点经验瓶填经验点数。加载了面板材质包时，可以直接核对交易对象、当前报价和可用数额。普通对话框只在填经验时显示可用点数，填金币前先查余额。输入新数额后点「提交」，服务器会再次检查。经验点数必须是整数。
 
 填 `0` 并提交可撤回数额。按 Esc 或 10 秒内没有提交，都会回到交易窗口，原报价不变。未加载[服务器材质包](/guide/essentials/module#dialog-panel)时，玩家看到普通对话框，操作相同。
+
+![普通对话框的金币数量框里已填入 100，下方是提交按钮](/images/modules/ultitrade-amount-zh.webp "填入 100 后点「提交」，回到交易窗口再核对报价。")
 
 ### 确认
 
@@ -368,9 +372,19 @@ messages:
 1. Steve 点击左侧金粒，填 `100` 并提交。核对窗口里的金额和税额。
 2. 双方确认后，默认 `trade-tax: 0.0` 时，Steve 少 100，Alex 多 100。再查双方余额。这里不收 `/pay` 的转账税。
 
+<div class="module-gallery">
+
+![Alex 左侧放了两个面包，Steve 右侧放了一个苹果并报出 100 金币，双方还没确认](/images/modules/gallery/ultitrade-offer-zh.webp "这次在食物交换上加了 100 金币。Alex 把鼠标放在纸上，可以看到 Steve 报出的金额。")
+
+![Steve 左侧是苹果，右侧是面包，提示显示 Alex 已确认、Steve 尚未确认](/images/modules/gallery/ultitrade-confirm-zh.webp "换到 Steve 的视角，左右两边也对调了。Steve 还可以取消。")
+
+</div>
+
 ### 场景三：经验交易
 
 Steve 点左侧经验瓶，查看可用点数，填 `10` 并提交。单位是**经验点**，别填成等级。默认税率为零，双方确认后 Alex 应增加 10 点经验。经验和金币可以在同一笔交易里给出。
+
+![经验输入框上方显示当前有 260 点，框内填了 10](/images/modules/ultitrade-xpinput-zh.webp "Steve 填的是要交给 Alex 的 10 点经验。")
 
 ### 场景四：大额交易确认
 
@@ -401,6 +415,8 @@ Steve 点左侧经验瓶，查看可用点数，填 `10` 并提交。单位是**
 /trade toggle    # 关闭交易功能
 /trade toggle    # 再次执行开启交易功能
 ```
+
+![聊天栏先显示已关闭交易功能，随后显示已开启](/images/modules/ultitrade-toggle-zh.webp "连续执行两次 /trade toggle，第二次恢复接收请求。")
 
 ### 场景六：设置交易税
 

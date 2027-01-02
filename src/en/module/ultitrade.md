@@ -72,6 +72,8 @@ lp group default permission set ultitrade.use true
 
 To practice cancelling, repeat the trade in reverse. Let only one player confirm. The other clicks the barrier at the bottom left. Each should keep what they offered. See [where items go](#where-returned-items-go) if anything is missing.
 
+![Alex sees that Steve confirmed, followed by Trade completed!](/images/modules/ultitrade-done-en.webp "Wait for the second line before checking your inventory. The first only confirms Steve’s decision.")
+
 ## Trading Rules
 
 ### Placing and Taking Items
@@ -86,9 +88,11 @@ To practice cancelling, repeat the trade in reverse. Let only one player confirm
 
 Players whose clients cannot display dialogs can still trade items but cannot enter money or experience amounts.
 
-Click the gold nugget on your side for money or the bottle for XP. Check the partner, current offer and available amount on the panel. Enter the new amount and choose **Submit**. The server checks the amount again. Use whole numbers for XP.
+Click the gold nugget on your side for money or the bottle for XP. With the panel pack, you can check the other player, your offer and the available amount on screen. The plain dialog shows available XP but no cash balance. Check your cash before trading. Enter the amount and choose **Submit**. The server checks it again. Use whole numbers for XP.
 
 Submit `0` to withdraw an amount. Press Esc or wait 10 seconds without submitting to return to the trade with your offer unchanged. Without the [server resource pack](/en/guide/essentials/module#dialog-panel), players get the same actions in a plain dialog.
+
+![The plain money dialog shows 100 in the input field above Submit.](/images/modules/ultitrade-amount-en.webp "Submit the amount, then check the offer in the trade window.")
 
 ### Confirming
 
@@ -370,9 +374,19 @@ With Vault and [UltiEconomy](/en/module/ultieconomy) active, check both cash bal
 1. Steve clicks the gold nugget on the left, enters `100` and submits. Check the amount and any tax in the window.
 2. Both players confirm. With the default `trade-tax: 0.0`, Steve loses 100 and Alex receives 100. Verify both balances. The tax on `/pay` does not apply here.
 
+<div class="module-gallery">
+
+![Alex offers two loaves on the left. Steve offers an apple and 100. Neither player has confirmed.](/images/modules/gallery/ultitrade-offer-en.webp "Here Steve adds 100 to the food swap. Alex can hover over the paper to check the amount.")
+
+![Steve sees the apple on the left and bread on the right. Alex has confirmed, but Steve has not.](/images/modules/gallery/ultitrade-confirm-en.webp "The sides switch in Steve’s view. Steve can still cancel.")
+
+</div>
+
 ### Scenario 3: Experience Trading
 
 Steve clicks the experience bottle on the left. Check the available points and submit `10`. These are **points**, not levels. With the default zero tax, Alex gains 10 points after both players confirm. You can offer experience and money in the same trade.
+
+![The dialog shows 260 available experience points and an offer of 10.](/images/modules/ultitrade-xpinput-en.webp "Steve enters the 10 points to give Alex.")
 
 ### Scenario 4: Large Trade Confirmation
 
@@ -403,6 +417,8 @@ To temporarily stop all trade requests:
 /trade toggle    # Disable trading
 /trade toggle    # Run again to re-enable
 ```
+
+![Chat shows Trade disabled! followed by Trade enabled!](/images/modules/ultitrade-toggle-en.webp "Run /trade toggle again to start receiving requests.")
 
 ### Scenario 6: Setting Up Trade Tax
 
