@@ -7,7 +7,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 想在生存服旁边开一张独立地图？用 UltiWorlds 创建或导入世界，再决定谁能进入、能改哪些方块、能否把物品带过去。
 
 ::: danger 先分清卸载和移除
-在 5.1.0，`/world unload` 保存并关闭世界，设置还在。`/world delete` 确认后还会删除管理设置（包括保护），并从启动列表移除，磁盘上的存档仍在。**2.0.0 会永久删除存档。** 先备份整服，核对版本和世界名，再看[移除世界](#移除世界)。
+在 5.2.0，`/world unload` 保存并关闭世界，设置还在。`/world delete` 确认后还会删除管理设置（包括保护），并从启动列表移除，磁盘上的存档仍在。**2.0.0 会永久删除存档。** 先备份整服，核对版本和世界名，再看[移除世界](#移除世界)。
 :::
 
 <div class="module-gallery">
@@ -36,12 +36,12 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 或更高版本。选一种方式安装。
 
-- **手动安装**。停服后从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.1.0)下载 `UltiWorlds-5.1.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
+- **手动安装**。停服后从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0)下载 `UltiWorlds-5.2.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
 - **通过模块管理器安装**。管理员在游戏里输入 `/upm install UltiWorlds`，用 `/upm pending` 确认有兼容版本加入安装清单，再完整重启。控制台输入时去掉开头的 `/`。
 
-输入 `/ul list`，确认能看到 `UltiWorlds` 和版本号。本文以 5.1.0 为例。
+输入 `/ul list`，确认能看到 `UltiWorlds` 和版本号。本文以 5.2.0 为例。
 
-![模块清单中有 UltiWorlds 5.1.0](/images/modules/ultimodules-loaded-zh.webp "检查 /ul list 返回的版本。")
+![模块清单中有 UltiWorlds 5.2.0](/images/modules/ultimodules-20270102-zh.webp "检查 /ul list 返回的版本。")
 
 ::: warning 服务器目录不能是符号链接
 如果服务器所在路径中含有符号链接，创建和加载世界会被拒绝。请使用真实路径。
@@ -148,17 +148,25 @@ load_worlds_on_start:
 
 ### 教程三：配置世界保护
 
-用 `/world protect myworld` 开启完整保护。玩家不能破坏、放置方块，也不能右键与方块交互，例如开门、按按钮或开箱。拥有 `ultiworlds.bypass.protection` 权限的玩家可以绕过这些限制。
+用 `/world protect myworld` 一次开启下面四项保护。把 `myworld` 换成你的世界名。测试时用没有 `ultiworlds.bypass.protection` 权限的普通玩家，这项权限能绕过前三项限制。
+
+- **破坏保护**（`protectBreak`）禁止破坏方块、用桶舀取液体或捕捉水生生物、打掉展示框里的物品。玩家也不能用近战或弹射物破坏画、展示框、盔甲架、船和矿车，或伤害动物、村民等非怪物生物。玩家投出的滞留型伤害药水也伤不到这些生物。挤奶不受影响。玩家之间的伤害由 [PVP 设置](#pvp-rule)控制。
+- **放置保护**（`protectPlace`）禁止倒出桶里的东西，也禁止放置方块、画、展示框、盔甲架、船、矿车和末影水晶。
+- **交互保护**（`protectInteract`）禁止开门、按按钮、开箱等方块交互，也禁止往展示框里放东西、转动物品和给盔甲架换装。仍可交易、骑乘和喂养。
+- **爆炸保护**（`protectExplosion`）阻止苦力怕、TNT、床和重生锚等引起的爆炸破坏方块。玩家仍会受到爆炸伤害。
+
+要让玩家开门和开箱，用 `/world set myworld protectInteract false`。这也允许操作展示框和给盔甲架换装。只要破坏和放置保护还开着，玩家就不能舀水，也不能倒水或岩浆。
+
+交互保护会拦住对方块的左键和右键操作。要让玩家挖方块，需同时关闭交互保护和破坏保护。要让玩家放方块，需同时关闭交互保护和放置保护。
+
+![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用普通玩家试开门，再对着石地倒水。门能打开，水应留在桶里。")
 
 ::: warning 完整保护仍有局限
-在 5.1.0 中，普通玩家不能对着石地倒水或岩浆，但对着深水仍能用空桶舀水。他们还能打掉展示框里的物品和展示框本身、打碎盔甲架、打伤动物。需要限制这些操作时，请另装专门的保护插件。
+- 着火的箭仍能引爆 TNT 矿车，爆炸可能伤到附近的生物。
+- 玩家仍能放置和破坏坐垫（`Cushion`）。
 
-要允许开门和开箱，可执行 `/world set myworld protectInteract false`。**这也会允许玩家往地上倒水和岩浆**，即使放置保护仍开启。对着深水仍然可以舀水。
+**5.1.0 及更早版本**即使开了完整保护，玩家仍可能从深水舀水、打掉展示框和框里的物品、打碎盔甲架或打伤动物，单独关闭交互保护后还可能倒水和岩浆。暂时不能升级又要限制这些操作时，请另用专门的保护插件。
 :::
-
-![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用没有绕过权限的普通玩家试开门。")
-
-爆炸保护会阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚引起的爆炸。玩家仍会受到爆炸伤害。
 
 要关闭全部保护，用 `/world unprotect myworld`。
 
@@ -430,10 +438,12 @@ Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原
 | `/world set <世界> icon <材料名>` | 设置 GUI 中的图标，必须是物品名称 |
 | `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） |
 | `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` |
-| `/world set <世界> protectBreak <true/false>` | 是否禁止破坏方块 |
-| `/world set <世界> protectPlace <true/false>` | 是否禁止放置方块 |
-| `/world set <世界> protectInteract <true/false>` | 是否禁止与方块交互，包括门、按钮和箱子 |
+| `/world set <世界> protectBreak <true/false>` | 禁止破坏方块、用桶舀取、破坏装饰和载具，以及攻击非怪物生物 |
+| `/world set <世界> protectPlace <true/false>` | 禁止放置方块、装饰、载具和末影水晶，以及倒出桶中内容物 |
+| `/world set <世界> protectInteract <true/false>` | 禁止方块交互、向展示框放入或转动物品，以及给盔甲架换装 |
 | `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
+
+允许挖方块时，把 `protectBreak` 和 `protectInteract` 都设为 `false`。允许放方块时，把 `protectPlace` 和 `protectInteract` 都设为 `false`。
 
 `monsters` 和 `animals` 管哪些生物：
 
@@ -459,7 +469,7 @@ Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原
 
 | 命令 | 描述 |
 |------|------|
-| `/world protect <世界>` | 启用完整保护（禁止破坏、放置、交互，以及爆炸破坏方块） |
+| `/world protect <世界>` | 开启[四项保护](#教程三-配置世界保护) |
 | `/world unprotect <世界>` | 禁用所有保护 |
 
 ### 访问控制命令
@@ -554,7 +564,7 @@ tp_to_world:
 - `/world tp` 命令固定 5 秒，不能修改。
 - `tp_to_world.cooldown` 默认 10 秒，同时作用于命令和点击世界列表。设为 `0` 后，命令仍有固定的 5 秒。
 
-若提示还要等 0 秒，再等一秒重试。剩余不足一秒时也可能显示 0。
+从 5.2.0 起，因 `tp_to_world.cooldown` 无法传送时，剩余秒数向上取整，至少显示 1 秒。
 
 如果传送被其他插件取消，玩家会看到「未能将你传送到世界 …。」。这时不进入 `tp_to_world.cooldown` 的冷却，也不执行传送后命令；`/world tp` 固定的 5 秒仍然有效。
 
@@ -664,6 +674,8 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 ## 升级
 
+从 5.1.0 升到 5.2.0 时，按下面对应的步骤备份、更换 JAR 并重启。不用改设置或存档。保护范围扩大了，如果自定义过保护提示，请按[教程三](#教程三-配置世界保护)核对措辞。
+
 对话框不再使用 `worlds.gui.click_to_tp`、`worlds.gui.first` 和 `worlds.gui.last`。详见[翻译变更](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
 ### 没有启用背包隔离
@@ -740,6 +752,10 @@ shared_worlds:
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v5.2.0 (2027-01-02)
+
+世界保护新增对桶、装饰、载具和非怪物生物的限制。传送冷却提示至少显示 1 秒。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.2.0 发布说明](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0)。
 
 ### v5.1.0 (2027-01-01)
 

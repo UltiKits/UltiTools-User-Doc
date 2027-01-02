@@ -30,14 +30,14 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 或更高版本。选一种方式安装。
 
-- **手动安装**。停服后从 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.0)下载 `UltiBackup-5.1.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
+- **手动安装**。停服后从 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.1)下载 `UltiBackup-5.1.1.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
 - **通过模块管理器安装**。管理员在游戏里输入 `/upm install UltiBackup`，用 `/upm pending` 确认有兼容版本加入安装清单，再完整重启。控制台输入时去掉开头的 `/`。
 
-输入 `/ul list`，确认能看到 `UltiBackup` 和版本号。本文以 5.1.0 为例。
+输入 `/ul list`，确认能看到 `UltiBackup` 和版本号。本文以 5.1.1 为例。
 
 安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`。
 
-![模块清单中有 UltiBackup 5.1.0](/images/modules/ultimodules-loaded-zh.webp "在 /ul list 的结果中找 UltiBackup 和版本号。")
+![模块清单中有 UltiBackup 5.1.1](/images/modules/ultimodules-20270102-zh.webp "在 /ul list 的结果中找 UltiBackup 和版本号。")
 
 ## 快速开始
 
@@ -168,6 +168,8 @@ Alex 会看到提示「管理员 XXX 已恢复你的背包备份」。那个时�
 
 这会为所有在线且拥有 `ultibackup.auto` 权限的玩家创建备份。
 
+只有一人备份成功时，中文默认提示和以前一样，仍是「✔ 已为 1 名玩家创建备份！」。
+
 ![聊天栏确认已为一名玩家创建备份](/images/modules/ultibackup-saveall-zh.webp "将成功人数与有自动备份权限的在线人数对照。")
 
 ### 场景五：查看备份列表（命令方式）
@@ -289,6 +291,17 @@ auto_backup:
 死亡、退出、定时、手动和管理员备份共用同一个上限。按默认的 10 个和 30 分钟间隔，玩家在线约 5 小时后，一份死亡备份就会被新的定时备份挤掉。全天在线仅定时备份就有 48 份。可从 `50` 起算，再给死亡、退出和手动备份留足空间。
 :::
 
+### 自定义文字
+
+想改英文的单人提示，在 `plugins/UltiTools/pluginConfig/UltiBackup/messages/en.yml` 里只加需要的键，保留代表成功人数的 `<count>`。
+
+| 只有一人备份成功时 | 文案键 |
+|---|---|
+| `/backup saveall` 发给管理员的回执 | `backup.message.saveall_complete_one` |
+| 定时自动备份写入控制台的日志 | `backup.log.auto_completed_one` |
+
+中文用同目录下的 `zh.yml`。保存后执行 `/ul reload UltiBackup`。格式见[自定义语言](/guide/essentials/language)。
+
 ## 备份存储说明
 
 UltiBackup 把备份分成两部分保存：
@@ -348,13 +361,15 @@ UltiBackup 把备份分成两部分保存：
 
 ### 备份原因
 
-| 原因 | 触发方式 |
-|------|----------|
-| MANUAL | 执行 `/backup create`，或点击菜单中的「创建新备份」 |
-| AUTO | 定时自动备份（默认每 30 分钟） |
-| DEATH | 玩家死亡时自动触发 |
-| QUIT | 玩家退出服务器时自动触发 |
-| ADMIN | 管理员执行 `/backup admin create` 或 `/backup saveall` |
+从 5.1.1 起，`/backup list`、普通对话框和材质包面板默认显示相同的英文原因。
+
+| 显示文字（中文 / 英文） | 记录中的原因 | 触发方式 |
+|---|---|---|
+| 手动备份 / Manual | `MANUAL` | 执行 `/backup create`，或点击菜单中的「创建新备份」 |
+| 自动备份 / Auto | `AUTO` | 定时自动备份（默认每 30 分钟） |
+| 死亡备份 / On death | `DEATH` | 玩家死亡时自动触发 |
+| 退出备份 / On exit | `QUIT` | 玩家退出服务器时自动触发 |
+| 管理员备份 / Admin | `ADMIN` | 管理员执行 `/backup admin create` 或 `/backup saveall` |
 
 ## 常见问题
 
@@ -412,6 +427,8 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiBackup，**全部换好之后**再启动。启动时逐台进行：等一台加载完成，再启动下一台。不要让新旧版本同时运行，旧版本会清理其他服务器的备份记录。
 :::
 
+从 5.1.0 升到 5.1.1 时，按下面的步骤备份、更换 JAR 并重启。原有自定义文字会保留。如果改过 `backup.message.saveall_complete` 或 `backup.log.auto_completed`，还要在[自定义文字](#自定义文字)中另加对应的 `_one` 键，否则只有一人备份成功时会显示默认文字。
+
 1. 停止服务器。
 2. 按升级指南的[备份步骤](/guide/upgrade#backup)做一份完整备份。本模块的数据有三样：数据库、`plugins/UltiTools/backups/` 目录、`plugins/UltiTools/backup-server-id` 文件（从 3.0.0 或更早版本升级时还没有这个文件）。
 3. 移走旧的 UltiTools 和 UltiBackup JAR，放入新的 JAR。
@@ -442,6 +459,10 @@ A: 当某个玩家的备份数量超过 `max_backups_per_player` 的设定值（
 ## 更新日志
 
 完整的更新内容见 [UltiBackup 发布页](https://github.com/UltiKits/UltiBackup/releases)。
+
+### v5.1.1 (2027-01-02)
+
+英文备份原因在列表、普通对话框和面板中统一了。只有一人备份成功时，`/backup saveall` 的英文回执和定时自动备份的英文日志都显示 `1 player`。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.1.1 发布说明](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.1)。
 
 ### v5.1.0 (2027-01-01)
 

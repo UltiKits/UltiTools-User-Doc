@@ -30,14 +30,14 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 You need [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-- **Manual installation**. Stop the server. Download `UltiBackup-5.1.0.jar` from the [UltiBackup release](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.0), put it in `plugins/UltiTools/plugins/` and start the server.
+- **Manual installation**. Stop the server. Download `UltiBackup-5.1.1.jar` from the [UltiBackup release](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.1), put it in `plugins/UltiTools/plugins/` and start the server.
 - **Module manager**. As an operator, run `/upm install UltiBackup` in game. Check `/upm pending` for a compatible version in the queue, then restart the server. Omit the leading slash in the console.
 
-Run `/ul list` and look for `UltiBackup` and its version. This guide covers 5.1.0.
+Run `/ul list` and look for `UltiBackup` and its version. This guide covers 5.1.1.
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`.
 
-![The list includes UltiBackup 5.1.0](/images/modules/ultimodules-loaded-en.webp "Look for UltiBackup and its version in /ul list.")
+![The list includes UltiBackup 5.1.1](/images/modules/ultimodules-20270102-en.webp "Look for UltiBackup and its version in /ul list.")
 
 ## Quick Start
 
@@ -50,11 +50,11 @@ Automatic backups are on by default, but they are made **only for players with t
 With the defaults, eligible players get a backup on death, on quit and every 30 minutes while online. Leave viewing and restoring to [staff](#permissions).
 
 1. Have a non-operator test player log out with three diamonds and rejoin.
-2. As a staff member in game, run `/backup admin Steve`, replacing Steve with the test player's name. Select **On exit** (**Quit Backup** in the plain dialog) and choose **Preview**. Look for three diamonds.
+2. As a staff member in game, run `/backup admin Steve`, replacing Steve with the test player's name. Select **On exit** and choose **Preview**. Look for three diamonds.
 3. To try a restore, check that there is room for at least two more backups. On a test server, remove two diamonds from the player's inventory. Keep the player online in the same world. Run `/backup admin create Steve`, wait for confirmation and reopen their backup menu.
-4. Check the time and select the **quit backup**, not the latest admin backup. Choose **Restore** and confirm. The player should have three diamonds again. **Items put in regular chests stay there**, so practice on a test server to avoid giving out extra items. To undo the restore, restore the copy from step 3.
+4. Check the time and select **On exit** for that time. Skip the newer **Admin** entry. Choose **Restore** and confirm. The player should have three diamonds again. **Items put in regular chests stay there**, so practice on a test server to avoid giving out extra items. To undo the restore, restore the copy from step 3.
 
-![The quit backup from world contains three diamonds in slot one](/images/modules/ultibackup-quit-en.webp "Check the time, world and stack size in the preview.")
+![The On exit backup from village has three diamonds in the first hotbar slot](/images/modules/ultibackup-quit-en.webp "Check the time, world and stack size in the preview.")
 
 In the plain dialog, scroll down if Restore is out of view. For your own backups, open `/backup`, save with `/backup create` and list recent copies with `/backup list`.
 
@@ -124,7 +124,7 @@ Steve falls into lava while exploring and loses everything. UltiBackup created a
 1. Make sure Steve has respawned and is online
 2. Run `/backup admin Steve` and see whether he is at the backup limit. If so, raise the limit and reload first, as described in [Before restoring or deleting](#before-restoring-or-deleting)
 3. Run `/backup admin create Steve` to save what he has now
-4. Run `/backup admin Steve` again and find **On death** (**Death Backup** in the plain dialog).
+4. Run `/backup admin Steve` again and find **On death**.
 5. Select the backup and choose **Preview** to check the items.
 6. Close the preview, reopen the menu, select the same backup and choose **Restore**.
 7. Check the player, time and, for a cross-world restore, both world names before confirming.
@@ -167,6 +167,8 @@ Before server maintenance, an admin wants to back up everyone's inventory:
 ```
 
 This creates a backup for every online player who has the `ultibackup.auto` permission.
+
+If exactly one backup succeeds, you’ll see `✔ Created backup for 1 player!`
 
 ![The batch command reports one player backed up](/images/modules/ultibackup-saveall-en.webp "Compare the count with the number of eligible players online.")
 
@@ -289,6 +291,17 @@ When upgrading an existing file, set `auto_backup.interval_seconds` in that file
 Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. A full day online adds 48 timed backups alone. Start with `50` and allow extra space for deaths, logouts and manual backups.
 :::
 
+### Custom messages
+
+To change the English text for a single successful backup, add just the keys you need to `plugins/UltiTools/pluginConfig/UltiBackup/messages/en.yml`. Keep `<count>` for the number of successful backups.
+
+| When one backup succeeds | Message key |
+|---|---|
+| Reply to the admin who ran `/backup saveall` | `backup.message.saveall_complete_one` |
+| Server log entry for a scheduled backup | `backup.log.auto_completed_one` |
+
+For Chinese, use `zh.yml` in the same folder. Save and run `/ul reload UltiBackup`. See [Custom language](/en/guide/essentials/language) for the format.
+
 ## Backup Storage Details
 
 UltiBackup stores each backup in two parts:
@@ -348,13 +361,15 @@ Each backup starts with this warning. The next line begins with `# Checksum:` an
 
 ### Backup Reasons
 
-| Reason | Trigger |
-|--------|---------|
-| MANUAL | `/backup create`, or "Create New Backup" in the menu |
-| AUTO | Timed automatic backup (every 30 minutes by default) |
-| DEATH | Triggered automatically when a player dies |
-| QUIT | Triggered automatically when a player quits |
-| ADMIN | An admin runs `/backup admin create` or `/backup saveall` |
+As of 5.1.1, `/backup list`, plain dialogs and the resource pack panel use the same default English labels.
+
+| Display label | Stored reason | Trigger |
+|---|---|---|
+| Manual | `MANUAL` | `/backup create`, or "Create New Backup" in the menu |
+| Auto | `AUTO` | Timed automatic backup (every 30 minutes by default) |
+| On death | `DEATH` | Triggered automatically when a player dies |
+| On exit | `QUIT` | Triggered automatically when a player quits |
+| Admin | `ADMIN` | An admin runs `/backup admin create` or `/backup saveall` |
 
 ## FAQ
 
@@ -412,6 +427,8 @@ Remove overrides for four retired `backup.gui.*` keys and delete `<world>` from 
 **Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
 :::
 
+To update from 5.1.0 to 5.1.1, follow the steps below to back up, replace the JAR and restart. Existing message overrides stay in place. If you customized `backup.message.saveall_complete` or `backup.log.auto_completed`, add the matching `_one` key listed under [Custom messages](#custom-messages). Otherwise, when exactly one backup succeeds, you’ll see the default wording.
+
 1. Stop the server.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).
 3. Remove the old UltiTools and UltiBackup JARs, then install the new ones.
@@ -442,6 +459,10 @@ If one of several servers refuses to load UltiBackup while they are starting, re
 ## Changelog
 
 For the full notes, see the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases).
+
+### v5.1.1 (2027-01-02)
+
+The backup list, plain dialogs and panel now use the same English labels for backup reasons. The `/backup saveall` reply and scheduled backup log say `1 player` when one backup succeeds. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.1.1](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.1).
 
 ### v5.1.0 (2027-01-01)
 

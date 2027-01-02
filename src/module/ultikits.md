@@ -35,12 +35,12 @@ UPM 会选择兼容版本。用 `/upm pending` 核对安装请求，再重启服
 ### 方法二：手动安装
 
 1. 先安装[最新版 UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。需要 UltiTools-API 7.15.0 或更高版本。
-2. 从 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
+2. 停服后，从 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases/tag/v5.1.2)下载 `UltiKits-5.1.2.jar`，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
 如果安装了 PlaceholderAPI，它必须是 2.12.3 或更高版本。UltiKits 本身不使用任何变量。
 
-用 `/ul list` 确认出现 `UltiTools-Kits` 和版本号（本页用 5.1.1）。安装、更新时用 `ultikits.kits`，重载、卸载时用 `UltiTools-Kits`。
+用 `/ul list` 确认出现 `UltiTools-Kits` 和版本号（本页用 5.1.2）。安装、更新时用 `ultikits.kits`，重载、卸载时用 `UltiTools-Kits`。
 
 ## 快速开始
 
@@ -329,6 +329,12 @@ items: ""
 
 ## 常见问题
 
+### 打开或翻看礼包列表时提示重试怎么办？
+
+看到「无法读取你的礼包领取记录，请重试 /kits。」时，再输入一次 `/kits`。如果反复出现，请服主在服务器日志里搜索 `Could not load kit claims`，检查后面的报错。
+
+数据库响应慢时，如果玩家在等待列表期间死亡并在同一世界重生，列表仍可能在重生后弹出，不影响物品和扣款。
+
 ### 安装后不生效怎么办？
 
 确认以下几点：
@@ -370,10 +376,12 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 
 ## 升级
 
+从 5.1.1 升到 5.1.2 时，按下面的步骤停服备份，只需更换 UltiKits JAR 后重启。原有礼包、配置和领取记录都可以保留。
+
 升级前请查看控制台的礼包重名警告。同一礼包有多个文件时，升级后生效的文件可能与 5.1.0 不同。
 
 1. 关闭服务器，备份整个 `plugins/UltiTools/` 目录；使用 MySQL 时同时备份数据库
-2. 移走旧的 UltiTools 和 UltiKits JAR，放入新的 JAR
+2. 把旧的 UltiKits JAR 换成新版。如果 UltiTools 低于 7.15.0，也要先升级 UltiTools
 3. 启动服务器，查看控制台有没有礼包相关的警告
 
 从 6.x 升级时，先看[升级到 7.x](/guide/upgrade)。`/ul reload` 不能加载新 JAR，也不会把现有配置值换成新默认值。
@@ -392,6 +400,10 @@ UltiKits 的价格功能需要安装 Vault 插件和一个经济插件（如 Ess
 ## 更新日志
 
 这里只列服主看得到的变化，完整说明见 [UltiKits 发布页](https://github.com/UltiKits/UltiKits/releases)。
+
+### v5.1.2 (2027-01-02)
+
+打开 `/kits` 或翻页时，领取记录会在后台读取。读取失败时，玩家会收到重试提示，服务器日志会记录错误。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.1.2 发布说明](https://github.com/UltiKits/UltiKits/releases/tag/v5.1.2)。
 
 ### v5.1.1 (2027-01-01)
 

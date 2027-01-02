@@ -37,14 +37,14 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 **方式二：手动安装**
 
 1. 安装 [UltiTools 最新版](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
-2. 停服，从 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.1)下载 `UltiRemoteBag-5.1.1.jar`，放入 `plugins/UltiTools/plugins/` 目录
+2. 停服，从 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.2)下载 `UltiRemoteBag-5.1.2.jar`，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
 ::: warning 要收费，先检查经济插件
 安装 [Vault](https://github.com/MilkBowl/Vault/releases/tag/1.7.3) 和支持它的经济插件（例如 [UltiEconomy](/module/ultieconomy)）。**关掉 `economy.enabled` 或经济服务不可用时，玩家可以在页数上限内免费创建新页。** 打算收费时，先用测试账号核对价格和扣款，再给普通玩家开放更多页。
 :::
 
-重启后用 `/ul list` 核对模块和版本。首次启动会生成 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`。
+重启后用 `/ul list` 核对模块和版本。本文以 UltiRemoteBag 5.1.2 为例。首次启动会生成 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`。
 
 ## 快速开始
 
@@ -163,7 +163,9 @@ lp group default permission set ultibag.use true
 
 先用 `/bag list Steve` 核对已保存的页、物品件数和占用格数。这里不会列出还没保存过的第 1 页。
 
-![第 1 页有 201 件物品，第 2 页有 107 件，各占 9 格，第 3 页为空](/images/modules/ultiremotebag-admin-zh.webp "items 是物品件数，slots 是占用格数。")
+从 5.1.2 起，每页的物品件数和槽位数按管理员的语言显示。UltiTools 设为 `language: auto` 时，用中文客户端查看就会显示「个物品」和「个槽位」。
+
+![第 1 页有 201 件物品，占 6 格。第 2 页有 107 件，占 3 格。第 3 页为空](/images/modules/ultiremotebag-admin-zh.webp "一格可以放一整组物品。第 1 页的 201 件物品只占了 6 格。")
 
 需要增加页数时，`/bag create Steve` 会免费创建下一页。
 
@@ -223,7 +225,7 @@ lp group default permission set ultibag.use true
 | `/bag` | 打开背包主页 GUI |
 | `/bag <页码>` | 直接打开指定页码的背包 |
 | `/bag save` | 等待写入完成，并告诉你保存结果 |
-| `/bag help` | 显示帮助 |
+| `/bag help` | 查看帮助。标题、参数名和说明跟随你的语言，命令本身不变 |
 
 例如 `/bag 2`。
 
@@ -557,6 +559,8 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 先把共用数据库的服务器**全部停服**，备份配置和数据，在每一台上都换好 UltiTools 和 UltiRemoteBag，**全部换好之后**再启动。不要让新旧版本同时运行。
 :::
 
+从 5.1.1 升到 5.1.2 时，按下面的步骤备份、更换 JAR 并重启。无需修改配置或背包数据。
+
 从 4.0.0 至 4.0.3 升级可保留原有背包和设置。所有版本都按以下步骤升级。
 
 1. 停止共用数据库的全部服务器。
@@ -585,6 +589,10 @@ A: 执行 `/upm uninstall UltiRemoteBag`，下次重启时生效，重启之前�
 ## 更新日志
 
 完整的更新内容见 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases)。
+
+### v5.1.2 (2027-01-02)
+
+`/bag list <玩家>` 的物品件数和槽位数、`/bag help` 的标题、参数名和说明都跟随查看者的语言。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.1.2 发布说明](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.2)。
 
 ### v5.1.1 (2027-01-01)
 

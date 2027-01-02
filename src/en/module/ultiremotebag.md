@@ -37,14 +37,14 @@ Check the request with `/upm pending`. Installation takes effect on the next ful
 **Option 2: Manual Installation**
 
 1. Install the [latest UltiTools release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
-2. Stop the server. Download [UltiRemoteBag-5.1.1.jar](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.1) and put it in `plugins/UltiTools/plugins/`.
+2. Stop the server. Download [UltiRemoteBag-5.1.2.jar](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.2) and put it in `plugins/UltiTools/plugins/`.
 3. Restart the server
 
 ::: warning Check your economy before selling pages
 Install [Vault](https://github.com/MilkBowl/Vault/releases/tag/1.7.3) and a compatible economy provider such as [UltiEconomy](/en/module/ultieconomy). **With `economy.enabled` off or the economy service unavailable, players can create pages for free up to their limit.** If you intend to charge, verify the price and debit with a test account before raising the limit for everyone.
 :::
 
-After restarting, check the module and version with `/ul list`. The first start creates `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`.
+After restarting, check the module and version with `/ul list`. This guide covers UltiRemoteBag 5.1.2. The first start creates `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`.
 
 ## Quick Start
 
@@ -163,6 +163,8 @@ The price per page is capped at 2,147,483,647.
 
 Run `/bag list Steve` to check saved pages, item counts and occupied slots. Page 1 is absent if never saved.
 
+As of 5.1.2, the item and slot counts on each line use the language of the administrator who runs the command. With `language: auto` in UltiTools, an English client shows “items” and “slots”.
+
 ![Pages 1 and 2 each use nine slots, with 201 and 107 items respectively.](/images/modules/ultiremotebag-admin-en.webp "Compare the total item count with the number of occupied slots.")
 
 Use `/bag create Steve` to create the next page for free.
@@ -223,7 +225,7 @@ These commands all need `ultibag.use`.
 | `/bag` | Open the bag main page GUI |
 | `/bag <page>` | Directly open a specific bag page |
 | `/bag save` | Wait for pending writes and report the result |
-| `/bag help` | Show the help |
+| `/bag help` | Show headings, argument labels and descriptions in your language. The commands stay the same. |
 
 For example: `/bag 2`.
 
@@ -557,6 +559,8 @@ Remove overrides for the five retired `remotebag.gui.lore.*` chest list hints. S
 **Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiRemoteBag on each of them, and start them only **after all of them have been replaced**. Do not run old and new versions at the same time.
 :::
 
+For the update from 5.1.1 to 5.1.2, follow the steps below to back up, replace the JAR and restart. Keep your existing settings and bag data.
+
 Upgrades from 4.0.0 through 4.0.3 keep existing bags and settings. Follow these steps for all versions.
 
 1. Stop every server that shares the database.
@@ -585,6 +589,10 @@ A row in `remote_bag_refunds` does not mean that items are still owed. Check its
 ## Changelog
 
 For the full list of changes, see the [UltiRemoteBag releases page](https://github.com/UltiKits/UltiRemoteBag/releases).
+
+### v5.1.2 (2027-01-02)
+
+Item and slot counts in `/bag list <player>` and the headings, argument labels and descriptions in `/bag help` now use the reader’s language. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.1.2](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.2).
 
 ### v5.1.1 (2027-01-01)
 

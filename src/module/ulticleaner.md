@@ -20,13 +20,15 @@ UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东�
 - **实体**只清僵尸、骷髅、苦力怕、蜘蛛、洞穴蜘蛛、末影人、女巫、史莱姆和幻翼。跳过已命名、拴住、驯服或标记为不会自然消失的生物。
 - **世界**按名字排除。`world_creative` 默认不参与清理。其他创造世界要自己加入名单。
 
-::: danger 不要把 ITEM 写进 entity.types
-实体清理可以删除掉落物，却不检查物品白名单、物品改名和掉落时间。即使金锭已加入白名单，名单里有 `ITEM` 时，`/clean entities` 也能把它删掉。只填确实要清除的生物类型。
+::: danger 4.0.1 及更早版本不要把 ITEM 写进 entity.types
+这些版本的实体清理会跳过物品保护。即使金锭在白名单里，`/clean entities` 也能把它删掉。升级前只填确实要清除的生物类型。
 :::
+
+从 4.0.2 起，把 `ITEM` 加入 `entity.types` 会让实体清理也处理掉落物。选取目标和实际删除前都会检查物品白名单（`item.whitelist`）、改名保护（`item.ignore-named`）和新掉落物保护（`item.ignore-recent`）。例如，在测试副本上把金锭加入白名单，丢下金锭和未改名的泥土。按默认设置等满 30 秒后运行 `/clean entities`，泥土会被清掉，金锭会留下。
 
 ## 安装
 
-先装好 UltiTools 7.8.0 或更高版本。下面两种方式选一种。
+需要 UltiTools 7.8.0 或更高版本。下面两种方式选一种。
 
 **方式一：通过 UPM 在线安装**
 
@@ -38,11 +40,11 @@ UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东�
 
 **方式二：手动安装**
 
-1. 停服。核对 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 和[服务端、Java 版本](/guide/compatibility)，从 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1)下载 `UltiCleaner-4.0.1.jar`
+1. 停服。核对 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 和[服务端、Java 版本](/guide/compatibility)，从 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.2)下载 `UltiCleaner-4.0.2.jar`
 2. 将 JAR 文件放入服务器的 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
-在 `/ul list` 中确认 UltiCleaner 的版本。打开首次启动生成的 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
+在 `/ul list` 中确认 UltiCleaner 的版本。本文以 4.0.2 为例。打开首次启动生成的 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
 
 ## 快速开始
 
@@ -58,7 +60,7 @@ UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东�
 
 ![清理前有两堆地面物品，实际清理一堆](/images/modules/ulticleaner-clean-zh.webp "白名单里的金锭也算进统计。")
 
-如果金锭也消失了，先别开放服务器。检查材料名拼写、重载日志和 `entity.types`，确认没有其他清理插件或玩家捡取物品。误删后先停服保留现场，再从备份核对和恢复。
+如果金锭也消失了，先别开放服务器。检查材料名拼写、重载日志和模块版本，4.0.1 及更早版本还要检查 `entity.types`，确认没有其他清理插件或玩家捡取物品。误删后先停服保留现场，再从备份核对和恢复。
 
 ## 自动清理
 
@@ -199,7 +201,7 @@ messages:                                    # 留空表示使用内置文本，
 
 ### 关闭实体清理
 
-`entity.enabled: false` 只关闭定时清理。智能清理、`/clean entities` 和 `/clean all` 仍会清理怪物。要完全停止自动清理实体，请同时设置：
+`entity.enabled: false` 只关闭定时清理。智能清理、`/clean entities` 和 `/clean all` 仍能清理名单中的实体，包括列入名单的掉落物。要完全停止自动清理实体，请同时设置：
 
 ```yaml
 entity:
@@ -411,6 +413,8 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 
 ## 升级
 
+从 4.0.1 升到 4.0.2 不需要改配置。换包重启后，检查 `entity.types`。如果只想按物品清理的时间表处理掉落物，就不要在实体名单里加 `ITEM`。
+
 1. 停止服务器，备份服务器文件和数据库。
 2. 先升级 UltiTools，再把旧的 UltiCleaner JAR 换成最新版，然后启动服务器。UltiTools 7.x 会拒绝加载 2.0.0 及更早的模块 JAR。
 3. 检查下面几项。
@@ -422,6 +426,10 @@ UltiCleaner 只有一个权限节点 `ulticleaner.clean`，控制所有 `/clean`
 ## 更新日志
 
 完整记录见 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases)。
+
+### v4.0.2 (2027-01-02)
+
+修复了把 `ITEM` 加进 `entity.types` 后，实体清理可能误删白名单物品、改名物品和新掉落物的问题。需要 UltiTools-API 7.8.0 或更高版本。详见 [4.0.2 发布说明](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.2)。
 
 ### v4.0.1 (2026-12-25)
 

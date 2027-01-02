@@ -7,7 +7,7 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 Use UltiWorlds to create or import a map alongside your survival world. Choose who can visit, which blocks they can change and whether items travel with them.
 
 ::: danger Check the version before removing a world
-In 5.1.0, `/world unload` saves and closes the world with its settings intact. Confirming `/world delete` also removes its settings (including protections) and startup entry. The save stays on disk. **Version 2.0.0 permanently deletes the save.** Back up the whole server and check the world name and version before [removing a world](#removing-a-world).
+In 5.2.0, `/world unload` saves and closes the world with its settings intact. Confirming `/world delete` also removes its settings (including protections) and startup entry. The save stays on disk. **Version 2.0.0 permanently deletes the save.** Back up the whole server and check the world name and version before [removing a world](#removing-a-world).
 :::
 
 <div class="module-gallery">
@@ -36,12 +36,12 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 You need [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-- **Manual installation**. Stop the server. Download `UltiWorlds-5.1.0.jar` from the [UltiWorlds release](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.1.0), put it in `plugins/UltiTools/plugins/` and start the server.
+- **Manual installation**. Stop the server. Download `UltiWorlds-5.2.0.jar` from the [UltiWorlds release](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0), put it in `plugins/UltiTools/plugins/` and start the server.
 - **Module manager**. As an operator, run `/upm install UltiWorlds` in game. Check `/upm pending` for a compatible version in the queue, then restart the server. Omit the leading slash in the console.
 
-Run `/ul list` and look for `UltiWorlds` and its version. This guide covers 5.1.0.
+Run `/ul list` and look for `UltiWorlds` and its version. This guide covers 5.2.0.
 
-![UltiWorlds 5.1.0 in the module list](/images/modules/ultimodules-loaded-en.webp "Check the version in /ul list.")
+![UltiWorlds 5.2.0 in the module list](/images/modules/ultimodules-20270102-en.webp "Check the version in /ul list.")
 
 ::: warning The server directory must not be a symbolic link
 If the path of the server contains a symbolic link, creating and loading worlds is refused. Use the real path.
@@ -148,17 +148,25 @@ A world also has its own PvP rule, the one `/gamerule pvp` shows. Players can at
 
 ### Tutorial 3: Setting Up World Protection
 
-Run `/world protect myworld` to turn on full protection. Players cannot break, place or right-click blocks. That includes opening doors and chests and pressing buttons. Players with `ultiworlds.bypass.protection` can bypass these restrictions.
+Run `/world protect myworld` to turn on all four protections. Replace `myworld` with your world’s name. Test with an ordinary player who lacks `ultiworlds.bypass.protection`. That permission bypasses the first three restrictions.
+
+- **Break protection** (`protectBreak`) stops players from breaking blocks, collecting liquids or aquatic mobs in buckets, or knocking items out of frames. It blocks melee attacks and player projectiles against paintings, item frames, armor stands, boats, minecarts and non-hostile mobs such as animals and villagers. Lingering damage potions thrown by players cannot hurt those mobs either. Players can still milk cows. [PvP settings](#pvp-rule) control damage between players.
+- **Placement protection** (`protectPlace`) stops players from emptying buckets or placing blocks, paintings, item frames, armor stands, boats, minecarts and end crystals.
+- **Interaction protection** (`protectInteract`) blocks interactions with blocks, such as opening doors and chests or pressing buttons. It also stops players from inserting or rotating items in frames and changing armor stand equipment. Trading, riding and feeding still work.
+- **Explosion protection** (`protectExplosion`) keeps explosions from breaking blocks, including blasts from creepers, TNT, beds and respawn anchors. Players still take explosion damage.
+
+To allow doors and chests, run `/world set myworld protectInteract false`. This also lets players use item frames and change armor stand equipment. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
+
+Interaction protection blocks both left and right clicks on blocks. To let players dig, turn off both interaction and break protection. To let them place blocks, turn off both interaction and placement protection.
+
+![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Try opening a door and pouring water onto stone as an ordinary player. The door should open and the water should stay in the bucket.")
 
 ::: warning Limits of full protection
-In 5.1.0, ordinary players cannot pour water or lava onto a stone floor, but they can still scoop up water with an empty bucket when aiming into deep water. They can also knock items out of frames, break the frames and armor stands, and hurt animals. Use a dedicated protection plugin if you need to prevent these actions.
+- A flaming arrow can still detonate a TNT minecart. The blast can hurt nearby mobs.
+- Players can still place and break cushions (`Cushion`).
 
-To let players open doors and chests, run `/world set myworld protectInteract false`. **This also lets players pour water and lava onto the ground**, even with block placement protection on. They can still collect water when aiming into deep water.
+**In 5.1.0 and earlier**, even full protection could let players scoop up deep water, knock items out of frames, break frames and armor stands or hurt animals. Turning off interaction protection alone could also let them pour out water and lava. Use a dedicated protection plugin if you need these restrictions before you can upgrade.
 :::
-
-![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Test a door with a player who has no protection bypass.")
-
-Explosion protection prevents explosions from breaking blocks, including explosions from creepers, TNT, beds and respawn anchors. Players still take explosion damage.
 
 To turn off all protections, run `/world unprotect myworld`.
 
@@ -430,10 +438,12 @@ These commands can only be run by players in the game and all need `ultiworlds.a
 | `/world set <world> icon <material>` | Set GUI icon; it must be the name of an item |
 | `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) |
 | `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default |
-| `/world set <world> protectBreak <true/false>` | Whether breaking blocks is forbidden |
-| `/world set <world> protectPlace <true/false>` | Whether placing blocks is forbidden |
-| `/world set <world> protectInteract <true/false>` | Whether interacting with blocks is forbidden, including doors, buttons and chests |
+| `/world set <world> protectBreak <true/false>` | Prevent block breaking, filling buckets, damaging decorations or vehicles, and attacking non-hostile mobs |
+| `/world set <world> protectPlace <true/false>` | Prevent placing blocks, decorations, vehicles or end crystals and emptying buckets |
+| `/world set <world> protectInteract <true/false>` | Prevent using blocks, inserting or rotating items in frames and changing armor stand equipment |
 | `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
+
+To allow digging, set both `protectBreak` and `protectInteract` to `false`. To allow block placement, set both `protectPlace` and `protectInteract` to `false`.
 
 Which mobs `monsters` and `animals` cover:
 
@@ -459,7 +469,7 @@ These commands can only be run by players in the game and all need `ultiworlds.a
 
 | Command | Description |
 |---------|-------------|
-| `/world protect <world>` | Enable full protection (block break/place/interact, and explosions breaking blocks) |
+| `/world protect <world>` | Enable [all four protections](#tutorial-3-setting-up-world-protection) |
 | `/world unprotect <world>` | Disable all protection |
 
 ### Access Control Commands
@@ -554,7 +564,7 @@ Two cooldowns apply at the same time:
 - The `/world tp` command has a fixed 5 seconds that cannot be changed.
 - `tp_to_world.cooldown`, 10 seconds by default, covers both the command and clicks in the world list. With `0`, the command still has its fixed 5 seconds.
 
-If the message says to wait 0 seconds, try again a second later. The countdown rounds down.
+From 5.2.0 on, when `tp_to_world.cooldown` blocks a teleport, the remaining time rounds up to at least one second.
 
 If another plugin cancels a teleport, the player sees "You could not be teleported to world …." The cooldown of `tp_to_world.cooldown` does not start then, and the post-teleport commands do not run. The fixed 5 seconds of `/world tp` still apply.
 
@@ -664,6 +674,8 @@ Do not edit the database by hand while the server is running.
 
 ## Upgrading
 
+When updating from 5.1.0 to 5.2.0, follow the steps below for your inventory settings to back up, replace the JAR and restart. Keep your settings and saves. If you edited the protection messages, check them against the expanded rules in [Tutorial 3](#tutorial-3-setting-up-world-protection).
+
 Dialogs no longer use `worlds.gui.click_to_tp`, `worlds.gui.first` or `worlds.gui.last`. See the [translation changes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
 ### Without inventory isolation
@@ -740,6 +752,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v5.2.0 (2027-01-02)
+
+World protection now covers buckets, decorations, vehicles and non-hostile mobs. The teleport cooldown message shows at least one second. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.2.0](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0).
 
 ### v5.1.0 (2027-01-01)
 
