@@ -203,7 +203,7 @@ cooldown: 86400
 items: ""
 ```
 
-![daily 礼包详情显示冷却中、冷却 86,400 秒，内含 2 个面包](/images/modules/ultikits-daily-detail-zh.webp "状态一行是还要等多久，下面的 86,400 秒是完整冷却时间。")
+![daily 礼包详情显示冷却中、冷却 86,400 秒，内含 2 个面包](/images/modules/ultikits-daily-detail-zh.webp "左边的状态显示还要等多久，右边的 86,400 秒是完整冷却时间。")
 
 ![首次领取 daily 成功，第二次提示还要等 23 小时 59 分 58 秒](/images/modules/ultikits-daily-zh.webp "第一次领完立刻再试，能看到剩余时间。")
 

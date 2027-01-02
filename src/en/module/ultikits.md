@@ -203,7 +203,7 @@ cooldown: 86400
 items: ""
 ```
 
-![The daily kit shows time remaining, a cooldown of 86,400 seconds and two loaves.](/images/modules/ultikits-daily-detail-en.webp "Status counts down to the next claim. Cooldown shows the full interval.")
+![The daily kit shows time remaining, a cooldown of 86,400 seconds and two loaves.](/images/modules/ultikits-daily-detail-en.webp "The countdown on the left shows how long to wait. The cooldown on the right shows the full interval.")
 
 ![The first daily claim succeeds. A second attempt shows 23 hours, 59 minutes and 58 seconds remaining.](/images/modules/ultikits-daily-en.webp "Try again immediately to see the countdown.")
 
