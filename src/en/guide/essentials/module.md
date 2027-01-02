@@ -17,6 +17,8 @@ Modules add features such as mail and homes. Use the built-in module manager (UP
 
 Look for `UltiMail` and its version in the loaded list. If it is missing, check `upm pending` again and follow [Modules won’t load](./troubleshoot#modules-won-t-load). To cancel before restarting, run `upm revoke UltiMail`.
 
+![UltiMail 5.1.1 queued for installation at the next restart](/images/modules/guide-pending-en.webp "This request is still pending. Check the loaded version after restarting.")
+
 ## Installing Modules
 
 ### Install from the in-game market (7.18.0 and later)
@@ -116,6 +118,8 @@ Check the names and versions of loaded modules and connected external plugins. I
 
 As an operator, run `/ul` in game. Server status, [Scheduled tasks](#schedule) and [Owed items](./troubleshoot#owed-items) all work without the [panel pack](#dialog-panel). On each new screen, wait one second before clicking a button that changes anything. An earlier click has no effect.
 
+![Two running modules with Reload all and Module market buttons](/images/modules/guide-ul-en.webp "Check the problem count first. Select a module to inspect it individually.")
+
 - Problems come first. Select a module that did not start or an external plugin that did not connect to see the reason and what to do. For a change that did not take effect, select **Pending changes** to check the last startup and what still needs a restart. **Module market** opens the same page as `/upm`.
 - Select a running module or connected plugin and click **Reload**. This immediately reads the settings and messages for that module or plugin. If the reload failed or was partial, fix the problem and click **Reload again**. Neither button asks for confirmation.
 - **Reload all** asks first. The server pauses while UltiTools reloads its own settings and those of all loaded modules and connected plugins. Go back to cancel. Once started, a reload has no undo button. To revert, restore the previous settings and reload again. A restart reads the files on disk. New JARs need a restart.
@@ -126,6 +130,8 @@ Use the page arrows to read longer lists and **Back** to return from details. If
 ## Scheduled tasks in game (7.18.0 and later) {#schedule}
 
 As an operator, run `/ul schedule` to see this server’s tasks and how many are enabled. Select a task for its next run, last result and any error message. Create, edit and enable tasks in the web panel. If the task file could not be read at startup, no tasks run. Check the startup log.
+
+![Empty schedule with a prompt to create tasks in the web panel](/images/modules/guide-schedule-en.webp "No tasks are configured here. Use the web panel to create the first one.")
 
 Disabling all tasks stops all scheduled commands, announcements and restarts set up for this server in the web panel. It cancels restart countdowns, even one started manually from a disabled task. It cannot undo commands or announcements already sent.
 
@@ -198,6 +204,8 @@ Before you restart, check the queue with `/upm pending` and cancel an entry you 
 ```
 
 Removal takes effect at the next restart. Until then the module keeps running. Its settings and data stay on the server. Since 7.18.0, clicking Uninstall in the market or a chat list such as `/upm list 1` asks for confirmation. Typing the command above does not.
+
+![Confirmation page with Uninstall and Back for UltiEssentials](/images/modules/guide-uninstall-en.webp "Check the module name and version. Select Back to cancel.")
 
 ::: warning Modules with custom enchantments or data packs
 Back up the world first. Typing the command gives a warning without asking for confirmation.
