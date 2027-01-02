@@ -1,4 +1,5 @@
 <script setup>
+import HomeShot from '../../../../.vitepress/theme/components/home/HomeShot.vue'
 import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
 </script>
 
@@ -34,6 +35,8 @@ A linked server sends some data to the panel. Error reports and hourly statistic
 
 If you see a link request without having run this command, do not approve it. Cancel it.
 
+![Console showing UltiCloud is not linked](/images/modules/guide-status-en.webp "If you still see Not linked, check whether you approved the code for this server.")
+
 A free account can have three active servers. You can link more, but they stay inactive and cannot use the panel features.
 
 Credentials are stored in `.ultikits/credentials.json` under the server root. Do not edit or share that file; do not put your account password in `config.yml`.
@@ -59,6 +62,8 @@ Run these commands in the server console:
 ## What Does Binding Enable?
 
 You can view and manage the server remotely through [panel.ultikits.com](https://panel.ultikits.com). For the features and their switches, see [Web Panel](/en/guide/essentials/restful-api).
+
+<HomeShot name="panel-3-players" alt="Players on a linked server, with recent joins and leaves" />
 
 ## What a Linked Server Sends
 

@@ -1,4 +1,5 @@
 <script setup>
+import HomeShot from '../../../.vitepress/theme/components/home/HomeShot.vue'
 import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
 </script>
 
@@ -34,6 +35,8 @@ UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板。用 `/
 
 如果你没有执行过这个命令却看到关联请求，请不要批准，直接取消。
 
+![控制台提示 UltiCloud 尚未绑定](/images/modules/guide-status-zh.webp "如果状态仍是「尚未绑定」，先检查设备码是否已获批准。")
+
 免费账号最多可以有 3 台已激活的服务器。更多服务器也能关联，但处于未激活状态，不能使用面板功能。
 
 凭据保存在服务器根目录下的 `.ultikits/credentials.json`；请勿手动修改或分享该文件，也不要将账号密码填入 `config.yml`。
@@ -59,6 +62,8 @@ UltiKits 账号用于将你的 Minecraft 服务器连接到网页面板。用 `/
 ## 绑定后可以做什么？
 
 绑定后可以通过 [panel.ultikits.com](https://panel.ultikits.com) 远程查看和管理服务器。各项功能和对应的开关见[网页面板](/guide/essentials/restful-api)。
+
+<HomeShot name="panel-3-players" alt="关联后在面板查看在线玩家和最近的进出记录" />
 
 ## 关联后会发送哪些数据
 
