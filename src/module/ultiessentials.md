@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiEssentials
 
 用 UltiEssentials 让玩家设家、互相传送、去公共地标。服主还可以设置头顶称号、管理封禁和保护箱子。先选要开放的功能，再给玩家相应权限。
@@ -45,11 +41,6 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 ### 只开放需要的功能
 
 先备份 `plugins/UltiTools/pluginConfig/UltiEssentials/config/essentials.yml`。以下设置都在这个文件的 `features` 下。新服默认关闭头顶称号、定时命令和死亡惩罚，上表其他功能默认开启。
-
-<ManualDiagram kind="choice" title="要限制谁？" :items="[
-  ['只让部分玩家用', '按命令分配权限'],
-  ['全服停用一项功能', '修改该项的 enabled，再重载']
-]" />
 
 ::: danger 先检查已有的保护
 关闭 `ban.enabled` 会停止检查本模块的封禁，已封禁玩家可能进服。关闭 `chestlock.enabled` 会停止保护已经上锁的容器。不要为了精简命令把这两项一起关掉。
@@ -350,7 +341,7 @@ features:
 
 ![查看 Sam 背包时，上方格子里有面包和苹果](/images/modules/ultiessentials-invsee-zh.webp "/invsee Sam 打开的是对方正在使用的背包。移动物品会改变对方的背包。")
 
-![装备查看窗口列出 Sam 的护甲和副手](/images/modules/ultiessentials-armor-zh.webp "只想检查装备时，用只读的 /armorsee Sam。")
+![Sam 穿着全套铁护甲，副手拿着盾牌](/images/modules/ultiessentials-armor-zh.webp "只想检查装备时，用只读的 /armorsee Sam。")
 
 ### 白名单管理命令
 

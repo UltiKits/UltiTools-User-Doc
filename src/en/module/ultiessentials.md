@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiEssentials
 
 Use UltiEssentials to let players set homes, visit friends and travel to public warps. Server owners can also add name tags, manage bans and protect chests. Choose the features you want, then grant access to them.
@@ -45,11 +41,6 @@ Choose one method. Check for `UltiEssentials` and a version number in `/ul list`
 ### Choose which features to offer
 
 Back up `plugins/UltiTools/pluginConfig/UltiEssentials/config/essentials.yml`. The settings above are under `features` in that file. Name tags, scheduled commands and death penalties start off. The other features in the table start on.
-
-<ManualDiagram kind="choice" title="Who needs access?" :items="[
-  ['Only certain players', 'Grant permissions by command'],
-  ['Disable a feature for everyone', 'Change its enabled setting and reload']
-]" />
 
 ::: danger Check existing protections first
 Turning off `ban.enabled` stops this module from checking bans. Banned players may be able to join. Turning off `chestlock.enabled` removes protection from locked containers. Leave both on when you just want to limit commands.
@@ -350,7 +341,7 @@ These commands can only be run by players in the game.
 
 ![Sam’s inventory with bread and apples in the upper slots](/images/modules/ultiessentials-invsee-en.webp "/invsee Sam opens Sam’s live inventory. Moving an item changes what Sam has.")
 
-![Equipment view showing Sam’s armor and offhand](/images/modules/ultiessentials-armor-en.webp "Use /armorsee Sam for a read-only check of armor and the offhand.")
+![Sam wearing a full set of iron armor with a shield in the offhand](/images/modules/ultiessentials-armor-en.webp "Use /armorsee Sam for a read-only check of armor and the offhand.")
 
 ### Whitelist Commands
 
