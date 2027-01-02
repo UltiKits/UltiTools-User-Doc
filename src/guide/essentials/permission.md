@@ -1,15 +1,6 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # 权限与 LuckPerms
 
 想让普通玩家设家、回家？**OP** 是能管理服务器的管理员。**权限节点**是某项权限的名字，例如 `ultiessentials.sethome`。给玩家开通需要的节点就够了，不必把他设为 OP。
-
-<ManualDiagram kind="choice" title="要让谁用这个功能？" :items="[
-  ['默认组里的所有人', 'group default'],
-  ['只给玩家 Steve', 'user Steve']
-]" />
 
 ## 使用 LuckPerms
 
