@@ -7,7 +7,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 想在生存服旁边开一张独立地图？用 UltiWorlds 创建或导入世界，再决定谁能进入、能改哪些方块、能否把物品带过去。
 
 ::: danger 先分清卸载和移除
-在 5.2.0，`/world unload` 保存并关闭世界，设置还在。`/world delete` 确认后还会删除管理设置（包括保护），并从启动列表移除，磁盘上的存档仍在。**2.0.0 会永久删除存档。** 先备份整服，核对版本和世界名，再看[移除世界](#移除世界)。
+在 5.3.0，`/world unload` 保存并关闭世界，设置还在。`/world delete` 确认后还会删除管理设置（包括保护），并从启动列表移除，磁盘上的存档仍在。**2.0.0 会永久删除存档。** 先备份整服，核对版本和世界名，再看[移除世界](#移除世界)。
 :::
 
 <div class="module-gallery">
@@ -23,7 +23,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 升级时先停服，备份配置和数据，移走旧的 UltiTools 和 UltiWorlds JAR，放入新的 JAR，再启动服务器。`/ul reload` 不会加载新 JAR。
 
 ::: warning 从旧版本升级？
-先看[升级](#升级)。升级前要先停服并备份。
+先看[升级提醒](#升级)，在停服前检查世界保护开关，再停服备份。
 :::
 
 ## 功能概述
@@ -36,12 +36,12 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 或更高版本。选一种方式安装。
 
-- **手动安装**。停服后从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0)下载 `UltiWorlds-5.2.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
+- **手动安装**。停服后从 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0)下载 `UltiWorlds-5.3.0.jar`，放进 `plugins/UltiTools/plugins/`，再开服。
 - **通过模块管理器安装**。管理员在游戏里输入 `/upm install UltiWorlds`，用 `/upm pending` 确认有兼容版本加入安装清单，再完整重启。控制台输入时去掉开头的 `/`。
 
-输入 `/ul list`，确认能看到 `UltiWorlds` 和版本号。本文以 5.2.0 为例。
+输入 `/ul list`，确认能看到 `UltiWorlds` 和版本号。本文以 5.3.0 为例。
 
-![模块清单中有 UltiWorlds 5.2.0](/images/modules/ultimodules-20270102-zh.webp "检查 /ul list 返回的版本。")
+![模块清单中有 UltiWorlds 5.3.0](/images/modules/ultiworlds-loaded-530-zh.webp "检查 /ul list 返回的版本。")
 
 ::: warning 服务器目录不能是符号链接
 如果服务器所在路径中含有符号链接，创建和加载世界会被拒绝。请使用真实路径。
@@ -151,19 +151,33 @@ load_worlds_on_start:
 用 `/world protect myworld` 一次开启下面四项保护。把 `myworld` 换成你的世界名。测试时用没有 `ultiworlds.bypass.protection` 权限的普通玩家，这项权限能绕过前三项限制。
 
 - **破坏保护**（`protectBreak`）禁止破坏方块、用桶舀取液体或捕捉水生生物、打掉展示框里的物品。玩家也不能用近战或弹射物破坏画、展示框、盔甲架、船和矿车，或伤害动物、村民等非怪物生物。玩家投出的滞留型伤害药水也伤不到这些生物。挤奶不受影响。玩家之间的伤害由 [PVP 设置](#pvp-rule)控制。
-- **放置保护**（`protectPlace`）禁止倒出桶里的东西，也禁止放置方块、画、展示框、盔甲架、船、矿车和末影水晶。
-- **交互保护**（`protectInteract`）禁止开门、按按钮、开箱等方块交互，也禁止往展示框里放东西、转动物品和给盔甲架换装。仍可交易、骑乘和喂养。
+- **放置保护**（`protectPlace`）禁止放置方块、播种、铺红石粉和线，也禁止倒出桶里的东西、挂画和展示框、放置盔甲架、船、矿车和末影水晶。
+- **交互保护**（`protectInteract`）禁止开门、按按钮、开箱、触发压力板、踩坏耕地、锄地、使用骨粉或打火石。左键点击也不能让龙蛋传送或让音符盒发声。玩家不能往展示框里放东西、转动物品或给盔甲架换装。仍可交易、骑乘和喂养。
 - **爆炸保护**（`protectExplosion`）阻止苦力怕、TNT、床和重生锚等引起的爆炸破坏方块。玩家仍会受到爆炸伤害。
 
-要让玩家开门和开箱，用 `/world set myworld protectInteract false`。这也允许操作展示框和给盔甲架换装。只要破坏和放置保护还开着，玩家就不能舀水，也不能倒水或岩浆。
+**能挖能放，但不能开箱**。从 5.3.0 起，三个开关各管各的。在游戏里依次执行下面三条命令，爆炸保护保持原样。
 
-交互保护会拦住对方块的左键和右键操作。要让玩家挖方块，需同时关闭交互保护和破坏保护。要让玩家放方块，需同时关闭交互保护和放置保护。
+```
+/world set myworld protectInteract true
+/world set myworld protectBreak false
+/world set myworld protectPlace false
+```
+
+![村庄世界已开启交互保护，关闭破坏和放置保护](/images/modules/ultiworlds-build-530-zh.webp "图里的世界名是 village。核对三个开关，只有 protectInteract 是 true。")
+
+让普通玩家挖一块泥土，再手持木板右键点击箱子侧面。泥土能挖掉，木板能贴着箱子放下，箱子不会打开。空手右键也打不开箱子。
+
+**能开箱，但不能挖也不能放**。先用 `/world protect myworld` 开启全部保护，再用 `/world set myworld protectInteract false`。这样玩家可以开门、开箱、操作展示框、给盔甲架换装，也能锄地、踩坏耕地和使用骨粉。破坏和放置保护仍开着，所以玩家不能舀水，也不能倒水或岩浆。
 
 ![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用普通玩家试开门，再对着石地倒水。门能打开，水应留在桶里。")
 
-::: warning 完整保护仍有局限
+::: warning 保护范围与已知限制
 - 着火的箭仍能引爆 TNT 矿车，爆炸可能伤到附近的生物。
-- 玩家仍能放置和破坏坐垫（`Cushion`）。
+- 开启全部保护后，玩家不能放置坐垫（`Cushion`），但仍能破坏已有的坐垫。只关掉交互保护后，玩家也能放置坐垫。
+- 开着交互保护时，水桶对准栅栏，水可能倒在旁边，潜行也无法避免。
+- 拿桶或船点击箱子、炼药锅时如果没有反应，按住潜行键，选有足够空间的位置再试。
+
+**5.2.0 及更早版本**从完整保护开始，只关放置保护仍放不了方块，只关破坏保护时会提示禁止交互，但按住左键约 1 秒仍可能挖掉泥土。
 
 **5.1.0 及更早版本**即使开了完整保护，玩家仍可能从深水舀水、打掉展示框和框里的物品、打碎盔甲架或打伤动物，单独关闭交互保护后还可能倒水和岩浆。暂时不能升级又要限制这些操作时，请另用专门的保护插件。
 :::
@@ -439,11 +453,11 @@ Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原
 | `/world set <世界> difficulty <难度>` | 设置世界难度（PEACEFUL / EASY / NORMAL / HARD） |
 | `/world set <世界> autoUnload <true/false>` | 该世界空置时是否允许自动卸载，默认 `true` |
 | `/world set <世界> protectBreak <true/false>` | 禁止破坏方块、用桶舀取、破坏装饰和载具，以及攻击非怪物生物 |
-| `/world set <世界> protectPlace <true/false>` | 禁止放置方块、装饰、载具和末影水晶，以及倒出桶中内容物 |
-| `/world set <世界> protectInteract <true/false>` | 禁止方块交互、向展示框放入或转动物品，以及给盔甲架换装 |
+| `/world set <世界> protectPlace <true/false>` | 禁止放置方块（包括对着箱子放）、播种、铺红石粉和线、放置装饰、载具和末影水晶，以及倒出桶中内容物 |
+| `/world set <世界> protectInteract <true/false>` | 禁止开箱、开门、触发压力板、踩坏耕地、锄地、使用骨粉或打火石、向展示框放入或转动物品，以及给盔甲架换装 |
 | `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
 
-允许挖方块时，把 `protectBreak` 和 `protectInteract` 都设为 `false`。允许放方块时，把 `protectPlace` 和 `protectInteract` 都设为 `false`。
+从 5.3.0 起，挖方块只看 `protectBreak`，放方块只看 `protectPlace`。即使开着 `protectInteract`，也可以[允许挖掘和放置，同时禁止开箱](#教程三-配置世界保护)。
 
 `monsters` 和 `animals` 管哪些生物：
 
@@ -674,7 +688,11 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 ## 升级
 
-从 5.1.0 升到 5.2.0 时，按下面对应的步骤备份、更换 JAR 并重启。不用改设置或存档。保护范围扩大了，如果自定义过保护提示，请按[教程三](#教程三-配置世界保护)核对措辞。
+::: danger 升级前检查开了交互保护的世界
+开着 `protectInteract` 的世界升级到 5.3.0 后，**关了 `protectBreak` 就能挖，关了 `protectPlace` 就能放**，两项都关就能挖也能放。要防止破坏，请在升级前把 `protectBreak` 和 `protectPlace` 都设为 `true`。用 `/world protect` 开启并保留全部保护的世界不受影响。
+:::
+
+从 5.2.0 升级时，按下面对应的步骤停服、备份配置和数据，换上 `UltiWorlds-5.3.0.jar` 后重启。更早的版本先看 [5.2.0 升级说明](https://github.com/UltiKits/UltiWorlds/blob/v5.2.0/CHANGELOG.md#520---2027-01-02)。如果自定义过保护提示，请按[教程三](#教程三-配置世界保护)核对措辞。
 
 对话框不再使用 `worlds.gui.click_to_tp`、`worlds.gui.first` 和 `worlds.gui.last`。详见[翻译变更](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31)。
 
@@ -752,6 +770,10 @@ shared_worlds:
 ## 更新日志
 
 完整记录见 [UltiWorlds 发布页](https://github.com/UltiKits/UltiWorlds/releases)。
+
+### v5.3.0 (2027-01-02)
+
+破坏、放置和交互保护各自生效。开了交互保护的世界升级前请先看[升级提醒](#升级)。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.3.0 发布说明](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0)。
 
 ### v5.2.0 (2027-01-02)
 

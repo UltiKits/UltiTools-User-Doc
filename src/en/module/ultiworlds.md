@@ -7,7 +7,7 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 Use UltiWorlds to create or import a map alongside your survival world. Choose who can visit, which blocks they can change and whether items travel with them.
 
 ::: danger Check the version before removing a world
-In 5.2.0, `/world unload` saves and closes the world with its settings intact. Confirming `/world delete` also removes its settings (including protections) and startup entry. The save stays on disk. **Version 2.0.0 permanently deletes the save.** Back up the whole server and check the world name and version before [removing a world](#removing-a-world).
+In 5.3.0, `/world unload` saves and closes the world with its settings intact. Confirming `/world delete` also removes its settings (including protections) and startup entry. The save stays on disk. **Version 2.0.0 permanently deletes the save.** Back up the whole server and check the world name and version before [removing a world](#removing-a-world).
 :::
 
 <div class="module-gallery">
@@ -23,7 +23,7 @@ In 5.2.0, `/world unload` saves and closes the world with its settings intact. C
 To upgrade, stop the server, back up settings and data, remove the old UltiTools and UltiWorlds JARs, install the new ones, then start the server. `/ul reload` does not load new JARs.
 
 ::: warning Upgrading from an older version?
-Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
+Read the [upgrade warning](#upgrading) and check your world protections before you stop the server and make a backup.
 :::
 
 ## Feature Overview
@@ -36,12 +36,12 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 You need [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-- **Manual installation**. Stop the server. Download `UltiWorlds-5.2.0.jar` from the [UltiWorlds release](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.2.0), put it in `plugins/UltiTools/plugins/` and start the server.
+- **Manual installation**. Stop the server. Download `UltiWorlds-5.3.0.jar` from the [UltiWorlds release](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0), put it in `plugins/UltiTools/plugins/` and start the server.
 - **Module manager**. As an operator, run `/upm install UltiWorlds` in game. Check `/upm pending` for a compatible version in the queue, then restart the server. Omit the leading slash in the console.
 
-Run `/ul list` and look for `UltiWorlds` and its version. This guide covers 5.2.0.
+Run `/ul list` and look for `UltiWorlds` and its version. This guide covers 5.3.0.
 
-![UltiWorlds 5.2.0 in the module list](/images/modules/ultimodules-20270102-en.webp "Check the version in /ul list.")
+![UltiWorlds 5.3.0 in the module list](/images/modules/ultiworlds-loaded-530-en.webp "Check the version in /ul list.")
 
 ::: warning The server directory must not be a symbolic link
 If the path of the server contains a symbolic link, creating and loading worlds is refused. Use the real path.
@@ -151,19 +151,33 @@ A world also has its own PvP rule, the one `/gamerule pvp` shows. Players can at
 Run `/world protect myworld` to turn on all four protections. Replace `myworld` with your world’s name. Test with an ordinary player who lacks `ultiworlds.bypass.protection`. That permission bypasses the first three restrictions.
 
 - **Break protection** (`protectBreak`) stops players from breaking blocks, collecting liquids or aquatic mobs in buckets, or knocking items out of frames. It blocks melee attacks and player projectiles against paintings, item frames, armor stands, boats, minecarts and non-hostile mobs such as animals and villagers. Lingering damage potions thrown by players cannot hurt those mobs either. Players can still milk cows. [PvP settings](#pvp-rule) control damage between players.
-- **Placement protection** (`protectPlace`) stops players from emptying buckets or placing blocks, paintings, item frames, armor stands, boats, minecarts and end crystals.
-- **Interaction protection** (`protectInteract`) blocks interactions with blocks, such as opening doors and chests or pressing buttons. It also stops players from inserting or rotating items in frames and changing armor stand equipment. Trading, riding and feeding still work.
+- **Placement protection** (`protectPlace`) stops players from placing blocks, planting seeds, laying redstone dust or string, emptying buckets and placing paintings, item frames, armor stands, boats, minecarts or end crystals.
+- **Interaction protection** (`protectInteract`) blocks opening doors or chests, pressing buttons, triggering pressure plates, trampling farmland, tilling soil and using bone meal or flint and steel. Left-clicking a dragon egg or a note block won’t teleport the egg or play a note. Players cannot insert or rotate items in frames or change armor stand equipment. Trading, riding and feeding still work.
 - **Explosion protection** (`protectExplosion`) keeps explosions from breaking blocks, including blasts from creepers, TNT, beds and respawn anchors. Players still take explosion damage.
 
-To allow doors and chests, run `/world set myworld protectInteract false`. This also lets players use item frames and change armor stand equipment. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
+**Let players dig and build but keep chests closed.** In 5.3.0 and later, these three settings work independently. Run the following commands in game. They leave explosion protection unchanged.
 
-Interaction protection blocks both left and right clicks on blocks. To let players dig, turn off both interaction and break protection. To let them place blocks, turn off both interaction and placement protection.
+```
+/world set myworld protectInteract true
+/world set myworld protectBreak false
+/world set myworld protectPlace false
+```
+
+![Interaction protection is on and break and placement protection are off in village](/images/modules/ultiworlds-build-530-en.webp "The world here is called village. Of these three settings, only protectInteract should be true.")
+
+Have an ordinary player dig up a dirt block, then right-click the side of a chest with planks in hand. The dirt breaks and the planks go against the chest without opening it. An empty hand won’t open the chest either.
+
+**Allow chests but prevent digging and building.** Start with `/world protect myworld`, then run `/world set myworld protectInteract false`. Players can now open doors and chests, use item frames, change armor stand equipment, till soil, trample farmland and use bone meal. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
 
 ![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Try opening a door and pouring water onto stone as an ordinary player. The door should open and the water should stay in the bucket.")
 
-::: warning Limits of full protection
+::: warning Known protection limits
 - A flaming arrow can still detonate a TNT minecart. The blast can hurt nearby mobs.
-- Players can still place and break cushions (`Cushion`).
+- With all protections on, players cannot place cushions (`Cushion`) but can still break existing ones. Turning off interaction protection alone also lets players place cushions.
+- With interaction protection on, water aimed at a fence can land beside it even if you sneak.
+- If using a bucket or boat against a chest or cauldron does nothing, hold the sneak key and try again with enough room.
+
+**In 5.2.0 and earlier**, with all other protections on, disabling placement protection alone still blocked placement, while disabling break protection alone showed an interaction warning but could still let players dig up dirt after holding the left mouse button for about a second.
 
 **In 5.1.0 and earlier**, even full protection could let players scoop up deep water, knock items out of frames, break frames and armor stands or hurt animals. Turning off interaction protection alone could also let them pour out water and lava. Use a dedicated protection plugin if you need these restrictions before you can upgrade.
 :::
@@ -439,11 +453,11 @@ These commands can only be run by players in the game and all need `ultiworlds.a
 | `/world set <world> difficulty <level>` | Set difficulty (PEACEFUL / EASY / NORMAL / HARD) |
 | `/world set <world> autoUnload <true/false>` | Whether this world may be unloaded automatically while empty, `true` by default |
 | `/world set <world> protectBreak <true/false>` | Prevent block breaking, filling buckets, damaging decorations or vehicles, and attacking non-hostile mobs |
-| `/world set <world> protectPlace <true/false>` | Prevent placing blocks, decorations, vehicles or end crystals and emptying buckets |
-| `/world set <world> protectInteract <true/false>` | Prevent using blocks, inserting or rotating items in frames and changing armor stand equipment |
+| `/world set <world> protectPlace <true/false>` | Prevent placing blocks (even against chests), planting seeds, laying redstone dust or string, placing decorations, vehicles or end crystals and emptying buckets |
+| `/world set <world> protectInteract <true/false>` | Prevent opening chests or doors, triggering pressure plates, trampling farmland, tilling soil, using bone meal or flint and steel, inserting or rotating items in frames and changing armor stand equipment |
 | `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
 
-To allow digging, set both `protectBreak` and `protectInteract` to `false`. To allow block placement, set both `protectPlace` and `protectInteract` to `false`.
+From 5.3.0 on, only `protectBreak` controls mining and only `protectPlace` controls block placement. You can [allow both while keeping chests closed](#tutorial-3-setting-up-world-protection) with `protectInteract` enabled.
 
 Which mobs `monsters` and `animals` cover:
 
@@ -674,7 +688,11 @@ Do not edit the database by hand while the server is running.
 
 ## Upgrading
 
-When updating from 5.1.0 to 5.2.0, follow the steps below for your inventory settings to back up, replace the JAR and restart. Keep your settings and saves. If you edited the protection messages, check them against the expanded rules in [Tutorial 3](#tutorial-3-setting-up-world-protection).
+::: danger Check worlds with interaction protection before upgrading
+In worlds with `protectInteract` on, upgrading to 5.3.0 **allows mining if `protectBreak` is off, placement if `protectPlace` is off, and both if both are off**. To prevent this, set both `protectBreak` and `protectPlace` to `true` before upgrading. Worlds with all protections still enabled by `/world protect` are unaffected.
+:::
+
+From 5.2.0, follow the steps below for your inventory settings. Stop the server, back up configuration and data, replace the module with `UltiWorlds-5.3.0.jar` and restart. For older versions, read the [5.2.0 upgrade notes](https://github.com/UltiKits/UltiWorlds/blob/v5.2.0/CHANGELOG.md#520---2027-01-02) first. If you edited the protection messages, check them against [Tutorial 3](#tutorial-3-setting-up-world-protection).
 
 Dialogs no longer use `worlds.gui.click_to_tp`, `worlds.gui.first` or `worlds.gui.last`. See the [translation changes](https://github.com/UltiKits/UltiWorlds/blob/v5.0.0/CHANGELOG.md#500---2026-12-31).
 
@@ -752,6 +770,10 @@ After the update, check with `/world tp` where players arrive in each world. To 
 ## Changelog
 
 The full history is on the [UltiWorlds releases page](https://github.com/UltiKits/UltiWorlds/releases).
+
+### v5.3.0 (2027-01-02)
+
+Break, placement and interaction protection now work independently. If you use interaction protection, read the [upgrade warning](#upgrading) first. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.3.0](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0).
 
 ### v5.2.0 (2027-01-02)
 
