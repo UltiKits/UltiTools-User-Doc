@@ -1,6 +1,16 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiBackup - Inventory Backup
 
-UltiBackup is a UltiTools module that backs up and restores player inventories on Minecraft servers. It can create inventory snapshots automatically when players die, quit, or at regular intervals, covering the main inventory, armor, off-hand, ender chest and experience. Each backup includes a SHA-256 checksum that is checked before a restore. If the check fails, a confirmation page lets you decide whether to force the restore. Most actions can be done in the menu or with commands, and admins can view and restore other players' backups.
+If a player loses items in lava, use UltiBackup to find their inventory at death, inspect it and restore it for them.
+
+::: danger Keep a full server backup as well
+By default you get the main inventory and hotbar, armor, off-hand, ender chest, XP level and progress. **Buildings, regular chests, other modules’ data and server settings are outside the backup.** The world and coordinates help identify a backup. Restoring it does not teleport the player. [Back up the whole server](/en/guide/upgrade#backup) before upgrading or moving it.
+
+**Restoring overwrites items without saving a copy first.** For a same-world backup with a valid checksum, `/backup restore <number>` does this immediately without confirmation. Follow the [preparation steps](#before-restoring-or-deleting) first.
+:::
 
 <div class="module-gallery">
 
@@ -18,25 +28,16 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Installation
 
-Requires UltiTools-API 7.15.0 or later.
+You need [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.15.0 or later. Choose one method.
 
-**Option 1: Via UltiTools Plugin Manager**
+- **Manual installation**. Stop the server. Download `UltiBackup-5.1.0.jar` from the [UltiBackup release](https://github.com/UltiKits/UltiBackup/releases/tag/v5.1.0), put it in `plugins/UltiTools/plugins/` and start the server.
+- **Module manager**. As an operator, run `/upm install UltiBackup` in game. Check `/upm pending` for a compatible version in the queue, then restart the server. Omit the leading slash in the console.
 
-Run in the server console or in-game, then restart the server:
-
-```
-/upm install UltiBackup
-```
-
-`/upm` picks a version that works with your UltiTools version. It takes effect after the restart.
-
-**Option 2: Manual Installation**
-
-1. Update UltiTools to the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first
-2. Download the latest JAR file from the [UltiBackup releases page](https://github.com/UltiKits/UltiBackup/releases/latest) and place it into the `plugins/UltiTools/plugins/` directory
-3. Restart the server
+Run `/ul list` and look for `UltiBackup` and its version. This guide covers 5.1.0.
 
 After installation, the configuration file is automatically generated at `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`.
+
+![The list includes UltiBackup 5.1.0](/images/modules/ultimodules-loaded-en.webp "Look for UltiBackup and its version in /ul list.")
 
 ## Quick Start
 
@@ -46,27 +47,24 @@ Automatic backups are on by default, but they are made **only for players with t
 /lp group default permission set ultibackup.auto true
 ```
 
-These players are then backed up automatically:
+With the defaults, eligible players get a backup on death, on quit and every 30 minutes while online. Leave viewing and restoring to [staff](#permissions).
 
-1. When a player dies
-2. When a player quits
-3. Every 30 minutes (online players only)
+1. Have a non-operator test player log out with three diamonds and rejoin.
+2. As a staff member in game, run `/backup admin Steve`, replacing Steve with the test player's name. Select the recent **Quit Backup** and choose **Preview**. Look for three diamonds.
+3. To try a restore, check that there is room for at least two more backups. On a test server, remove two diamonds from the player's inventory. Keep the player online in the same world. Run `/backup admin create Steve`, wait for confirmation and reopen their backup menu.
+4. Check the time and select the **quit backup**, not the latest admin backup. Choose **Restore** and confirm. The player should have three diamonds again. **Items put in regular chests stay there**, so practice on a test server to avoid giving out extra items. To undo the restore, restore the copy from step 3.
 
-Ordinary players need only this permission. Viewing and restoring backups is done by staff, see [Permissions](#permissions).
+![The quit backup from world contains three diamonds in slot one](/images/modules/ultibackup-quit-en.webp "Check the time, world and stack size in the preview.")
 
-Try it out with an admin account:
-
-```
-/backup create     # Manually create a backup
-/backup list       # View your recent backups
-/backup            # Open the backup menu
-```
+Scroll down if Restore is out of view. For your own backups, open `/backup`, save with `/backup create` and list recent copies with `/backup list`.
 
 `/backup` lists up to 8 backups per page. Select one to check its time, reason, world, coordinates and level. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions.
 
 If your client cannot display dialogs, use `/backup list` for up to five backups. At the limit, `/backup create` saves a new backup and deletes the oldest without confirmation. If the checksum is valid and the world matches, `/backup restore <number>` immediately overwrites your inventory without confirmation. The full list, preview, deletion and forced or cross-world restores require dialogs.
 
 Choose **Preview** to inspect items without restoring them. With the resource pack, the panel shows all 36 inventory slots with the hotbar at the bottom. Without it, the plain dialog lists up to nine stacks per page. Hover for item details. **Restore** and **Delete** each ask for confirmation. **Cancel** comes first. Read [Before restoring or deleting](#before-restoring-or-deleting) first. For a cross-world restore, check both the source and destination worlds in the confirmation text.
+
+![Back, Preview, Delete and Restore in the plain dialog](/images/modules/ultibackup-scroll-en.webp "Scroll down in the details dialog to find Restore.")
 
 **Create New Backup** on the list requires `ultibackup.create` and shares a 30-second cooldown with `/backup create`.
 
@@ -185,15 +183,22 @@ When upgrading an existing file, set `auto_backup.interval_seconds` in that file
 | `backup_armor` / `backup_enderchest` / `backup_exp` | Boolean | `true` | Armor and off-hand / ender chest / experience |
 
 ::: tip Consider keeping more backups
-Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. To cover a whole day, set `max_backups_per_player` to `50` or more.
+Death, quit, timed, manual and admin backups share one limit. With the default of 10 backups and a 30-minute interval, timed backups push out a death backup after about 5 hours online. A full day online adds 48 timed backups alone. Start with `50` and allow extra space for deaths, logouts and manual backups.
 :::
 
 ## Usage Tutorials
 
 ### Before restoring or deleting
 
+<ManualDiagram kind="steps" title="Restore a player’s inventory" :items="[
+  ['Check the limit', 'Leave room for another backup'],
+  ['Save a copy', 'Keep the current inventory'],
+  ['Preview', 'Check the time, world and items'],
+  ['Restore', 'Ask the player to check their items']
+]" />
+
 ::: warning A restore replaces, it does not merge
-A restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. The menu asks for confirmation. If the checksum is valid and the world matches, `/backup restore <number>` replaces the contents immediately without confirmation. Neither method saves the previous state automatically.
+With the default settings, a restore **replaces** the player's current inventory, armor, off-hand, ender chest and experience with what is in the backup. Items gained after the backup disappear, including items put into the ender chest since. The menu asks for confirmation. If the checksum is valid and the world matches, `/backup restore <number>` replaces the contents immediately without confirmation. Neither method saves the previous state automatically.
 
 Before you restore, make a fresh backup of that player. If the player is at the backup limit, a new backup **automatically deletes** the oldest one, which may be the one you want to restore. Follow this order:
 
@@ -202,6 +207,8 @@ Before you restore, make a fresh backup of that player. If the player is at the 
 3. Make the fresh backup: `/backup create` for yourself, or `/backup admin create <player>` for another player.
 4. Restore the backup you need.
 :::
+
+![The confirmation names the player, time and items affected](/images/modules/ultibackup-confirm-en.webp "Cancel if any detail is wrong.")
 
 These parts are not replaced:
 
@@ -213,6 +220,8 @@ If items in the backup are damaged and cannot be read, the restore is refused an
 
 Deletion removes the database record before the file. If the console reports that a file could not be deleted, the record is already gone and only that file is left to deal with.
 
+![Cancel and Delete buttons on a permanent deletion prompt](/images/modules/ultibackup-delete-en.webp "Deletion is permanent. Check the player and time first.")
+
 ### Backups from another world
 
 Every backup records the world it was made in. If that is not the world the player is in now, or the backup has no world name:
@@ -220,6 +229,8 @@ Every backup records the world it was made in. If that is not the world the play
 - **With `ultibackup.admin`**, a confirmation page opens. It shows the world the backup comes from and the world it will be restored in. Nothing is restored until you confirm.
 - **Without `ultibackup.admin`**, the restore is refused, and the message names the world the backup comes from. The player can go back to that world and restore there, or ask an admin. This includes death backups: one made in the Nether is restored in the Nether. If the backup has no world name, the message says so, and only an admin can restore it.
 
+
+![A backup from garden would be restored in meadow](/images/modules/ultibackup-cross-en.webp "Cancel and check the inventory groups if the worlds differ.")
 
 If the permission is taken away while the confirmation page is open, or the player whose backup it is changes worlds, leaves or rejoins, nothing is restored and a message gives the reason.
 
@@ -251,6 +262,8 @@ A player reports that items are missing, and an admin needs to go back to an ear
 
 The player sees "Admin XXX has restored your inventory backup." Everything the player gained after that point is replaced. If needed, the backup from step 3 brings it back.
 
+![The selected player and time appear above the successful restore message](/images/modules/ultibackup-done-en.webp "Have the player check the actual inventory too.")
+
 ### Scenario 3: Checksum Verification Failure
 
 If you see a red warning "Backup file checksum verification failed!" during restoration, the backup file was edited or is corrupted.
@@ -272,6 +285,8 @@ Before server maintenance, an admin wants to back up everyone's inventory:
 
 This creates a backup for every online player who has the `ultibackup.auto` permission.
 
+![The batch command reports one player backed up](/images/modules/ultibackup-saveall-en.webp "Compare the count with the number of eligible players online.")
+
 ### Scenario 5: Viewing Backup List via Command
 
 If you prefer not to open the menu, you can quickly check with a command:
@@ -280,18 +295,9 @@ If you prefer not to open the menu, you can quickly check with a command:
 /backup list
 ```
 
-Example output:
-```
-=== Your Backups ===
-1. 2026-02-13 14:30:22 Manual Backup
-2. 2026-02-13 14:00:00 Auto Backup
-3. 2026-02-13 13:45:10 Death Backup
-4. 2026-02-13 13:30:00 Auto Backup
-5. 2026-02-13 13:00:00 Auto Backup
-... and 2 more backups
-```
+![The newest backup appears first with a time and reason](/images/modules/ultibackup-list-en.webp "Numbers change. Recheck the time and reason before restoring.")
 
-If the checksum is valid and the world matches, the command overwrites your inventory immediately without confirmation. Check the number before using `/backup restore 3` to restore the 3rd backup, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
+If the checksum is valid and the world matches, the command overwrites your inventory immediately without confirmation. Check the number before using `/backup restore <number>`, which needs `ultibackup.restore` or `ultibackup.admin`. The list shows only the 5 most recent backups; use the menu for earlier ones.
 
 ## Backup Storage Details
 
@@ -312,7 +318,7 @@ For a full backup, and when you move or restore a server, these three things mus
 
 For the steps, see [Back up](/en/guide/upgrade#backup) and [Restoring everything](/en/guide/upgrade#restore-all) in the upgrade guide. When restoring, put all three in place before the first start.
 
-If `backup-server-id` is missing, the module creates a new ID and the earlier backups are no longer listed. The data is not lost. To repair this:
+If the database and item files are intact but `backup-server-id` is missing, the module creates a new ID and the earlier backups are no longer listed. The data is not lost. To repair this:
 
 1. Stop the server
 2. Put the original `backup-server-id` file back. If you no longer have it, use an old backup to find the old value:
@@ -328,6 +334,11 @@ Never copy `backup-server-id` to another server. If you create a new server by c
 :::
 
 ### Several Servers Sharing MySQL
+
+<ManualDiagram kind="shared" title="Two servers share an index and keep separate item files" :items="[
+  ['Survival', 'Local backups/ and backup-server-id'],
+  ['Resources', 'Local backups/ and backup-server-id']
+]" target="One MySQL table, backup_metadata, with records separated by server ID" />
 
 ::: warning
 When several servers share MySQL, each server lists, restores, deletes and prunes only the backups it made, without affecting the others. The items are stored in each server's own `backups/` directory, so one server cannot restore a backup made on another. Save the `backups/` directory and `backup-server-id` of every server separately, as described above.
@@ -372,7 +383,7 @@ A: Without the `ultibackup.auto` permission, a player is not backed up on death,
 
 **Q: Config changes not taking effect?**
 
-A: After modifying `plugins/UltiTools/pluginConfig/UltiBackup/config/backup.yml`, run `/ul reload` to reload the configuration. If the reload fails, the file has a format error or a value out of range, and none of the changes apply; correct it and reload again. Make sure you have not broken the YAML indentation format.
+A: Save `config/backup.yml`, run `/ul reload UltiBackup` and read the response. If it fails, check indentation and ranges. A partial reload can leave the old interval in place while applying other changes. Check [the settings](#configuration), correct the value and reload again.
 
 **Q: How to set up permissions?**
 
@@ -390,7 +401,7 @@ A: Backup contents are in the `plugins/UltiTools/backups/` directory, metadata i
 
 **Q: The old backups are gone after moving the server?**
 
-A: Most likely `backup-server-id` was not moved with the rest. The data is still there. Put the ID back as described in [Backing Up and Moving](#backing-up-and-moving).
+A: Check that the database and item files are intact. If only `backup-server-id` is missing, put it back as described in [Backing Up and Moving](#backing-up-and-moving).
 
 **Q: Will automatic backups affect server performance?**
 
