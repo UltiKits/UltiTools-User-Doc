@@ -21,7 +21,7 @@ A linked server sends some data to the panel. Error reports and hourly statistic
 
 To connect your Minecraft server to the panel, run this in the **server console** (not in game):
 
-```
+```text
 ulticloud login
 ```
 

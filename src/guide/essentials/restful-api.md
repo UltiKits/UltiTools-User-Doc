@@ -21,7 +21,7 @@ import HomeShot from '../../../.vitepress/theme/components/home/HomeShot.vue'
 
 要将你的 Minecraft 服务器连接到面板，请在**服务器控制台**执行（不是游戏内）：
 
-```
+```text
 ulticloud login
 ```
 
