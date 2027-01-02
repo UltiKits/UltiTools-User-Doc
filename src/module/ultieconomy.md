@@ -44,6 +44,8 @@ Alex 输入 `/money`。首次进服默认有 1,000 现金，银行里是 0。两
 1. Alex 输入 `/deposit 500`，再用 `/bank` 查存款，应有 500。
 2. 输入 `/withdraw 150`，再用 `/money` 查看。现在现金 650、存款 350，总资产仍是 1,000，和页首图片一致。
 
+![聊天栏依次显示存入 500、银行余额 500、取出 150](/images/modules/ultieconomy-bank-zh.webp "存取都成功后，银行里还剩 350。")
+
 ### 给另一名玩家转账
 
 让 Steve 保持在线。Alex **只执行一次** `/pay Steve 100`。双方提示都显示 95，这是 Steve 实际收到的金额。两人再用 `/money` 查账。
@@ -55,6 +57,14 @@ Alex 输入 `/money`。首次进服默认有 1,000 现金，银行里是 0。两
 | 国库（管理员用 `/eco treasury` 查） | 0 | 5 |
 
 转账税默认 5%。付款人有免税权限（默认包括 OP）时，对方收到 100。银行存款不变。没看清结果时，先[查双方账户](#管理员命令)，别重复转账。
+
+<div class="module-gallery">
+
+![Alex 收到转账 95 的提示，现金剩 550，存款仍为 350](/images/modules/gallery/ultieconomy-pay-zh.webp "Alex 付了 100。提示里的 95 是 Steve 收到的钱。")
+
+![Steve 收到 Alex 转来的 95，现金变为 1,095](/images/modules/gallery/ultieconomy-receive-zh.webp "切到 Steve 的视角，核对到账金额和新余额。")
+
+</div>
 
 ## 命令
 
@@ -262,6 +272,8 @@ currencies:
 开纸币时可能已经扣钱却没有拿到纸币。兑换时可能已经到账但纸币还在手里。先停下，让管理员核对余额和日志，再决定是否重开、重兑或补钱。
 :::
 
+![Steve 先开出面值 100 的纸币，又兑回 100](/images/modules/ultieconomy-note-zh.webp "上面是开票，下面是手持同一张纸币兑换后的提示。")
+
 ### 财富税
 
 财富税会定期从有钱的玩家那里收走一部分钱，存入国库。它默认关闭。开启步骤：
@@ -313,6 +325,8 @@ currencies:
 
 从 1,000 现金开始，依次执行 `/pay Steve 200`、`/deposit 500`、`/withdraw 100`，最后用 `/money` 核对，应有现金 400、存款 400。想让存款增值，再看[设置银行利息](#场景三-设置银行利息)。
 
+![转账到账 190，存入 500，取出 100，现金和存款最后各为 400](/images/modules/ultieconomy-flow-zh.webp "核对最后三行。现金和存款加起来还有 800。")
+
 ### 场景二：配合商店插件使用
 
 <ManualDiagram kind="steps" title="商店收款时，钱从哪里扣？" :items="[
@@ -347,19 +361,23 @@ interest:
 
 执行 `/eco check Steve`，对照交易记录核实差额。确认少了 10 时，执行一次 `/eco give Steve 10`，再用 `/eco check Steve` 核对。原来有 795 就该变成 805。只有确定多发了 10 才用 `/eco take Steve 10` 扣回。玩家不在线时[等查询结束](#管理员命令)。
 
+![管理员两次查询 Steve，补发 10 前现金为 795，补发后为 805](/images/modules/ultieconomy-admin-zh.webp "只补差额。两次查询之间只有一笔 10 的入账。")
+
 ### 场景五：制作财富排行榜记分板
 
-如果你使用了记分板插件（如 UltiSideBar 或其他 PlaceholderAPI 兼容的记分板插件），可以用以下占位符制作排行榜：
+以 [UltiSideBar](/module/ultisidebar) 为例。安装 PlaceholderAPI 后，先备份 `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`，把原来的 `title` 和 `lines` 两项替换成下面的内容，其他设置保留。
 
-```
-排行榜第1名: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%
-排行榜第2名: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%
-排行榜第3名: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%
-我的排名: %ultieconomy_rank%
-我的余额: %ultieconomy_cash_formatted%
+```yaml
+title: "&6&l财富排行"
+lines:
+  - "排行榜第1名: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%"
+  - "排行榜第2名: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%"
+  - "排行榜第3名: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%"
+  - "我的排名: %ultieconomy_rank%"
+  - "我的余额: %ultieconomy_cash_formatted%"
 ```
 
-注意：排行榜是按**总资产**（现金 + 银行存款）排序的，不是只看现金。排行榜数据每 60 秒刷新一次（可在配置中调整）。
+执行 `/sidebar reload`。排行按**现金加存款**计算，默认每 60 秒刷新一次，可以在经济配置里调整。每行开头用「排行榜第 1 名」这样的文字。以 `#1` 开头时，游戏里可能整行都不显示。要还原，恢复备份后再次重载。
 
 ### 自定义提示文字与已知限制
 
@@ -371,6 +389,8 @@ interest:
    ```yaml
    economy.error.insufficient_balance: "<red>你的钱不够。"
    ```
+
+![财富榜上 Alex 的总资产为 1,000，个人现金余额为 650](/images/modules/ultieconomy-rank-zh.webp "Alex 还有 350 存款，所以榜上的金额比钱包多 350。")
 
 3. 执行 `/ul reload UltiTools-Economy`。
 

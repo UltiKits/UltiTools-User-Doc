@@ -44,6 +44,8 @@ Have Alex run `/money`. A new account starts with 1,000 cash and no savings. The
 1. Alex runs `/deposit 500`, then `/bank`. The bank should hold 500.
 2. Run `/withdraw 150` and check `/money` again. Look for 650 cash, 350 in the bank and 1,000 total, as in the screenshot above.
 
+![Chat shows a deposit of 500, a bank balance of 500 and a withdrawal of 150.](/images/modules/ultieconomy-bank-en.webp "After both transactions, 350 remains in the bank.")
+
 ### Send cash
 
 With Steve online, Alex runs `/pay Steve 100` **once**. Both messages show 95, the amount Steve receives. Check the balances with `/money`.
@@ -55,6 +57,14 @@ With Steve online, Alex runs `/pay Steve 100` **once**. Both messages show 95, t
 | Treasury (`/eco treasury` as an operator) | 0 | 5 |
 
 The default tax is 5%. An exempt sender, including an operator by default, sends the full 100. Savings stay put. If a payment is unclear, [check both accounts](#admin-commands) before trying again.
+
+<div class="module-gallery">
+
+![Alex sees a transfer of 95, with 550 in cash and 350 in the bank.](/images/modules/gallery/ultieconomy-pay-en.webp "Alex spent 100. The transfer message shows the 95 that reached Steve.")
+
+![Steve receives 95 from Alex and now has 1,095 in cash.](/images/modules/gallery/ultieconomy-receive-en.webp "Steve can check the incoming payment against the new balance.")
+
+</div>
 
 ## Commands
 
@@ -262,6 +272,8 @@ For example: `/note 100 coins`, `/eco treasury withdraw 100 coins`.
 An issue may have debited cash without giving you a note. A redemption may have credited cash while you still hold the note. Stop and ask an operator to check the wallet and log before issuing, redeeming or compensating again.
 :::
 
+![Steve creates a 100 note and redeems it for the same amount.](/images/modules/ultieconomy-note-en.webp "The first line confirms the issue. The second confirms redemption of the same note.")
+
 ### Wealth tax
 
 The wealth tax regularly takes part of the money of rich players and puts it into the treasury. It is off by default. To turn it on:
@@ -313,6 +325,8 @@ Write the currency id exactly as in `currencies.yml`. Ids with underscores or ca
 
 With 1,000 cash, run `/pay Steve 200`, `/deposit 500` and `/withdraw 100` in order. You should finish with 400 cash and 400 in the bank. Check with `/money`. See [bank interest](#scenario-3-configuring-bank-interest) to pay interest on savings.
 
+![A transfer of 190 reaches Steve. After a deposit of 500 and withdrawal of 100, both balances are 400.](/images/modules/ultieconomy-flow-en.webp "The last three lines show where the remaining 800 is held.")
+
 ### Scenario 2: Working with Shop Plugins
 
 <ManualDiagram kind="steps" title="How a shop charges a player" :items="[
@@ -347,19 +361,23 @@ The formula is: `interest = bank balance x rate`, capped per payment only when `
 
 Run `/eco check Steve` and verify the missing amount against the transaction log. If Steve is short by 10, run `/eco give Steve 10` once, then `/eco check Steve`. A balance of 795 should become 805. Use `/eco take Steve 10` only to reverse a confirmed overpayment. For offline players, [wait for the lookup](#admin-commands).
 
+![Two checks show Steve’s cash rising from 795 to 805 after a credit of 10.](/images/modules/ultieconomy-admin-en.webp "Credit only the missing amount, then check the new balance.")
+
 ### Scenario 5: Building a Wealth Leaderboard Scoreboard
 
-If you use a scoreboard plugin (like UltiSideBar or any PlaceholderAPI-compatible scoreboard), you can create a leaderboard display:
+For [UltiSideBar](/en/module/ultisidebar), install PlaceholderAPI and back up `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`. Replace just `title` and `lines` with the following entries.
 
-```
-#1: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%
-#2: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%
-#3: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%
-My Rank: %ultieconomy_rank%
-My Balance: %ultieconomy_cash_formatted%
+```yaml
+title: "&6&lWealth leaderboard"
+lines:
+  - "Rank 1: %ultieconomy_top_name_1% - %ultieconomy_top_balance_1%"
+  - "Rank 2: %ultieconomy_top_name_2% - %ultieconomy_top_balance_2%"
+  - "Rank 3: %ultieconomy_top_name_3% - %ultieconomy_top_balance_3%"
+  - "My Rank: %ultieconomy_rank%"
+  - "My Balance: %ultieconomy_cash_formatted%"
 ```
 
-Note: The leaderboard ranks by **total wealth** (cash + bank), not just cash. Leaderboard data refreshes every 60 seconds (configurable).
+Run `/sidebar reload`. Rankings use **cash plus savings** and refresh every 60 seconds by default. You can change the interval in the economy settings. Start each row with text such as `Rank 1`. A row starting with `#1` can disappear in game. To undo the change, restore the backup and reload again.
 
 ### Custom messages and known limitations
 
@@ -371,6 +389,8 @@ To change the module's messages:
    ```yaml
    economy.error.insufficient_balance: "<red>You do not have enough money."
    ```
+
+![The leaderboard shows 1,000 for Alex, while My Balance shows 650.](/images/modules/ultieconomy-rank-en.webp "The extra 350 on the leaderboard is in the bank.")
 
 3. Run `/ul reload UltiTools-Economy`.
 

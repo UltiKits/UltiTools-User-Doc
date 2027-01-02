@@ -12,6 +12,8 @@ const labels: Record<string, string[]> = {
     'ultibackup-1-timeline': ['时间线', 'Timeline'],
     'ultibackup-2-detail': ['备份详情', 'Details'],
     'ultibackup-3-preview': ['预览', 'Preview'],
+    'ultieconomy-pay': ['付款人 Alex', 'Alex pays'],
+    'ultieconomy-receive': ['收款人 Steve', 'Steve receives'],
     'ultiessentials-1-homes': ['家', 'Homes'],
     'ultiessentials-2-warps': ['地标', 'Warps'],
     'ultiessentials-3-hud': ['称号', 'Titles'],
