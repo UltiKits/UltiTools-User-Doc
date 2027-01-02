@@ -87,7 +87,7 @@ If the server requires its own resource pack, UltiTools skips the separate panel
 
 1. From 7.16.0, use [ultitools-dialog-panel-3.zip](https://github.com/UltiKits/UltiTools-Reborn/releases/download/v7.18.0/ultitools-dialog-panel-3.zip). For earlier releases, get the matching pack from the corresponding UltiTools release.
 2. Extract the ZIP and replace the entire `assets/ultitools` directory in your server pack with the one from the ZIP. Update the checksum and distribute the new pack.
-3. Set `mode: merged` under `dialog-panel` in `config.yml` and run `/ul reload`. Changing the mode alone or keeping old assets can leave panels blank.
+3. Set `mode: merged` under `dialog-panel` in `config.yml` and run `/ul reload`. Changing the mode alone does not update the assets. From 7.16.0, if your merged pack still uses v2 assets, all text in confirmations and notices appears as empty boxes, including button labels.
 
 ## Listing Installed Modules
 

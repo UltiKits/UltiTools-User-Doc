@@ -87,7 +87,7 @@ dialog-panel:
 
 1. 从 7.16.0 起，使用 [ultitools-dialog-panel-3.zip](https://github.com/UltiKits/UltiTools-Reborn/releases/download/v7.18.0/ultitools-dialog-panel-3.zip)。更早的版本请从对应的 UltiTools 发布页下载配套的包。
 2. 解压后，用其中完整的 `assets/ultitools` 目录替换服务器材质包里的同名目录。更新合并包的校验值，重新下发。
-3. 在 `config.yml` 的 `dialog-panel` 下设置 `mode: merged`，执行 `/ul reload`。只改模式或沿用旧版资源，面板可能出现空白。
+3. 在 `config.yml` 的 `dialog-panel` 下设置 `mode: merged`，执行 `/ul reload`。只改模式不会更新资源。7.16.0 起，合包里仍用第 2 版资源时，确认页和提示页上的文字会全部变成空方框，包括按钮上的文字。
 
 ## 查看已安装模块
 
