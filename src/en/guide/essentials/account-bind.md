@@ -25,7 +25,7 @@ A linked server sends some data to the panel. Error reports and hourly statistic
 
 1. Run this in the **server console** (not in game):
 
-   ```
+   ```text
    ulticloud login
    ```
 
@@ -35,7 +35,12 @@ A linked server sends some data to the panel. Error reports and hourly statistic
 
 If you see a link request without having run this command, do not approve it. Cancel it.
 
-![Console showing UltiCloud is not linked](/images/modules/guide-status-en.webp "If you still see Not linked, check whether you approved the code for this server.")
+If you see this reply, the server is still unlinked. Check that you approved the code for this server.
+
+```text
+UltiCloud: Not linked
+Use /ulticloud login to link this server.
+```
 
 A free account can have three active servers. You can link more, but they stay inactive and cannot use the panel features.
 
