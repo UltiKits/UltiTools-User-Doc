@@ -6,6 +6,9 @@ const FOLDER = '/images/modules/'
 const GALLERY = FOLDER + 'gallery/'
 
 const labels: Record<string, string[]> = {
+    'quick-start-queue': ['待安装', 'Queued'],
+    'quick-loaded': ['已加载', 'Loaded'],
+    'quick-first': ['打开菜单', 'Menu'],
     'ultibackup-1-timeline': ['时间线', 'Timeline'],
     'ultibackup-2-detail': ['备份详情', 'Details'],
     'ultibackup-3-preview': ['预览', 'Preview'],
