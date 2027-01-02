@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiRemoteBag - 远程背包
 
-UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提供虚拟云存储（远程背包）功能。玩家可以随时随地打开自己的远程背包存取物品，支持多页背包，每页默认 45 个储物格，服主可以设为 9 到 54 格。模块支持 Vault 经济系统，玩家可以花钱购买更多背包页。管理员可以查看、创建、删除、清空任意玩家的背包。同一页背包同一时间只能由一个人编辑，所有者正在使用时，管理员自动进入只读模式。打开、保存、购买和出错时有音效。
+玩家用 `/bag` 随时打开个人仓库，默认每页 45 格。服主可以调整容量、设置扩容价格，或让多台服务器共用同一份背包。
 
 <div class="module-gallery">
 
@@ -22,63 +26,66 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 **方式一：通过 UltiTools 插件管理器安装**
 
-在服务器控制台或游戏内输入下面的命令，然后重启服务器：
+游戏内由管理员执行，控制台输入时去掉开头的 `/`。
 
 ```
 /upm install UltiRemoteBag
 ```
 
-`/upm` 会选择与当前 UltiTools 兼容的版本，重启后才生效。
+用 `/upm pending` 核对请求。安装要等完整重启后才生效。
 
 **方式二：手动安装**
 
 1. 安装 [UltiTools 最新版](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)
-2. 从 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases/latest)下载最新的 JAR 文件，放入 `plugins/UltiTools/plugins/` 目录
+2. 停服，从 [UltiRemoteBag 发布页](https://github.com/UltiKits/UltiRemoteBag/releases/tag/v5.1.1)下载 `UltiRemoteBag-5.1.1.jar`，放入 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
-可选依赖：如果需要使用购买背包功能，请安装 [Vault](https://www.spigotmc.org/resources/vault.34315/) 和一个经济插件（如 EssentialsX）。
+::: warning 要收费，先检查经济插件
+安装 [Vault](https://github.com/MilkBowl/Vault/releases/tag/1.7.3) 和支持它的经济插件（例如 [UltiEconomy](/module/ultieconomy)）。**关掉 `economy.enabled` 或经济服务不可用时，玩家可以在页数上限内免费创建新页。** 打算收费时，先用测试账号核对价格和扣款，再给普通玩家开放更多页。
+:::
 
-安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`。
+重启后用 `/ul list` 核对模块和版本。首次启动会生成 `plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`。
 
 ## 快速开始
 
-使用背包需要 `ultibag.use` 权限，默认只有 OP 拥有。先给普通玩家授权，以 LuckPerms 为例：
+默认只有 OP 能用。装有 LuckPerms 时，服主在控制台给默认组开放背包。
 
 ```
-/lp group default permission set ultibag.use true
+lp group default permission set ultibag.use true
 ```
 
 默认情况下，普通玩家只能使用第 1 页。要让玩家购买更多页，需要再授予页数权限，见[场景五](#场景五-使用权限控制背包页数)。
 
-1. 输入 `/bag` 打开背包主页，可以看到你所有的背包。加载[服务器材质包](/guide/essentials/module#dialog-panel)后，列表显示为面板。未加载时会打开普通对话框，操作相同。
-2. 选中背包页，打开箱子界面存取物品
-3. 每次移动物品都会立即保存，用完直接关闭即可
+1. 请一名普通玩家输入 `/bag`。加载了[服务器材质包](/guide/essentials/module#dialog-panel)时会看到页首的面板，未加载时会看到普通对话框。两者操作相同。
+2. 点第 1 页。底行有羽毛表示可以编辑。把一件不贵的物品放到左上角，等写入完成再关窗口。
+3. 输入 `/bag save` 查看保存结果，再用 `/bag 1` 打开。确认物品还在左上角，身上没有多出一份。看到只读或未保存提示时，先看[保存](#保存)，不要补发。
 
 客户端无法显示对话框时，用 `/bag <页码>` 打开当前页数上限内的已有页。浏览列表和购买新页仍需对话框。
 
-未达到页数上限时，材质包面板会显示「购买新背包」和页码。经济功能关闭或不可用时，可免费创建新背包。
-
-没加载材质包时，购买按钮在页码旁显示整数价格。余额不足时，提示会替代价格。提示太长则显示 `!`，有空间时仍显示价格。悬停可查看完整购买说明、格式化价格和提示，保留原有颜色和换行。用量文字过长时也可悬停查看全文。
-
-```
-/bag           # 打开背包主页（查看所有背包）
-/bag 1         # 直接打开第 1 页背包
-/bag save      # 查看改动是否都已保存
-```
+想增加页数，见[购买更多背包](#场景二-购买更多背包)。与其他服务器共享数据前，先看[锁定机制说明](#锁定机制说明)。
 
 ## 使用规则
 
 ### 保存
 
-- 放入、取出或移动物品时，改动会立即写入数据库。关闭窗口、点击「保存」和执行 `/bag save`，只是等待写入完成并告诉你结果。
+- 放入、取出或移动物品时，就会开始写入数据库。关闭窗口、点「保存」或执行 `/bag save` 可以等写入完成并查看结果。
 - 如果看到「此页正在写入，暂时只读；写入完成后即可继续编辑。」，稍等一下再点击即可。连续快速移动物品时，偶尔会出现这个提示。
 - `/bag save` 回复「没有需要保存的内容」也是正常的，说明没有等待写入的改动。
 - 如果提示某一页上次的改动被拒绝，请重新打开该页，查看它现在的内容。
 
+若其他插件拦截箱子操作，画面上可能暂时多出一份物品。先刷新或关闭重开，按实际保存的内容核对。
+
 ### 数据库没有响应时
 
+::: danger 崩溃后先核对物品，别急着补发
+玩家物品栏和远程背包分开保存。移动或归还物品时，如果服务器崩溃、断电或被强制结束，可能只保存了一边。物品可能丢失，也可能在背包和物品栏里各有一份。请正常停服。出事后先核对两边的记录和待归还的物品，只补发确认丢失且不会自动归还的部分。
+
+多服共用数据库时，如果一台服务器与数据库断开满一个 `lock.timeout_seconds`（默认 300 秒），另一台服务器仍能连接并接手这一页，原服务器上次保存后、页面转为只读前取出的物品可能仍留在背包里。
+:::
+
 - 打开背包时读取超时，模块会拒绝打开，提示「背包加载失败，请稍后重试。」。这不表示背包是空的，不要因此删除数据。
-- 保存时数据库没有响应，提示会写明「此页尚未保存」。改动保留在内存中，数据库恢复后自动写入，在这之前该页只读。
+- 刷新超时时会保留原画面并转为只读。等数据库恢复后重新打开核对，别把旧画面当作最新内容。
+- 保存时数据库没有响应，提示会写明「此页尚未保存」。服务器会把改动暂存在内存中，并在后台重试。等待期间该页只读。
 - 数据库确认拒绝保存时，放入的物品会退回给玩家，背包装不下的掉在脚下，只有该玩家能捡起，但漏斗仍会收走。
 
 服主如何处理没有存入的物品，见[物品归还与恢复](#物品归还与恢复)。
@@ -95,7 +102,7 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 ### 移动物品的限制
 
 - 双击收集和副手交换在可编辑的背包页中也不会移动物品。
-- 光标上拿着物品时，点击窗口外不会把它丢出去。请先放回自己的物品栏，或关闭页面后再丢弃。
+- 打开时可编辑的页面，即使后来变成只读，点击窗口外也不会丢出光标上的物品。先放回自己的物品栏，或关闭页面后再丢弃。打开时就只读的页面没有这项保护。
 - 只读时，不能放入或取出背包中的物品，但可以整理自己的物品栏。
 
 ### 页码与购买
@@ -105,9 +112,257 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 - 确认付款时会再次核对页码和价格。任何一项变化都会使旧报价失效，不会扣款。请查看刷新后的报价。
 - 如果另一台服务器同时创建了这一页，本次购买会取消并退款。**退款失败时**，控制台会写明玩家、页码和金额，需要服主通过经济插件手动退还。如果提示无法确认写入结果，先核对日志和实际创建的页，再决定是否退款。
 
+**已扣款但不能确认是否建页时，先别再买。** 请服主对照经济插件的交易记录和已保存的页，避免重复扣款或退款。
+
+## 使用教程
+
+### 场景一：第一次使用远程背包
+
+每页的操作相同。按[快速开始](#快速开始)放入一件物品再重开。下图是买了第 2 页后，用 `/bag 2` 重新打开的效果。
+
+![第 2 页首行放了鸡蛋、苹果、胡萝卜等物品，底行的羽毛提示可以编辑](/images/modules/ultiremotebag-stored-zh.webp "上方五行能存物品，最下方一行是按钮。")
+
+### 场景二：购买更多背包
+
+用已有 `ultibag.use` 权限的 Steve 试买。服主在控制台执行 `lp user Steve permission set ultibag.pages.3 true`，把上限提高到第 3 页。用经济插件给测试账号准备 30000。
+
+1. 输入 `/bag`，翻到最后一屏。材质包面板显示「购买新背包」和页码。余额不足时按钮会锁定，充值后重新打开列表或翻页刷新。
+2. 普通对话框显示整数价格。余额不足时会改为提示。提示太长则显示 `!`，有空间时仍显示价格。悬停可查看完整说明、格式化价格和提示，保留颜色和换行。用量文字太长也能悬停查看。
+
+![前两页各用了 9 格，购买第 3 页的按钮显示 $12,100.00](/images/modules/ultiremotebag-bag-zh.webp "买完第 2 页后，列表会报出第 3 页的价格。")
+
+3. 核对页码和价格。普通对话框显示**当前余额**。点「购买新背包」付款，此时才检查余额，点「返回」放弃。材质包面板还显示付款后余额，点「支付」或「取消」。
+
+![第 3 页价格 12100，当前余额 19000](/images/modules/ultiremotebag-price-zh.webp "确认后会剩 6900。")
+
+4. 返回列表，打开新页，再查一次余额。按默认价格，30000 买完第 2 页还剩 19000，再买第 3 页还剩 6900。达到上限后购买按钮消失。
+
+![第 3 页购买成功，列表有三页，没有购买按钮](/images/modules/ultiremotebag-paid-zh.webp "这里的页码上限是 3。")
+
+如果看不到这个按钮，请看[常见问题](#常见问题)。
+
+价格按页码递增，向上取整。默认设置（基础价格 10000，递增率 10%）下：
+- 第 2 页：11000
+- 第 3 页：12100
+- 第 4 页：13310
+- 第 5 页：14641
+
+单页价格最高为 2147483647。
+
+### 场景三：管理员查看玩家背包
+
+**`ultibag.admin.see` 也能编辑空闲的背包。** 只想查数量时，优先用 `/bag list Alex`。
+
+1. 让 Alex 在第 1 页放一根木棍，等保存完成并保持窗口打开。管理员输入 `/bag see Alex 1`。没有写过数据的第 1 页可能提示不存在，即使 Alex 自己能打开。
+2. 检查底行的书和只读提示。管理员能查看，不能存取。
+3. Alex 关闭后，管理员点底行刷新按钮。如果没有其他人抢先编辑，就能切换到编辑模式。
+
+![管理员查看 Alex 的第 1 页，书上的提示说明所有者正在使用，只能查看](/images/modules/ultiremotebag-lock-zh.webp "书表示只读，羽毛表示可编辑。")
+
+### 场景四：管理员管理背包
+
+先用 `/bag list Steve` 核对已保存的页、物品件数和占用格数。这里不会列出还没保存过的第 1 页。
+
+![第 1 页有 201 件物品，第 2 页有 107 件，各占 9 格，第 3 页为空](/images/modules/ultiremotebag-admin-zh.webp "items 是物品件数，slots 是占用格数。")
+
+需要增加页数时，`/bag create Steve` 会免费创建下一页。
+
+::: danger 清空和删除都会销毁物品
+先停服备份，重启后核对玩家名、页码和物品。`/bag clear Steve 2` 清空第 2 页并保留页面。`/bag delete Steve 3` 连第 3 页和[所有重复行](#duplicate-rows)一起删除。页面被占用时两种操作都会被拒绝。不要用它们解锁。
+:::
+
+### 场景五：使用权限控制背包页数
+
+你可以用权限插件（如 LuckPerms）控制不同组的玩家最多能用到第几页：
+
+```
+/lp group default permission set ultibag.use true
+/lp group default permission set ultibag.pages.1 true
+/lp group vip permission set ultibag.pages.3 true
+/lp group svip permission set ultibag.pages.5 true
+/lp group admin permission set ultibag.pages.10 true
+```
+
+确保配置文件中 `permission_based_pages` 设为 `true`。VIP 玩家仍然从第 1 页开始，第 2、3 页需要自己购买，或由管理员用 `/bag create` 创建。
+
+## 锁定机制说明
+
+同一页背包同一时间只能由一个人编辑。
+
+**所有者访问自己的背包：**
+- 背包无人使用 -> 直接进入编辑模式
+- 管理员正在编辑 -> 被阻止，提示稍后再试
+
+**管理员访问他人的背包：**
+- 背包无人使用 -> 进入编辑模式
+- 所有者正在使用 -> 自动进入只读模式
+- 其他管理员正在编辑 -> 被阻止，提示稍后再试
+
+<ManualDiagram kind="shared" title="两台服务器共用同一份背包" :items='[["生存服", "正在编辑第 2 页"], ["资源服", "第 2 页只能查看"]]' target="同一个 MySQL 数据库" />
+
+**多服共用**时，所有服务器都要连接同一个 MySQL 数据库，保持相同版本。不要共用 SQLite 文件或 JSON 目录。要升级时，先[全部停服并备份](#升级)。
+
+另一台服务器正在编辑同一页时，连所有者也只能只读打开，`/bag clear` 和 `/bag delete` 都会被拒绝。请先在原服关掉页面，再到另一服重开。若原服崩溃，另一服要从**首次观察到占用**起，连续一个 `lock.timeout_seconds`（默认 300 秒）没看到续期，才能接手。重启不会立即解锁。不要清空 `remote_bag_claims` 或删除保存回执。
+
+**锁超时：** 只要服务器能正常续期，玩家开着页面多久不操作都不会被抢走。数据库连接中断或服务器崩溃后，接手前先看[数据库没有响应时](#数据库没有响应时)，核对物品。
+
+**退出时清理：** 玩家退出服务器时，会自动释放他占用的背包页。
+
+## 命令
+
+所有命令都只能由玩家在游戏内执行，不支持控制台。
+
+命令别名：`/bag`、`/remotebag`、`/rb`、`/yunbag`
+
+### 玩家命令
+
+下面的命令都需要 `ultibag.use`。
+
+| 命令 | 说明 |
+|------|------|
+| `/bag` | 打开背包主页 GUI |
+| `/bag <页码>` | 直接打开指定页码的背包 |
+| `/bag save` | 等待写入完成，并告诉你保存结果 |
+| `/bag help` | 显示帮助 |
+
+例如 `/bag 2`。
+
+### 管理员命令
+
+下面的命令需要**同时**拥有 `ultibag.use` 和表中的权限。
+
+| 命令 | 说明 | 权限 |
+|------|------|------|
+| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `ultibag.admin.see` |
+| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `ultibag.admin.see` |
+| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `ultibag.admin.create` |
+| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `ultibag.admin.delete` |
+| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `ultibag.admin.clear` |
+| `/bag list <玩家>` | 列出已保存的页和用量 | `ultibag.admin.list` |
+
+例如 `/bag see Steve`、`/bag see Steve 3`、`/bag create Steve`。
+
+- 玩家名要写完整。可以管理当前在线的玩家，以及曾经进过服的玩家。
+- `/bag create` 创建的页如果超出玩家的页数上限，玩家只能从 `/bag` 主页打开它，不能用 `/bag <页码>` 打开。
+
+## 权限
+
+### 玩家权限
+
+| 权限节点 | 说明 | 默认 |
+|----------|------|------|
+| `ultibag.use` | 使用远程背包基础功能 | OP |
+| `ultibag.pages.1` | 页码上限为 1 | OP |
+| `ultibag.pages.2` | 页码上限为 2 | OP |
+| `ultibag.pages.3` | 页码上限为 3 | OP |
+| `ultibag.pages.N` | 页码上限为 N（N 为正整数，最大为 `max_pages`） | OP |
+
+- 页数权限设置的是玩家**最多能用到第几页**，不会直接送页。每位玩家从第 1 页开始，其余的页需要购买或创建。
+- 有多个页数权限时，以数字最大的为准。一个都没有时，使用 `default_pages`。
+- OP 默认拥有所有页数权限，所以上限就是 `max_pages`。
+- 只有页数权限、没有 `ultibag.use` 的玩家，不能使用 `/bag`。
+
+### 管理员权限
+
+| 权限节点 | 说明 | 默认 |
+|----------|------|------|
+| `ultibag.admin.see` | 查看其他玩家的背包，空闲时也能编辑 | OP |
+| `ultibag.admin.create` | 为其他玩家创建背包 | OP |
+| `ultibag.admin.delete` | 删除其他玩家的背包 | OP |
+| `ultibag.admin.clear` | 清空其他玩家的背包 | OP |
+| `ultibag.admin.list` | 列出其他玩家的背包 | OP |
+
+## 配置
+
+配置文件路径：`plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`
+
+```yaml
+# 没有页数权限的玩家的页码上限（范围：1-100）
+default_pages: 1
+
+# 所有玩家的最高页码上限（范围：1-100）
+max_pages: 10
+
+# 每页的储物行数，每行 9 格（范围：1-6）
+content_rows: 5
+
+# 是否启用基于权限的页数限制
+# 启用后，玩家的页码上限由 ultibag.pages.N 权限决定
+# 未启用时，所有玩家的页码上限为 max_pages
+permission_based_pages: true
+
+# 权限前缀（用于计算页数上限）
+# 例如前缀为 ultibag.pages. ，拥有 ultibag.pages.5 权限的玩家上限为第 5 页
+permission_prefix: "ultibag.pages."
+
+# 经济设置（需要 Vault 插件）
+economy:
+  enabled: true              # 设为 false 时在上限内免费创建
+  base_price: 10000          # 购买背包的基础价格（范围：0-1000000000）
+  price_increase_enabled: true  # 是否启用价格递增
+  price_increase_rate: 0.1   # 价格递增比率（范围：0.0-10.0）
+                             # 公式：base_price * (1 + rate)^(页码-1)，向上取整
+                             # 0.1 表示每往后一页，价格增加 10%
+
+# 音效设置
+sound:
+  enabled: true                     # 是否启用音效
+  open: "BLOCK_CHEST_OPEN"          # 打开背包的音效
+  close: "BLOCK_CHEST_CLOSE"        # 玩家关闭背包页时的音效
+  purchase: "ENTITY_PLAYER_LEVELUP" # 购买成功的音效
+  error: "ENTITY_VILLAGER_NO"       # 错误提示的音效
+  volume: 1.0                       # 音量（范围：0.0-1.0）
+  pitch: 1.0                        # 音调（范围：0.5-2.0）
+
+# 锁定设置
+lock:
+  timeout_seconds: 300       # 背包锁超时时间（单位：秒，范围：10-3600）
+                             # 只回收异常结束后没有释放的锁，正在打开的页不会因超时被抢走
+  notify_readonly_viewers: true  # 所有者开始使用背包时，是否通知正在只读查看的管理员
+```
+
+| 配置项 | 默认值 | 约束与行为 |
+|---|---|---|
+| `default_pages` | `1` | 1–100；没有页数权限时的页码上限 |
+| `max_pages` | `10` | 1–100；页数权限最多算到这个数字；不启用页数权限时，它就是所有人的上限 |
+| `content_rows` | `5` | 1–6；每页的储物行数，每行 9 格 |
+| `permission_based_pages` | `true` | 启用页数权限 |
+| `permission_prefix` | `ultibag.pages.` | 页数权限前缀，不能为空 |
+| `economy.enabled` | `true` | 经济可用时付费，否则免费创建 |
+| `economy.base_price` | `10000` | 0–1000000000；基础价格 |
+| `economy.price_increase_enabled` | `true` | 是否随页码递增 |
+| `economy.price_increase_rate` | `0.1` | 0–10；最后向上取整 |
+| `sound.enabled` | `true` | 播放音效；设为 `false` 时关闭本模块的全部音效 |
+| `sound.open` | `BLOCK_CHEST_OPEN` | 打开背包时的音效，不能为空 |
+| `sound.close` | `BLOCK_CHEST_CLOSE` | 玩家按 Esc 或点击关闭按钮关闭背包页时播放一次，只读页面也一样；不能为空。点击「保存」、切换内容屏、返回背包列表和关闭列表时不播放 |
+| `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | 购买成功的音效，不能为空 |
+| `sound.error` | `ENTITY_VILLAGER_NO` | 出错时的音效，不能为空 |
+| `sound.volume` | `1.0` | 0–1；音量 |
+| `sound.pitch` | `1.0` | 0.5–2；音调 |
+| `lock.timeout_seconds` | `300` | 10–3600 秒；异常结束后没有释放的锁，过多久可以回收 |
+| `lock.notify_readonly_viewers` | `true` | 所有者开始使用时，通知正在只读查看的管理员 |
+
+- 修改后执行 `/ul reload UltiRemoteBag` 生效。
+- 填了超出范围的值时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。请查看提示，改正后再重载一次。
+- 音效可以填写完整的键，例如 `minecraft:block.note_block.pling`，也可以填写 `BLOCK_NOTE_BLOCK_PLING` 这样的旧名称。找不到的名称没有声音，控制台会警告一次。`/bag list`、`create`、`delete`、`clear` 和 `/bag save` 没有音效。
+- 配置文件里模块自带的部分注释跟随服务器语言，会在启动或执行不带参数的 `/ul reload` 后更新。你填写的值和自己写的注释不受影响。
+- 旧配置中的 `rows_per_page`、`auto_save_interval`、`save_on_close`、`require_manual_save`、`gui_title` 以及 `messages` 下的 `no_permission`、`page_locked`、`bag_saved` 都已经不起作用，启动时会逐个警告，直接删除即可。
+
+## 自定义文字
+
+在 `plugins/UltiTools/pluginConfig/UltiRemoteBag/messages/zh.yml` 中覆盖要改的文字，只写要改的键：
+
+```yaml
+remotebag.bag_name: "<gold>我的仓库 #<page>"
+```
+
+保存后执行 `/ul reload UltiRemoteBag`。格式说明见[自定义语言](/guide/essentials/language)。
+
+从 6.x 升级时，旧的 `lang/` 文件不再读取，请按[迁移表](https://github.com/UltiKits/UltiRemoteBag/blob/master/docs/migration-6x-to-7x.md)把改过的文字搬到新的键。
+
 ## 物品归还与恢复
 
-没有成功存入的物品，会由模块自动归还：
+先判断物品是否还在等待自动归还。不要看到玩家手上没有物品就补发。
 
 - **玩家在线**：立即退回，背包装不下的掉在脚下，只有该玩家能捡起，但漏斗仍会收走。服务器重启后，仍在地上的物品可能被生物捡走。
 - **玩家已离线**：保存在数据表 `remote_bag_refunds` 中，玩家下次进入共用数据库的任意一台服务器时领取，重启后仍然保留。
@@ -115,7 +370,7 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 **控制台提示「等待自动恢复」时，不要手动补发物品**。请保留 `pending-deposits/` 目录，用**原来的数据库**重新启动**原来的服务器**。
 
-只有下面三种情况需要人工核对：
+遇到以下情况，需要人工核对。
 
 1. 日志提示「无法写入……的恢复文件」。
 2. 日志提示「模块停止时无法确认是否已保存应归还给……的物品」。
@@ -140,10 +395,14 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 先在日志中查找这次归还，看有没有「已将放入 … 归还给 …」，或只有英文的 `Delivered bag refund … once. Receipt cleanup failed`。如果有，并且服务器没有紧接着崩溃，说明物品已经发过，按下面第 1 种处理，即使玩家身上已经没有这些物品。
 
-否则，把玩家的物品栏和日志中列出的物品对照：
+::: danger 重试归还前先排除已经领过的情况
+核对玩家物品栏、仓库、掉落位置、漏斗和日志，确认物品没有被移走或用掉。无法确认时，保留记录，不要重试或补发。修改任何文件或数据前，先停掉共享数据库的所有服务器，备份数据库和每台服务器的 `pending-deposits/`。
+:::
+
+按核对结果选择一种处理方式。
 
 1. **玩家已有这些物品**：删除这个文件；数据表中的行保持不变。
-2. **玩家一件也没有**：让模块重新归还。只做一次，不要再手动补发。
+2. **确认一件也没收到，记录中还有完整物品**：让模块重新归还。只做一次，不要再手动补发。
    1. 停止共用数据库的全部服务器，备份 `pending-deposits/` 目录和数据库。
    2. 如果是文件，去掉文件名末尾的 `.delivering`，让它以 `.yml` 结尾。如果是数据表中的行，把 `<id>` 换成这一行的 `id`，执行：
 
@@ -157,7 +416,7 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
 
 使用 JSON 存储时，请在崩溃后先启动一次服务器并正常停止，再修改文件。这时不执行 SQL，而是在 `plugins/UltiTools/data/UltiRemoteBag/remote_bag_refunds/<id>.json` 中，把 `"delivery"` 的值从 `"closed:…"` 改为 `"due"`。
 
-物品发放之后，记录中的物品会被清除。如果服务器在这之后、保存玩家物品栏之前崩溃，就没有记录可以恢复，只能根据日志手动补发，日志中写有每种物品的类型和数量。
+发放后，记录中的物品会被清除。若此时玩家物品栏还没保存就崩溃，空记录无法用于恢复，**不要把空记录改回 `due`**。按日志中的类型和数量核对，只手动补发确认丢失的部分。
 
 如果日志提示「已将 … 的物品归还给 …，但无法删除对应的记录」，说明物品已经发过，不要补发，手动删除日志中写的那个文件即可。
 
@@ -214,244 +473,10 @@ UltiRemoteBag 是 UltiTools 框架的一个模块，为 Minecraft 服务器提�
   - 只取出一叠中的一部分时，如果剩下的部分存不下，会提示「这一页的数据太多，存不下这一叠剩下的部分，物品没有移动。请整叠取出，或先取出写了很多字的书这类物品。」
   - 如果你自己放宽了 `contents` 列，重启后模块会自动识别，自己不再限制。为此模块启动时会写入一行测试数据，随后删除。
   - 使用 SQLite 和 JSON 时，模块不限制每页的大小。
-- **SQLite**（默认）：断电或系统崩溃可能撤销最后几次保存。要避免这一点，请在 `plugins/UltiTools/config.yml` 中把 `sqlite.synchronous` 设为 `FULL` 并重启。
+- **SQLite**（默认）：断电或系统崩溃可能撤销最后几次保存。要降低断电时数据库回滚的风险，请在 `plugins/UltiTools/config.yml` 中把 `sqlite.synchronous` 设为 `FULL` 并重启。
 - **JSON**：只能用于单台服务器。
 - 数据库没有响应时，停服可能需要大约 13 秒，请等待它自己完成，不要强制结束进程。
 - 服务器运行时，不要手动修改背包数据表，也不要让其他插件写入。
-
-## 自定义文字
-
-在 `plugins/UltiTools/pluginConfig/UltiRemoteBag/messages/zh.yml` 中覆盖要改的文字，只写要改的键：
-
-```yaml
-remotebag.bag_name: "<gold>我的仓库 #<page>"
-```
-
-保存后执行 `/ul reload UltiRemoteBag`。格式说明见[自定义语言](/guide/essentials/language)。
-
-从 6.x 升级时，旧的 `lang/` 文件不再读取，请按[迁移表](https://github.com/UltiKits/UltiRemoteBag/blob/master/docs/migration-6x-to-7x.md)把改过的文字搬到新的键。
-
-## 命令
-
-所有命令都只能由玩家在游戏内执行，不支持控制台。
-
-命令别名：`/bag`、`/remotebag`、`/rb`、`/yunbag`
-
-### 玩家命令
-
-下面的命令都需要 `ultibag.use`。
-
-| 命令 | 说明 |
-|------|------|
-| `/bag` | 打开背包主页 GUI |
-| `/bag <页码>` | 直接打开指定页码的背包 |
-| `/bag save` | 等待写入完成，并告诉你保存结果 |
-| `/bag help` | 显示帮助 |
-
-例如 `/bag 2`。
-
-### 管理员命令
-
-下面的命令需要**同时**拥有 `ultibag.use` 和表中的权限。
-
-| 命令 | 说明 | 权限 |
-|------|------|------|
-| `/bag see <玩家>` | 查看玩家已保存的页中页码最小的一页 | `ultibag.admin.see` |
-| `/bag see <玩家> <页码>` | 查看玩家的指定页背包 | `ultibag.admin.see` |
-| `/bag create <玩家>` | 免费为玩家创建下一页背包，不受页数上限限制 | `ultibag.admin.create` |
-| `/bag delete <玩家> <页码>` | 删除玩家的指定页背包，包括[重复的行](#duplicate-rows) | `ultibag.admin.delete` |
-| `/bag clear <玩家> <页码>` | 清空玩家的指定页背包内容 | `ultibag.admin.clear` |
-| `/bag list <玩家>` | 列出玩家的所有背包 | `ultibag.admin.list` |
-
-例如 `/bag see Steve`、`/bag see Steve 3`、`/bag create Steve`。
-
-- 玩家名要写完整。可以管理当前在线的玩家，以及曾经进过服的玩家。
-- `/bag create` 创建的页如果超出玩家的页数上限，玩家只能从 `/bag` 主页打开它，不能用 `/bag <页码>` 打开。
-
-## 权限
-
-### 玩家权限
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultibag.use` | 使用远程背包基础功能 | OP |
-| `ultibag.pages.1` | 页码上限为 1 | OP |
-| `ultibag.pages.2` | 页码上限为 2 | OP |
-| `ultibag.pages.3` | 页码上限为 3 | OP |
-| `ultibag.pages.N` | 页码上限为 N（N 为正整数，最大为 `max_pages`） | OP |
-
-- 页数权限设置的是玩家**最多能用到第几页**，不会直接送页。每位玩家从第 1 页开始，其余的页需要购买或创建。
-- 有多个页数权限时，以数字最大的为准。一个都没有时，使用 `default_pages`。
-- OP 默认拥有所有页数权限，所以上限就是 `max_pages`。
-- 只有页数权限、没有 `ultibag.use` 的玩家，不能使用 `/bag`。
-
-### 管理员权限
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultibag.admin.see` | 查看其他玩家的背包 | OP |
-| `ultibag.admin.create` | 为其他玩家创建背包 | OP |
-| `ultibag.admin.delete` | 删除其他玩家的背包 | OP |
-| `ultibag.admin.clear` | 清空其他玩家的背包 | OP |
-| `ultibag.admin.list` | 列出其他玩家的背包 | OP |
-
-## 配置
-
-配置文件路径：`plugins/UltiTools/pluginConfig/UltiRemoteBag/config/remotebag.yml`
-
-```yaml
-# 没有页数权限的玩家的页码上限（范围：1-100）
-default_pages: 1
-
-# 所有玩家的最高页码上限（范围：1-100）
-max_pages: 10
-
-# 每页的储物行数，每行 9 格（范围：1-6）
-content_rows: 5
-
-# 是否启用基于权限的页数限制
-# 启用后，玩家的页码上限由 ultibag.pages.N 权限决定
-# 未启用时，所有玩家的页码上限为 max_pages
-permission_based_pages: true
-
-# 权限前缀（用于计算页数上限）
-# 例如前缀为 ultibag.pages. ，拥有 ultibag.pages.5 权限的玩家上限为第 5 页
-permission_prefix: "ultibag.pages."
-
-# 经济设置（需要 Vault 插件）
-economy:
-  enabled: true              # 是否启用购买背包功能
-  base_price: 10000          # 购买背包的基础价格（范围：0-1000000000）
-  price_increase_enabled: true  # 是否启用价格递增
-  price_increase_rate: 0.1   # 价格递增比率（范围：0.0-10.0）
-                             # 公式：base_price * (1 + rate)^(页码-1)，向上取整
-                             # 0.1 表示每往后一页，价格增加 10%
-
-# 音效设置
-sound:
-  enabled: true                     # 是否启用音效
-  open: "BLOCK_CHEST_OPEN"          # 打开背包的音效
-  close: "BLOCK_CHEST_CLOSE"        # 玩家关闭背包页时的音效
-  purchase: "ENTITY_PLAYER_LEVELUP" # 购买成功的音效
-  error: "ENTITY_VILLAGER_NO"       # 错误提示的音效
-  volume: 1.0                       # 音量（范围：0.0-1.0）
-  pitch: 1.0                        # 音调（范围：0.5-2.0）
-
-# 锁定设置
-lock:
-  timeout_seconds: 300       # 背包锁超时时间（单位：秒，范围：10-3600）
-                             # 只回收异常结束后没有释放的锁，正在打开的页不会因超时被抢走
-  notify_readonly_viewers: true  # 所有者开始使用背包时，是否通知正在只读查看的管理员
-```
-
-| 配置项 | 默认值 | 约束与行为 |
-|---|---|---|
-| `default_pages` | `1` | 1–100；没有页数权限时的页码上限 |
-| `max_pages` | `10` | 1–100；页数权限最多算到这个数字；不启用页数权限时，它就是所有人的上限 |
-| `content_rows` | `5` | 1–6；每页的储物行数，每行 9 格 |
-| `permission_based_pages` | `true` | 启用页数权限 |
-| `permission_prefix` | `ultibag.pages.` | 页数权限前缀，不能为空 |
-| `economy.enabled` | `true` | 经济可用时付费，否则免费创建 |
-| `economy.base_price` | `10000` | 0–1000000000；基础价格 |
-| `economy.price_increase_enabled` | `true` | 是否随页码递增 |
-| `economy.price_increase_rate` | `0.1` | 0–10；最后向上取整 |
-| `sound.enabled` | `true` | 播放音效；设为 `false` 时关闭本模块的全部音效 |
-| `sound.open` | `BLOCK_CHEST_OPEN` | 打开背包时的音效，不能为空 |
-| `sound.close` | `BLOCK_CHEST_CLOSE` | 玩家按 Esc 或点击关闭按钮关闭背包页时播放一次，只读页面也一样；不能为空。点击「保存」、切换内容屏、返回背包列表和关闭列表时不播放 |
-| `sound.purchase` | `ENTITY_PLAYER_LEVELUP` | 购买成功的音效，不能为空 |
-| `sound.error` | `ENTITY_VILLAGER_NO` | 出错时的音效，不能为空 |
-| `sound.volume` | `1.0` | 0–1；音量 |
-| `sound.pitch` | `1.0` | 0.5–2；音调 |
-| `lock.timeout_seconds` | `300` | 10–3600 秒；异常结束后没有释放的锁，过多久可以回收 |
-| `lock.notify_readonly_viewers` | `true` | 所有者开始使用时，通知正在只读查看的管理员 |
-
-- 修改后执行 `/ul reload UltiRemoteBag` 生效。
-- 填了超出范围的值时，启动会拒绝加载本模块；重载则整个失败，同一次修改的其他设置也不会生效，模块继续使用原来的全部设置。请查看提示，改正后再重载一次。
-- 音效可以填写完整的键，例如 `minecraft:block.note_block.pling`，也可以填写 `BLOCK_NOTE_BLOCK_PLING` 这样的旧名称。找不到的名称没有声音，控制台会警告一次。`/bag list`、`create`、`delete`、`clear` 和 `/bag save` 没有音效。
-- 配置文件里模块自带的部分注释跟随服务器语言，会在启动或执行不带参数的 `/ul reload` 后更新。你填写的值和自己写的注释不受影响。
-- 旧配置中的 `rows_per_page`、`auto_save_interval`、`save_on_close`、`require_manual_save`、`gui_title` 以及 `messages` 下的 `no_permission`、`page_locked`、`bag_saved` 都已经不起作用，启动时会逐个警告，直接删除即可。
-
-## 使用教程
-
-### 场景一：第一次使用远程背包
-
-你刚进入服务器，想试试远程背包功能：
-
-1. 输入 `/bag` 打开背包主页
-2. 在列表中找到第 1 页
-3. 选中它，在箱子里存放物品
-4. 物品放进去就已经保存，直接关闭窗口即可
-5. 下次输入 `/bag` 或 `/bag 1` 就能重新打开
-
-### 场景二：购买更多背包
-
-假设你已有 3 页背包，想买第 4 页：
-
-1. 输入 `/bag` 打开主页
-2. 在最后一屏选择第 4 页的购买按钮。余额不足时，材质包面板会锁定按钮，普通对话框会显示提示或 `!`。充值后重新打开列表或翻页即可刷新。
-3. 核对页码、价格和购买后余额。在面板上点「支付」付款，点「取消」放弃购买。普通对话框中点「购买新背包」付款，点「返回」放弃购买，付款时才检查余额。
-
-如果看不到这个按钮，请看[常见问题](#常见问题)。
-
-价格按页码递增，向上取整。默认设置（基础价格 10000，递增率 10%）下：
-- 第 2 页：11000
-- 第 3 页：12100
-- 第 4 页：13310
-- 第 5 页：14641
-
-### 场景三：管理员查看玩家背包
-
-管理员怀疑某玩家使用了作弊手段获取物品，想检查他的背包：
-
-1. 输入 `/bag see 玩家名`，查看该玩家已保存的页中页码最小的一页
-2. 或者输入 `/bag see 玩家名 3`，查看指定的第 3 页
-3. 如果玩家此时正在使用背包，管理员会自动进入只读模式
-4. 只读模式下无法移动物品，窗口底行会显示刷新按钮
-5. 等玩家关闭背包后，点击刷新按钮可以切换为编辑模式
-
-### 场景四：管理员管理背包
-
-```
-/bag list Steve        # 查看 Steve 的所有背包概览（物品数量、槽位占用）
-/bag create Steve      # 为 Steve 创建一个新的背包页
-/bag clear Steve 2     # 清空 Steve 第 2 页背包的内容（保留页面）
-/bag delete Steve 3    # 完全删除 Steve 的第 3 页背包
-```
-
-注意：如果目标背包正在被使用，删除和清空操作会被拒绝。
-
-### 场景五：使用权限控制背包页数
-
-你可以用权限插件（如 LuckPerms）控制不同组的玩家最多能用到第几页：
-
-```
-/lp group default permission set ultibag.use true
-/lp group default permission set ultibag.pages.1 true   # 默认组：最多 1 页
-/lp group vip permission set ultibag.pages.3 true       # VIP 组：最多 3 页
-/lp group svip permission set ultibag.pages.5 true      # SVIP 组：最多 5 页
-/lp group admin permission set ultibag.pages.10 true    # 管理组：最多 10 页
-```
-
-确保配置文件中 `permission_based_pages` 设为 `true`。VIP 玩家仍然从第 1 页开始，第 2、3 页需要自己购买，或由管理员用 `/bag create` 创建。
-
-## 锁定机制说明
-
-同一页背包同一时间只能由一个人编辑。
-
-**所有者访问自己的背包：**
-- 背包无人使用 -> 直接进入编辑模式
-- 管理员正在编辑 -> 被阻止，提示稍后再试
-
-**管理员访问他人的背包：**
-- 背包无人使用 -> 进入编辑模式
-- 所有者正在使用 -> 自动进入只读模式
-- 其他管理员正在编辑 -> 被阻止，提示稍后再试
-
-**多台服务器共用数据库：** 某一页在一台服务器上被编辑时，在其他服务器上只能以只读方式打开，所有者本人也一样，`/bag clear` 和 `/bag delete` 也会被拒绝。如果编辑它的服务器崩溃，其他服务器要等满一个 `lock.timeout_seconds`（默认 300 秒）才能接手。
-
-**锁超时：** 只要玩家在线并且打开着这一页，无论多久没有操作，都不会因为超时被抢走。
-
-**退出时清理：** 玩家退出服务器时，会自动释放他占用的背包页。
 
 ## 常见问题
 
@@ -507,7 +532,7 @@ A: 看出现的提示；没有提示时，看窗口标题：
 
 **Q: 玩家退出后背包数据会丢失吗？**
 
-A: 正常情况下不会，每次改动都已经立即保存。如果退出时数据库没有响应，模块会继续在后台重试；没能存入的物品会在玩家下次进服时归还。详见[物品归还与恢复](#物品归还与恢复)。
+A: 正常退出不会取消正在进行的保存。每次改动都会触发写入，退出时可能还没写完。数据库暂时没有响应时，服务器会继续重试。只有确认写入被拒绝后，模块才会归还存入的物品。见[数据库没有响应时](#数据库没有响应时)和[物品归还与恢复](#物品归还与恢复)。
 
 **Q: 数据存储在哪里？**
 

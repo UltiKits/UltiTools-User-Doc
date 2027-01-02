@@ -1,12 +1,16 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiCleaner - High-Performance Server Cleanup Module
 
-Automatically cleans up ground items and configured mob entities with smart cleanup, TPS-adaptive thresholds, and batch processing to minimize lag during cleanup operations.
+UltiCleaner removes dropped items and selected entities. Decide what to protect, then test the rules with two stacks before letting it run on your server.
 
-<div class="module-gallery">
+::: danger The timers start on first launch
+By default, dropped items are cleared every 5 minutes and entities every 10 minutes. There is no undo command. **Stop the server, make a backup and install on a test copy with no regular players.** Check the protection lists before deploying the configuration and module together.
 
-![Chat shows warnings at five and three seconds, followed by a report of two ground items removed](/images/modules/gallery/ulticleaner-1-countdown-en.webp "Players get time to pick up their items before cleanup. The final message shows how many items were removed.")
-
-</div>
+Avoid `/clear`. That vanilla command clears inventory contents.
+:::
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -14,11 +18,19 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiCleaner provides comprehensive automatic cleanup capabilities for Minecraft servers. It periodically cleans up dropped items and configured entity types, broadcasting countdown warnings to all online players before each cleanup cycle. The cleanup process uses batch processing -- removing only a fixed number of entities per tick -- to avoid lag spikes from mass entity removal. The smart cleanup mode automatically triggers additional cleanup when item or mob counts exceed configured thresholds. TPS-adaptive functionality dynamically lowers these thresholds when server performance drops, making cleanup more aggressive during lag. Chunk unloading has been removed; the server engine manages idle chunks. Every cleanup operation fires custom Bukkit events that other plugins can listen to and cancel.
+With the default settings, these rules apply.
+
+- **Dropped items** are counted by stack. Inventories, chest contents and placed blocks are untouched. Diamonds, emeralds, nether stars, beacons and elytra are protected, as are items with a custom display name or less than 30 seconds on the ground. Items can still despawn naturally.
+- **Entities** are limited to zombies, skeletons, creepers, spiders, cave spiders, endermen, witches, slimes and phantoms. Named, leashed, tamed and persistent mobs are spared.
+- **Worlds** are excluded by name. Only `world_creative` is excluded by default. Add any other creative worlds yourself.
+
+::: danger Keep ITEM out of entity.types
+Entity cleanup can remove drops without checking the item whitelist, display name or age. With `ITEM` in the list, `/clean entities` can delete even a whitelisted gold ingot. List only the mob types you intend to remove.
+:::
 
 ## Installation
 
-There are two ways to install:
+Install UltiTools 7.8.0 or later, then choose one method below.
 
 **Method 1: Install via UPM**
 
@@ -26,46 +38,49 @@ There are two ways to install:
 /upm install UltiCleaner
 ```
 
-The installation completes at the next restart.
+Check the request with `/upm pending` and restart the server fully. Omit the leading `/` in the console.
 
 **Method 2: Manual installation**
 
-1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first (this module needs 7.8.0 or later; see [Compatibility](/en/guide/compatibility) for the server and Java requirements), then download the latest JAR from the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases/latest)
+1. Stop the server. Check [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) and [server and Java compatibility](/en/guide/compatibility), then download [UltiCleaner-4.0.1.jar](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1).
 2. Place the JAR file in your server's `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-After installation, the configuration file will be auto-generated at `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`.
+Check the UltiCleaner version in `/ul list`. Open `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`, created on first start.
 
 ## Quick Start
 
-After installation, UltiCleaner enables item cleanup (every 5 minutes) and entity cleanup (every 10 minutes) by default. Start with these two commands. They do not remove anything:
+<ManualDiagram kind="steps" title="Test with gold and cobblestone" :items='[["Pause cleanup", "Disable both timers and smart cleanup"], ["Protect gold", "Add one material to the whitelist"], ["Run once", "Only gold should remain"]]' />
 
-```
-/clean check     # View current server entity counts
-/clean status    # View next cleanup countdown
-```
+1. Set `item.enabled`, `entity.enabled` and `smart.enabled` to `false` in the existing file. A dot separates levels. For example, `item.enabled` means `enabled:` under `item:`.
+2. Find `whitelist:` under `item:`. Keep the five entries and add `- GOLD_INGOT` directly below `- ELYTRA` with the same indentation. Keep just one `item:` section.
+3. Save and run `/ul reload UltiCleaner`. Check the console for configuration errors. Run `/clean status` and check that both schedules are off. Check the smart cleanup switch separately in the file.
 
-To clean up by hand, run the next command. **It removes the items on the ground right away**:
+![Both scheduled cleanups are off](/images/modules/ulticleaner-status-en.webp "Manual commands still work with both timers off.")
 
-```
-/clean items     # Immediately clean ground items
-```
+4. In an included world, drop a stack of cobblestone and a gold ingot apart from each other. Leave both unnamed. Stay nearby for over 30 seconds of game time. Allow longer if the server pauses or the chunk unloads.
+5. Run `/clean check`. With just these stacks, the ground item count should be 2. **This is a count. There is no dry run.**
+6. **On the test copy only**, run `/clean items`. It immediately targets eligible drops in every included world. Expect one stack removed and only the gold left. Check again with `/clean check`, then pick up the ingot.
 
-To enable smart cleanup (automatic cleanup when entity counts are too high), edit the config:
+![Two ground items counted and one removed](/images/modules/ulticleaner-clean-en.webp "The initial count includes the protected ingot.")
 
-```yaml
-smart:
-  enabled: true          # Change to true
-  item-threshold: 2000   # Trigger when items exceed 2000
-  mob-threshold: 1000    # Trigger when mobs exceed 1000
-  cooldown: 60           # At least 60 seconds between smart cleanups
-```
+If the gold disappears too, keep players off the server. Check the material spelling, reload log and `entity.types`. Rule out other cleanup plugins and players picking up drops. After accidental deletion, stop the server and preserve its current state before comparing with and restoring from a backup.
 
-Save and run `/ul reload UltiCleaner` to apply.
+## Automatic cleanup
+
+Start with just `item.enabled` set back to `true`. Reload and check the countdown with `/clean status`. Players receive warnings before the timer expires. Review `entity.types` and mob protections before enabling `entity.enabled` if needed.
+
+<div class="module-gallery">
+
+![Chat shows warnings at five and three seconds, followed by a report of two ground items removed](/images/modules/gallery/ulticleaner-1-countdown-en.webp "Players get time to pick up their items before cleanup. The final message shows how many items were removed.")
+
+</div>
+
+**Smart cleanup is off by default and runs without a countdown.** Set `smart.enabled` to `true` and reload to check every 100 ticks (normally 5 seconds). The default thresholds are 2,000 stacks or 1,000 listed mobs. Only categories above their threshold are cleaned. Both share a 60-second cooldown. Thresholds can drop when the server slows down.
 
 ## Commands
 
-All commands use the aliases `/clean`, `/cleaner`. The permission node for all commands is `ulticleaner.clean`. Both players and console can execute them.
+Players and the console can use `/clean` or `/cleaner`. Only operators have `ulticleaner.clean` by default. **Anyone who can see the counts can also delete items and entities.** Grant it only to trusted admins.
 
 | Command | Description |
 |---------|-------------|
@@ -88,7 +103,7 @@ The defaults, with explanations:
 ```yaml
 # ============ Item Cleanup ============
 item:
-  enabled: true                              # Enable item cleanup
+  enabled: true              # Scheduled item cleanup only
   interval: 300                              # Cleanup interval (seconds, range: 10-3600)
   warn-times:                                # Warning time points before cleanup (seconds)
     - 60
@@ -256,9 +271,11 @@ The detailed steps are in [Custom language](/en/guide/essentials/language). How 
 
 ## Usage Tutorials
 
+These are partial examples. Change the matching keys in place and keep other settings and protections. Player counts are illustrative. Tune against actual entity counts and lag on a test copy.
+
 ### Scenario 1: Small Survival Server (10-20 players)
 
-Small servers don't need aggressive cleanup. The defaults work well, but you may want to increase the item cleanup interval to avoid cleaning up players' items too quickly:
+To give players more time, extend the interval to 10 minutes and protect fresh drops for 60 seconds. Natural despawning still applies.
 
 ```yaml
 item:
@@ -270,7 +287,7 @@ smart:
 
 ### Scenario 2: Medium Server (around 50 players)
 
-Medium servers benefit from smart cleanup and a larger batch size:
+For sudden spikes in drops, try these thresholds. Larger batches finish sooner but do more work per tick.
 
 ```yaml
 item:
@@ -285,7 +302,7 @@ batch:
 
 ### Scenario 3: Large Server (100+ players)
 
-Large servers need aggressive cleanup with all features enabled:
+These settings trigger earlier and shorten the cooldown. Check for excessive removals before adopting them.
 
 ```yaml
 item:
@@ -315,6 +332,7 @@ item:
     - NETHER_STAR
     - BEACON
     - ELYTRA
+    - GOLD_INGOT
     - DIAMOND_BLOCK      # Add diamond blocks
     - TOTEM_OF_UNDYING   # Add totems
   ignore-named: true     # Protect items with a custom display name
@@ -334,7 +352,7 @@ worlds:
 
 ### Scenario 6: How TPS-Adaptive Works
 
-When TPS drops below 18 (default low threshold), the smart cleanup item threshold is reduced from 2000 to 1400 (30% reduction), meaning cleanup triggers sooner during lag.
+TPS measures game ticks per second, normally about 20. With smart cleanup on and the default adaptive settings, the one-minute TPS average determines the thresholds. Below 18 TPS, the item threshold falls from 2,000 to 1,400 (30% lower).
 
 When TPS drops below 15 (default critical threshold), the threshold drops from 2000 to 1000 (50% reduction) for more aggressive cleanup.
 

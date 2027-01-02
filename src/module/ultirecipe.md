@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiRecipe - 自定义合成配方
 
-UltiRecipe 是 UltiTools 生态的自定义配方模块，让服务器管理员通过 YAML 配置文件创建工作台合成配方，无需编写任何代码。
+想让玩家用苹果和木头合成鸡蛋？服主只需改一个文件，玩家用普通工作台就能试。
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -8,48 +12,53 @@ UltiRecipe 是 UltiTools 生态的自定义配方模块，让服务器管理员�
 
 ## 功能概览
 
-UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定义合成配方。所有配方通过 YAML 文件配置，支持标准的 3x3 有序配方（Shaped Recipe），原料和产出可以使用 Minecraft 的原版物品；空气，以及没有对应物品的方块（例如 `WATER`）不能使用。产出物品支持自定义显示名称和描述（Lore），并且可以使用 `&` 颜色代码让物品更加个性化。配方支持热重载，修改配置后无需重启服务器，执行一条命令即可刷新。首次启动不会启用任何配方，下面的示例需要自己写入。
+UltiRecipe 4.0.0 只支持**有序配方**，也就是按图案摆放原料。可以给成品起名、加说明和颜色。首次启动时配方数为 0。
+
+<ManualDiagram kind="steps" title="添加配方后怎么检查" :items='[["重载", "/recipe reload"], ["核对名字", "/recipe list"], ["试做", "取出成品，核对数量"]]' />
 
 ## 安装
 
-**方式一：通过 UPM 安装（推荐）**
+需要 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.8.0 或更高版本。先核对[服务端和 Java 版本](/guide/compatibility)，再选一种方法。
 
-```
-/upm install UltiRecipe
-```
+- 在线安装。管理员输入 `/upm install UltiRecipe`，用 `/upm pending` 确认请求。
+- 手动安装。停服后，把[发布页](https://github.com/UltiKits/UltiRecipe/releases/tag/v4.0.0)的 `UltiRecipe-4.0.0.jar` 放进 `plugins/UltiTools/plugins/`。
 
-**方式二：手动安装**
-
-1. 先安装最新版 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。本模块需要 UltiTools 7.8.0 或更高版本，服务端和 Java 的要求见[兼容性](/guide/compatibility)
-2. 从 [UltiRecipe 发布页](https://github.com/UltiKits/UltiRecipe/releases/latest)下载最新版 JAR
-3. 将 JAR 文件放入 `plugins/UltiTools/plugins/` 目录
-4. 重启服务器
-5. 编辑 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` 添加你的配方
-
-> 两种方式都要完整重启后才会加载新模块。配方文件可热重载，但 `enabled` 改动也需要完整重启。
+完整重启后，管理员输入 `/ul list`，应能看到 `UltiRecipe` 和版本号。控制台输入本页命令时去掉开头的 `/`。
 
 ## 快速开始
 
-安装完成后，先把下方[「配置文件」中的完整示例](#配置文件)保存到 recipes.yml，再执行 `/recipe reload`。确认 `/recipe list` 出现 golden_egg 后才在工作台中测试：
+先备份 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`。管理员需要 `ultirecipe.admin` 才能管理配方，普通玩家合成不用授权。
 
-**测试示例配方（金苹果蛋）：**
+新服可直接把下面的完整内容保存到这个文件。已有配方时，只复制从 `  example_egg:` 开始的部分，保留缩进，放到原来的 `recipes:` 下。
 
-按照如下布局在工作台中摆放材料：
-
+```yaml
+enabled: true
+recipes:
+  example_egg:
+    output:
+      material: EGG
+      amount: 1
+    shape:
+      - "AAA"
+      - "AWA"
+      - "W W"
+    ingredients:
+      A: APPLE
+      W: DARK_OAK_WOOD
 ```
-苹果      苹果      苹果
-苹果      深色橡木  苹果
-深色橡木  (空)      深色橡木
-```
 
-合成结果是一个名为「金苹果蛋」的蛋，带有描述文字。
+::: warning 整个文件只能有一个 `recipes:`
+- 添加第一个配方前，先把 `recipes: {}` 改成 `recipes:`（去掉 `{}`）。直接在 `recipes: {}` 下面加内容，文件就不是有效的 YAML，新配方不会加载。
+- 不要再粘贴第二个 `recipes:`。文件里有两个时，只有最后一个有效，前面的配方会全部消失，而且没有警告。
+:::
 
-**添加自己的配方：**
+1. 管理员输入 `/recipe reload`，再输入 `/recipe list`。确认列表里有 `example_egg`。只看重载提示可能漏掉被跳过的配方。
+2. 玩家准备 5 个苹果和 3 个深色橡木（`DARK_OAK_WOOD`，四周都是树皮，别拿成原木或木板）。在工作台第一排摆满苹果，第二排摆苹果、木头、苹果，第三排两侧放木头，中间留空。
+3. 从右侧取出鸡蛋，检查背包多了 1 个鸡蛋、原料已用掉。
 
-1. 打开配置文件 `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-2. 如果文件里还是 `recipes: {}`，先改成 `recipes:`
-3. 在这一个 `recipes:` 下添加你的配方定义
-4. 执行 `/recipe reload` 即可生效
+![工作台界面，按 example_egg 的形状摆了五个苹果和三个深色橡木，右边的结果格里出现了一个鸡蛋。](/images/modules/ultirecipe-craft-zh.webp "UltiRecipe 4.0.0：重载之后，附带的 example_egg 配方就能在工作台里合成。")
+
+要撤销，删掉 `example_egg` 这一项。如果它是唯一的配方，改回 `recipes: {}`。重新加载，再查一次列表。
 
 ## 命令
 
@@ -74,97 +83,16 @@ UltiRecipe 提供了一种简单直观的方式来为你的服务器添加自定
 
 ## 配置文件
 
-配置文件路径：`plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-
-```yaml
-# 是否启用自定义配方功能
-# 设为 false 并完整重启后禁用配方命令和服务
-enabled: true
-
-# 自定义配方列表
-# 每个配方有一个唯一的名称作为标识
-recipes:
-
-  # ===== 示例配方：金苹果蛋 =====
-  golden_egg:
-    # 产出物品配置
-    output:
-      material: EGG            # 产出物品的材料名称（Minecraft 原版材料名）
-      amount: 1                # 产出数量（范围：1-64）
-      name: "&e&l金苹果蛋"      # 自定义显示名称（支持 & 颜色代码，可省略）
-      lore:                    # 自定义描述行（支持 & 颜色代码，可省略）
-        - "&7由苹果和木头合成的神奇蛋"
-
-    # 配方形状
-    # 由 3 行字符串组成，每行 1-3 个字符，三行等宽（这里用 3 个）
-    # 空格表示该位置不放物品
-    # 其他字符在下方 ingredients 中定义对应材料
-    shape:
-      - "xxx"    # 第一行：苹果 苹果 苹果
-      - "xyx"    # 第二行：苹果 深色橡木 苹果
-      - "y y"    # 第三行：深色橡木 (空) 深色橡木
-
-    # 材料映射
-    # 将 shape 中的字符映射到 Minecraft 材料
-    # 字符必须是单个字符（不能用空格）
-    ingredients:
-      x: APPLE           # x = 苹果
-      y: DARK_OAK_WOOD   # y = 深色橡木
-
-  # ===== 你可以继续添加更多配方 =====
-  # custom_sword:
-  #   output:
-  #     material: DIAMOND_SWORD
-  #     amount: 1
-  #     name: "&b&l神圣之剑"
-  #     lore:
-  #       - "&7传说中的神器"
-  #       - "&7攻击力 +100"      # 只是显示的文字，不会真的增加攻击力
-  #   shape:
-  #     - "D  "
-  #     - " D "
-  #     - " S "
-  #   ingredients:
-  #     D: DIAMOND
-  #     S: STICK
-```
+`shape` 是摆法，`ingredients` 把每个字母对应到一种材料，`output` 是成品。完整文件见[第一个配方](#快速开始)。给成品加 `name` 和 `lore` 的写法见[钻石剑](#教程一-创建一把自定义钻石剑)。
 
 ### 首次生成的配置文件
 
-```yaml
-# 是否启用自定义配方功能
-enabled: true
-# 自定义配方列表
-recipes: {}
-
-# 以下是附带的示例，默认是注释，不会生效（文件里另有英文说明）
-# recipes:
-#   example_egg:
-#     output:
-#       material: EGG
-#       amount: 1
-#     shape:
-#       - "AAA"
-#       - "AWA"
-#       - "W W"
-#     ingredients:
-#       A: APPLE
-#       W: DARK_OAK_WOOD
-```
-
-想直接试用附带的 `example_egg`：删掉 `recipes: {}` 这一行，去掉示例块每行开头的 `# `，保存后执行 `/recipe reload`。升级不会给已有的文件补上这个示例。
-
-![工作台界面，按 example_egg 的形状摆了五个苹果和三个深色橡木，右边的结果格里出现了一个鸡蛋。](/images/modules/ultirecipe-craft-zh.webp "UltiRecipe 4.0.0：重载之后，附带的 example_egg 配方就能在工作台里合成。")
+新文件里的 `example_egg` 每行开头都有 `#`，所以不会生效。也可以删掉 `recipes: {}` 这一行，再去掉示例块每行开头的 `# `，保存并执行 `/recipe reload`。升级不会给已有文件补示例。
 
 | 配置项 | 类型 | 默认值 | 如何生效 |
 |---|---|---|---|
 | `enabled` | 布尔值 | true | 决定启动时是否创建命令和配方服务；改变后重启 |
 | `recipes` | 映射 | {} | 写入配方后 `/recipe reload`，再用 list/count 核对 |
-
-::: warning 整个文件只能有一个 `recipes:`
-- 添加第一个配方前，先把 `recipes: {}` 改成 `recipes:`（去掉 `{}`）。直接在 `recipes: {}` 下面加内容，文件就不是有效的 YAML，新配方不会加载。
-- 不要再粘贴第二个 `recipes:`。文件里有两个时，只有最后一个有效，前面的配方会全部消失，而且没有警告。
-:::
 
 `/recipe` 有意接管原版同名命令；授予/收回原版配方请用 `/minecraft:recipe`。模块别名 `/ultirecipe` 不变。
 
@@ -197,14 +125,14 @@ recipes: {}
 
 ### 配方校验和重载失败
 
-- `output.amount` 必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会让该条配方被拒绝，不会截断或自动改成范围内的值。
+- `output.amount` 默认是 1，必须是未加引号的 1–64 整数；2.0 可用，2.5、0.5、100 或字符串 "1" 会让该条配方被拒绝，不会截断或自动改成范围内的值。
 - 产出材料不能为空。未知材料、空气、没有对应物品的方块、不是单字符的配料键、形状中没有对应材料的字母，都会让整个配方不注册。
 - 形状为三行、每行 1–3 个字符、三行等宽；本文示例用 3×3。
 - 配方结构错误，或 `hollow:`、配料 `D:` 没有值，控制台会点名并跳过这一条，其他有效配方继续注册。
 
 重载后请用 `/recipe list` 和 `/recipe count` 核对结果，不要只看重载成功提示。
 
-`/recipe reload` 先重新读文件。文件不可读或 YAML 有错时，之前加载的配方继续有效，并回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 遇到同样的错误会回复模块重载失败，旧配方仍有效。修好文件后再重载。
+`/recipe reload` 先重新读文件。文件不可读或 YAML 有错时，之前加载的配方继续有效，并回复「配方只重载了一部分，共 N 个配方：原因」。`/ul reload UltiRecipe` 遇到同样的错误会回复重载出错的提示，旧配方仍有效。修好文件后再重载。
 
 ::: warning 文件有错时不要直接重启
 重启后不会保留旧配方：模块会在没有任何自定义配方的情况下启动，直到你修好文件并再次重启。原文件不会被覆盖。
@@ -222,6 +150,8 @@ recipes: {}
 
 ## 使用教程
 
+下面每个代码块都从配方名开始，放在同一个 `recipes:` 下。每加一组，执行 `/recipe reload` 和 `/recipe list`，确认名称都在，再照图合成。
+
 ### 教程一：创建一把自定义钻石剑
 
 我们来创建一把名为「神圣之剑」的钻石剑，原料是钻石和木棍。
@@ -236,7 +166,6 @@ recipes: {}
       name: "&b&l神圣之剑"
       lore:
         - "&7传说中的神器"
-        - "&d攻击时有概率触发神圣光芒"   # 只是显示的文字，不会真的触发效果
     shape:
       - "D  "
       - " D "
@@ -246,15 +175,11 @@ recipes: {}
       S: STICK
 ```
 
-保存文件后执行 `/recipe reload`，然后在工作台中按如下摆放：
+用两颗钻石和一根木棍按图摆放。
 
-```
-钻石  (空)  (空)
-(空)  钻石  (空)
-(空)  木棍  (空)
-```
+`lore` 只是物品上的说明文字，不会带来属性或技能，请不要写会让玩家误解的效果。
 
-即可合成「神圣之剑」。`lore` 只是物品上的说明文字，不会带来属性或技能，请不要写会让玩家误解的效果。
+![两颗钻石斜放，木棍在中下格，右侧是神圣之剑](/images/modules/ultirecipe-sword-zh.webp "悬停查看名称和说明。")
 
 ### 教程二：拆解两个铁块
 
@@ -273,7 +198,9 @@ recipes: {}
       I: IRON_BLOCK
 ```
 
-在 Paper 上，如果同一个合成网格也匹配原版配方，运行时添加的自定义配方会优先生效。这个双铁块图案保留了原版的单铁块拆解配方。如果你复制过旧示例，请删除 `compressed_iron` 条目并执行 `/recipe reload`。如需双铁块配方，再添加本示例。
+![中列上方两个铁块产出 18 个铁锭](/images/modules/ultirecipe-iron-zh.webp "留空第三行，检查右侧数量。")
+
+自定义图案可能覆盖原版配方。这个双铁块图案保留了原版的单铁块拆解配方。如果你复制过旧示例，请删除 `compressed_iron` 条目并执行 `/recipe reload`。如需双铁块配方，再添加本示例。
 
 ### 教程三：创建不对称配方
 
@@ -292,6 +219,8 @@ recipes: {}
     ingredients:
       G: GOLD_INGOT
 ```
+
+![四个金锭排成折线，产出魔法棒](/images/modules/ultirecipe-rod-zh.webp "两个相邻的金锭在中间一行。")
 
 ### 教程四：一次添加多个配方
 
@@ -322,7 +251,13 @@ recipes: {}
       S: STRING
 ```
 
-添加完毕后执行 `/recipe reload`，所有新配方立即生效。
+执行 `/recipe reload`，分别试做下面两样物品。
+
+![九个腐肉铺满工作台，产出皮革](/images/modules/ultirecipe-leather-zh.webp "每格放一个腐肉。")
+
+![四角和中心各一根线，产出手工蛛网](/images/modules/ultirecipe-web-zh.webp "第二个配方只需要五根线。")
+
+![已注册的六条配方包括 example_egg 和 holy_sword](/images/modules/ultirecipe-list-zh.webp "添加本页全部示例后，用 /recipe list 核对六个名字。")
 
 自己设计配方时，避开原版已有的图案，否则原版的结果会被替换。旧版本页的 `recipe_two`（末影珍珠包）就用了末影箱的图案，抄用后末影箱无法合成，请从文件中删除它并执行 `/recipe reload`。
 
@@ -351,7 +286,7 @@ A: 如果 `output` 中的材料名称无效，该配方会被跳过并在控制�
 
 ### Q: 可以创建无序配方（Shapeless Recipe）吗？
 
-A: 当前版本仅支持有序配方（Shaped Recipe）。材料的相对位置必须符合 `shape` 定义的图案。在 Paper 上，也可以左右镜像摆放，或在图案放得下的情况下，将整个图案移到合成网格中的任意位置。暂不支持无序配方。
+不可以。删去 `shape` 后，这条配方会被跳过，哪怕其他条目能正常加载。左右镜像或把整个图案平移到放得下的位置仍算有序合成，不能随意打乱原料。
 
 ### Q: 配方名称有什么限制？
 

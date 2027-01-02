@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiSocial - Friend System
 
-UltiSocial is a friend system plugin module for UltiTools-API that provides comprehensive friend management, private messaging, teleportation, and blacklist functionality.
+Let players add friends, open profiles, send private messages and teleport to each other. Replace Alex and Steve with your own player names as you follow along.
 
 <div class="module-gallery">
 
@@ -18,15 +22,9 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiSocial adds a full social system to your server. Players can send friend requests to each other, and once they become friends, they can see each other's online status, teleport to each other, send private messages, and block players they do not want to interact with.
+After one player accepts, each sees the other in their friend list. Favorites affect only your own list. Friendships and blocks survive a restart. Pending requests do not.
 
-Friendships are bidirectional: when player A adds player B, B will also see A in their friend list. Friend requests have a configurable timeout and expire automatically. If both players send requests to each other simultaneously, the system auto-matches and establishes the friendship immediately.
-
-The friend list shows online status and puts starred friends first. Select an online friend to see their world and game mode.
-
-The blacklist is bidirectional: once you block someone, neither of you can send the other friend requests, teleport to them or send them private messages. Blocking automatically removes any existing friendship and cancels pending friend requests between the two players.
-
-All data (friendships, blacklist) is automatically persisted through UltiTools-API's data layer to JSON, SQLite, or MySQL with no additional configuration.
+**Blocking removes the friendship and cancels requests in both directions.** Neither player can use UltiSocial to add, visit or message the other. After unblocking, send a new request. Public chat and messages from other plugins are unaffected.
 
 ## Installation
 
@@ -42,27 +40,123 @@ Run this command in the server console or in-game:
 /upm install UltiSocial
 ```
 
-UPM picks the latest version that is compatible with your UltiTools. Restart the server afterwards; the module loads only after a restart.
+Check the request with `/upm pending`. Restart fully, then look for `UltiSocial` and its version in `/ul list`. Omit the leading `/` in the console.
 
 ### Method 2: Manual Installation
 
-1. Download the latest JAR from the [UltiSocial releases page](https://github.com/UltiKits/UltiSocial/releases/latest)
+1. Stop the server and download [UltiSocial-5.1.0.jar](https://github.com/UltiKits/UltiSocial/releases/tag/v5.1.0).
 2. Place the JAR file in the `plugins/UltiTools/plugins/` directory. If an older UltiSocial JAR is there, move it away first
 3. Restart the server
-4. Edit the configuration file at `plugins/UltiTools/pluginConfig/UltiSocial/config/social.yml`
+4. Check the version with `/ul list`. Start with the default settings.
 
 ## Quick Start
 
-Only operators have the command permission `ultisocial.use` by default. Grant it to ordinary players with the [LuckPerms commands below](#_3-how-to-set-up-permissions).
+By default only operators can use friend commands. With LuckPerms installed, run this in the console to allow the default group to use all friend actions, including teleportation.
 
-Once you have granted the permission, players can use the friend system in-game. Here is a typical workflow:
+```
+lp group default permission set ultisocial.use true
+```
 
-1. Player A wants to befriend Player B, so they run `/friend add B`
-2. Player B receives a notification and runs `/friend accept A` to accept
-3. Both become friends and can see each other's online status
-4. Player A wants to teleport to B: `/friend tp B`
-5. Player A wants to send a private message to B: `/friend msg B Hello!`
-6. Running `/friend` opens the friend list GUI for point-and-click management
+Have both players join the same server. Make sure they can see each other.
+
+<ManualDiagram kind="steps" title="Accept within 60 seconds by default" :items='[["Alex sends", "/friend add Steve"], ["Steve accepts", "/friend accept Alex"], ["Both check", "/friend list"]]' />
+
+Steve should see Alex online. Run `/friend` and select Alex to open the profile. Back in chat, enter `/friend msg Alex Meet at the mine`. Ask Alex to check the message.
+
+![Steve accepts Alex, sees Alex online and sends a private message.](/images/modules/ultisocial-message-en.webp "Check the name and status, then the recipient after the arrow.")
+
+## GUI Interface Guide
+
+### Friend List GUI
+
+`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. Plain dialogs use white headings, details and button labels by default. They keep custom friend list title colors. Panels use a consistent title color.
+
+If the plain dialog has a scrollbar, scroll down to see the remaining actions.
+
+![Alex is online in Survival mode, with Favorite and Messaging below.](/images/modules/ultisocial-detail-en.webp "Select a name to open the profile. This view uses the server resource pack.")
+
+If your client cannot display dialogs, use `/friend list` for a text list of friends. Viewing the blocklist requires dialogs.
+
+Choose **Favorite** or **Unfavorite** to change the order. To end a friendship, choose **Remove friend**, check the name and confirm. When friend teleportation is enabled, choose **Teleport** to visit an online friend.
+
+### Friends hidden from you {#hidden-friends}
+
+When another plugin hides a friend from you, that friend is shown and treated as offline for you: in the friend list, the menus, teleports, private messages, friend requests, tab completion and the online and offline notices. This applies to vanish plugins, and also to plugins that let players hide others, for example in a lobby. The friend is shown as online again once they are no longer hidden from you. Players who can see the friend notice no difference.
+
+For server owners: if friends still get the online notice of a player who joins hidden, set the plugin that hides them to do so while they join, not afterwards.
+
+### Friends with a block {#blocked-friends}
+
+Blocking a friend ends the friendship at once. Unblocking does not bring it back: add each other again, and set the favorite again.
+
+Older data can contain both a block and a friendship. These rules apply whoever placed the block.
+
+- A block in either direction prevents messaging and teleporting. `/friend tp` and `/friend msg` give the `messages.blocked` reply. If teleportation is disabled, `/friend tp` reports that instead.
+- The friend stays in `/friend list` and in the friend menu, shown as offline. Neither gets the other's online and offline notices. Tab completion of `/friend tp` and `msg` leaves the friend out; `/friend remove` still lists them.
+- Once neither has the other on the blacklist, everything works between them again. If both blocked each other, both have to unblock.
+- Use `/friend remove` or choose **Remove friend** in the details and confirm.
+
+### Menus and favorites
+
+When requests are pending, open them from the list or run `/friend requests`. The menu checks again for pending requests when you select the action.
+
+### Blacklist Management GUI
+
+`/friend blocklist` shows up to 8 players per page. Select a player to check the block date and any recorded reason before unblocking. Use the page buttons to read longer reasons. **Back** returns to the same page. You can also switch from the blacklist to the friend list.
+
+![Block details for Alex with the time and the Unblock button at the bottom right.](/images/modules/ultisocial-unblock-en.webp "Check the name before unblocking. You can then send a new request.")
+
+## Usage Tutorials
+
+### Scenario 1: Complete Friend Request Workflow
+
+After the [first request](#quick-start), Steve can check the sender with `/friend requests`.
+
+- Use `/friend accept Alex` to accept or `/friend deny Alex` to decline. Both players see confirmation if they are online when the request is accepted.
+- If Steve sends a request back while the first one is valid, the requests match automatically. Both players must have room for a new friend. The default limit is 50 each.
+- The sender gets no notice of a refusal or timeout. If the request expires after the default 60 seconds, send a new one.
+
+### Scenario 2: Friend Teleportation
+
+When you want to meet up with a friend:
+
+1. Run `/friend tp Alex`
+2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
+3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
+4. You can also run `/friend`, select an online friend and choose **Teleport**. The server checks visibility, blocks and cooldown again.
+
+If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
+
+![A successful teleport followed by a message asking the player to wait 26 seconds.](/images/modules/ultisocial-tp-en.webp "The cooldown starts after a successful teleport. Rejoining does not reset it.")
+
+### Scenario 3: Private Messaging
+
+Choose **Messaging** on the profile for instructions. Back in chat, use `/friend msg Alex Want to go mining tonight?` while Alex is online. Alex sees a message marked `[PM]`. You see a copy, as in [Quick Start](#quick-start).
+
+Color codes in the message appear literally. Server logs can include the command, so keep passwords out of it.
+
+### Scenario 4: Managing the Blacklist
+
+If someone is bothering you, you can block them:
+
+1. Run `/friend block Alex` (works for online players; an offline player must have joined this server before). If the server has not cached the name, it is looked up in the background and the reply comes a little later; if you leave before the lookup finishes, nobody is blocked
+2. If Alex was your friend, the friendship is automatically removed; pending friend requests between you are cancelled too
+3. After blocking, Alex cannot send you friend requests, teleport to you or send you private messages, and neither can you to Alex (bidirectional block)
+4. Run `/friend blocklist` to open the blacklist GUI for viewing and management
+5. To unblock, run `/friend unblock Alex`
+
+![Blocking Alex removes the friendship and the next private message is refused.](/images/modules/ultisocial-block-en.webp "Unblocking lets you send a fresh request. It does not restore the friendship.")
+
+### Scenario 5: Favoriting Friends
+
+If you frequently play with certain friends, you can favorite them so they appear at the top of your friend list:
+
+1. Run `/friend` to open the friend list GUI
+2. Select a friend and choose **Favorite**.
+3. Return to the list to see the star.
+4. Choose **Unfavorite** in the details to undo it.
+
+![A star appears after Alex’s name. The status reads Online.](/images/modules/ultisocial-star-en.webp "Look for the star to confirm the change.")
 
 ## Commands
 
@@ -195,6 +289,8 @@ To turn off join and leave notices, set `notifications.friend_online` and `notif
 
 Off by default. Set `notifications.friend_world_change.enabled` to `true` and run `/ul reload UltiSocial`. When a player switches worlds, friends who are already in the destination world are then told. Logging in does not trigger a notice, and there is none if either player has blocked the other.
 
+The default interval is 30 seconds per arriving player across all destinations. Friends who cannot see the player receive no notice.
+
 To leave a player out, deny the `ultisocial.notify.world` permission:
 
 ```
@@ -203,7 +299,7 @@ To leave a player out, deny the `ultisocial.notify.world` permission:
 
 ### Configuration reference
 
-| Key | Type | Default (texts: as shown to English players) | Constraint |
+| Key | Type | Default | Range or values |
 |---|---|---|---|
 | `max_friends` | number | `50` | 1–500 |
 | `request_timeout` | number | `60` | 10–3600 s |
@@ -213,17 +309,8 @@ To leave a player out, deny the `ultisocial.notify.world` permission:
 | `notifications.friend_world_change.cooldown` | number | `30` | 0–3600 s |
 | `tp_to_friend.enabled` | bool | `true` | on / off |
 | `tp_to_friend.cooldown` | number | `30` | 0–3600 s |
-| `gui_title` | text | `"&6Friend List &7({COUNT}/{MAX})"` | nonempty |
-| `messages.friend_added` | text | `"&aYou and {PLAYER} are now friends!"` | nonempty |
-| `messages.friend_removed` | text | `"&cYou have removed {PLAYER} from your friends"` | nonempty |
-| `messages.friend_online` | text | `"&aYour friend {PLAYER} is now online!"` | nonempty |
-| `messages.friend_offline` | text | `"&7Your friend {PLAYER} has gone offline"` | nonempty |
-| `messages.request_sent` | text | `"&aFriend request sent to {PLAYER}!"` | nonempty |
-| `messages.request_received` | text | `"&e{PLAYER} wants to be your friend! Type /friend accept {PLAYER} to accept"` | nonempty |
-| `messages.request_denied` | text | `"&cYou denied {PLAYER}'s friend request"` | nonempty |
-| `messages.max_friends_reached` | text | `"&cYou have reached the maximum number of friends!"` | nonempty |
-| `messages.already_friends` | text | `"&cYou are already friends with {PLAYER}!"` | nonempty |
-| `messages.blocked` | text | `"&cCannot perform friend operations with {PLAYER} due to blacklist"` | nonempty |
+
+See the file above for the exact defaults of `gui_title` and the ten `messages.*` entries. Each requires nonempty text.
 
 ### Custom messages
 
@@ -245,95 +332,6 @@ UltiTools 7.x no longer reads the `lang/` folder, so old edits must be copied by
 `/ul reload UltiSocial` re-reads the configuration file. Settings such as `tp_to_friend.enabled` apply to the next command without a restart.
 
 `/upm uninstall UltiSocial` takes effect **at the next restart**; `/friend` works until then. To cancel it before the restart, run `/upm revoke UltiSocial`.
-
-## GUI Interface Guide
-
-### Friend List GUI
-
-`/friend` shows up to 8 friends per page. Select a friend to see when you added them and whether they are online. Online friends also show their world and game mode. Players who load the [server resource pack](/en/guide/essentials/module#dialog-panel) see the panel shown at the top of this page. Without it, a plain dialog offers the same actions. Plain dialogs use white headings, details and button labels by default. They keep custom friend list title colors. Panels use a consistent title color.
-
-If your client cannot display dialogs, use `/friend list` for a text list of friends. Viewing the blocklist requires dialogs.
-
-Choose **Favorite** or **Unfavorite** to change the order. To end a friendship, choose **Remove friend**, check the name and confirm. When friend teleportation is enabled, choose **Teleport** to visit an online friend.
-
-### Friends hidden from you {#hidden-friends}
-
-When another plugin hides a friend from you, that friend is shown and treated as offline for you: in the friend list, the menus, teleports, private messages, friend requests, tab completion and the online and offline notices. This applies to vanish plugins, and also to plugins that let players hide others, for example in a lobby. The friend is shown as online again once they are no longer hidden from you. Players who can see the friend notice no difference.
-
-For server owners: if friends still get the online notice of a player who joins hidden, set the plugin that hides them to do so while they join, not afterwards.
-
-### Friends with a block {#blocked-friends}
-
-Blocking a friend ends the friendship at once. Unblocking does not bring it back: add each other again, and set the favorite again.
-
-If a friendship is still stored beside a block, the two are treated as follows. It makes no difference which of them blocked the other.
-
-- Neither can teleport to the other or send the other private messages.
-- A block in either direction prevents messaging and teleporting. `/friend tp` and `/friend msg` give the `messages.blocked` reply. If teleportation is disabled, `/friend tp` reports that instead.
-- The friend stays in `/friend list` and in the friend menu, shown as offline. Neither gets the other's online and offline notices. Tab completion of `/friend tp` and `msg` leaves the friend out; `/friend remove` still lists them.
-- Once neither has the other on the blacklist, everything works between them again. If both blocked each other, both have to unblock.
-- Use `/friend remove` or choose **Remove friend** in the details and confirm.
-
-### Menus and favorites
-
-When requests are pending, open them from the list or run `/friend requests`. The menu checks again for pending requests when you select the action.
-
-### Blacklist Management GUI
-
-`/friend blocklist` shows up to 8 players per page. Select a player to check the block date and any recorded reason before unblocking. Use the page buttons to read longer reasons. **Back** returns to the same page. You can also switch from the blacklist to the friend list.
-
-## Usage Tutorials
-
-### Scenario 1: Complete Friend Request Workflow
-
-Suppose you want to become friends with a player named Alex:
-
-1. Make sure Alex is online, then run `/friend add Alex`
-2. Alex receives a message saying you want to be friends
-3. Alex can run `/friend accept YourName` to accept, or `/friend deny YourName` to decline
-4. If Alex does not respond within 60 seconds (default timeout), the request expires automatically. You are not told when a request is denied or expires
-5. Once accepted, both players receive a "You and XX are now friends!" message. The friend limit is checked for both players; if either has reached it, the request cannot be accepted
-
-Tip: If you send a request to Alex and Alex also sends one to you at the same time, the system auto-matches and establishes the friendship immediately.
-
-### Scenario 2: Friend Teleportation
-
-When you want to meet up with a friend:
-
-1. Run `/friend tp Alex`
-2. If teleportation is enabled and Alex is online, you are teleported directly to Alex's location
-3. After teleporting, a cooldown starts (default 30 seconds) during which you cannot teleport again. A teleport cancelled by another plugin does not start the cooldown, so you can try again at once
-4. You can also run `/friend`, select an online friend and choose **Teleport**. The server checks visibility, blocks and cooldown again.
-
-If the admin has disabled teleportation (`tp_to_friend.enabled: false`), you will see a "Teleport to friend feature is disabled!" message.
-
-### Scenario 3: Private Messaging
-
-Friends can send private messages that only the recipient can see:
-
-1. Run `/friend msg Alex Want to go mining tonight?`
-2. Alex sees a purple `[PM]` prefixed message
-3. You also see a confirmation of what you sent
-4. Only friends can message each other; non-friends cannot send private messages
-
-### Scenario 4: Managing the Blacklist
-
-If someone is bothering you, you can block them:
-
-1. Run `/friend block Griefer` (works for online players; an offline player must have joined this server before). If the server has not cached the name, it is looked up in the background and the reply comes a little later; if you leave before the lookup finishes, nobody is blocked
-2. If Griefer was your friend, the friendship is automatically removed; pending friend requests between you are cancelled too
-3. After blocking, Griefer cannot send you friend requests, teleport to you or send you private messages, and neither can you to Griefer (bidirectional block)
-4. Run `/friend blocklist` to open the blacklist GUI for viewing and management
-5. To unblock, run `/friend unblock Griefer`
-
-### Scenario 5: Favoriting Friends
-
-If you frequently play with certain friends, you can favorite them so they appear at the top of your friend list:
-
-1. Run `/friend` to open the friend list GUI
-2. Select a friend and choose **Favorite**.
-3. Return to the list to see the star.
-4. Choose **Unfavorite** in the details to undo it.
 
 ## FAQ
 
@@ -381,11 +379,11 @@ Check the following:
 
 ### 7. I blocked someone but they can still message me in chat?
 
-The blacklist only blocks friend requests and friend operations, including friend teleports and `/friend msg`. It does not block public messages in server chat. If you need to fully mute someone's chat messages, use a chat management plugin (such as UltiChat).
+The block applies to UltiSocial actions. Public chat and direct messages from other plugins can still reach you. Check your chat plugin’s settings for muting options.
 
 ## Data Storage
 
-All data is automatically saved through UltiTools-API's data layer, supporting JSON, SQLite, and MySQL (depending on the UltiTools global configuration).
+Friendships and blocks use the [storage settings](/en/guide/essentials/database) you chose for UltiTools. SQLite, JSON and MySQL are supported.
 
 With SQLite, the default, a power failure or operating system crash can lose the last few friend or block changes; a crash of the server process alone does not. To write every change to disk immediately, set `sqlite.synchronous` to `FULL` in `plugins/UltiTools/config.yml` and restart the server.
 

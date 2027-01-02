@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiRecipe - Custom Crafting Recipes
 
-UltiRecipe is the custom recipe module for the UltiTools ecosystem, allowing server administrators to create workbench crafting recipes through YAML configuration files without writing any code.
+Give players a way to craft eggs from apples and wood. Edit one file, then try the recipe at a crafting table.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -8,48 +12,53 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiRecipe provides a simple and intuitive way to add custom crafting recipes to your server. All recipes are defined in a YAML configuration file, supporting standard 3x3 shaped recipes that use vanilla Minecraft items as ingredients and output; air and blocks without an item (such as `WATER`) cannot be used. Output items support custom display names and lore lines with `&` color codes for personalization. Recipes can be hot-reloaded after editing the config -- just run a single command instead of restarting the server. No recipe is enabled on first startup; add the examples below yourself.
+UltiRecipe 4.0.0 supports **shaped recipes** only. Players follow a pattern, and you can give the result a name, description and colors. A new installation starts with zero active recipes.
+
+<ManualDiagram kind="steps" title="Checking a new recipe" :items='[["Reload", "/recipe reload"], ["Check the name", "/recipe list"], ["Craft", "Take the result and check the count"]]' />
 
 ## Installation
 
-**Method 1: Install via UPM (Recommended)**
+Install [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 7.8.0 or later and check [server and Java compatibility](/en/guide/compatibility). Choose one method.
 
-```
-/upm install UltiRecipe
-```
+- In game, run `/upm install UltiRecipe` as an operator. Check the request with `/upm pending`.
+- For a manual install, stop the server and put [UltiRecipe-4.0.0.jar](https://github.com/UltiKits/UltiRecipe/releases/tag/v4.0.0) in `plugins/UltiTools/plugins/`.
 
-**Method 2: Manual Installation**
-
-1. Install the latest [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) first. This module needs UltiTools 7.8.0 or later; see [Compatibility](/en/guide/compatibility) for the server and Java requirements
-2. Download the latest JAR from the [UltiRecipe releases page](https://github.com/UltiKits/UltiRecipe/releases/latest)
-3. Place the JAR file in the `plugins/UltiTools/plugins/` directory
-4. Restart the server
-5. Edit `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml` to add your recipes
-
-> With either method, the new module loads only after a full restart. Recipe files can reload live, but changing `enabled` also requires a full restart.
+Restart the server fully. Run `/ul list` and look for `UltiRecipe` and its version. Omit the leading `/` when using the console.
 
 ## Quick Start
 
-After installation, save the [complete worked example from Configuration](#configuration) to recipes.yml and run `/recipe reload`. Confirm golden_egg appears in `/recipe list` before testing at a crafting table:
+Back up `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`. Managing recipes requires `ultirecipe.admin`. Players need no extra permission to craft.
 
-**Testing the example recipe (Golden Egg):**
+On a new server, save the complete file below. If you already have recipes, copy only the block starting with `example_egg:` under the existing `recipes:`, keeping the two leading spaces.
 
-Arrange materials in the crafting table as follows:
-
+```yaml
+enabled: true
+recipes:
+  example_egg:
+    output:
+      material: EGG
+      amount: 1
+    shape:
+      - "AAA"
+      - "AWA"
+      - "W W"
+    ingredients:
+      A: APPLE
+      W: DARK_OAK_WOOD
 ```
-Apple          Apple          Apple
-Apple          Dark Oak Wood  Apple
-Dark Oak Wood  (empty)        Dark Oak Wood
-```
 
-The result is an egg named "Golden Egg" with a custom lore description.
+::: warning The file may contain only one `recipes:`
+- Before you add the first recipe, change `recipes: {}` to `recipes:` (remove the `{}`). Lines added below `recipes: {}` make the file invalid YAML, and the new recipes are not loaded.
+- Do not paste a second `recipes:`. If the file has two, only the last one counts and all earlier recipes disappear without a warning.
+:::
 
-**Adding your own recipes:**
+1. Run `/recipe reload` and then `/recipe list` as an administrator. Look for `example_egg`. A reload can finish even if it skipped a recipe.
+2. Take five apples and three blocks of dark oak **wood** (`DARK_OAK_WOOD`, bark on all sides). Logs and planks won’t work. Fill the top row with apples. Put wood between two apples in the middle row and wood in both bottom corners.
+3. Take the egg from the result slot. Check that you have one egg and the ingredients are gone.
 
-1. Open the config file `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-2. If the file still says `recipes: {}`, change it to `recipes:`
-3. Add your recipe definitions under this one `recipes:`
-4. Run `/recipe reload` to apply changes
+![A crafting table with five apples and three dark oak wood blocks laid out in the shape of example_egg; an egg appears in the result slot on the right.](/images/modules/ultirecipe-craft-en.webp "UltiRecipe 4.0.0: after a reload, the bundled example_egg recipe works in a crafting table.")
+
+To undo this, remove the `example_egg` entry. If it was the only one, restore `recipes: {}`. Reload and check the list again.
 
 ## Commands
 
@@ -74,97 +83,16 @@ Tab completion is supported for subcommands (`list`, `reload`, `count`).
 
 ## Configuration
 
-Configuration file path: `plugins/UltiTools/pluginConfig/UltiRecipe/config/recipes.yml`
-
-```yaml
-# Enable or disable custom recipes
-# Set false and restart fully to disable the commands and service
-enabled: true
-
-# Custom recipe definitions
-# Each recipe has a unique name as its identifier
-recipes:
-
-  # ===== Example Recipe: Golden Egg =====
-  golden_egg:
-    # Output item configuration
-    output:
-      material: EGG            # Output item material (vanilla Minecraft material name)
-      amount: 1                # Output quantity (range: 1-64)
-      name: "&e&lGolden Egg"   # Custom display name (supports & color codes, optional)
-      lore:                    # Custom lore lines (supports & color codes, optional)
-        - "&7A magical egg made from apples and wood"
-
-    # Recipe shape
-    # 3 rows of 1-3 characters each, all the same width (3 are used here)
-    # Space means no item in that slot
-    # Other characters map to materials defined in ingredients below
-    shape:
-      - "xxx"    # Row 1: Apple Apple Apple
-      - "xyx"    # Row 2: Apple DarkOakWood Apple
-      - "y y"    # Row 3: DarkOakWood (empty) DarkOakWood
-
-    # Ingredient mappings
-    # Maps characters used in shape to Minecraft materials
-    # Each key must be a single character (not a space)
-    ingredients:
-      x: APPLE           # x = Apple
-      y: DARK_OAK_WOOD   # y = Dark Oak Wood
-
-  # ===== You can add more recipes below =====
-  # custom_sword:
-  #   output:
-  #     material: DIAMOND_SWORD
-  #     amount: 1
-  #     name: "&b&lHoly Sword"
-  #     lore:
-  #       - "&7A legendary weapon"
-  #       - "&7Attack +100"      # Only displayed text; it does not raise the attack damage
-  #   shape:
-  #     - "D  "
-  #     - " D "
-  #     - " S "
-  #   ingredients:
-  #     D: DIAMOND
-  #     S: STICK
-```
+`shape` sets the pattern, `ingredients` assigns a material to each letter, and `output` describes the result. Start with the [complete file](#quick-start). The [diamond sword](#tutorial-1-creating-a-custom-diamond-sword) shows how to add `name` and `lore`.
 
 ### The generated configuration file
 
-```yaml
-# Whether the custom recipe feature is enabled
-enabled: true
-# Custom recipe list
-recipes: {}
-
-# The bundled example is commented out and not active (the file has more notes)
-# recipes:
-#   example_egg:
-#     output:
-#       material: EGG
-#       amount: 1
-#     shape:
-#       - "AAA"
-#       - "AWA"
-#       - "W W"
-#     ingredients:
-#       A: APPLE
-#       W: DARK_OAK_WOOD
-```
-
-To try the bundled `example_egg`, delete the line `recipes: {}`, remove the leading `# ` from every line of the example block, save and run `/recipe reload`. Upgrading does not add this example to an existing file.
-
-![A crafting table with five apples and three dark oak wood blocks laid out in the shape of example_egg; an egg appears in the result slot on the right.](/images/modules/ultirecipe-craft-en.webp "UltiRecipe 4.0.0: after a reload, the bundled example_egg recipe works in a crafting table.")
+Every line of the bundled `example_egg` example starts with `#`. To enable it in a fresh file, delete `recipes: {}`, remove the leading `# ` from each example line, save and run `/recipe reload`. Upgrades leave existing files alone.
 
 | Key | Type | Default | How it applies |
 |---|---|---|---|
 | `enabled` | Boolean | true | Creates commands and recipe service at startup; restart after changing |
 | `recipes` | Map | {} | Run `/recipe reload` after editing, then check list/count |
-
-::: warning The file may contain only one `recipes:`
-- Before you add the first recipe, change `recipes: {}` to `recipes:` (remove the `{}`). Lines added below `recipes: {}` make the file invalid YAML, and the new recipes are not loaded.
-- Do not paste a second `recipes:`. If the file has two, only the last one counts and all earlier recipes disappear without a warning.
-:::
 
 `/recipe` intentionally takes over the vanilla command; use `/minecraft:recipe` to grant/take vanilla recipes. `/ultirecipe` remains the module alias.
 
@@ -197,14 +125,14 @@ For a complete list of material names, see the [Paper Material documentation](ht
 
 ### Validation and reload failures
 
-- `output.amount` must be an unquoted whole number from 1–64. 2.0 is accepted; 2.5, 0.5, 100 and the string "1" refuse that entry rather than being truncated or clamped.
+- `output.amount` defaults to 1 and must be an unquoted whole number from 1–64. 2.0 is accepted; 2.5, 0.5, 100 and the string "1" cause the server to skip the entry.
 - The output material must not be blank. An unknown material, air, a block without an item, an ingredient key longer than one character, or a shape letter with no ingredient keeps the whole recipe from being registered.
 - Use three equal-width rows, 1–3 characters per row; the examples use 3×3.
 - A malformed entry, a valueless `hollow:`, or a valueless ingredient `D:` is named in the console and skipped, while other valid recipes are still registered.
 
 After a reload, check `/recipe list` and `/recipe count`, not just the success reply.
 
-`/recipe reload` re-reads the file first. If the file is unreadable or has a YAML error, the recipes loaded before stay active and the reply is `Recipes reloaded only in part, N recipes total: reason`. On the same error `/ul reload UltiRecipe` replies that the module failed to reload, and the old recipes stay active. Fix the file, then reload again.
+`/recipe reload` re-reads the file first. If the file is unreadable or has a YAML error, the recipes loaded before stay active and the reply is `Recipes reloaded only in part, N recipes total: reason`. On the same error `/ul reload UltiRecipe` reports a reload problem, and the old recipes stay active. Fix the file, then reload again.
 
 ::: warning Do not restart while the file has an error
 A restart does not keep the old recipes: the module starts without any custom recipe until you fix the file and restart again. The file itself is not overwritten.
@@ -222,6 +150,8 @@ Starting the server does not rewrite existing recipes, and comments you wrote ar
 
 ## Usage Tutorials
 
+Add each block under the same `recipes:` key. After each change, run `/recipe reload` and `/recipe list`. Check the names before trying the pattern.
+
 ### Tutorial 1: Creating a Custom Diamond Sword
 
 Let's create a diamond sword named "Holy Sword" crafted from diamonds and a stick.
@@ -236,7 +166,6 @@ Add the following under `recipes:` in `recipes.yml` (if it still says `recipes: 
       name: "&b&lHoly Sword"
       lore:
         - "&7A legendary weapon"
-        - "&dHas a chance to trigger holy light on attack"   # Only displayed text; it triggers nothing
     shape:
       - "D  "
       - " D "
@@ -246,15 +175,11 @@ Add the following under `recipes:` in `recipes.yml` (if it still says `recipes: 
       S: STICK
 ```
 
-Save the file and run `/recipe reload`, then arrange in the crafting table:
-
-```
-Diamond  (empty)  (empty)
-(empty)  Diamond  (empty)
-(empty)  Stick    (empty)
-```
+Arrange two diamonds and a stick as shown.
 
 This crafts the "Holy Sword". `lore` is only text on the item and adds no attributes or skills, so avoid promising effects that players will not get.
+
+![Two diagonal diamonds and a stick below the center produce a Holy Sword.](/images/modules/ultirecipe-sword-en.webp "Hover over the sword to check its name and description.")
 
 ### Tutorial 2: Unpacking Two Iron Blocks
 
@@ -273,7 +198,9 @@ Place two iron blocks vertically to craft 18 iron ingots, the same total as unpa
       I: IRON_BLOCK
 ```
 
-On Paper, a custom recipe added at runtime takes precedence when the same crafting grid also matches a vanilla recipe. This two-block pattern keeps the vanilla one-block unpacking recipe available. If you copied the old example, remove the `compressed_iron` entry and run `/recipe reload`. Add this example only if you want the two-block recipe.
+![Two iron blocks in the top two middle slots yield 18 ingots.](/images/modules/ultirecipe-iron-en.webp "Leave the bottom row empty and check the output count.")
+
+Custom patterns can override vanilla recipes. This two-block pattern keeps the vanilla one-block unpacking recipe available. If you copied the old example, remove the `compressed_iron` entry and run `/recipe reload`. Add this example only if you want the two-block recipe.
 
 ### Tutorial 3: Creating an Asymmetric Recipe
 
@@ -292,6 +219,8 @@ Recipes don't need to be symmetrical. Here is a zigzag recipe:
     ingredients:
       G: GOLD_INGOT
 ```
+
+![Four gold ingots in a zigzag produce a Magic Wand.](/images/modules/ultirecipe-rod-en.webp "Place the side-by-side pair in the middle row.")
 
 ### Tutorial 4: Adding Multiple Recipes at Once
 
@@ -322,7 +251,13 @@ You can define any number of recipes in the same configuration file, each with a
       S: STRING
 ```
 
-After adding, run `/recipe reload` and all new recipes take effect immediately.
+Run `/recipe reload` and craft both items.
+
+![Nine pieces of rotten flesh produce leather.](/images/modules/ultirecipe-leather-en.webp "Fill all nine slots.")
+
+![String in each corner and the center produces a Handmade Cobweb.](/images/modules/ultirecipe-web-en.webp "Use five pieces of string for the second recipe.")
+
+![The list of six registered recipes includes example_egg and holy_sword.](/images/modules/ultirecipe-list-en.webp "After adding all the examples, check all six names with /recipe list.")
 
 When you design your own recipes, avoid patterns that vanilla already has, otherwise the vanilla result is replaced. The `recipe_two` example (Ender Pearl Pack) on earlier versions of this page used the ender chest pattern, so ender chests can no longer be crafted where it was copied. Delete that entry and run `/recipe reload`.
 
@@ -351,7 +286,7 @@ A: If the `output` material name is invalid, the entire recipe is skipped and a 
 
 ### Q: Can I create shapeless recipes?
 
-A: The current version only supports shaped recipes. The ingredients must follow the relative arrangement defined by `shape`. On Paper, you can also mirror the pattern left to right or shift the whole pattern anywhere it fits in the crafting grid. Shapeless recipes are not supported at this time.
+No. Leaving out `shape` causes the server to skip that entry even when other recipes load. Mirroring the pattern or moving it as a unit where it fits still preserves the arrangement. Players cannot scatter the ingredients freely.
 
 ### Q: Are there restrictions on recipe names?
 
