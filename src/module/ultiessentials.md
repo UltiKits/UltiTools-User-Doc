@@ -215,9 +215,9 @@ features:
 
 上锁的容器不会被爆炸破坏，不能被活塞推动，漏斗也不能从里面抽走物品。
 
-要让管理员打开其他玩家锁定的容器，请将 `features.chestlock.admin-bypass` 设为 `true`，并授予该管理员 `ultiessentials.lock.admin` 权限。
+要让管理员直接打开或破坏其他玩家锁定的容器，请将 `features.chestlock.admin-bypass` 设为 `true`，并授予该管理员 `ultiessentials.lock.admin` 权限。
 
-**破坏容器另有规则。** 即使 `admin-bypass` 关闭，拥有 `ultiessentials.lock.admin` 的玩家仍可破坏别人的上锁容器。关闭这个选项也不会阻止有上述两项权限的管理员解锁。
+**关闭 `admin-bypass` 后，管理员也不能直接打开或破坏其他玩家锁定的容器。** 同时拥有 `ultiessentials.lock` 和 `ultiessentials.lock.admin` 的管理员仍可先用 `/unlock` 解锁，再打开或破坏容器。
 
 ## 命令列表
 
@@ -390,7 +390,7 @@ lp group default permission set ultiessentials.scoreboard true
 | `ultiessentials.home.nowarmup` | 跳过传送到家时的预热。 |
 | `ultiessentials.warp.nowarmup` | 跳过地标传送的预热。 |
 | `ultiessentials.hide.see` | 看见隐身玩家 |
-| `ultiessentials.lock.admin` | [打开、破坏和解锁的条件不同](#教程七-使用箱子锁) |
+| `ultiessentials.lock.admin` | [何时可以直接打开或破坏容器，何时要先解锁](#教程七-使用箱子锁) |
 | `ultiessentials.deathpunish.bypass` | 绕过死亡惩罚 |
 
 ## 配置文件
@@ -495,7 +495,7 @@ features:
   # ===== 箱子锁 =====
   chestlock:
     enabled: true                    # 启用箱子锁功能
-    admin-bypass: true               # 打开其他玩家锁定的容器还需要 ultiessentials.lock.admin 权限
+    admin-bypass: true               # 直接打开或破坏其他玩家锁定的容器还需要 ultiessentials.lock.admin 权限
 
   # ===== 死亡惩罚 =====
   deathpunish:
@@ -694,7 +694,7 @@ A: 确认 `features.scheduled-commands.enabled` 设为 `true`。命令格式为 
    **首次启动可能自动修复旧数据，没有试运行模式。** 请先读本节末尾的修复说明。
 2. 移走旧的 UltiTools 和 UltiEssentials JAR，放入新的 JAR。更旧的 UltiTools 会拒绝加载新版模块。
 3. 如果使用 JSON 存储，检查家、地标、封禁和箱子锁的数据目录：文件名与记录不符的文件（例如手工复制的 `<id>-copy.json`）会让模块无法加载。备份后把它们移出目录。
-4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。不要用整份示例覆盖自己的配置，对照默认配置，按需补上缺少的设置。
+4. 启动服务器。`/ul reload` 不能加载新的 JAR，必须完整重启。UltiTools 会在启动时自动补上缺少的设置。只有控制台警告无法写入时，才需要对照默认配置手动补上相应设置。不要用整份示例覆盖自己的配置。
 
 ### 升级到 4.0.1 或 4.0.2
 

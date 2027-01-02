@@ -215,9 +215,9 @@ You can lock chests, trapped chests, barrels, shulker boxes of every color, furn
 
 Explosions do not destroy a locked container, pistons cannot move it, and hoppers cannot take items out of it.
 
-To let an administrator open a container locked by another player, set `features.chestlock.admin-bypass` to `true` and grant the administrator the `ultiessentials.lock.admin` permission.
+To let an administrator open or break another player’s locked container without unlocking it first, set `features.chestlock.admin-bypass` to `true` and grant the administrator `ultiessentials.lock.admin`.
 
-**Breaking a container has a separate check.** Even with `admin-bypass` off, someone with `ultiessentials.lock.admin` can break another player’s locked container. An admin with both permissions can also unlock it.
+**With `admin-bypass` off, even administrators cannot open or break another player’s container while it is locked.** Administrators with both `ultiessentials.lock` and `ultiessentials.lock.admin` can still use `/unlock` first, then open or break the container.
 
 ## Commands
 
@@ -392,7 +392,7 @@ Grant these only where needed.
 | `ultiessentials.home.nowarmup` | Skip the home teleport warmup. |
 | `ultiessentials.warp.nowarmup` | Skip the warp teleport warmup. |
 | `ultiessentials.hide.see` | See vanished players |
-| `ultiessentials.lock.admin` | [Different checks apply to opening, breaking and unlocking](#tutorial-7-using-chest-locks) |
+| `ultiessentials.lock.admin` | [When to unlock a container before opening or breaking it](#tutorial-7-using-chest-locks) |
 | `ultiessentials.deathpunish.bypass` | Bypass death penalty |
 
 ## Configuration
@@ -497,7 +497,7 @@ features:
   # ===== Chest Lock =====
   chestlock:
     enabled: true                    # Enable chest lock feature
-    admin-bypass: true               # Opening other players' locked containers also requires ultiessentials.lock.admin
+    admin-bypass: true               # Opening or breaking other players' locked containers also requires ultiessentials.lock.admin
 
   # ===== Death Penalty =====
   deathpunish:
@@ -694,7 +694,7 @@ Old home and warp list translations do not affect dialogs. Use `essentials.desti
    **The first start can repair old records automatically. There is no dry run.** Read the repair notes at the end of this section before starting.
 2. Remove the old UltiTools and UltiEssentials JARs, then install the new ones. An older UltiTools refuses to load the new module.
 3. If you use JSON storage, check the data directories for homes, warps, bans and chest locks. A file whose name does not match its record, such as a hand-made `<id>-copy.json`, stops the module from loading. Back such files up and move them out of the directory.
-4. Start the server. `/ul reload` cannot load a new JAR; a full restart is required. Do not overwrite your configuration with a complete example. Compare your settings with the defaults and add any missing entries you need.
+4. Start the server. A new JAR requires a full restart because `/ul reload` cannot load it. UltiTools automatically adds missing settings at startup. If the console warns that UltiTools could not write them, use the defaults as a guide and add those settings by hand. Do not overwrite your configuration with a complete example.
 
 ### Upgrading to 4.0.1 or 4.0.2
 

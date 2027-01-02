@@ -142,7 +142,7 @@ join-quit:
 
 **先检查转发插件和日志的可见范围。** 频道权限无法阻止控制台日志被转发。
 
-出厂的 `config/channels.yml` 里已经有 `staff` 频道，直接修改它，不要再添加一个同名频道。下面的例子给它加上了自己的聊天格式：
+在 `config/channels.yml` 里找到出厂的 `staff` 频道，直接修改它，不要重复添加。如果用了前面只留两个公开频道的完整示例，就在第二层 `channels` 下加回下面的 `staff` 段，与 `local` 对齐。
 
 ```yaml
 channels:
@@ -179,7 +179,7 @@ announcements:
 
 ### 场景四：使用正则表达式自动回复
 
-如果你想匹配更复杂的聊天内容，可以使用正则表达式模式。编辑 `config/autoreply.yml`，把出厂的 `server-ip` 规则改成：
+要用正则表达式匹配更复杂的消息，在 `config/autoreply.yml` 里修改出厂的 `server-ip` 规则。如果用了前面只留问路规则的完整示例，就在 `rules` 下加回下面的 `server-ip` 段，与 `directions` 对齐。
 
 ```yaml
 autoreply:

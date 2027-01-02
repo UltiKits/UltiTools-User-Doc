@@ -142,7 +142,7 @@ join-quit:
 
 **Check who can read relayed messages and server logs first.** Channel permissions cannot prevent a relay from forwarding console logs.
 
-The shipped `config/channels.yml` already has a `staff` channel. Edit that one instead of adding a second channel with the same name. This example gives it its own chat format:
+Edit the existing `staff` channel in `config/channels.yml` to give it its own chat format. If you used the earlier example with just two public channels, add the `staff` block below under the inner `channels` key, at the same indentation as `local`.
 
 ```yaml
 channels:
@@ -179,7 +179,7 @@ After reloading, watch chat for the gold News label for about 15 seconds. Multip
 
 ### Scenario 4: Use Regex Auto-Reply
 
-For matching more complex chat patterns, use regex mode. Edit `config/autoreply.yml` and change the shipped `server-ip` rule to:
+To match more complex messages with a regular expression, edit the default `server-ip` rule in `config/autoreply.yml`. If you used the earlier example with just the `directions` rule, add the `server-ip` block below under `rules`, at the same indentation as `directions`.
 
 ```yaml
 autoreply:
