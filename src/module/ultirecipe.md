@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiRecipe - 自定义合成配方
 
 想让玩家用苹果和木头合成鸡蛋？服主只需改一个文件，玩家用普通工作台就能试。
@@ -13,8 +9,6 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 ## 功能概览
 
 UltiRecipe 4.0.0 只支持**有序配方**，也就是按图案摆放原料。可以给成品起名、加说明和颜色。首次启动时配方数为 0。
-
-<ManualDiagram kind="steps" title="添加配方后怎么检查" :items='[["重载", "/recipe reload"], ["核对名字", "/recipe list"], ["试做", "取出成品，核对数量"]]' />
 
 ## 安装
 
