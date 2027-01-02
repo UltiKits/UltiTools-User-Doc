@@ -1,24 +1,30 @@
 # 已知问题
 
-已知问题记录在 GitHub 上，随时更新：
+装好后没有命令，或重启后模块没了？先在控制台检查下面三项，再查已有报告。控制台命令不用加 `/`。
 
-- UltiTools 框架：[未解决的问题列表](https://github.com/UltiKits/UltiTools-Reborn/issues?q=is%3Aissue+is%3Aopen+label%3Abug)
-- 各模块：`https://github.com/UltiKits/<模块名>/issues`，例如 [UltiEssentials](https://github.com/UltiKits/UltiEssentials/issues)。模块名见[模块总览](/module/)
+1. **服务器版本**。输入 `version`，对照[兼容性](/guide/compatibility)核对 Paper 版本和构建号。
+2. **插件版本**。输入 `version UltiTools`。如果找不到插件，或启动日志里有加载错误，先看[故障排除](/guide/essentials/troubleshoot)。能查到版本也要确认插件已启用。
+3. **模块状态**。输入 `upm pending` 看是否还有变更等待重启，再用 `ul list` 查已加载的模块名和版本。两份清单的区别见[常见问题](/guide/q-a)。
 
-遇到问题时，先看[故障排除](/guide/essentials/troubleshoot)，再到上面的列表里搜一下是否已有人报告。使用旧版本的，也请看[最新版的发布说明](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)，问题可能已经修复。
+## 去哪里查已有报告？
+
+- UltiTools 本身的问题，查[框架未解决的缺陷](https://github.com/UltiKits/UltiTools-Reborn/issues?q=is%3Aissue+is%3Aopen+label%3Abug)。旧版本还要查[最新发布说明](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)。
+- 只有一个模块出错，先从[模块总览](/module/)查项目名。例如 `UltiTools-Kits` 对应 [UltiKits](https://github.com/UltiKits/UltiKits/issues)。其他模块同样到各自仓库的 Issues 查找，例如 [UltiEssentials](https://github.com/UltiKits/UltiEssentials/issues)。
+
+用报错中不含个人信息的关键词搜索，也看看已经关闭的报告。
 
 ## 反馈问题
 
-没有找到相同的问题时，请通过以下方式反馈：
+::: warning 发到公开页面之前先检查日志和截图
+删去密码、令牌、设备码、关联链接、玩家 IP 地址和其他个人信息。不要上传凭据文件。
+:::
 
-- GitHub Issues：框架问题提交到 [UltiTools-Reborn](https://github.com/UltiKits/UltiTools-Reborn/issues)，模块问题提交到该模块的仓库
-- [社区支持](/community)
+没有相同报告时，到[框架仓库](https://github.com/UltiKits/UltiTools-Reborn/issues)或出错模块的仓库提交。可以复制下面的清单，填上实际结果。
 
-反馈时请附上：
-1. 服务端版本和构建号（如 Paper 26.3 build 258）
-2. Java 版本（运行 `java -version` 查看）
-3. UltiTools 版本，以及 `/ul list` 显示的模块和版本
-4. 完整的报错日志
-5. 复现步骤
+- Paper 版本和构建号、启动服务器时用的 Java 版本（在启动终端运行 `java -version`）
+- UltiTools 版本、`ul list` 中的模块和版本
+- 出错前的设置和操作，按顺序列出
+- 预期结果、实际结果、是否每次都发生
+- `logs/latest.log` 中从第一行报错到最后一行原因的完整错误记录，已去掉敏感信息
 
-公开发布日志前，请先删掉密码、令牌和玩家的 IP 地址。
+不确定是哪个模块？先到[社区](/community)提问。
