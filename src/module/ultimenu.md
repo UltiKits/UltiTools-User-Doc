@@ -34,7 +34,7 @@ UltiMenu 需要 UltiTools 7.15.0 或更高版本。还没装框架？按[快速�
 
 ## 快速开始
 
-1. 在游戏里输入 `/menu example`。看到四个按钮后，按 Esc 关闭。缺少示例时直接做第 2 步。
+1. 以管理员（OP）身份在游戏里输入 `/menu example`。看到四个按钮后，按 Esc 关闭。缺少示例时直接做第 2 步。
 2. 打开 `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`。下面所有菜单文件都直接放在这里。一个文件对应一个菜单，先新建 `welcome.yml`，贴入下面的内容。
 
 `welcome.yml`
@@ -58,7 +58,19 @@ buttons:
 
 ### 给普通玩家授权
 
-打开任何菜单都需要 `ultikits.menu.use`，默认只有 OP 有。使用 LuckPerms 时，在控制台输入 `lp group default permission set ultikits.menu.use true`。这会让默认组使用所有没有额外限制的菜单。先检查已有的控制台命令按钮，再授权。
+默认只有 OP 能打开菜单。要给普通玩家授权，可以另装 [LuckPerms 权限插件](/guide/essentials/permission)。下面这条命令会把所有没有额外限制的菜单开放给默认组。先检查哪些按钮能执行控制台命令，确认安全后再到服务器控制台运行这条命令。
+
+```text
+lp group default permission set ultikits.menu.use true
+```
+
+**按钮用 `player-commands` 时，玩家还要有执行相应命令的权限。** 欢迎菜单（`welcome.yml`）和服务台（`desk.yml`）的纸按钮都要执行 `/list`。如果允许默认组的玩家查看在线名单，就在控制台运行下面这条命令。授权后，玩家也能直接输入 `/list`。
+
+```text
+lp group default permission set minecraft.command.list true
+```
+
+用非 OP 玩家试一次。如果点纸后菜单关闭却没有名单，用同一个账号在聊天栏输入 `/list`，检查能否查看。
 
 ## 使用教程
 
@@ -89,7 +101,9 @@ buttons:
 ### 场景一：创建商店菜单
 
 ::: danger 收费按钮点下就扣款，没有确认页
-商店和下面的 VIP 示例都需要 Vault 和支持它的经济插件。先在测试服检查余额、背包空位和实际到账情况。命令存在却执行失败时，玩家可能拿不到东西也不退款。详见[扣费与退款](#点击按钮后发生什么)。
+商店和下面的 VIP 示例都需要 Vault 和支持它的经济插件。先在测试服检查余额、背包空位和实际到账情况。命令存在却执行失败时，玩家可能拿不到东西也不退款。
+
+把命令写进 `console-commands` 前，先在控制台试一次。只允许玩家使用的命令会拒绝控制台执行，这时 UltiMenu 不会退款。详见[扣费与退款](#点击按钮后发生什么)。
 :::
 
 用 `/menu shop` 打开面包店。点击面包，核对背包多了 16 个面包，余额少了 50。
@@ -115,7 +129,7 @@ buttons:
 
 ### 场景二：创建多级子菜单
 
-输入 `/menu main`。点木门进入服务台，点纸查看在线名单，或点箭头回到广场。
+输入 `/menu main`。点木门进入服务台，点纸查看在线名单，或点箭头回到广场。这里的纸和欢迎菜单一样，需要 [`/list` 的权限](#给普通玩家授权)。
 
 `main.yml`
 
@@ -333,7 +347,7 @@ buttons:
 
 ### 按钮物品名称（Material）写什么？
 
-用游戏物品的英文标识，如 `BREAD`、`OAK_DOOR`、`ENDER_EYE`。拼错名称或选了不能放进背包的方块，按钮就会被跳过。
+在 [Paper 物品名称完整列表](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html)里查物品的英文标识，如 `BREAD`、`OAK_DOOR`、`ENDER_EYE`。拼错名称或选了不能放进背包的方块，按钮就会被跳过。
 
 ### 经济扣费不生效？
 

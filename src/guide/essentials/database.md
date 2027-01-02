@@ -8,13 +8,13 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 ## 存储方式对比
 
-<ManualDiagram kind="choice" title="这些数据要给谁用？" :items="[
-  ['只给本服用', '选 SQLite，数据留在本机'],
-  ['多台服共用', '选 MySQL，各服连同一个库'],
-  ['临时测试，要读文件', '选 JSON，用文本查看记录']
+<ManualDiagram kind="choice" title="我该选哪种存储方式？" :items="[
+  ['只给本服用', 'SQLite'],
+  ['多台服共用数据', 'MySQL'],
+  ['临时测试，想直接读文本', 'JSON']
 ]" />
 
-SQLite 和 JSON 都把数据放在本服。别让几台运行中的服务器共用同一个文件夹。
+**用 JSON 时，系统崩溃或断电可能丢失最近的数据。** SQLite 和 JSON 都把数据放在本服。别让几台运行中的服务器共用同一个文件夹。
 
 ## 配置存储方式
 
@@ -142,7 +142,7 @@ datasource:
 <ManualDiagram kind="shared" title="两台子服读写同一个 MySQL 数据库" :items="[
   ['生存服', '本服的 UltiTools'],
   ['资源服', '本服的 UltiTools']
-]" target="共享数据库 · ultitools" />
+]" target="共用一个 MySQL 数据库 · ultitools" />
 
 1. 在每台子服上按 [MySQL 配置](#mysql-配置)填写同一台数据库服务器的地址、端口和库名。若数据库在另一台机器，不能照抄 `127.0.0.1`，它指的是子服自己。
 2. 先启动 MySQL。启动第一台子服，确认显示 `数据存储方式：mysql`，用 `/ul list` 核对模块。等它加载完成再逐台启动其余子服，每台都做同样的检查。

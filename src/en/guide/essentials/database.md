@@ -8,13 +8,13 @@ Starting one server? Keep the default SQLite setup. To share data such as balanc
 
 ## Comparison
 
-<ManualDiagram kind="choice" title="Who needs to use the data?" :items="[
-  ['One server', 'Use SQLite for local storage'],
-  ['Several servers', 'Use one shared MySQL database'],
-  ['A temporary test', 'Choose JSON to inspect records as text']
+<ManualDiagram kind="choice" title="Which storage should I use?" :items="[
+  ['One server', 'SQLite'],
+  ['Servers that share data', 'MySQL'],
+  ['Inspect test data as text', 'JSON']
 ]" />
 
-Both SQLite and JSON keep files on the server. Keep each running server's files in a separate folder.
+**With JSON, you may lose recent changes if the system crashes or loses power.** SQLite and JSON store files locally. Give each running server its own folder.
 
 ## Configuration
 
@@ -142,7 +142,7 @@ When upgrading UltiBackup, UltiTrade or UltiRemoteBag, finish any trades, stop a
 <ManualDiagram kind="shared" title="Two servers read and write the same MySQL database" :items="[
   ['Survival server', 'Local UltiTools plugin'],
   ['Resource server', 'Local UltiTools plugin']
-]" target="Shared database · ultitools" />
+]" target="One shared MySQL database · ultitools" />
 
 1. Use [MySQL Setup](#mysql-setup) on each server. Point them at the same database host, port and database name. If the database is on another machine, replace `127.0.0.1`. That address points back to the game server itself.
 2. Start MySQL first. Start one game server, check for `Data Storage Method: mysql` and confirm the modules with `/ul list`. Wait for it to finish loading, then start and check the others one at a time.

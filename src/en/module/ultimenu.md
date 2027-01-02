@@ -34,7 +34,7 @@ Use one method. Check that `/ul list` shows `UltiTools-Menu` and its version. Us
 
 ## Quick Start
 
-1. Run `/menu example` in game. When you see four buttons, press Esc to close the menu. If you have no sample, start at step 2.
+1. As an operator, run `/menu example` in game. When you see four buttons, press Esc to close the menu. If you have no sample, start at step 2.
 2. Open `plugins/UltiTools/pluginConfig/UltiTools-Menu/menus/`. Save all the menus on this page directly in that folder, one file per menu. Create `welcome.yml` and paste in the following.
 
 `welcome.yml`
@@ -58,7 +58,19 @@ buttons:
 
 ### Letting ordinary players open menus
 
-All menus require `ultikits.menu.use`. By default only operators have it. With LuckPerms, run `lp group default permission set ultikits.menu.use true` in the console. This grants the default group access to every menu without extra restrictions. Check existing console command buttons first.
+Only operators can open menus by default. To give regular players access, install a permissions plugin such as [LuckPerms](/en/guide/essentials/permission). Check any buttons that run console commands first. The following LuckPerms command gives the default group access to every menu without extra restrictions. Run it in the server console.
+
+```text
+lp group default permission set ultikits.menu.use true
+```
+
+**Players need permission for each command in `player-commands`.** The paper buttons in `welcome.yml` and `desk.yml` run `/list`. To let everyone in the default group see who's online, including by typing `/list` directly, run this in the console.
+
+```text
+lp group default permission set minecraft.command.list true
+```
+
+Test with a non-operator account. If clicking the paper closes the menu without showing any names, try `/list` in chat with that account.
 
 ## Usage Tutorials
 
@@ -89,7 +101,9 @@ After the first dialog opens, players may see an [optional resource pack prompt]
 ### Scenario 1: Create a Shop Menu
 
 ::: danger A click charges the player immediately, without confirmation
-The shop and VIP examples require Vault and a compatible economy plugin. Check balances, free inventory space and delivery on a test server first. A command can exist but fail, leaving the player without the item or a refund. See [charges and refunds](#what-happens-on-a-click).
+The shop and VIP examples require Vault and a compatible economy plugin. Check balances, free inventory space and delivery on a test server first. A command can exist but fail, leaving the player without the item or a refund.
+
+Test each command in the console before adding it to `console-commands`. If a player-only command rejects the console, UltiMenu does not refund the charge. See [charges and refunds](#what-happens-on-a-click).
 :::
 
 Run `/menu shop` to open the bakery. Click the bread and check that you have 16 more loaves and your balance has dropped by 50.
@@ -115,7 +129,7 @@ buttons:
 
 ### Scenario 2: Create Multi-Level Sub-Menus
 
-Run `/menu main`. Click the door to reach the help desk, then choose the paper to see who's online or the arrow to return to the square.
+Run `/menu main`. Click the door to reach the help desk, then choose the paper to see who's online or the arrow to return to the square. The paper uses the same [permission for `/list`](#letting-ordinary-players-open-menus) as the welcome menu.
 
 `main.yml`
 
@@ -333,7 +347,7 @@ Use 9, 18, 27, 36, 45 or 54 for the chest `size`. A nine-slot chest takes positi
 
 ### What Material names should I use for buttons?
 
-Use item names such as `BREAD`, `OAK_DOOR` and `ENDER_EYE`. Misspellings and blocks that cannot go in an inventory cause UltiMenu to skip the button.
+Find the item in the [full Paper Material list](https://jd.papermc.io/paper/26.3/org/bukkit/Material.html). Use names such as `BREAD`, `OAK_DOOR` and `ENDER_EYE`. Misspellings and blocks that cannot go in an inventory cause UltiMenu to skip the button.
 
 ### Economy costs not working?
 
