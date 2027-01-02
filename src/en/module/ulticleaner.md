@@ -20,9 +20,11 @@ With the default settings, these rules apply.
 - **Entities** are limited to zombies, skeletons, creepers, spiders, cave spiders, endermen, witches, slimes and phantoms. Named, leashed, tamed and persistent mobs are spared.
 - **Worlds** are excluded by name. Only `world_creative` is excluded by default. Add any other creative worlds yourself.
 
-::: danger Keep ITEM out of entity.types
-Entity cleanup can remove drops without checking the item whitelist, display name or age. With `ITEM` in the list, `/clean entities` can delete even a whitelisted gold ingot. List only the mob types you intend to remove.
+::: danger On 4.0.1 and earlier, keep ITEM out of entity.types
+On these versions, entity cleanup skips item protections. Even a gold ingot on the whitelist can disappear when you run `/clean entities`. Until you upgrade, list only the mobs you want to remove.
 :::
+
+From 4.0.2 on, adding `ITEM` to `entity.types` includes drops in entity cleanup. It checks the whitelist (`item.whitelist`), custom names (`item.ignore-named`) and age (`item.ignore-recent`) both when selecting drops and just before removing them. For example, on a test copy, add gold ingots to the whitelist and drop a gold ingot and some unnamed dirt. With default settings, wait at least 30 seconds and run `/clean entities`. The dirt disappears and the gold stays.
 
 ## Installation
 
@@ -38,11 +40,11 @@ Check the request with `/upm pending` and restart the server fully. Omit the lea
 
 **Method 2: Manual installation**
 
-1. Stop the server. Check [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) and [server and Java compatibility](/en/guide/compatibility), then download [UltiCleaner-4.0.1.jar](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1).
+1. Stop the server. Check [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) and [server and Java compatibility](/en/guide/compatibility), then download [UltiCleaner-4.0.2.jar](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.2).
 2. Place the JAR file in your server's `plugins/UltiTools/plugins/` directory
 3. Restart the server
 
-Check the UltiCleaner version in `/ul list`. Open `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`, created on first start.
+Check the UltiCleaner version in `/ul list`. This guide covers 4.0.2. Open `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`, created on first start.
 
 ## Quick Start
 
@@ -58,7 +60,7 @@ Check the UltiCleaner version in `/ul list`. Open `plugins/UltiTools/pluginConfi
 
 ![Two ground items counted and one removed](/images/modules/ulticleaner-clean-en.webp "The initial count includes the protected ingot.")
 
-If the gold disappears too, keep players off the server. Check the material spelling, reload log and `entity.types`. Rule out other cleanup plugins and players picking up drops. After accidental deletion, stop the server and preserve its current state before comparing with and restoring from a backup.
+If the gold disappears too, keep players off the server. Check the material spelling, reload log and module version. On 4.0.1 or earlier, also check `entity.types`. Rule out other cleanup plugins and players picking up drops. After accidental deletion, stop the server and preserve its current state before comparing with and restoring from a backup.
 
 ## Automatic cleanup
 
@@ -199,7 +201,7 @@ If a cleanup is running while you make the change, added protection applies at o
 
 ### Switching entity cleanup off
 
-`entity.enabled: false` only switches the scheduled cleanup off. Smart cleanup, `/clean entities` and `/clean all` still remove mobs. To stop all automatic entity cleanup, set both:
+`entity.enabled: false` only switches the scheduled cleanup off. Smart cleanup, `/clean entities` and `/clean all` can still remove listed entities, including drops if you listed `ITEM`. To stop all automatic entity cleanup, set both:
 
 ```yaml
 entity:
@@ -411,6 +413,8 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
 
 ## Upgrading
 
+You can keep your 4.0.1 settings when upgrading to 4.0.2. After replacing the JAR and restarting, check `entity.types`. Leave `ITEM` out if you want only the item cleanup schedule to handle drops.
+
 1. Stop the server and back up the server files and the database.
 2. Update UltiTools first, then replace the old UltiCleaner JAR with the latest one and start the server. UltiTools 7.x refuses module JARs of version 2.0.0 and earlier.
 3. Check the points below.
@@ -422,6 +426,10 @@ Other plugins can listen to `PreItemCleanEvent` or `PreEntityCleanEvent` and cal
 ## Changelog
 
 The full history is on the [UltiCleaner releases page](https://github.com/UltiKits/UltiCleaner/releases).
+
+### v4.0.2 (2027-01-02)
+
+Entity cleanup now respects item protections when `entity.types` includes `ITEM`. This covers whitelisted, renamed and recently dropped items. Requires UltiTools-API 7.8.0 or later. [Release notes for 4.0.2](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.2).
 
 ### v4.0.1 (2026-12-25)
 
