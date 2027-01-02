@@ -82,9 +82,9 @@ This server selected MySQL but left it disabled. Check which store held the orig
 - Database doesn't exist (must be created beforehand)
 - Firewall blocking the connection
 
-**If you intended to use SQLite or JSON**, restore the original configuration and data path, restart, then verify the storage type, modules and a known player record.
+**If your data was stored in SQLite or JSON**, restore the original configuration and data path, restart, then verify the storage type, modules and a known player record.
 
-**If you intended to use MySQL**
+**If your data was stored in MySQL**
 
 1. Stop the Minecraft server
 2. Read the reason in the console, and verify MySQL is running
@@ -121,9 +121,11 @@ Make sure the server named in the record has stopped delivering. Another server 
 
 #### In game from 7.18.0
 
-![Nothing to decide on the owed items page](/images/modules/guide-owed-en.webp "No delivery here has an unknown outcome. There is nothing to redeliver or write off.")
+![Owed items lists one unresolved delivery for Alex](/images/modules/guide-owed-en.webp "Select Alex to inspect the delivery.")
 
 As an operator, run `/ul owed`. The page lists deliveries with an unknown result. Select a record to check the player, items, source, reason, start time, server and record ID. A delivery marked **Running** is still in progress here. Wait for it to finish and return to the list. Neither action is available while it runs.
+
+![Delivery details for Alex with Back, Write off and Deliver again](/images/modules/guide-owed-detail-en.webp "Check whether Alex received the three diamonds. If you are unsure, select Back.")
 
 - **Deliver again** if the player received nothing. This puts the items back on the waiting list for delivery now or on the next join. A player who already got them can end up with two copies.
 - **Write off** if the player received the items. This stops further delivery of this record permanently. If the player received nothing, they will get nothing.

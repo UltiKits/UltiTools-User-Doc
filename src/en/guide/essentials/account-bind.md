@@ -84,6 +84,8 @@ The switches are under `ultipanel` in `plugins/UltiTools/config.yml`. Set one to
 | Hourly statistics (uptime, peak players, total play time) | Every hour, even if nobody is viewing | `capabilities.monitoring` | On |
 | UltiTools version and a suggested name derived from the server description (MOTD) | When `ulticloud login` runs, before you approve the link | None | — |
 
+<HomeShot name="panel-2-logs" alt="The Logs page filtered to show commands, including a completed list command" />
+
 Also keep in mind:
 
 - **Logs can contain personal information**: depending on what your server and plugins log, console lines can include player IP addresses, chat messages or command arguments. UltiTools masks the arguments of commands registered as sensitive, and nothing else.

@@ -13,7 +13,7 @@ Players can use `/settings` to change features such as a scoreboard or automatic
 3. Press `Save`. Closing the page without saving changes nothing.
 4. Open the page again and check your choice. If saving failed, reopen it to see what was stored before you try again.
 
-![Personal settings with Fell trees checked in the example module TreeUat](/images/modules/guide-settings-en.webp "Your list depends on the installed modules and your permissions. Here the example module offers a tree-felling switch.")
+![Personal settings with Fell trees checked for the example module TreeFeller](/images/modules/guide-settings-en.webp "The name in brackets tells you which module provides the switch. Your list depends on the modules installed and your permissions.")
 
 <ManualDiagram kind="choice" title="Why can’t I change a setting?" :items="[
   ['No permission', 'Switch hidden'],
@@ -25,20 +25,20 @@ Players can use `/settings` to change features such as a scoreboard or automatic
 
 You can fix a toggle for all players who may use it, so that they cannot change it:
 
-1. Find the ID of the toggle in the startup log. It starts with `module:` or `plugin:`, for example `module:MyTree/fell-tree`.
+1. Find the ID of the toggle in the startup log. It starts with `module:` or `plugin:`, for example `module:TreeFeller/fell-tree`.
 2. Open `plugins/UltiTools/config.yml`. On the line directly below `fixed:`, write four spaces, the ID and `on` or `off`. Use one line for each toggle, all with the same indentation:
 
 ```yaml
 player-settings:
   fixed:
-    module:MyTree/fell-tree: off
+    module:TreeFeller/fell-tree: off
 ```
 
-Use the ID from your own log in place of `module:MyTree/fell-tree`. You can start with the commented line in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
+Use the ID from your own log in place of `module:TreeFeller/fell-tree`. You can start with the commented line in the file: remove the `#` in front of it and one space after the `#`. If your file has `fixed: {}`, remove the `{}` first.
 
 3. Run `/ul reload` as an operator. Have a player with access reopen the page. The setting should read `set by the server` and show its state.
 
-![Fell trees is on and marked as set by the server](/images/modules/guide-fixed-en.webp "The owner fixed this switch to on. Text replaces the checkbox.")
+![Fell trees is off and marked as set by the server](/images/modules/guide-fixed-en.webp "With the switch fixed to off as shown above, text replaces the checkbox.")
 
 - If you delete the line and reload, the earlier choices of the players apply again.
 - With `on`, the toggle is still off for players without its permission. Give them the permission if they should have it.

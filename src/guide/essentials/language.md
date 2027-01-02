@@ -45,17 +45,21 @@ fallback-language: zh
 
 要验证示例，请使用消息语言为中文的 OP 账户先执行 `/ul reload`，再执行 `/ul reload MissingModule`。如果 `MissingModule` 已被占用，请换一个未使用的名称。回复应显示新的措辞及你输入的名称。
 
-修改前，回复里会提示你用 `/ul list` 查模块。
+如果控制台也用中文，执行 `ul reload MissingModule` 就能对照游戏里的提示。修改前的回复如下。
 
 ```text
 MissingModule 不是已加载的 UltiTools 模块或已连接的外部插件，请使用 /ul list 查看已加载的模块
 ```
 
-修改后，提示变短了，模块名还在。
+![修改前的红色提示包含 MissingModule 和 /ul list](/images/modules/guide-language-before-zh.webp "修改前，消息会提示你用 /ul list 查模块。")
+
+修改并重载后，同一条命令的回复变短了。
 
 ```text
 没有名为 MissingModule 的已加载模块或已连接插件。
 ```
+
+![修改后的红色提示保留了 MissingModule，去掉了查找命令](/images/modules/guide-language-after-zh.webp "重载后输入同一条命令，确认新的提示里还有你输入的名称。")
 
 这里的 `<red>` 用来设置红色，`<module>` 是占位符，显示时会换成你输入的名字。想恢复原文，删掉自己加的这条覆盖，再重载一次。文字没变时，先查当前使用的语言和文件位置。
 

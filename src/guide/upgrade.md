@@ -24,7 +24,9 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 ### 检查正在使用的数据存储 {#check-datastore}
 
-7.10.0 起，`config.yml` 里配置的数据存储用不了时，UltiTools 默认拒绝启动。只有主动打开 `datasource.allow-json-fallback` 才会改用 JSON。服务器会继续运行，但所有模块都不工作，包括登录保护。升级前请这样检查：
+7.10.0 起，`config.yml` 里配置的数据存储用不了时，UltiTools 默认拒绝启动。服务器会继续运行，但所有模块都不工作，包括登录保护。只有主动打开 `datasource.allow-json-fallback` 才会改用 JSON。
+
+升级前请这样检查：
 
 1. 在最近一次启动的日志里（`logs/latest.log`）搜索 `数据存储降级` 和 `Data store downgraded`。`latest.log` 里找不到启动记录时（连 `数据存储方式` 或 `Data Storage Method` 那一行也没有），去 `logs/` 里看最近一次启动那天的压缩日志（`.log.gz`），或者重启一次再查。
 2. 两个都没有，也确认 `数据存储方式`（英文为 `Data Storage Method`）后面的类型和 `datasource.type` 一致，就不用处理。

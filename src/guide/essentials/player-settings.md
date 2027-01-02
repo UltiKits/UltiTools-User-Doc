@@ -13,7 +13,7 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 3. 点击「保存」。没有保存就关闭页面，不会有任何改动。
 4. 重新打开页面，核对刚才的选择。如果提示保存失败，先重新打开看看实际保存了什么，再决定是否重试。
 
-![个人设置页里勾选了示例模块 TreeUat 的伐树开关](/images/modules/guide-settings-zh.webp "这里的 Fell trees 是示例模块提供的开关。你的列表取决于安装的模块和玩家权限。")
+![个人设置里勾选了示例模块 TreeFeller 的「连锁伐木」](/images/modules/guide-settings-zh.webp "方括号里的 TreeFeller 是提供这个开关的示例模块。你的列表取决于安装的模块和玩家权限。")
 
 <ManualDiagram kind="choice" title="为什么有的开关不能改？" :items="[
   ['没权限', '看不到这一项'],
@@ -25,20 +25,20 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 你可以替所有有权限用它的玩家固定某个开关，玩家改不了：
 
-1. 在启动日志里找到开关的编号。它以 `module:` 或 `plugin:` 开头，例如 `module:MyTree/fell-tree`。
+1. 在启动日志里找到开关的编号。它以 `module:` 或 `plugin:` 开头，例如 `module:TreeFeller/fell-tree`。
 2. 打开 `plugins/UltiTools/config.yml`，在 `fixed:` 紧接着的下一行写上编号和 `on` 或 `off`，前面空四格。每个开关写一行，各行对齐：
 
 ```yaml
 player-settings:
   fixed:
-    module:MyTree/fell-tree: off
+    module:TreeFeller/fell-tree: off
 ```
 
-`module:MyTree/fell-tree` 是示例，请换成日志里实际的编号。也可以从文件自带的示例开始改：去掉它前面的 `#` 和 `#` 后面的一个空格。如果你的文件里写的是 `fixed: {}`，先删掉 `{}`。
+`module:TreeFeller/fell-tree` 是示例，请换成日志里实际的编号。也可以从文件自带的示例开始改：去掉它前面的 `#` 和 `#` 后面的一个空格。如果你的文件里写的是 `fixed: {}`，先删掉 `{}`。
 
 3. 以管理员身份执行 `/ul reload`，让有权限的玩家重新打开页面。现在应该能看到「服主已固定」和开关状态。
 
-![同一个伐树开关显示为开，后面注明服主已固定](/images/modules/guide-fixed-zh.webp "图中服主固定为 on，原来的勾选框变成了文字。")
+![连锁伐木已关闭，旁边注明服主已固定](/images/modules/guide-fixed-zh.webp "按上面的示例固定为 off 后，原来的勾选框变成了文字。")
 
 - 删掉这一行再重载，玩家以前的选择就会恢复生效。
 - 写成 `on` 时，没有这项权限的玩家仍然是关闭的。要让他们也能用，请另外给权限。

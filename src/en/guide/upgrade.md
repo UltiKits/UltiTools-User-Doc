@@ -24,7 +24,9 @@ The order is the same in every case: **stop → back up → replace UltiTools �
 
 ### Check which data store is in use {#check-datastore}
 
-From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools refuses to start by default. Explicitly enabling `datasource.allow-json-fallback` lets it use JSON. The server keeps running, but no module works, and that includes login protection. Check this before you upgrade:
+From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools refuses to start by default. The server keeps running, but all modules stop working, including login protection. UltiTools switches to JSON only if you explicitly enable `datasource.allow-json-fallback`.
+
+Check this before you upgrade:
 
 1. In the log of the latest start (`logs/latest.log`), search for `Data store downgraded` and `数据存储降级`. If `latest.log` does not contain the start (there is no `Data Storage Method` or `数据存储方式` line either), look in `logs/` for the compressed log (`.log.gz`) of the day of the latest start, or restart once and search again.
 2. If you find neither, and the type after `Data Storage Method` (`数据存储方式` in Chinese) is the same as `datasource.type`, there is nothing to do.

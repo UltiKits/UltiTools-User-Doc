@@ -123,7 +123,7 @@ Check the names and versions of loaded modules and connected external plugins. I
 
 As an operator, run `/ul` in game. Server status, [Scheduled tasks](#schedule) and [Owed items](./troubleshoot#owed-items) all work without the [panel pack](#dialog-panel). On each new screen, wait one second before clicking a button that changes anything. An earlier click has no effect.
 
-![Two running modules with Reload all and Module market buttons](/images/modules/guide-ul-en.webp "Check the problem count first. Select a module to inspect it individually.")
+![Server status lists UltiTools-Chat first, marked as Did not start](/images/modules/guide-ul-en.webp "Select UltiTools-Chat at the top to see why it failed to start.")
 
 - Problems come first. Select a module that did not start or an external plugin that did not connect to see the reason and what to do. For a change that did not take effect, select **Pending changes** to check the last startup and what still needs a restart. **Module market** opens the same page as `/upm`.
 - Select a running module or connected plugin and click **Reload**. This immediately reads the settings and messages for that module or plugin. If the reload failed or was partial, fix the problem and click **Reload again**. Neither button asks for confirmation.
@@ -136,7 +136,7 @@ Use the page arrows to read longer lists and **Back** to return from details. If
 
 As an operator, run `/ul schedule` to see this server’s tasks and how many are enabled. Select a task for its next run, last result and any error message. Create, edit and enable tasks in the web panel. If the task file could not be read at startup, no tasks run. Check the startup log.
 
-![Empty schedule with a prompt to create tasks in the web panel](/images/modules/guide-schedule-en.webp "No tasks are configured here. Use the web panel to create the first one.")
+![Scheduled tasks with Village market enabled and a Disable all button](/images/modules/guide-schedule-en.webp "Select Village market for details. Disable all affects every task on this server.")
 
 Disabling all tasks stops all scheduled commands, announcements and restarts set up for this server in the web panel. It cancels restart countdowns, even one started manually from a disabled task. It cannot undo commands or announcements already sent.
 

@@ -16,6 +16,7 @@ Panel URL: [panel.ultikits.com](https://panel.ultikits.com)
 
 ::: warning
 A linked server sends some data to the panel. Error reports and hourly statistics are sent even when nobody is viewing the panel. Before you link the server, read [What a Linked Server Sends](./account-bind#what-a-linked-server-sends) and turn off the switches you do not need.
+
 **Check file access before linking.** With `file-read` on, the panel may still read `logs/latest.log` when `logs` is off. Other plugins’ configuration files can contain secrets. Turn off file access if you don’t need it.
 :::
 
@@ -64,6 +65,10 @@ Please note:
 - Even with `commands` on, commands listed in `ultipanel.commands.blocklist` cannot be run from the panel. Restart the server after changing that list.
 - The panel cannot install, update or remove modules. It lists installed plugins and can cancel module changes that are waiting for a restart. Use the [`/upm` commands](/en/guide/essentials/module) to install and update.
 - Status, logs, charts and player joins and quits need UltiTools 7.9.0 or later on the server.
+
+In Scheduled tasks, check the last result and next run time. To stop all tasks in game, see [Scheduled tasks](./module#schedule).
+
+<HomeShot name="panel-5-schedule" alt="The daily Village market announcement with its last result and next run time" />
 
 ## Changing Module Configuration
 

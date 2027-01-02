@@ -16,6 +16,7 @@ import HomeShot from '../../../.vitepress/theme/components/home/HomeShot.vue'
 
 ::: warning
 关联后，服务器会向面板发送一些数据，其中错误报告和每小时统计即使没有人在看面板也会发送。关联之前，请先查看[关联后会发送哪些数据](./account-bind#关联后会发送哪些数据)，关掉不需要的开关。
+
 **关联前先检查文件读取权限。** 只要 `file-read` 开着，关闭 `logs` 后仍能通过文件管理读取 `logs/latest.log`。其他插件的配置里也可能有密码。用不到就关掉文件读取。
 :::
 
@@ -64,6 +65,10 @@ ultipanel:
 - 即使打开了 `commands`，`ultipanel.commands.blocklist` 中的命令仍然不能从面板执行。修改这个列表后要重启服务器。
 - 面板不能安装、更新或卸载模块，只能查看已安装的插件，以及撤销等待重启生效的模块变更。安装和更新请使用 [`/upm` 命令](/guide/essentials/module)。
 - 状态、日志、图表和玩家进出需要服务器上的 UltiTools 为 7.9.0 或更新版本。
+
+在「定时任务」里可以核对上次执行结果和下次运行时间。需要在游戏里停掉全部任务时，见[在游戏里查看定时任务](./module#schedule)。
+
+<HomeShot name="panel-5-schedule" alt="「村庄集市」公告每天执行，列表显示上次执行结果和下次运行时间" />
 
 ## 修改模块配置
 

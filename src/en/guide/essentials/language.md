@@ -45,17 +45,21 @@ A key identifies one message. For example, the nested entries `ul`, `reload` and
 
 To check the example, run `/ul reload` and then `/ul reload MissingModule` as an operator whose message language is English. Choose a different name if `MissingModule` is already in use. The reply should show the new wording with the name you entered.
 
-Before the change, the reply suggests using `/ul list`.
+If your console also uses English, run `ul reload MissingModule` there to compare the reply with the one in game. This is the original message.
 
 ```text
 MissingModule is not a loaded UltiTools module or a connected external plugin. Use /ul list to see loaded modules
 ```
 
-After the change, the shorter reply still includes the name you entered.
+![The original message includes MissingModule and /ul list](/images/modules/guide-language-before-en.webp "Before the change, the message suggests using /ul list.")
+
+After editing and reloading, the same command gives a shorter reply.
 
 ```text
 No loaded module or connected plugin named MissingModule.
 ```
+
+![The shorter message still names MissingModule](/images/modules/guide-language-after-en.webp "After reloading, try the same command. Check that the new message still includes the name you entered.")
 
 Here `<red>` sets the color and `<module>` stands for the name you enter. To restore the original message, remove only your override and reload again. If the text stays the same, check the active language and the location of the file.
 
