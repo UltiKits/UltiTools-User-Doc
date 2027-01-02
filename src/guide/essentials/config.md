@@ -6,7 +6,9 @@ import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vu
 
 全服设置在 `plugins/UltiTools/config.yml`。第一次改可以先试控制台语言。备份文件，把 `fallback-language` 改成 `zh`，在控制台输入 `ul reload`，查看日志里的「后备语言」。改回原值再重载即可恢复。
 
-![重载后日志显示后备语言为 zh](/images/modules/guide-config-zh.webp "看这行确认控制台已切换到中文。")
+```text
+[UltiTools] 后备语言：zh（配置选择；可在 config.yml 中设置 fallback-language 覆盖）
+```
 
 <ManualDiagram kind="choice" title="我想改什么？" :items="[
   ['存储、语言或面板', 'config.yml'],
@@ -260,7 +262,7 @@ logging:
 
 修改配置文件后，可以使用以下命令重载：
 
-```
+```text
 /ul reload          # 重载核心配置和所有模块的配置
 /ul reload 模块名   # 只重载指定模块的配置
 ```

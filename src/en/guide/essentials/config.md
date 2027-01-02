@@ -6,7 +6,9 @@ import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram
 
 Edit `plugins/UltiTools/config.yml` for server-wide settings. To try a reversible change, save a copy, change `fallback-language` to `en` and run `ul reload` in the console. Check the fallback language in the log. Restore the original value and reload to undo.
 
-![Log showing en as the configured fallback language](/images/modules/guide-config-en.webp "Check this line after reloading to confirm that the console uses English.")
+```text
+[UltiTools] Fallback language: en (configuration; set fallback-language in config.yml to override)
+```
 
 <ManualDiagram kind="choice" title="Which file should I edit?" :items="[
   ['Storage, language or panel', 'config.yml'],
@@ -260,7 +262,7 @@ The following instructions apply to module files. UltiTools creates the core fil
 
 After modifying configuration files:
 
-```
+```text
 /ul reload          # Reload the core config and all module configs
 /ul reload ModuleName   # Reload a specific module's config
 ```
