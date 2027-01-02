@@ -1,6 +1,14 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiLogin - Login Authentication System
 
-UltiLogin is the player authentication module for UltiTools, providing a secure registration and login system for offline-mode Minecraft servers.
+Use UltiLogin to require a server password before players can play. This guide covers registration, sign-in and account recovery. Commands are the default. The screenshots show the optional [sign-in dialog](#log-in-and-register-with-a-dialog).
+
+::: danger A running server can still be unprotected
+**If UltiLogin fails to load, none of its login restrictions apply.** Restrict access during installation, restarts and database changes. [Check new and returning accounts](#always-check-after-installing) before opening the server. If a returning player gets a registration prompt, stop and [check storage](/en/guide/essentials/database#store-unusable). Do not register again.
+:::
 
 <div class="module-gallery">
 
@@ -20,42 +28,49 @@ Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and ma
 
 ## Feature Overview
 
-UltiLogin provides a complete account protection system for your server. Players must first register or log in. Until then, actions such as moving, chatting, breaking and placing blocks, attacking entities, using items and opening inventories are blocked. An optional blindness effect can be applied to unauthenticated players. By default players log in with a chat command (`/login <password>`). The numeric keypad and login dialog are both off by default. Passwords are stored using SHA-256 hashing with a per-account random salt. Additional security features include IP-based session persistence (skip login on quick reconnect), failed login lockout (brute-force protection), and per-IP registration limits. Admins can reset passwords, force-login players, delete accounts, and view account details. Players can also bind an email address, recover a password by email, and log in through the UltiCloud web panel.
+<ManualDiagram kind="choice" title="What does the server verify first?" :items="[
+  ['Online mode', 'The server verifies the Minecraft account, then UltiLogin checks the local sign-in'],
+  ['Offline mode', 'The server skips Minecraft account verification. UltiLogin checks the local sign-in']
+]" />
+
+Keep online mode enabled if you use it. A server password is separate from Minecraft account verification. If you use a proxy, check [duplicate names and address forwarding](#what-happens-when-the-same-name-connects-again).
+
+<ManualDiagram kind="choice" title="What happens on join with the default settings?" :items="[
+  ['New player', 'Register and start playing'],
+  ['Valid session', 'Sign in automatically'],
+  ['Returning player without a session', 'Enter the password within 60 seconds'],
+  ['Five failures for one account at one address', 'That pair is locked for 15 minutes']
+]" />
+
+Failed attempts on five different accounts from one address within 15 minutes also lock the whole address. See [failed-login protection](#failed-login-protection-and-upgrade-values). Until sign-in, the module restricts movement, chat, breaking and placing blocks, attacks, item use and inventory access. Blindness is on by default. The module stores a SHA-256 hash with a random salt for each password.
 
 ## Installation
 
 ### Method 1: Via UPM (Recommended)
 
-Run in-game or from the console:
-
-```
-/upm install ultilogin
-```
-
-Restart the server afterwards; the module is only loaded at the next start.
+As an operator, run `/upm install UltiLogin` in game. Check `/upm pending` for the request, then restart the server. Omit the leading slash in the console.
 
 ### Method 2: Manual Installation
 
-1. Install UltiTools-API 7.15.0 or later first, then download the latest UltiLogin JAR from [GitHub Releases](https://github.com/UltiKits/UltiLogin/releases)
-2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
-3. Restart the server
+Stop the server. Download `UltiLogin-5.1.1.jar` from the [UltiLogin release](https://github.com/UltiKits/UltiLogin/releases/tag/v5.1.1), put it in `plugins/UltiTools/plugins/` and start the server.
 
 ### Always check after installing
 
 1. Look for `UltiLogin has been enabled!` in the console (`UltiLogin 已启用！` in Chinese).
-2. Join with a test account and make sure it is asked to register.
+2. Run `/ul list`. For the manual installation above, look for `UltiLogin 5.1.1`.
+3. Test with a new non-operator account as described below. On an existing server, also verify that a returning player can use their original password. If the module did not load, fix the console errors and repeat these checks.
 
-If the module did not load, players are not asked to log in. Fix the errors in the console before you open the server. Repeat this check whenever you update the module, or restart after changing its configuration.
+![The list includes UltiLogin 5.1.1](/images/modules/ultimodules-loaded-en.webp "Look for UltiLogin and its version in /ul list.")
 
 ## Quick Start
 
-After installation, UltiLogin activates automatically with default settings:
+1. At the registration prompt, type `/register <password> <confirm>` in chat. Replace both arguments with the same password, without angle brackets. Use 6 to 32 characters by default. Choose a password unique to this server and stop screen sharing before typing.
+2. Look for “Registration successful! Welcome to the server!” You can now play. Leave and rejoin. Registration alone does not start a remembered session.
+3. At the login prompt, enter `/login <password>`. After “Login successful! Welcome back!”, reconnect again. By default, the same account at the same address can [sign in automatically](#what-does-session-persistence-mean) for 30 minutes from sign-in.
 
-1. **New player joins** - Sees the prompt: `Please use /register <password> <confirm> to register`
-2. **Register** - Type `/register mypassword mypassword`
-3. **Registration complete** - Auto-logged in, can play normally
-4. **Next time joining** - Sees the prompt: `Please use /login <password> to login`
-5. **Login** - Type `/login mypassword`
+![Chat confirms a successful login](/images/modules/ultilogin-success-en.webp "You can start playing when you see this message.")
+
+Give players the [permissions](#permissions) they need to [change a password](#changing-your-password) or [recover access](#password-recovery).
 
 To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the config file and run `/ul reload UltiLogin`. The next credential prompt uses a keypad, except for web-created accounts without a game password. If players have already registered, read [the keypad section](#gui-numeric-keypad-mode-optional) before switching.
 
@@ -420,17 +435,7 @@ The reward is paid only the first time an account binds an email. If a reward co
 
 ### Command Mode Login (Default)
 
-The basic login flow where players type commands:
-
-**New player registration:**
-1. Join the server, see: `Please use /register <password> <confirm> to register`
-2. Type `/register MyPass123 MyPass123` (password must be 6-32 characters)
-3. See `Registration successful! Welcome to the server!` and you can play normally
-
-**Returning player login:**
-1. Join the server, see: `Please use /login <password> to login`
-2. Type `/login MyPass123`
-3. See `Login successful! Welcome back!` and you can play normally
+Follow [Quick Start](#quick-start) to register and log in. The short commands are `/reg` and `/l`.
 
 Do not start a password with a double quote `"`. A leading double quote opens a quoted text and is not part of the password, and without a closing quote the command is refused. If an old password starts with a double quote and no longer works, an admin can run `/logadmin reset <player>`.
 
@@ -463,6 +468,8 @@ If you want every player to be able to log in on the keypad, switch in this orde
 
 Do not swap the steps: a reset checks and creates passwords for the mode that is active at that moment.
 
+![A numeric keypad of lapis lazuli and an ender pearl](/images/modules/ultilogin-keypad-en.webp "The pearl is zero. The bucket on the bottom row clears the entry.")
+
 **Interface layout:**
 - The centered keypad uses stacks of lapis lazuli for digits 1 to 9 and an ender pearl for 0.
 - From left to right, the bottom row has Exit (barrier), Clear (bucket), masked progress (paper) and Confirm (emerald). After exiting you still need to log in, for example with `/login <password>`.
@@ -483,17 +490,17 @@ Closing the login keypad with Esc makes it open again. After a click on Exit it 
 
 ### Changing Your Password
 
-Logged-in players can change their password:
+1. Give the player `ultilogin.changepassword`.
+2. Once signed in, enter `/changepassword <old_password> <new_password> <confirm_new_password>` or use the alias `/cpw`. Follow the current password rules and enter the new password twice.
+3. After the success message, use `/login <new_password>` immediately. Old sessions are no longer valid. A wrong password counts as a failed attempt.
 
-```
-/changepassword <old_password> <new_password> <confirm_new_password>
-```
-
-For example: `/cpw OldPass123 NewPass456 NewPass456`
-
-After the change the player is logged out and has to log in again right away with the new password.
+![One failed attempt after a password change leaves four tries before a successful login](/images/modules/ultilogin-change-en.webp "Sign in with the new password right away. Avoid testing the old one.")
 
 ### Binding an Email
+
+Ask the owner to [enable email](#email-binding-not-available) and grant you `ultilogin.email`. Enter `/regs` for help.
+
+![Chat shows the two forms of /regs](/images/modules/ultilogin-mail-en.webp "Use the address first, then the code from the email.")
 
 After logging in, you can bind an email for password recovery. **Once bound, players cannot change or remove the address themselves, so make sure it is the right one first.** If it is wrong or no longer works, an admin can [clear the bound address](#admin-operations).
 
@@ -513,14 +520,21 @@ Notes:
 
 ### Password Recovery
 
-If you forgot your password but have a bound email:
+Players need a **previously linked address** and `ultilogin.recover`. Keep `recover` in `allowed-commands`.
 
-1. Before logging in (unauthenticated state), type `/recover`
-2. Check your inbox for the verification code
-3. Type `/recover 123456 NewPassword NewPassword`
-4. Password is reset and you are automatically logged in
+1. Before signing in, run `/recover`. Wait for the sent message and check your inbox. By default the code lasts five minutes, allows three attempts and has a 60-second resend delay.
+2. Enter `/recover <code> <new_password> <confirm_password>`. Follow the password rules for the current mode.
+3. Success signs you in for this connection. Use the new password next time.
+
+If you have no linked email or cannot receive messages, ask an administrator to verify your identity through a trusted channel before [resetting the password](#admin-operations). Do not share your code.
+
+![An error says email is disabled](/images/modules/ultilogin-recover-en.webp "Ask the owner to configure email before trying again.")
 
 ### Admin Operations
+
+**Verify the player’s identity outside the game before resetting a password, forcing a login, unlinking an address or deleting an account.** Account deletion is permanent. Keep new passwords out of streams, shared screens and console logs.
+
+![Admin help lists five account management actions](/images/modules/ultilogin-manage-en.webp "Run /logadmin in game to see the commands.")
 
 **Reset a player's password (specify password):**
 ```
@@ -675,6 +689,8 @@ Good to know:
 - When a player leaves the server, their link ends.
 - While a link is active the login countdown is paused, for 10 minutes at most; the movement, chat and other restrictions stay. When the link ends, the countdown continues with the time that was left.
 - With a `max-register-per-ip` limit, the number of accounts from the same IP is checked before a link is created.
+
+![Chat reports that UltiCloud integration is disabled](/images/modules/ultilogin-panel-en.webp "With the default settings, /panel does not issue a sign-in link.")
 
 Messages players may see:
 
