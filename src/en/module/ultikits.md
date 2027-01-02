@@ -35,12 +35,12 @@ UPM picks a compatible version. Check `/upm pending`, then restart the server.
 ### Method 2: Manual Installation
 
 1. Install the [latest UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Requires UltiTools-API 7.15.0 or later.
-2. Download the latest JAR file from the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases/latest) and place it in the `plugins/UltiTools/plugins/` directory
+2. Stop the server. Download `UltiKits-5.1.2.jar` from the [UltiKits release](https://github.com/UltiKits/UltiKits/releases/tag/v5.1.2) and put it in `plugins/UltiTools/plugins/`.
 3. Restart the server
 
 PlaceholderAPI, if installed, must be 2.12.3 or later. UltiKits itself uses no placeholders.
 
-Check `/ul list` for `UltiTools-Kits` and its version (5.1.1 here). Use `ultikits.kits` with `/upm install` and `/upm update`. Use `UltiTools-Kits` to reload or uninstall.
+Check `/ul list` for `UltiTools-Kits` and its version (5.1.2 here). Use `ultikits.kits` with `/upm install` and `/upm update`. Use `UltiTools-Kits` to reload or uninstall.
 
 ## Quick Start
 
@@ -329,6 +329,12 @@ If several files define the same kit, the last file to load successfully wins. F
 
 ## FAQ
 
+### Why does the kit list ask me to try again?
+
+If you see “Could not load your kit claims. Try /kits again.” when opening the list or changing pages, run `/kits` again. If it keeps happening, ask the server owner to look for `Could not load kit claims` in the server log and check the error that follows.
+
+If the database is slow and you die and respawn in the same world while the list is loading, it can still open after you respawn. This does not affect items or payments.
+
 ### What if the plugin doesn't work after installation?
 
 Check the following:
@@ -370,10 +376,12 @@ The `/kits create` command reads only the 36 storage slots of your inventory, no
 
 ## Upgrading
 
+To upgrade from 5.1.1 to 5.1.2, stop the server and back up as described below. Replace only the UltiKits JAR and restart. Keep your kits, settings and claim history.
+
 Check the console for duplicate kit warnings before upgrading. If several files define the same kit, a different file may take effect than in 5.1.0.
 
 1. Stop the server and back up the whole `plugins/UltiTools/` directory, together with the database if you use MySQL
-2. Remove the old UltiTools and UltiKits JARs, then install the new ones
+2. Replace the UltiKits JAR. If UltiTools is older than 7.15.0, update it first.
 3. Start the server and look for kit warnings in the console
 
 Coming from 6.x, read [Upgrading to 7.x](/en/guide/upgrade) first. `/ul reload` cannot load a new JAR and does not replace existing values with new defaults.
@@ -392,6 +400,10 @@ Before you upgrade, check the points for your current version:
 ## Changelog
 
 This list covers what server owners notice. The full notes are on the [UltiKits releases page](https://github.com/UltiKits/UltiKits/releases).
+
+### v5.1.2 (2027-01-02)
+
+Opening or paging through `/kits` now loads claim history in the background. If the read fails, the player gets a retry message and the server logs the error. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.1.2](https://github.com/UltiKits/UltiKits/releases/tag/v5.1.2).
 
 ### v5.1.1 (2027-01-01)
 
