@@ -101,7 +101,7 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 - `ultipanel.commands.blocklist`：现在还包含 `execute`、`return` 和 `function`，旧文件里没有就自己补上。
 - `mysql.connectionTimeout`：现在是 `3000`，旧文件里可能还是 `30000`。
 
-7.10.0 新增的 `datasource.allow-json-fallback` 和 `logging.redact-sensitive-commands` 不会自动写进旧文件，没有它们时按上面的默认值处理，要改时自己加上。
+从 7.18.0 起，启动时会把缺少的设置连同默认值和注释补进文件，包括 `datasource.allow-json-fallback` 和 `logging.redact-sensitive-commands`。更早的版本缺少这两项时使用默认值，要改时自己加上。
 
 旧文件里的 `ultipanel.logging.batch` 已经不起作用，可以删掉。
 :::
@@ -119,7 +119,7 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `mysql.enable` | 启用 MySQL 连接 | `false` |
 | `mysql` 的其他键 | 连接信息、超时和连接池，见[数据库指南](/guide/essentials/database#mysql-配置) | 见上方示例 |
 | `email.enable` | 启用可选的 SMTP 邮件服务 | `false` |
-| `email.smtp` / `email.from` | SMTP 连接与发件人设置 | 见上方示例 |
+| `email.smtp` / `email.from` | SMTP 连接与发件人设置 | 7.18.0 起新文件的两个发件人字段都留空，发信时用 `email.smtp.username` 作地址、`UltiTools` 作名字 |
 | `logging.redact-sensitive-commands` | 服务器日志里隐藏敏感命令后面的内容（7.10.0 起），见[下文](#redact-sensitive-commands) | `true` |
 | `snapshots.enabled` | 自动保存数据的副本（7.14.0 起），见[数据快照](/guide/essentials/database#data-snapshots) | `true` |
 | `player-settings.enabled` | 提供玩家的个人设置页（7.14.0 起），见[个人设置页](/guide/essentials/player-settings) | `true` |
@@ -130,7 +130,7 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `ultipanel.files.editable-roots` | 面板可以访问的目录，相对服务器根目录 | `plugins`、`logs` |
 | `ultipanel.capabilities` | 面板各项功能的开关，见[网页面板](/guide/essentials/restful-api#功能与开关) | 见上方示例 |
 
-7.14.0 新增的 `snapshots` 和 `player-settings` 不会自动写进旧文件，没有它们时按上面的默认值处理，要改时自己加上。
+7.14.0 到 7.17.0 缺少 `snapshots` 和 `player-settings` 时，要改默认值就自己加上。7.18.0 起，启动时会补上缺少的节。
 
 绑定面板请在服务器控制台执行 `ulticloud login`；自带配置没有 `account.username` 或 `account.password` 设置。
 
@@ -188,7 +188,7 @@ logging:
 
 ### 重置设置与留空设置（6.3.0 起）
 
-本节适用于模块配置文件。核心配置 `plugins/UltiTools/config.yml` 不同：文件不存在时会创建，但删掉普通核心键不会把它补回文件，而是在内存中使用自带默认值。部分缺少的面板键会由另一项启动迁移补入。
+下面讲的是模块配置文件。核心配置 `plugins/UltiTools/config.yml` 不存在时会自动创建。7.18.0 起，启动时还会补回删掉的设置。要让一节留空，只留下节名和冒号，例如 `email:`。`ultipanel:` 例外，留空也会补回。
 
 - **恢复默认值**：删掉这个设置，然后重启服务器。要删的是：它的键所在的那一行、下面属于它的值的所有行（列表就是每一行 `- ...`），以及紧挨在它上面的说明注释。启动时框架会把缺少的设置连同默认值和说明注释补回，能安全写入时，文件里其他内容一个字节都不改。遇到手动对齐的行尾注释、行尾空格、YAML 锚点，或缺少的设置需要紧接在另一个冒号后没有值的设置后面插入（不同于下文整节删空的情况）等布局时，框架可能拒绝写入：文件保持不动，在内存中使用默认值。如果控制台显示 `Configuration file <path> was not written: <reason>. Keys this write would have changed: <keys>. The values in memory are used; the file is unchanged.`，请修改原因中指出的行；若没有行号，则检查列出的键，然后重启（锚点则按整份文件的警告处理）。如果列表只删了键那一行，留下了下面的 `- ...` 行，文件通常就无法读取了：控制台会显示 `Cannot load <文件>: ...; file will not be overwritten`，在你删掉这些行之前，这个文件里的所有设置都使用默认值；否则这些行会被上面那个设置当成它的值的一部分。
 - **让文字设置留空**：写成空字符串，例如 UltiChat `chat.yml` 里 `join-quit.title` 下的进服标题副文本 `sub: ''`。**不要删掉这一行**——删掉的设置会在下次启动时以默认值补回，那是“恢复默认值”，不是“留空”。空字符串不会被启动、重载或保存改写。数字、true/false 这类非文字设置没有“留空”：写 `''` 时控制台会给出一条警告，并使用默认值，文件不会被改动。有些文字设置不能为空，例如 UltiChat `announcements.yml` 里 `announcements.chat` 下的 `prefix`：在这类设置上写 `''`，控制台会提示模块 `refused to load` 并指出字段（例如 `field 'chatPrefix' must not be empty`，这里显示的是代码里的字段名，与文件里的键名不同），模块不会加载；如果是 `/ul reload`，这次重载会被拒绝，继续使用运行中的值。这类设置请改写成别的文字。

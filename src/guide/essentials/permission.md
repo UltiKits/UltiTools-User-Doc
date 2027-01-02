@@ -6,9 +6,11 @@ UltiTools 的管理命令只看是不是 OP，没有对应的权限节点，所�
 
 | 命令 | 说明 | 谁能用 |
 |------|------|--------|
-| `/ul`（也可写 `/ultitools`、`/ulti`） | UltiTools 核心命令（reload、list、owed、help） | OP 和控制台 |
+| `/ul`（也可写 `/ultitools`、`/ulti`） | UltiTools 核心命令（reload、list、schedule、owed、help） | OP 和控制台 |
 | `/upm` | UPM 包管理器命令 | OP 和控制台 |
 | `ulticloud` | 关联和管理网页面板连接 | 只能在服务器控制台使用 |
+
+7.18.0 起，只有游戏里的 OP 能打开[服务器状态](./module#server-status)、[定时任务](./module#schedule)、[待发物品](./troubleshoot#owed-items)和模块市场。控制台和 RCON 仍用文字命令。
 
 ## 模块权限
 

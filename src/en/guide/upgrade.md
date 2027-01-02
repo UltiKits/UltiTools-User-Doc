@@ -32,6 +32,8 @@ If you use MySQL, also make sure that MySQL starts before the Minecraft server. 
 
 ### Read the upgrade notes
 
+**Before upgrading**, check the [changes by version](#changes-since-7-7-1-that-server-owners-notice) below. If you go straight from 7.14.1 to 7.18.0, check resource packs, free disk space, database backups and scripts that run commands as players before replacing any JAR.
+
 - UltiTools: read every version between yours and the latest on the [releases page](https://github.com/UltiKits/UltiTools-Reborn/releases).
 - Modules: open `https://github.com/UltiKits/<module>/releases` and read the upgrade notes of every version in between. If you skip several versions, the notes of the latest one are not enough.
 
@@ -95,11 +97,11 @@ Do not rely on the whitelist alone: operators bypass it, and a server in offline
 
 If your servers share a database, do not follow this section one server at a time. Read [the next section](#shared-database) instead.
 
-We recommend replacing all JARs by hand during one stop:
+Check [what to do before upgrading](#prepare), including the changes for each version you will skip. We recommend replacing all JARs by hand during one stop.
 
 1. Run `/upm pending`. If changes are still waiting for a restart, restart once first and check that they took effect.
 2. Stop the server, make a [backup](#backup) and [keep players out](#keep-players-out).
-3. Delete the old `UltiTools-API-*.jar` from `plugins/` and add `UltiTools-API-<version>.jar` from the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Leave `config.yml` alone: your settings are kept, and missing keys use the new defaults.
+3. Delete the old `UltiTools-API-*.jar` from `plugins/` and add `UltiTools-API-<version>.jar` from the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Keep your `config.yml`. From 7.18.0, startup fills in missing settings and keeps existing values.
 4. Download the latest JAR from each module's releases page. In `plugins/UltiTools/plugins/`, delete the old module JARs and add the new ones.
 5. Start the server and do the [startup checks](#check). Let players in only after they pass.
 
@@ -114,8 +116,10 @@ If the console says “UltiTools did not start”, or there is no `/ul` command,
 If anything is wrong, do not let players in. Stop the server, fix the cause given in the startup log, then start it and check again.
 
 ::: danger “Restored” does not mean that the old version is running
-If a new version does not load after an update with `/upm`, UltiTools only puts the old JAR back in the folder. **Neither version is loaded during this run.** The old version loads after one more restart. Do not let players in until `/ul list` shows the module.
+If the new version fails to load after an `/upm` update, **neither version is running during that startup**. The old version needs one more restart to load. Keep players out until `/ul list` shows the expected version and all startup checks pass.
 :::
+
+From 7.17.0, if the failed update already started converting SQLite or JSON data, keep `plugins/UltiTools/step-backups/` intact. At the next start, UltiTools restores the module’s pre-update data before putting back its old JAR. On MySQL, only the JAR comes back. If the data changed, [restore the matching backup](#rollback) yourself before restarting. Check `/upm pending` and the startup log.
 
 ### Updating modules with UPM
 
@@ -146,7 +150,7 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.10.0 | Option values in configuration files ignore upper and lower case. Before, `both` instead of `BOTH` was ignored and the default was used; now it takes effect | Before upgrading, search the log for `skipped or using the declared default`. If a value was ignored because of its letter case, make sure that it is the one you want |
 | 7.10.0 | The server log shows `***` for what follows a sensitive command | Nothing. To log these commands as typed, see [Hiding Sensitive Commands in the Log](/en/guide/essentials/config#redact-sensitive-commands) |
 | 7.10.0 | If `/ul reload <module>` finds settings it cannot use, it says that the module was reloaded partially and lists them. Before, it reported success | Correct the settings named in the reply and reload again |
-| 7.10.0 | The new `/ul owed` command deals with items whose delivery was cut off by a crash. When it is used, the data store gets one more table, `ultitools_owed_items` | Normally nothing. If the startup log mentions `/ul owed list`, see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
+| 7.10.0 | The new `/ul owed list` and related commands deal with items whose delivery was cut off by a crash. When it is used, the data store gets one more table, `ultitools_owed_items` | Normally nothing. If the startup log mentions `/ul owed list`, see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
 | 7.10.0 | On MySQL, the console warns about an existing column that is narrower than the module needs, and gives an `ALTER TABLE` statement | UltiTools never runs it. If you want to, stop the server and back up first, compare it with the result of `SHOW CREATE TABLE`, and add the character set, default and other settings you want to keep |
 | 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
 | 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
@@ -158,6 +162,19 @@ If players were on the server in between, the backup no longer matches the momen
 | 7.14.1 | If a text in a configuration file is not in quotes and YAML reads it as something else, the console shows a warning. For example, `12:00` is read as `720` and `yes` as `true`. Earlier versions read it the same way, but without a warning | Search the log for `not in quotes` and add the quotes as each warning shows. The log names up to 10 texts per file. If there are more, correct these and restart to see the rest |
 | 7.14.1 | Some modules keep several configuration files in one folder. After you add or delete `.yml` files there, `/ul reload` loads the new files and stops using the deleted ones. Before, this needed a restart | After you delete a file, or when a new file cannot be loaded, the reply says that the module reloaded only partially and lists these files. This is normal for deleted files. Correct a file that could not be loaded, using the reason in the console, and reload again. If the module does not pick up the change, restart the server. Files that come with a module can be created again at the next start |
 | 7.14.1 | If a module or plugin offers toggles, a player's choices are read while the player logs in. If the database is slow or cannot be reached, logging in takes up to 2 seconds longer, and the player can still join | Nothing |
+| 7.15.0 | After the first component page or non-form dialog opens on the server, players may get an optional panel pack prompt on later joins. Declining leaves plain dialogs available | **Before upgrading**, check for plugins that kick players for declining a pack or failing to download it without checking which pack it was. If you use one, set `mode: "off"` under `dialog-panel` in `plugins/UltiTools/config.yml` while stopped. [Add the section](./essentials/module#dialog-panel) if missing |
+| 7.15.1 | By default the server offers the panel and controls packs over HTTP on the game port. A failed download can retry once from GitHub | **Before upgrading**, if a proxy blocks HTTP on the game port, set `self-host: false` under `dialog-panel` to use GitHub as in 7.15.0. For your own HTTPS mirrors, set both `url` and `controls-url` |
+| 7.15.2 | A dialog requested while the pack question is open waits for an answer or 200 server ticks (about 10 seconds) from the prompt | No change needed. The dialog can open while the pack downloads |
+| 7.15.2 | If a normal stop cancels an item delivery before it begins, the items go back on the waiting list | The player receives them on the next join. For a delivery that began but has no known result, [check the record](./essentials/troubleshoot#owed-items) first |
+| 7.16.0 | Panel pack v3 replaces v2. Players may be asked to download it again | Automatic downloads need no change. **Before upgrading**, if you [merge packs](./essentials/module#dialog-panel), replace all of `assets/ultitools` with the v3 copy and update the checksum. Old files can make confirmations unreadable. Clear an old `dialog-panel.url` or point it to the exact v3 ZIP |
+| 7.17.0 | A module or connected plugin can convert its data at startup. Replacing UltiTools alone converts no data | **Before upgrading**, check free disk space. You need at least twice the size of the SQLite or JSON data being converted. Even with scheduled snapshots off, UltiTools must save a copy in `plugins/UltiTools/step-backups/`. If that fails, conversion stops and the new version does not load |
+| 7.17.0 | MySQL gets no automatic copy. An older version may refuse to load converted data | **Before upgrading**, stop [all servers sharing the database](#shared-database), [export it](#backup), replace the JARs on all servers, then start just one for the conversion. For a failed `/upm` update see [startup checks](#check). To [go back](#rollback), restore matching data as well as the JAR |
+| 7.17.0 | Startup adds missing `dialog-panel` and `item-names` settings. When a page first needs item names in another language, the server can download the language file from Mojang | To prevent downloads, set `enabled: false` under `item-names` **before upgrading**. Names then appear in English. For changes while running, use `/ul reload` |
+| 7.18.0 | For operators in game, `/upm` and `/upm list` open the market. `/ul`, `/ul schedule` and `/ul owed` open [Server status](./essentials/module#server-status), [Scheduled tasks](./essentials/module#schedule) and [Owed items](./essentials/troubleshoot#owed-items). After an operator opens a page, players may see the pack prompt on their next join | **Before upgrading**, change scripts that read chat as a player. Use `/upm help`, `/upm list 1`, `/ul help`, `/ul schedule list` and `/ul owed list`, respectively. Console and RCON output is unchanged |
+| 7.18.0 | Startup adds missing settings to `config.yml` with defaults and comments. Existing values stay. Deleted or commented-out settings come back | To leave a section empty, keep only its name and colon, such as `email:`. The exception is `ultipanel:`, which is filled in again. If startup warns that it could not add settings, put each key on its own line and indent its contents |
+| 7.18.0 | On new servers, `email.from.address` and `email.from.name` are empty | Mail then uses `email.smtp.username` as the address and `UltiTools` as the name. Existing sender settings stay as they are |
+| 7.18.0 | A warning such as `ULTI-5012` names settings a module or plugin could not save | Correct the file or its permissions, run `/ul reload` and check the values. Reapply missing changes before restarting |
+| 7.18.0 | A JSON conversion in 7.17.0 could stop when copying a value such as a zero balance to a renamed field | If this happened, install 7.18.0, restart and [check the module version](#check) |
 
 ## Servers that share a database {#shared-database}
 
@@ -209,7 +226,7 @@ If you use UltiRemoteBag, `plugins/UltiTools/pluginConfig/UltiRemoteBag/pending-
 
 ## Going back to an older version {#rollback}
 
-**Do not only swap the JARs back.** First find out which case is yours:
+**Do not only swap the JARs back.** If a module or plugin converted its data, restore the matching pre-update data too, even if you chose the older version with `/upm install`. From 7.17.0, a module or plugin that does not recognize a recorded conversion refuses to load. UltiTools 7.16.0 and earlier do not check this.
 
 | What you want | Read |
 |---|---|

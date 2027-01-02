@@ -77,13 +77,31 @@ From 7.14.1, `removed files that are no longer in use:` (`已删除、不再使�
 
 **Cause:** From 7.10.0, a module can record items owed to a player and deliver them when the player is online. If the server crashes during a delivery, UltiTools does not know whether the player got the items. It does not deliver them again on its own; you decide. There are no such records if no module uses this feature.
 
-**Solution** (needs OP or the server console):
+::: warning Check with the player and the server before deciding
+Make sure the server named in the record has stopped delivering. Another server sharing the database can still be handing out the items even if this page does not say “Running”. Ask the player what arrived. If you are unsure, leave the record alone.
+:::
+
+#### In game from 7.18.0
+
+As an operator, run `/ul owed`. The page lists deliveries with an unknown result. Select a record to check the player, items, source, reason, start time, server and record ID. A delivery marked **Running** is still in progress here. Wait for it to finish and return to the list. Neither action is available while it runs.
+
+- **Deliver again** if the player received nothing. This puts the items back on the waiting list for delivery now or on the next join. A player who already got them can end up with two copies.
+- **Write off** if the player received the items. This stops further delivery of this record permanently. If the player received nothing, they will get nothing.
+
+Both actions ask for confirmation. Go back to cancel. The confirmation button ignores clicks during the first second. Wait a second and click it again. A saved decision cannot be undone, even by restarting.
+
+If the list fails to load, click **Try again**. If the record changed, your choice did not apply. Check the new list. Closing the page while saving does not cancel the decision. Check chat for the result. If the database did not confirm the change, check the list before trying again. A record that has disappeared has already been handled.
+
+#### Text commands from 7.10.0
+
+Use these as an operator, in the console or over RCON. With RCON, look in the server console for the list, confirmation code and result.
+
 1. Run `/ul owed list` to see the ID, player and items of each record, and the server that was delivering them
 2. Make sure that server is not still delivering, then ask the player whether the items arrived
 3. If they did not, run `/ul owed redeliver <id>` to deliver them again. If they did, run `/ul owed void <id>` to write them off
 4. That command shows a full command with a confirmation code. Nothing changes until you run that one too
 
-Servers that share one MySQL database also share these records. The items are delivered on the next server the player joins, which may not be the server that owes them.
+Servers that share one MySQL database also share these records. If the player is offline, the items are delivered on the next server the player joins, which may not be the server that owes them.
 
 ### The Log Says Things Were Given Back or Cannot Be Read {#player-holds}
 
