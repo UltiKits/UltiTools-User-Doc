@@ -167,13 +167,13 @@ load_worlds_on_start:
 
 让普通玩家挖一块泥土，再手持木板右键点击箱子侧面。泥土能挖掉，木板能贴着箱子放下，箱子不会打开。空手右键也打不开箱子。
 
-**能开箱，但不能挖也不能放**。先用 `/world protect myworld` 开启全部保护，再用 `/world set myworld protectInteract false`。这样玩家可以开门、开箱，也可以操作展示框和给盔甲架换装。破坏和放置保护仍开着，所以玩家不能舀水，也不能倒水或岩浆。
+**能开箱，但不能挖也不能放**。先用 `/world protect myworld` 开启全部保护，再用 `/world set myworld protectInteract false`。这样玩家可以开门、开箱、操作展示框、给盔甲架换装，也能锄地、踩坏耕地和使用骨粉。破坏和放置保护仍开着，所以玩家不能舀水，也不能倒水或岩浆。
 
 ![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用普通玩家试开门，再对着石地倒水。门能打开，水应留在桶里。")
 
 ::: warning 保护范围与已知限制
 - 着火的箭仍能引爆 TNT 矿车，爆炸可能伤到附近的生物。
-- 玩家仍能放置和破坏坐垫（`Cushion`）。
+- 开启全部保护后，玩家不能放置坐垫（`Cushion`），但仍能破坏已有的坐垫。只关掉交互保护后，玩家也能放置坐垫。
 - 开着交互保护时，水桶对准栅栏，水可能倒在旁边，潜行也无法避免。
 - 拿桶或船点击箱子、炼药锅时如果没有反应，按住潜行键，选有足够空间的位置再试。
 
@@ -688,8 +688,8 @@ A: 在另一台服务器改的设置，要等本服务器下次修改该世界�
 
 ## 升级
 
-::: danger 升级前检查只开了交互保护的世界
-如果世界只开了 `protectInteract`，升级到 5.3.0 后玩家**能挖也能放**。要防止破坏，请在升级前把 `protectBreak` 和 `protectPlace` 都设为 `true`。用 `/world protect` 开启并保留全部保护的世界不受影响。
+::: danger 升级前检查开了交互保护的世界
+开着 `protectInteract` 的世界升级到 5.3.0 后，**关了 `protectBreak` 就能挖，关了 `protectPlace` 就能放**，两项都关就能挖也能放。要防止破坏，请在升级前把 `protectBreak` 和 `protectPlace` 都设为 `true`。用 `/world protect` 开启并保留全部保护的世界不受影响。
 :::
 
 从 5.2.0 升级时，按下面对应的步骤停服、备份配置和数据，换上 `UltiWorlds-5.3.0.jar` 后重启。更早的版本先看 [5.2.0 升级说明](https://github.com/UltiKits/UltiWorlds/blob/v5.2.0/CHANGELOG.md#520---2027-01-02)。如果自定义过保护提示，请按[教程三](#教程三-配置世界保护)核对措辞。
@@ -773,7 +773,7 @@ shared_worlds:
 
 ### v5.3.0 (2027-01-02)
 
-破坏、放置和交互保护各自生效。只开交互保护的世界升级前请先看[升级提醒](#升级)。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.3.0 发布说明](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0)。
+破坏、放置和交互保护各自生效。开了交互保护的世界升级前请先看[升级提醒](#升级)。需要 UltiTools-API 7.15.0 或更高版本。详见 [5.3.0 发布说明](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0)。
 
 ### v5.2.0 (2027-01-02)
 

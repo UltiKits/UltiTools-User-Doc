@@ -167,13 +167,13 @@ Run `/world protect myworld` to turn on all four protections. Replace `myworld` 
 
 Have an ordinary player dig up a dirt block, then right-click the side of a chest with planks in hand. The dirt breaks and the planks go against the chest without opening it. An empty hand won’t open the chest either.
 
-**Allow chests but prevent digging and building.** Start with `/world protect myworld`, then run `/world set myworld protectInteract false`. Players can now open doors and chests, use item frames and change armor stand equipment. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
+**Allow chests but prevent digging and building.** Start with `/world protect myworld`, then run `/world set myworld protectInteract false`. Players can now open doors and chests, use item frames, change armor stand equipment, till soil, trample farmland and use bone meal. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
 
 ![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Try opening a door and pouring water onto stone as an ordinary player. The door should open and the water should stay in the bucket.")
 
 ::: warning Known protection limits
 - A flaming arrow can still detonate a TNT minecart. The blast can hurt nearby mobs.
-- Players can still place and break cushions (`Cushion`).
+- With all protections on, players cannot place cushions (`Cushion`) but can still break existing ones. Turning off interaction protection alone also lets players place cushions.
 - With interaction protection on, water aimed at a fence can land beside it even if you sneak.
 - If using a bucket or boat against a chest or cauldron does nothing, hold the sneak key and try again with enough room.
 
@@ -688,8 +688,8 @@ Do not edit the database by hand while the server is running.
 
 ## Upgrading
 
-::: danger Check worlds with only interaction protection before upgrading
-If only `protectInteract` is on, players **can mine and place blocks** after the upgrade to 5.3.0. To prevent this, set both `protectBreak` and `protectPlace` to `true` before upgrading. Worlds with all protections still enabled by `/world protect` are unaffected.
+::: danger Check worlds with interaction protection before upgrading
+In worlds with `protectInteract` on, upgrading to 5.3.0 **allows mining if `protectBreak` is off, placement if `protectPlace` is off, and both if both are off**. To prevent this, set both `protectBreak` and `protectPlace` to `true` before upgrading. Worlds with all protections still enabled by `/world protect` are unaffected.
 :::
 
 From 5.2.0, follow the steps below for your inventory settings. Stop the server, back up configuration and data, replace the module with `UltiWorlds-5.3.0.jar` and restart. For older versions, read the [5.2.0 upgrade notes](https://github.com/UltiKits/UltiWorlds/blob/v5.2.0/CHANGELOG.md#520---2027-01-02) first. If you edited the protection messages, check them against [Tutorial 3](#tutorial-3-setting-up-world-protection).
@@ -773,7 +773,7 @@ The full history is on the [UltiWorlds releases page](https://github.com/UltiKit
 
 ### v5.3.0 (2027-01-02)
 
-Break, placement and interaction protection now work independently. If you use only interaction protection, read the [upgrade warning](#upgrading) first. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.3.0](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0).
+Break, placement and interaction protection now work independently. If you use interaction protection, read the [upgrade warning](#upgrading) first. Requires UltiTools-API 7.15.0 or later. [Release notes for 5.3.0](https://github.com/UltiKits/UltiWorlds/releases/tag/v5.3.0).
 
 ### v5.2.0 (2027-01-02)
 
