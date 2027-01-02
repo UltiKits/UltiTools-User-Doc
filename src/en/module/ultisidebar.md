@@ -1,12 +1,6 @@
 # UltiSideBar - Customizable Sidebar Scoreboard
 
-UltiSideBar is an UltiTools module that displays a customizable dynamic information panel on the right side of the player's screen.
-
-<div class="module-gallery">
-
-![The Starlight Survival sidebar shows Global chat, $650 in cash, 350 in the bank and 1,000 in total](/images/modules/gallery/ultisidebar-1-wallet-en.webp "The sidebar uses PlaceholderAPI to show the current channel and wallet balances.")
-
-</div>
+Put directions on the right of each player's screen with UltiSideBar. Start with plain text. Add live player counts and a clock when you need them.
 
 ::: warning Upgrading from an older version?
 Read [Upgrading](#upgrading) first. Stop the server and make a backup before you upgrade.
@@ -14,105 +8,155 @@ Read [Upgrading](#upgrading) first. Stop the server and make a backup before you
 
 ## Feature Overview
 
-UltiSideBar provides a fully configurable scoreboard sidebar. You can customize the title and every line of content, with support for Minecraft color codes and PlaceholderAPI placeholders for real-time dynamic data. The sidebar refreshes automatically at your configured interval, displaying live information such as online player count, player balance, server time, and more.
-
-Players with permission can toggle their own sidebar on or off (only OPs have it by default, see [Permissions](#permissions)), and their choice is automatically saved to the database so it persists across sessions. You can also blacklist specific worlds (such as minigame worlds) where the sidebar will automatically hide and reappear when the player leaves.
-
-Configuration changes can be applied instantly with `/sidebar reload` -- no server restart required.
+Players see the sidebar when they join. You can hide it in minigame worlds or [let players turn it off](#scenario-3-letting-players-toggle-the-sidebar). Their choice carries over to the next session.
 
 ## Installation
 
 ### Prerequisites
 
-- **UltiTools** 7.8.0 or later; download the latest version from the [UltiTools releases page](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). See [Compatibility](/en/guide/compatibility) for the server and Java requirements
-- **PlaceholderAPI** 2.12.3 or later (optional but strongly recommended; placeholders will not work without it). 2.11.6 does not load on Paper 26.3
+Install [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/tag/v7.18.0) 7.8.0 or later. Check [server and Java compatibility](/en/guide/compatibility), then choose one installation method.
 
 ### Method 1: Install via UPM
 
-Run this command in the server console or in-game:
-
-```
-/upm install UltiSideBar
-```
-
-The installation completes at the next restart.
+As an operator (OP), run `/upm install UltiSideBar`. Check for the request with `/upm pending`, then restart the server. Omit the leading slash in the console.
 
 ### Method 2: Manual Installation
 
-1. Download the latest JAR from the [UltiSideBar releases page](https://github.com/UltiKits/UltiSideBar/releases/latest)
-2. Place the JAR file in the `plugins/UltiTools/plugins/` directory
-3. Restart the server
-4. Edit the configuration file at `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml`
-5. Run `/sidebar reload` to apply changes
+Stop the server. Download `UltiSideBar-4.0.1.jar` from the [UltiSideBar release](https://github.com/UltiKits/UltiSideBar/releases/tag/v4.0.1), put it in `plugins/UltiTools/plugins/` and start the server.
 
-### Install the placeholder expansions
-
-The built-in rows use three PlaceholderAPI expansions. After installing PlaceholderAPI and restarting, run in the console:
-
-```
-/papi ecloud download Player
-/papi ecloud download Server
-/papi ecloud download Vault
-/papi reload
-```
-
-The balance row also needs Vault and an economy plugin.
+With either method, check that `/ul list` shows `UltiSideBar` and a version number. Restart whenever you change the JAR.
 
 ## Quick Start
 
-After installation, the sidebar appears automatically for all online players with its built-in content, and each player sees the title and rows in their own language. To customize it, open `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml` and fill in the title and content lines:
+Start with a village sign. Back up `plugins/UltiTools/pluginConfig/UltiSideBar/config/sidebar.yml` and replace its contents with this example. It works without any extra plugins.
 
 ```yaml
-# Enable the sidebar
 enabled: true
-
-# Sidebar title (supports color codes and PlaceholderAPI placeholders)
-title: "&6&lStar Survival"
-
-# Refresh interval (unit: ticks, 20 ticks = 1 second)
-update-interval: 20
-
-# Sidebar content lines (supports PlaceholderAPI placeholders)
+title: "&6&lStarlight"
+update-interval: 40
 lines:
-  - "&7Welcome, &f%player_name%"
-  - ""
-  - "&eOnline: &f%server_online%/%server_max_players%"
-  - "&eWorld: &f%player_world%"
-  - ""
-  - "&eBalance: &f%vault_eco_balance_formatted%"
-  - "&ePing: &f%player_ping%ms"
-  - ""
-  - "&7Time now"
-  - "&f%server_time_HH:mm:ss%"
-  - ""
-  - "&6play.starsurv.com"
-
-# Worlds where the sidebar is disabled
-world-blacklist:
-  - "world_event"
-
-# Whether the sidebar is enabled by default for new players
+  - "&fWelcome!"
+  - "&eMarket &7· &fClock tower"
+  - "&bDocks &7· &fSouth gate"
+world-blacklist: ["world_event"]
 default-enabled: true
 ```
 
-Save the file and run `/sidebar reload`. All online players' sidebars will update immediately. The title and lines you enter are shown to every player as written and no longer follow the player's language.
+Save the file and run `/sidebar reload` as an OP. Look for **Starlight** and three lines of text on the right. To undo the change, restore the backup and run the same command.
+
+**Nothing there?** Try `/sidebar on`. If you also use UltiEssentials, check for a [scoreboard conflict](#_5-the-sidebar-conflicts-with-another-plugin-s-scoreboard).
+
+![Starlight lists directions to the market and docks](/images/modules/ultisidebar-village-en.webp "These directions use only text.")
+
+## Usage Tutorials
+
+### Install the placeholder expansions
+
+A placeholder is a name between two `%` signs. An expansion replaces it with a value when the sidebar appears. Put [PlaceholderAPI 2.12.3](https://github.com/PlaceholderAPI/PlaceholderAPI/releases/tag/2.12.3) (PAPI) in the server's `plugins/` folder and restart. Use 2.12.3 or a compatible newer version on Paper 26.3. Version 2.11.6 fails to load.
+
+In the console, download these two expansions. Wait for both downloads to finish before running the last line.
+
+```text
+papi ecloud download Player
+papi ecloud download Server
+papi reload
+```
+
+### Scenario 1: Setting Up a Clean Information Bar
+
+With a player online, replace `sidebar.yml` with the following file and run `/sidebar reload`. Player supplies the name and world. Server supplies the player count, capacity and time.
+
+```yaml
+enabled: true
+title: "&b&lStarlight"
+update-interval: 20
+lines:
+  - "&f%player_name%"
+  - "&eOnline &f%server_online%/%server_max_players%"
+  - "&aWorld &f%player_world%"
+  - "&bTime &f%server_time_HH:mm%"
+world-blacklist: ["world_event"]
+default-enabled: true
+```
+
+![Alex is in village with one of ten slots occupied](/images/modules/ultisidebar-online-en.webp "The clock uses server time. The world follows the player.")
+
+Ask a second player to join. The count should change within about a second. If you see `%server_online%`, run `papi parse Alex %server_online%` in the console with an online player's name. If that also returns the placeholder, [check the expansion](#_4-placeholderapi-placeholders-show-raw-text-not-replaced).
+
+### Scenario 2: Hiding the Sidebar in Minigame Worlds
+
+If your server has minigame worlds (such as `minigames`, `bedwars`) that have their own scoreboards, this sidebar yields to their private boards. To avoid showing it there altogether, blacklist those worlds:
+
+```yaml
+world-blacklist:
+  - "minigames"
+  - "bedwars"
+  - "world_event"
+```
+
+When players return to normal worlds, the sidebar automatically reappears.
+
+### Scenario 3: Letting Players Toggle the Sidebar
+
+Some players prefer not to have the sidebar on screen. Give players the toggle permission first, because only OPs have it by default:
+
+```
+/lp group default permission set ultisidebar.toggle true
+```
+
+Players can then run `/sidebar off` at any time to disable it, and the setting persists across sessions. To re-enable it, they can run `/sidebar on`.
+
+![Chat confirms that the sidebar has been disabled](/images/modules/ultisidebar-off-en.webp "Only your sidebar changes. Other players keep their own settings.")
+
+If you want players to start without the sidebar (opt-in instead of opt-out), set `default-enabled` to `false`, and give players the same permission:
+
+```yaml
+default-enabled: false
+```
+
+It only affects players without a saved choice. If your server was upgraded from 3.0.0 or earlier, see [Upgrading](#upgrading).
+
+### Scenario 4: Displaying Multiple Economy Stats
+
+Both the built-in balance row and the balance below need Vault, a compatible economy plugin and the Vault expansion. After installing the plugins and restarting, run `/papi ecloud download Vault`. Wait for the download, then run `/papi reload`.
+
+Replace only `lines` in `sidebar.yml`. Points need a PlayerPoints placeholder provider, play time needs the Statistic expansion and ping needs Player. Omit any rows you cannot supply. Save and run `/sidebar reload`.
+
+```yaml
+lines:
+  - "&6&lEconomy"
+  - "&eBalance: &f%vault_eco_balance_formatted%"
+  - "&ePoints: &f%playerpoints_points%"
+  - ""
+  - "&6&lPlayer Info"
+  - "&ePing: &f%player_ping%ms"
+  - "&ePlay Time: &f%statistic_hours_played%h"
+```
+
+Here is another layout. It uses [UltiChat](/en/module/ultichat#soft-dependencies) for the channel and [UltiEconomy](/en/module/ultieconomy) for the wallet.
+
+<div class="module-gallery">
+
+![The Starlight Survival sidebar shows Global chat, $650 in cash, 350 in the bank and 1,000 in total](/images/modules/gallery/ultisidebar-1-wallet-en.webp "A different layout uses placeholders from chat and economy modules.")
+
+</div>
 
 ## Commands
 
-| Command | Description | Permission | Executor |
-|---------|-------------|------------|----------|
-| `/sidebar` | Show help information | `ultisidebar.toggle` | Player / Console |
-| `/sidebar help` | Same as `/sidebar` | `ultisidebar.toggle` | Player / Console |
-| `/sidebar toggle` | Toggle sidebar display | `ultisidebar.toggle` | Player only |
-| `/sidebar on` | Enable sidebar | `ultisidebar.toggle` | Player only |
-| `/sidebar off` | Disable sidebar | `ultisidebar.toggle` | Player only |
-| `/sidebar reload` | Reload configuration | `ultisidebar.toggle` and `ultisidebar.admin` | Player / Console |
+Use `/sb` as a shortcut for `/sidebar`. Every command requires `ultisidebar.toggle`.
 
-Command alias: `/sb` (e.g., `/sb toggle` is equivalent to `/sidebar toggle`). The reload line in the help is shown only to those with `ultisidebar.admin`. The console cannot run toggle, on or off and gets an unknown command reply.
+| Command | Who can run it | Result |
+|---|---|---|
+| `/sidebar` or `/sidebar help` | Players and console | Show help. Only admins see the reload entry |
+| `/sb on` or `/sb off` | Players | Show or hide your sidebar |
+| `/sb toggle` | Players | Switch between on and off |
+| `/sidebar reload` | Players and console | Reload settings. Also requires `ultisidebar.admin` |
 
-- While the sidebar is switched off globally (`enabled: false`), on replies `Sidebars are disabled server-wide.` and the choice is not saved.
+Player-only commands return an unknown command error in the console.
+
+- With `enabled: false`, `/sb on` returns `Sidebars are disabled server-wide.` and the choice is not saved.
 - While it is switched off globally, the result of toggle depends on the player's current choice. If that is on (also when the player never chose and `default-enabled` is `true`), it is saved as off, and the player will not see the sidebar after you switch it on globally again. If it is off, toggle does the same as on.
-- In a blacklisted world, on replies `Your sidebar is enabled but hidden in this world.` and the choice is saved.
+- In a blacklisted world, `/sb on` returns `Your sidebar is enabled but hidden in this world.` and the choice is saved.
 
 ### Permissions
 
@@ -121,7 +165,7 @@ Command alias: `/sb` (e.g., `/sb toggle` is equivalent to `/sidebar toggle`). Th
 | `ultisidebar.toggle` | Use the `/sidebar` command and toggle your own sidebar | OP (grant to players) |
 | `ultisidebar.admin` | Reload the configuration; `ultisidebar.toggle` is needed as well | OP |
 
-The automatic display checks no permission. Players without `ultisidebar.toggle` also see the sidebar, but they cannot turn it off themselves.
+The sidebar appears automatically. Players without `ultisidebar.toggle` cannot turn it off themselves.
 
 ## Configuration
 
@@ -164,54 +208,6 @@ Fix the file and restart. If you introduce the mistake while the server is runni
 - `lines: []` or a value that is not a list also shows the built-in rows, with a console warning. Do not use an empty list to switch the sidebar off; use `enabled: false`.
 - You entered your own content: all players see the same text.
 
-A complete custom configuration:
-
-```yaml
-# Whether the sidebar feature is enabled
-# Set to false to completely disable the sidebar for all players
-enabled: true
-
-# Sidebar title
-# Supports & color codes and PlaceholderAPI placeholders
-# Length limit: up to 32 characters; empty means the built-in title
-title: "&6&lStar Survival"
-
-# Content refresh interval (unit: ticks, 20 ticks = 1 second)
-# Range: 1-1200 (minimum 0.05 seconds, maximum 60 seconds)
-# Recommended: 20 (refresh once per second)
-# Increase this value to reduce performance overhead if content does not need frequent updates
-update-interval: 20
-
-# Sidebar content lines
-# Each line supports & color codes and PlaceholderAPI placeholders
-# An empty string "" creates a blank line
-# Line limit: 1-15 lines
-lines:
-  - "&7Welcome, &f%player_name%"        # Greeting with the player name
-  - ""                                  # Blank row
-  - "&eOnline: &f%server_online%/%server_max_players%"  # Online / maximum players
-  - "&eWorld: &f%player_world%"         # Current world name
-  - ""                                  # Blank row
-  - "&eBalance: &f%vault_eco_balance_formatted%"  # Vault economy balance
-  - "&ePing: &f%player_ping%ms"         # Player latency
-  - ""                                  # Blank row
-  - "&7Time now"                        # Static text
-  - "&f%server_time_HH:mm:ss%"          # Current server time
-  - ""                                  # Blank row
-  - "&6play.starsurv.com"              # Server address
-
-# Worlds where the sidebar is disabled
-# When a player enters a blacklisted world, the sidebar automatically hides
-# When they leave, it automatically reappears
-world-blacklist:
-  - "world_event"
-
-# Whether players who have not made a choice see the sidebar
-# true: they see the sidebar automatically
-# false: they must run /sidebar on to see it (needs the ultisidebar.toggle permission)
-default-enabled: true
-```
-
 ### Customizing the built-in text
 
 To change the built-in title, rows or command replies and still keep one version per language, leave `sidebar.yml` alone and use the message files:
@@ -250,92 +246,22 @@ You can also write any color as `&#RRGGBB`, for example `&#FF8800`. Put the colo
 
 ### Common PlaceholderAPI Placeholders
 
-| Placeholder | Description |
-|-------------|-------------|
-| `%player_name%` | Player name |
-| `%player_ping%` | Player latency (ms) |
-| `%player_health%` | Player health |
-| `%player_food_level%` | Player hunger level |
-| `%server_online%` | Online player count |
-| `%server_max_players%` | Maximum player count |
-| `%server_tps%` | Server TPS, three numbers at once (1, 5 and 15 minutes) |
-| `%server_tps_1%` | TPS of the last minute, a single number |
-| `%player_world%` | Current world name |
-| `%vault_eco_balance%` | Player balance, exact number |
-| `%vault_eco_balance_formatted%` | Shortened balance (e.g. 1.2k) without a currency symbol or the full decimals |
-| `%server_time_HH:mm:ss%` | Server time |
+| Placeholder | Description | Expansion |
+|---|---|---|
+| `%player_name%` | Player name | Player |
+| `%player_ping%` | Player latency (ms) | Player |
+| `%player_health%` | Player health | Player |
+| `%player_food_level%` | Player hunger level | Player |
+| `%server_online%` | Online player count | Server |
+| `%server_max_players%` | Maximum player count | Server |
+| `%server_tps%` | Server TPS, three numbers at once (1, 5 and 15 minutes) | Server |
+| `%server_tps_1%` | TPS of the last minute, a single number | Server |
+| `%player_world%` | Current world name | Player |
+| `%vault_eco_balance%` | Balance as a number | Vault |
+| `%vault_eco_balance_formatted%` | Shortened balance (e.g. 1.2k) without a currency symbol or the full decimals | Vault |
+| `%server_time_HH:mm:ss%` | Server time | Server |
 
 For more placeholders, see the [PlaceholderAPI Wiki](https://github.com/PlaceholderAPI/PlaceholderAPI/wiki/Placeholders). Placeholders need PlaceholderAPI and the matching expansion, see [Install the placeholder expansions](#install-the-placeholder-expansions).
-
-## Usage Tutorials
-
-### Scenario 1: Setting Up a Clean Information Bar
-
-If you want a simple sidebar showing the server name, online count, and server IP:
-
-```yaml
-enabled: true
-title: "&b&lStar Survival"
-update-interval: 40
-lines:
-  - "&fWelcome to Star Survival!"
-  - ""
-  - "&eOnline: &a%server_online% &7/ &f%server_max_players%"
-  - ""
-  - "&dplay.starsurv.com"
-default-enabled: true
-world-blacklist: []
-```
-
-`update-interval: 40` means refresh every 2 seconds -- no need to refresh more often for simple content.
-
-### Scenario 2: Hiding the Sidebar in Minigame Worlds
-
-If your server has minigame worlds (such as `minigames`, `bedwars`) that have their own scoreboards, this sidebar yields to their private boards. To avoid showing it there altogether, blacklist those worlds:
-
-```yaml
-world-blacklist:
-  - "minigames"
-  - "bedwars"
-  - "world_event"
-```
-
-When players return to normal worlds, the sidebar automatically reappears.
-
-### Scenario 3: Letting Players Toggle the Sidebar
-
-Some players prefer not to have the sidebar on screen. Give players the toggle permission first, because only OPs have it by default:
-
-```
-/lp group default permission set ultisidebar.toggle true
-```
-
-Players can then run `/sidebar off` at any time to disable it, and the setting persists across sessions. To re-enable it, they can run `/sidebar on`.
-
-If you want players to start without the sidebar (opt-in instead of opt-out), set `default-enabled` to `false`, and give players the same permission:
-
-```yaml
-default-enabled: false
-```
-
-It only affects players without a saved choice. If your server was upgraded from 3.0.0 or earlier, see [Upgrading](#upgrading).
-
-### Scenario 4: Displaying Multiple Economy Stats
-
-If your server has Vault and an economy plugin installed, you can display detailed financial information:
-
-```yaml
-lines:
-  - "&6&lEconomy"
-  - "&eBalance: &f%vault_eco_balance_formatted%"
-  - "&ePoints: &f%playerpoints_points%"
-  - ""
-  - "&6&lPlayer Info"
-  - "&ePing: &f%player_ping%ms"
-  - "&ePlay Time: &f%statistic_hours_played%h"
-```
-
-Note: `%playerpoints_points%` requires the PlayerPoints plugin and its corresponding PAPI expansion.
 
 ## FAQ
 
@@ -391,7 +317,7 @@ Player sidebar toggle preferences are automatically saved to the data source con
 - Table name: `sidebar_preferences`
 - Fields: `player_uuid` (player UUID), `enabled` (boolean)
 - Only choices made by players are saved; the automatic display is not
-- Each player's choice is read once when they join. After editing the database directly, the player has to rejoin, or run `/sidebar reload`
+- Each player's choice is read once when they join. After editing the database directly, ask the player to rejoin or have an admin run `/sidebar reload`
 - With SQLite, a power cut or system crash can lose the last few choices. To write every save to disk at once, set `sqlite.synchronous` in `plugins/UltiTools/config.yml` to `FULL` and restart
 
 ## Upgrading
@@ -402,7 +328,7 @@ Player sidebar toggle preferences are automatically saved to the data source con
 
 - **Title and lines**: a title or complete line list that is identical to an old factory text now counts as built-in text and is shown in each player's language. Edited text is kept as it is and is the same for everyone.
 - **Outdated placeholders**: if your edited lines still contain `%world_name%` or `%server_time_hh:mm:ss%` (from 1.0.0), change them by hand to `%player_world%` and `%server_time_HH:mm:ss%`. The module no longer changes your lines.
-- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Customizing the built-in text](#customizing-the-built-in-text). For the old 6.x key names see the [UltiSideBar key table](https://github.com/UltiKits/UltiSideBar/blob/master/docs/migration-6x-to-7x.md).
+- **Custom language files**: when you come from UltiTools 6.x, texts in the old `lang/` files are no longer read. Enter them again as described in [Customizing the built-in text](#customizing-the-built-in-text). For the old 6.x key names see the [UltiSideBar key table](https://github.com/UltiKits/UltiSideBar/blob/v4.0.1/docs/migration-6x-to-7x.md).
 - **`default-enabled: false`**: 3.0.0 and earlier also stored the automatic display as the player's choice. After you change this setting to `false`, those players still see the sidebar until they turn it off. Since 4.0.0 the automatic display is not stored.
 
 When you update through UPM, `/upm update` finds this module by its catalogue identity `ultisidebar`; reloading and uninstalling use the module name `UltiSideBar`. `/upm uninstall UltiSideBar` takes effect at the next restart, and the sidebar keeps working until then.
