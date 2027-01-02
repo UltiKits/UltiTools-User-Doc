@@ -39,9 +39,11 @@ In **Minecraft Java Edition 26.3**, choose Multiplayer, then Direct Connection. 
   ['A different network', 'The server’s public IP address or domain']
 ]" />
 
+To find the local address, open a separate terminal on the server computer. On Windows, run `ipconfig` and look for the IPv4 address of your active Wi-Fi or Ethernet connection. On Linux, run `ip addr` and use the address before the slash on the active interface’s `inet` line, for example `192.168.1.20`.
+
 You can omit the default port, `25565`. For a different port, add it to the address, as in `localhost:25566`. If you rent a server, use the address and port your host provides. On your own server, stop Paper before changing `server-port` in `server.properties`. Usually you can leave `server-ip=` blank. Start Paper again to apply the change.
 
-For a private game, run `whitelist add Alex` in the console for yourself and each friend, then run `whitelist on`. Replace `Alex` with each player’s name. Keep `online-mode=true`. For players outside your network, the firewall must allow the game’s TCP port. Home networks generally also need a public address and port forwarding. See [Paper’s networking guide](https://docs.papermc.io/paper/next-steps/).
+For a private game, run `whitelist add Alex` in the console for yourself and each friend, then run `whitelist on`. Replace `Alex` with each player’s name. Keep `online-mode=true`. For players outside your network, the firewall must allow the game’s TCP port. Home networks generally also need a public address and port forwarding. For a link to a port forwarding guide, see [Paper’s Next steps page](https://docs.papermc.io/paper/next-steps/).
 
 ## Make yourself an operator and stop the server
 

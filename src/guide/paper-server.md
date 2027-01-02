@@ -39,9 +39,11 @@ java -Xms1G -Xmx2G -jar paper.jar --nogui
   ['其他网络', '服务器的公网地址或域名']
 ]" />
 
+要查局域网地址，在开服电脑上另开一个终端。Windows 运行 `ipconfig`，找当前 Wi-Fi 或以太网连接的 IPv4 地址。Linux 运行 `ip addr`，看当前网卡的 `inet` 一行，只取斜杠前的地址，例如 `192.168.1.20`。
+
 默认端口是 `25565`，可以省略。换过端口就在地址后加上它，例如 `localhost:25566`。租用服务器时，用服务商给的地址和端口。自己开服可在停服后改 `server.properties` 的 `server-port`，通常让 `server-ip=` 留空，重启生效。
 
-只和朋友玩，先在控制台用 `whitelist add Alex` 把自己和朋友逐个加入白名单，再输入 `whitelist on`。把 `Alex` 换成实际玩家名，保留 `online-mode=true`。外网连接还需要防火墙允许游戏的 TCP 端口。家用路由器后通常还需要公网地址和端口转发，详见 [Paper 联机指南](https://docs.papermc.io/paper/next-steps/)。
+只和朋友玩，先在控制台用 `whitelist add Alex` 把自己和朋友逐个加入白名单，再输入 `whitelist on`。把 `Alex` 换成实际玩家名，保留 `online-mode=true`。外网连接还需要防火墙允许游戏的 TCP 端口。家用路由器后通常还需要公网地址和端口转发，可从 [Paper 官方文档《Next steps》](https://docs.papermc.io/paper/next-steps/) 找到端口转发教程。
 
 ## 给自己管理员权限，然后停服
 

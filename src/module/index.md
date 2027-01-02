@@ -24,7 +24,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 | 模块 | 说明 | 安装名 | 下载 |
 |------|------|------|------|
-| [UltiEssentials](./ultiessentials) | 设置家、请求传送、飞行、治疗或设置死亡惩罚。额外变量可用 PlaceholderAPI。 需 UltiTools 7.15.0+。 | `UltiEssentials` | [最新版](https://github.com/UltiKits/UltiEssentials/releases/latest) |
+| [UltiEssentials](./ultiessentials) | 设置家、请求传送、飞行、治疗或设置死亡惩罚。死亡时扣金币需要 Vault 和经济插件。额外变量可用 PlaceholderAPI。需 UltiTools 7.15.0+。 | `UltiEssentials` | [最新版](https://github.com/UltiKits/UltiEssentials/releases/latest) |
 | [UltiWorlds](./ultiworlds) | 创建多个世界，在世界间传送，单独设置各世界的规则。 需 UltiTools 7.15.0+。 | `UltiWorlds` | [最新版](https://github.com/UltiKits/UltiWorlds/releases/latest) |
 | [UltiLogin](./ultilogin) | 用命令或界面注册和登录。用邮箱找回密码需配置框架发信服务。不要与其他登录插件同时启用。 需 UltiTools 7.15.0+。 | `UltiLogin` | [最新版](https://github.com/UltiKits/UltiLogin/releases/latest) |
 | [UltiChat](./ultichat) | 设置聊天格式、频道、自动回复和防刷屏。额外变量用 PlaceholderAPI，转发到 Discord 用 DiscordSRV。按模块说明设置转发，避免发出被拦截的消息。 需 UltiTools 7.8.0+。 | `UltiChat` | [最新版](https://github.com/UltiKits/UltiChat/releases/latest) |
@@ -33,7 +33,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 | [UltiMail](./ultimail) | 在游戏里收发消息和物品附件，无需配置外部邮箱。 需 UltiTools 7.15.0+。 | `UltiMail` | [最新版](https://github.com/UltiKits/UltiMail/releases/latest) |
 | [UltiBackup](./ultibackup) | 自动或手动备份玩家背包，按时间恢复物品。每台服只能恢复自己的备份。 需 UltiTools 7.15.0+。 | `UltiBackup` | [最新版](https://github.com/UltiKits/UltiBackup/releases/latest) |
 | [UltiRemoteBag](./ultiremotebag) | 给每位玩家多页随身仓库，管理员也能查看和编辑。收费扩容需要 Vault 和经济插件，经济不可用时可免费开新页。 需 UltiTools 7.15.0+。 | `UltiRemoteBag` | [最新版](https://github.com/UltiKits/UltiRemoteBag/releases/latest) |
-| [UltiSideBar](./ultisidebar) | 在侧边栏显示服务器信息。要显示 PlaceholderAPI 变量才需安装它。 需 UltiTools 7.8.0+。 | `UltiSideBar` | [最新版](https://github.com/UltiKits/UltiSideBar/releases/latest) |
+| [UltiSideBar](./ultisidebar) | 在侧边栏显示服务器信息。默认内容需要 PlaceholderAPI 及其 Player、Server 和 Vault 扩展。显示余额还要装 Vault 和经济插件。改成纯文字就可以省去这些依赖。需 UltiTools 7.8.0+。 | `UltiSideBar` | [最新版](https://github.com/UltiKits/UltiSideBar/releases/latest) |
 | [UltiSocial](./ultisocial) | 让玩家互加好友，传送到好友身边。 需 UltiTools 7.15.0+。 | `UltiSocial` | [最新版](https://github.com/UltiKits/UltiSocial/releases/latest) |
 | [UltiTrade](./ultitrade) | 两位玩家在界面里确认交易。金币交易需要 Vault 和经济插件，交易统计变量用 PlaceholderAPI。 需 UltiTools 7.15.0+。 | `UltiTrade` | [最新版](https://github.com/UltiKits/UltiTrade/releases/latest) |
 | [UltiCleaner](./ulticleaner) | 定时清理掉落物，也能根据服务器运行速度调整清理。 需 UltiTools 7.8.0+。 | `UltiCleaner` | [最新版](https://github.com/UltiKits/UltiCleaner/releases/latest) |

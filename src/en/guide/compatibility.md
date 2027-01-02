@@ -8,7 +8,7 @@ For a new UltiTools 7.18.0 server, use **Paper 26.3 build 258 and Java 25**. Pla
 
 UltiTools 7.18.0 [supports only Paper 26.3 build 258](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.18.0/README.md?plain=1#L198). Later builds of 26.3 and Paper 26.4.1 are unsupported.
 
-In a fresh server folder with Java 25, Paper 26.4.1 build 103 and UltiTools 7.18.0, the console reached `Done` and `version UltiTools` returned `UltiTools version 7.18.0`. We didn’t install modules or test player connections on that build. This startup check doesn’t establish that you can upgrade an existing server safely.
+In a fresh server folder with Java 25, Paper 26.4.1 build 103 and UltiTools 7.18.0, the console showed both `Done` and `UltiTools-API enabled`. Running `version UltiTools` returned `UltiTools version 7.18.0`. A version number alone doesn’t confirm that the plugin started. Check the startup log for `UltiTools-API enabled`. We didn’t install modules or test player connections on that build. This startup check doesn’t establish that you can upgrade an existing server safely.
 
 ::: warning Never open a newer world in an older Paper version
 Already started the newer version? Keep that folder intact and restore a full backup from before the upgrade in a separate folder. Without a backup, try the installation in a new folder with a fresh world.
@@ -56,7 +56,7 @@ Not officially supported. May work, but issues won't be investigated.
 | Plugin | Required? | Purpose |
 |--------|-----------|---------|
 | Vault | Required for UltiEconomy, optional for specific features elsewhere | Economy API. UltiEconomy does not load without Vault; UltiKits needs it only for paid kits |
-| PlaceholderAPI | Optional | Placeholder variables. If you install it, use 2.12.3 or later; older versions may fail to load on Paper 26.3. UltiSideBar still runs without it but does not resolve its placeholders |
+| PlaceholderAPI | Depends on the feature | The default UltiSideBar layout needs PlaceholderAPI and its Player, Server and Vault expansions. Otherwise, players may see text like `%player_name%`. The balance line also needs the Vault plugin and an economy plugin. A text-only sidebar needs none of these. Use PlaceholderAPI 2.12.3 or later. Older versions may fail to load on Paper 26.3. |
 | LuckPerms | Optional | Permission management, recommended |
 
 With PlaceholderAPI installed, UltiTools tries to download missing Player, Server, Math, Vault and LocalTime expansions after a player joins. Each download is registered individually, and PlaceholderAPI is not reloaded (as of UltiTools 7.13.1). An expansion file that you put into the `expansions` folder yourself is not loaded automatically: run `/papi reload` or restart the server.
@@ -65,7 +65,7 @@ With PlaceholderAPI installed, UltiTools tries to download missing Player, Serve
 
 ### Economy Plugins
 
-Vault connects modules to an economy plugin. To charge players, you also need a provider such as [UltiEconomy](/en/module/ultieconomy) to manage balances and payments. Paid menu buttons, paid kits, money trades and paid storage pages need both.
+Vault connects modules to an economy plugin. To charge players, you also need a provider such as [UltiEconomy](/en/module/ultieconomy) to manage balances and payments. Paid menu buttons, paid kits, money trades, paid storage pages and deductions on death need both.
 
 ### Login Plugins (AuthMe, etc.)
 
