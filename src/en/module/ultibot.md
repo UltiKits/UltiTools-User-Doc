@@ -1,22 +1,15 @@
 # UltiBot (Discontinued)
 
-:::warning
-UltiBot is discontinued. Its [repository](https://github.com/UltiKits/UltiBot) is archived, it gets no more updates and it is no longer distributed. Do not install it on a server. If a server still runs it, we recommend disabling and removing it.
+::: warning Do not install UltiBot
+The [repository](https://github.com/UltiKits/UltiBot) is archived and distribution and updates have ended. Remove UltiBot from existing servers. Until then, keep `ultibot.use` restricted to operators, its default, and revoke any grants to ordinary players or groups.
 :::
 
 ## Current state
 
-- There is no JAR to download on GitHub, and it is not in the module catalogue, so `/upm` cannot install it.
-- The last version is 1.0.0. It was only adapted to Minecraft 1.21 and 1.21.1.
-- 1.0.0 does not load on UltiTools-API 7.x: it uses a class that was removed in 6.3.0.
+The last release, 1.0.0, targeted only Minecraft 1.21 and 1.21.1. It requires an older framework and won’t load on UltiTools 7.x. The GitHub release has no JAR and `/upm` can’t find the module.
 
 ## If your server still has it
 
-We recommend removing it:
-
-1. Stop the server.
-2. Delete the UltiBot JAR file from the `plugins/UltiTools/plugins/` directory.
-3. If you do not need the old settings, also delete the `plugins/UltiTools/pluginConfig/UltiBot/` folder.
-4. Start the server.
-
-Until you remove it, do not grant the `ultibot.use` permission to ordinary players. Only operators have it by default; if you granted it to a player group before, take it back.
+1. Stop the server and back up `plugins/UltiTools/`.
+2. Move the UltiBot JAR from `plugins/UltiTools/plugins/` to a location outside the server folder.
+3. Start the server and check that `ul list` in the console no longer shows UltiBot. Delete `plugins/UltiTools/pluginConfig/UltiBot/` only when you’re sure you no longer need those settings.
