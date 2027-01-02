@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiSocial - Friend System
 
 Let players add friends, open profiles, send private messages and teleport to each other. Replace Alex and Steve with your own player names as you follow along.
@@ -59,7 +55,9 @@ lp group default permission set ultisocial.use true
 
 Have both players join the same server. Make sure they can see each other.
 
-<ManualDiagram kind="steps" title="Accept within 60 seconds by default" :items='[["Alex sends", "/friend add Steve"], ["Steve accepts", "/friend accept Alex"], ["Both check", "/friend list"]]' />
+1. Alex sends a request with `/friend add Steve`.
+2. Steve runs `/friend accept Alex` before the request expires (60 seconds by default).
+3. Both players run `/friend list` to check that they appear on each other’s list.
 
 Steve should see Alex online. Run `/friend` and select Alex to open the profile. Back in chat, enter `/friend msg Alex Meet at the mine`. Ask Alex to check the message.
 
