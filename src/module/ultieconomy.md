@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiEconomy - 经济系统
 
-UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济系统实现。它使用双钱包设计：玩家同时拥有现金（cash）和银行存款（bank）两个独立余额。现金用于日常交易，银行存款可以产生利息。模块内置了转账、存取款、财富排行榜、管理员经济操作等功能，同时作为 Vault 经济提供者（Economy Provider），与所有支持 Vault 的插件（商店、领地、抽奖等）无缝兼容。支持 PlaceholderAPI，可以在记分板、Tab 列表等地方显示玩家余额和排名。
+想让玩家在商店消费、互相转账或把钱存起来？用 UltiEconomy 管理现金和个人存款。新服默认不发利息。
 
 <div class="module-gallery">
 
@@ -14,31 +18,14 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 ## 安装方式
 
-有两种安装方式：
+先装 [UltiTools](/guide/quick-start) 7.8.0 或更高版本，把 [Vault](https://www.spigotmc.org/resources/vault.34315/) 放在服务器的 `plugins/` 里。本页用 Java 25、Paper 26.3 build 258 和 UltiTools 7.18.0。需要记分板变量时再装 PlaceholderAPI（这套环境用 2.12.3）。
 
-**方式一：通过 UPM 安装（推荐）**
+下面两种安装方式选一种。
 
-在服务器控制台或游戏内执行：
+- **用游戏命令**。管理员（OP）执行 `/upm install UltiEconomy`，用 `/upm pending` 核对，再重启服务器。在控制台输入时去掉开头的 `/`。
+- **手动安装**。停服，从 [GitHub Releases](https://github.com/UltiKits/UltiEconomy/releases) 下载 `UltiEconomy-5.0.3.jar`，放入 `plugins/UltiTools/plugins/`，再开服。
 
-```
-/upm install UltiEconomy
-```
-
-下载完成后重启服务器才会生效。
-
-**方式二：手动安装**
-
-1. 先安装 UltiTools-API 7.8.0 或更高版本，再从 [GitHub Releases](https://github.com/UltiKits/UltiEconomy/releases) 下载最新版 UltiEconomy 的 JAR
-2. 放入服务器的 `plugins/UltiTools/plugins/` 目录
-3. 重启服务器
-
-安装后会自动在 `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/` 生成配置文件 `config.yml` 和 `currencies.yml`。
-
-:::tip
-- 服务端：Paper 26.3 build 258 和 Java 25。
-- 前置依赖：服务器必须已安装 [Vault](https://www.spigotmc.org/resources/vault.34315/) 插件，UltiEconomy 才能注册为经济提供者。
-- 可选依赖：PlaceholderAPI 2.12.3 或更高版本。
-:::
+用 `/ul list` 确认有 `UltiTools-Economy` 和版本号。到 `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/` 找到 `config.yml` 和 `currencies.yml`。
 
 :::warning 先定好主货币，再开服
 主货币就是 `currencies.yml` 里写着 `primary: true` 的那一个，默认是 `coins`。有玩家账户以后就不能再换了，而玩家第一次进服就会建立账户。想用别的主货币，请在开服之前改好 `currencies.yml`，见[多货币文件与命令](#多货币文件与命令)。
@@ -46,26 +33,28 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 
 ## 快速上手
 
-安装后无需额外配置，插件会自动注册为 Vault 经济提供者。玩家首次进入服务器时会自动创建账户，初始现金为 1000（可在配置中修改）。
+在默认配置的测试服，用 Alex 和 Steve 两个新账号试一次。先在控制台[给普通玩家授权](#权限)。别用 OP 转账，默认免税，看不出差额。
 
-试一试：
+### 查钱包
 
-```
-/money                  # 查看自己的余额
-/bank                   # 查看银行存款
-/deposit 500            # 存入 500 到银行
-/withdraw 200           # 从银行取出 200
-/pay Steve 100          # 转账 100 给 Steve
-```
+Alex 输入 `/money`。首次进服默认有 1,000 现金，银行里是 0。两项相加就是总资产。
 
-管理员可以使用 `/eco` 命令管理玩家经济：
+### 存钱和取钱
 
-```
-/eco check Steve        # 查看 Steve 的余额
-/eco give Steve 1000    # 给 Steve 1000 现金
-/eco take Steve 500     # 扣除 Steve 500 现金
-/eco set Steve 5000     # 设置 Steve 余额为 5000
-```
+1. Alex 输入 `/deposit 500`，再用 `/bank` 查存款，应有 500。
+2. 输入 `/withdraw 150`，再用 `/money` 查看。现在现金 650、存款 350，总资产仍是 1,000，和页首图片一致。
+
+### 给另一名玩家转账
+
+让 Steve 保持在线。Alex **只执行一次** `/pay Steve 100`。双方提示都显示 95，这是 Steve 实际收到的金额。两人再用 `/money` 查账。
+
+| 账户 | 转账前 | 转账后 |
+|---|---:|---:|
+| Alex 的现金 | 650 | 550 |
+| Steve 的现金 | 1,000 | 1,095 |
+| 国库（管理员用 `/eco treasury` 查） | 0 | 5 |
+
+转账税默认 5%。付款人有免税权限（默认包括 OP）时，对方收到 100。银行存款不变。没看清结果时，先[查双方账户](#管理员命令)，别重复转账。
 
 ## 命令
 
@@ -102,23 +91,23 @@ UltiEconomy 是 UltiTools 框架的经济模块，提供完整的 Vault 经济�
 | `/eco set <玩家> <金额>` | 设置玩家现金余额 |
 | `/eco check <玩家>` | 查看玩家的现金、银行存款和总资产 |
 
-例如 `/eco give Steve 1000`、`/eco check Steve`。
+先执行 `/eco check Steve`。补差额用 `give` 或 `take`。**`set` 会把现金余额整个改成指定值**，银行存款不变。每次操作后再查一次。
 
 目标玩家不在线、服务器也没有缓存他的名字时，这四个命令会在后台查名字，稍后才回复。只显示即时输出的面板或 RCON 客户端可能看不到这条回复，请用 `/eco check` 或控制台日志核对，不要直接重复执行。
 
-连不上 Mojang 时，服务器会把这个名字当作不存在，只回复 `玩家不存在`，余额不变，控制台不会记录。查名字时出错，或者查完之前执行命令的玩家离开、服务器停止时，命令也不会执行，余额不变，控制台会记下整条命令。
+目标要在线或以前进过这台服。离线模式下请按原大小写填写。连不上 Mojang 也可能只提示「玩家不存在」，没有额外日志。查询明确报错、等待时执行者离线或服务器停止，命令会取消，控制台会记下整条命令。以上情况都不改余额。
 
 ## 权限
 
-这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultieconomy.money`、`ultieconomy.bank`、`ultieconomy.pay`、`ultieconomy.deposit`、`ultieconomy.withdraw`、`ultieconomy.note`。例如用 LuckPerms 给默认玩家组授权：
+下表权限默认只有 OP 拥有。用 [LuckPerms](/guide/essentials/permission) 时，在控制台执行前五行就能做完上面的例子。要让玩家开纸币才需要最后一行。
 
 ```text
-/lp group default permission set ultieconomy.money true
-/lp group default permission set ultieconomy.bank true
-/lp group default permission set ultieconomy.pay true
-/lp group default permission set ultieconomy.deposit true
-/lp group default permission set ultieconomy.withdraw true
-/lp group default permission set ultieconomy.note true
+lp group default permission set ultieconomy.money true
+lp group default permission set ultieconomy.bank true
+lp group default permission set ultieconomy.pay true
+lp group default permission set ultieconomy.deposit true
+lp group default permission set ultieconomy.withdraw true
+lp group default permission set ultieconomy.note true
 ```
 
 | 权限节点 | 说明 | 默认 |
@@ -212,9 +201,12 @@ wealth-tax:
 | `wealth-tax.exempt-permission` | 字符串 | `ultieconomy.wealthtax.exempt` | 财富税免税权限 |
 | `wealth-tax.brackets` | 列表 | 10000 以上 1%，100000 以上 2% | 税率档位；`above` 从低到高排列，`rate` 为 0-1 |
 
-`interest.rate` 与转账税率范围 0-1，非法值警告并回退至 0.03 / 0.05。`interest.max-interest` 默认 10000，-1 或 0 都不设单次上限；其他负数和无穷值回退默认，禁用利息应使用开关而不是 0 上限。银行上限只接受 -1 或正数，0 不是禁用银行，而会警告并回退为无限。旧 `leaderboard.display-count` 与三个 `tax.wealth-tax.*` 键不再使用，可逐行删除；现在的财富税用的是顶层的 `wealth-tax`，不要写进旧键。前 N 名由各占位符自身的 N 指定。
+- 利率与转账税率都要在 0 到 1 之间。填错会有警告，分别回退到 0.03 和 0.05。
+- `interest.max-interest` 默认 10000，填 0 或 -1 都会取消单次上限。其他负数和无穷值会回退到默认值。要停发利息用 `interest.enabled: false`。
+- `bank.max-balance` 只接受 -1 或正数。填 0 会警告并改成无限额。要关闭银行用 `bank.enabled`。
+- 可删去旧的 `leaderboard.display-count` 和三个 `tax.wealth-tax.*` 键。排行榜名次写在占位符里。财富税要写在顶层 `wealth-tax`。
 
-**关闭银行后，主货币也不发利息。** `bank.enabled: false` 时，已存入的钱会保留。重新设为 `true` 并执行 `/ul reload UltiTools-Economy` 后，从下一次发放起恢复利息，关闭期间的不补发。其他货币的利息只看 `currencies.yml` 里各自的 `bank-enabled`。
+**关闭银行后，主货币也不发利息。** `bank.enabled: false` 时，已存入的钱会保留。重新设为 `true` 并执行 `/ul reload UltiTools-Economy` 后，从下一次发放起恢复利息，关闭期间的不补发。开着利息总开关时，其他货币还要看 `currencies.yml` 里各自的 `bank-enabled`。
 
 ### 多货币文件与命令
 
@@ -262,7 +254,13 @@ currencies:
 
 例如 `/note 100 coins`、`/eco treasury withdraw 100 coins`。
 
-纸币也可手持右键兑换；右键兑换不检查 `ultieconomy.note` 权限，任何拿到纸币的玩家都能兑换。背包满时 `/note` 会被拒绝，不扣钱。移除货币后其纸币不能兑换但会保留，加回货币后可再次兑换；纸币上写的是货币的显示名；旧纸币按存储数据识别，上面的旧名称不妨碍兑换。转账税默认 5%，付款人有 `ultieconomy.tax.exempt` 时免税；没有免税权限的玩家执行 `/pay Steve 100`，收款人实际得 95，双方提示实际到账额。OP 默认免税，所以由 OP 执行时收款人得 100。国库取款只减少国库余额，不是自动存入执行者的钱包。
+- **开纸币。** `/note 100 coins` 从现金扣 100，换成一张纸币。背包装不下时不扣钱。
+- **兑回现金。** 主手拿着纸币输入 `/note redeem`。也可以直接右键，右键不检查 `ultieconomy.note`，谁拿到都能兑。纸币印的是货币显示名，改名不影响旧币。移除货币后旧币会保留，加回该货币才能再兑。
+- **国库取款。** `/eco treasury withdraw 100 coins` 会让国库减少 100，**不会**自动转到执行者的钱包。
+
+::: warning 无法确认纸币是否扣款或到账
+开纸币时可能已经扣钱却没有拿到纸币。兑换时可能已经到账但纸币还在手里。先停下，让管理员核对余额和日志，再决定是否重开、重兑或补钱。
+:::
 
 ### 财富税
 
@@ -313,19 +311,17 @@ currencies:
 
 ### 场景一：日常经济流转
 
-你在服务器开了一个小店，需要用到经济系统：
-
-1. 玩家首次进入服务器时自动获得 1000 初始现金
-2. 玩家之间可以用 `/pay Steve 200` 直接转账
-3. 暂时不用的钱可以用 `/deposit 5000` 存进银行
-4. 新安装默认不发利息；明确开启后，默认每 30 分钟发放 3%（受单次及银行上限约束，在线玩家入账后收到提示）
-5. 需要现金时用 `/withdraw 1000` 从银行取出
+从 1,000 现金开始，依次执行 `/pay Steve 200`、`/deposit 500`、`/withdraw 100`，最后用 `/money` 核对，应有现金 400、存款 400。想让存款增值，再看[设置银行利息](#场景三-设置银行利息)。
 
 ### 场景二：配合商店插件使用
 
-UltiEconomy 注册为 Vault 经济提供者后，所有支持 Vault 的插件（如 ShopGUI+、ChestShop、Essentials 等）会自动使用它管理玩家余额。
+<ManualDiagram kind="steps" title="商店收款时，钱从哪里扣？" :items="[
+  ['商店或收费礼包', '发起扣款'],
+  ['Vault', '转给服务器选用的经济插件'],
+  ['UltiEconomy', '扣主货币的现金']
+]" />
 
-需要注意的一点：**Vault 只操作现金余额**。也就是说，当商店插件扣款时，扣的是现金而不是银行存款。如果玩家的现金不够但银行里有钱，需要先用 `/withdraw` 取出来。
+Vault 帮其他插件调用经济服务。先核对服务器选用的经济插件。选用 UltiEconomy 时，试买一件便宜商品，购买前后用 `/money` 对账。**应该只扣主货币的现金**。现金不够时，先用 `/withdraw` 把存款取出来。
 
 ### 场景三：设置银行利息
 
@@ -349,14 +345,7 @@ interest:
 
 ### 场景四：管理员修正玩家余额
 
-如果有玩家反馈经济数据异常，管理员可以直接修正：
-
-```
-/eco check Steve        # 先查看当前余额
-/eco set Steve 5000     # 直接设置为正确的金额
-```
-
-`/eco` 命令操作的是现金余额。这些命令也可以在服务器控制台执行，且支持离线玩家（只要该玩家之前登录过服务器）。
+执行 `/eco check Steve`，对照交易记录核实差额。确认少了 10 时，执行一次 `/eco give Steve 10`，再用 `/eco check Steve` 核对。原来有 795 就该变成 805。只有确定多发了 10 才用 `/eco take Steve 10` 扣回。玩家不在线时[等查询结束](#管理员命令)。
 
 ### 场景五：制作财富排行榜记分板
 
@@ -411,21 +400,9 @@ A: 使用 JSON 存储时，只要有一个文件读不出来，UltiEconomy 就�
 
 A: 修改 `plugins/UltiTools/pluginConfig/UltiTools-Economy/config/config.yml` 后，执行 `/ul reload` 即可重载配置。确保没有破坏 YAML 格式（缩进用空格不要用 Tab）。
 
-**Q: 权限怎么设置？**
+**普通玩家找不到命令？**
 
-A: 所有 UltiEconomy 权限节点（permission node，控制谁能用什么命令）都以 `ultieconomy.` 开头。推荐用 LuckPerms 权限插件管理：
-
-```
-/lp group default permission set ultieconomy.money true
-/lp group default permission set ultieconomy.pay true
-/lp group admin permission set ultieconomy.admin true
-```
-
-基本权限（money、bank、pay、deposit、withdraw）默认仅 OP 拥有，普通玩家需显式授权，管理权限（admin）默认只有 OP。
-
-**Q: Vault 操作的是哪个余额？**
-
-A: Vault API 只操作**现金余额**。银行存款是 UltiEconomy 的私有功能，只能通过 `/deposit`、`/withdraw`、`/bank` 命令访问。当其他插件（商店、领地、抽奖等）通过 Vault 扣钱或加钱时，操作的都是现金。如果玩家"余额不足"但银行里有钱，需要先取出来。
+按命令检查[权限](#权限)。只给可信管理员 `ultieconomy.admin`。如果已经有 LuckPerms 的 admin 组，控制台命令是 `lp group admin permission set ultieconomy.admin true`。
 
 **Q: 利息功能的细节是什么？**
 
@@ -437,7 +414,9 @@ A: 看提示就知道原因：`银行功能未启用` 表示这种货币的银�
 
 **Q: 转账有什么限制？**
 
-A: `/pay` 金额必须大于零、不能给自己转账、对方须在线且现金足够。扣款和入账在同一次存储事务里完成：要么都成功，要么都不变。如果提示数据库出错，请先查看双方余额，再决定要不要重新转。几台服务器共用数据库、同时改同一个余额时，可能提示稍后再试，这时没有扣钱，再执行一次即可。小数位太多的金额（例如 `0.1234567`）会提示“无效的金额”。
+金额要大于零且不超过付款人的现金，收款人必须是另一位在线玩家。小数位太多（如 `0.1234567`）会提示「无效的金额」。
+
+双方余额一起变动。多服同时改同一余额时，如果提示繁忙、稍后再试，说明没扣钱，可以重试。**如果数据库报错，先核对双方余额。** 税款另行入库，不能因为国库报错就重新转账。
 
 **Q: 数据存在哪里？**
 
