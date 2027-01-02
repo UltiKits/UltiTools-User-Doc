@@ -14,7 +14,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 ![注册页有两个空密码框和明文显示提示](/images/modules/gallery/ultilogin-1-register-zh.webp "新玩家在注册面板输入两次密码即可创建账号。")
 
-![登录页在密码框上方提示登录时限](/images/modules/gallery/ultilogin-2-login-zh.webp "已注册玩家可以在登录面板查看登录时限。")
+![登录页在密码框上方提示登录时限](/images/modules/gallery/ultilogin-2-login-zh.webp "图中服务器把登录时限调到了 180 秒，默认是 60 秒。")
 
 ![密码框上方的红色提示显示剩余次数为 4](/images/modules/gallery/ultilogin-3-attempts-zh.webp "密码输错一次后，登录面板提示还可尝试 4 次。")
 
@@ -73,361 +73,6 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 要[改密码](#修改密码)或[找回密码](#密码找回)，先给普通玩家[相应权限](#权限)。
 
 如果想使用 GUI 数字键盘模式，在配置文件中将 `gui-mode.enabled` 设为 `true`，执行 `/ul reload UltiLogin` 后，下次提示时使用数字键盘；网页创建且尚无游戏密码的账号除外。已经有玩家注册的服务器，切换前先看[切换到键盘模式](#gui-数字键盘模式-可选)。
-
-## 命令
-
-### 玩家命令
-
-下面的命令只能由玩家在游戏里执行。
-
-| 命令 | 别名 | 说明 | 权限 |
-|------|------|------|------|
-| `/login <密码>` | `/l` | 登录账号 | 无需权限 |
-| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 |
-| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` |
-| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 |
-| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 |
-| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` |
-| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` |
-| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` |
-| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` |
-
-### 管理员命令
-
-| 命令 | 说明 |
-|------|------|
-| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） |
-| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 |
-| `/logadmin unregister <玩家>` | 删除玩家账号 |
-| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 |
-| `/logadmin info <玩家>` | 查看玩家账号详细信息 |
-
-例如 `/logadmin reset Steve abc123`、`/logadmin info Steve`。
-
-管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
-
-- `forcelogin` 要填在线玩家的完整名字，只写开头不行。
-- `reset`、`info`、`unregister`、`unbindemail` 按账号里保存的名字查找，玩家不在线也可以。
-- `unregister` 会永久删除账号，绑定的邮箱也一起删除，无法撤销。
-- 开启数字键盘模式后，`reset` 指定的新密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
-
-## 权限
-
-这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultilogin.changepassword`、`ultilogin.email`、`ultilogin.recover`。例如用 LuckPerms 给默认玩家组授权：
-
-```text
-/lp group default permission set ultilogin.changepassword true
-/lp group default permission set ultilogin.email true
-/lp group default permission set ultilogin.recover true
-```
-
-| 权限节点 | 说明 | 默认 |
-|----------|------|------|
-| `ultilogin.changepassword` | 允许修改密码 | OP（需显式授权普通玩家） |
-| `ultilogin.admin` | 管理员命令权限 | OP |
-| `ultilogin.email` | 邮箱绑定功能 | OP（需显式授权普通玩家） |
-| `ultilogin.recover` | 密码找回功能 | OP（需显式授权普通玩家） |
-
-## 配置
-
-### 登录主配置
-
-文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
-
-:::warning 填错的值不会生效
-文字留空，或数字超出范围时：
-
-- **执行 `/ul reload UltiLogin`**：填错的文件会被拒绝，服务器继续用旧的值，回复会列出填错的键。
-- **启动服务器**：模块照常加载，玩家仍然要登录。填错的键改用内置默认值，控制台会写明文件、键名、你写的值和实际用的值。
-
-文件里填错的值不会被改动，要你自己改正，再执行 `/ul reload UltiLogin`。每次改完配置都看一眼回复和控制台。
-:::
-
-```yaml
-# ==================== 基础设置 ====================
-
-# 登录超时时间（单位：秒），超时将被踢出
-# 范围：10-600
-login-timeout: 60
-
-# 启用会话功能（同一IP短期内无需重新登录）
-session-enabled: true
-
-# 会话过期时间（单位：分钟）
-# 范围：1-1440
-session-timeout: 30
-
-# 同一IP最大注册账户数（0为不限制）
-# 范围：0-100
-max-register-per-ip: 0
-
-# 登录和注册对话框（数字键盘优先）
-dialog-enabled: false
-
-# ==================== GUI 模式设置 ====================
-
-gui-mode:
-  # 启用 GUI 登录模式（数字键盘界面）
-  enabled: false
-
-  # GUI 模式密码位数（推荐 4-6 位，每一位是 0-9）
-  # 范围：1-9
-  password-length: 4
-
-  # GUI 登录界面标题（支持颜色代码）
-  title-login: "&6请输入密码"
-
-  # GUI 注册界面标题
-  title-register: "&6请设置密码"
-
-  # GUI 确认密码界面标题
-  title-confirm: "&6请再次输入密码"
-
-# ==================== 命令模式密码设置 ====================
-
-password:
-  # 命令模式密码最小长度
-  # 范围：4-32
-  min-length: 6
-
-  # 命令模式密码最大长度
-  # 范围：6-128
-  max-length: 32
-
-# ==================== 登录安全保护 ====================
-
-security:
-  # 最大登录失败次数（0为不限制）
-  # 范围：0-20
-  max-login-attempts: 5
-
-  # 登录失败封禁时长（单位：秒）
-  # 范围：60-86400
-  lockout-duration: 900
-
-  # 封禁类型：IP / UUID / BOTH
-  lockout-type: BOTH
-
-# ==================== 位置设置 ====================
-
-spawn-location:
-  # 未登录时传送到指定位置
-  enabled: false
-
-  # 出生点世界名
-  world: world
-
-  # 出生点坐标
-  x: 0
-  y: 64  # 范围：-64 到 320
-  z: 0
-
-# ==================== 其他设置 ====================
-
-# 未登录时允许执行的命令列表
-allowed-commands:
-  - login
-  - l
-  - register
-  - reg
-  - panel
-  - regs
-  - recover
-
-# 未登录时给予失明效果
-blind-effect: true
-
-# ==================== UltiCloud 集成 ====================
-
-ulticloud:
-  # 启用 UltiCloud 集成（允许通过 /panel 命令打开网页面板登录）
-  enabled: false
-
-# ==================== 消息配置 ====================
-
-messages:
-  # 注册提示（命令模式）
-  register-prompt: "&e请使用 /register <密码> <确认密码> 注册账号"
-
-  # 注册提示（GUI模式）
-  register-prompt-gui: "&e请在弹出的界面中设置密码"
-
-  # 登录提示（命令模式）
-  login-prompt: "&e请使用 /login <密码> 登录"
-
-  # 登录提示（GUI模式）
-  login-prompt-gui: "&e请在弹出的界面中输入密码"
-
-  # 注册成功
-  register-success: "&a注册成功！欢迎加入服务器！"
-
-  # 登录成功
-  login-success: "&a登录成功！欢迎回来！"
-
-  # 已经登录
-  already-logged: "&e你已经登录了！"
-
-  # 未注册
-  not-registered: "&c你还没有注册！请先注册。"
-
-  # 已注册
-  already-registered: "&c你已经注册过了！请直接登录。"
-
-  # 密码不匹配
-  password-mismatch: "&c两次输入的密码不一致！"
-
-  # 密码太短（{MIN} 会被替换为最小长度）
-  password-too-short: "&c密码太短！至少需要 {MIN} 个字符。"
-
-  # 密码太长（{MAX} 会被替换为最大长度）
-  password-too-long: "&c密码太长！最多 {MAX} 个字符。"
-
-  # 超时踢出
-  timeout-kick: "&c登录超时！请重新连接。"
-
-  # 账户被锁定（{TIME} 会被替换为秒数）
-  account-locked: "&c登录失败次数过多！请在 {TIME} 秒后重试。"
-
-  # 剩余尝试次数（{COUNT} 会被替换为次数）
-  attempts-remaining: "&c密码错误！剩余尝试次数: {COUNT}"
-
-  # GUI密码无效（{LENGTH} 会被替换为位数）
-  gui-password-invalid: "&c密码必须是 {LENGTH} 位数字！"
-
-  # ==================== 管理员消息 ====================
-
-  admin:
-    # 管理员重置密码成功（{PLAYER}=玩家名, {PASSWORD}=新密码）
-    password-reset: "&a已重置玩家 {PLAYER} 的密码为: {PASSWORD}"
-
-    # 管理员强制登录
-    force-login: "&a已强制登录玩家 {PLAYER}"
-
-    # 管理员删除账号
-    unregister: "&a已删除玩家 {PLAYER} 的账号"
-
-    # 玩家不在线
-    player-not-found: "&c找不到玩家 {PLAYER}"
-
-    # 账号不存在
-    account-not-found: "&c玩家 {PLAYER} 尚未注册"
-```
-
-#### 配置项速查（本语言默认值）
-
-| 键 | 类型 | 默认值 | 说明 / 范围 |
-|---|---|---|---|
-| `login-timeout` | number | `60` | 登录超时时间（秒），超时将被踢出；范围：10-600 |
-| `session-enabled` | boolean | `true` | 启用会话功能（同一IP短期内无需重新登录） |
-| `session-timeout` | number | `30` | 会话过期时间（分钟）；范围：1-1440 |
-| `max-register-per-ip` | number | `0` | 同一IP最大注册账户数（0为不限制，默认值）。许多玩家可能共用同一个公网 IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），设为大于 0 的值可能导致正常玩家无法注册。设置后也适用于通过 /panel 在网页上创建的账号；范围：0-100 |
-| `dialog-enabled` | boolean | `false` | 关闭数字键盘时，弹出登录或注册对话框 |
-| `gui-mode.enabled` | boolean | `false` | 启用GUI登录模式（数字键盘界面） |
-| `gui-mode.password-length` | number | `4` | GUI模式密码位数（推荐4-6位，每一位是 0-9）；范围：1-9 |
-| `gui-mode.title-login` | text | `"&6请输入密码"` | GUI登录界面标题 |
-| `gui-mode.title-register` | text | `"&6请设置密码"` | GUI注册界面标题 |
-| `gui-mode.title-confirm` | text | `"&6请再次输入密码"` | GUI确认密码界面标题 |
-| `password.min-length` | number | `6` | 命令模式密码最小长度，不要大于 `max-length`，否则任何密码都不符合要求，玩家无法注册；启动和每次重载时控制台会警告；范围：4-32 |
-| `password.max-length` | number | `32` | 命令模式密码最大长度；范围：6-128 |
-| `security.max-login-attempts` | number | `5` | 最大登录失败次数（0为不限制）；范围：0-20 |
-| `security.lockout-duration` | number | `900` | 登录失败封禁时长（秒）；范围：60-86400 |
-| `security.lockout-type` | text | `BOTH` | 封禁类型：IP / UUID / BOTH（默认 BOTH）。IP 按地址计数并封禁；登录成功不会清除失败计数，计数在最近一次失败的 lockout-duration 秒后过期。UUID 按账号计数并封禁，成功清除自身账号计数。BOTH 在同一地址的同一账号失败达到 max-login-attempts 次时封禁该组合，在同一地址失败的不同账号达到 max-login-attempts 个时封禁整个地址；成功只清除自身组合计数，不清除地址集合。集合中每个账号在其最近一次失败的 lockout-duration 秒后过期。未封禁的组合和 UUID 计数不会随时间过期；每项封禁保留自身解锁时间，过期时重置对应计数 |
-| `spawn-location.enabled` | boolean | `false` | 未登录时传送到指定位置 |
-| `spawn-location.world` | text | `world` | 出生点世界；世界名写错时不会有警告，也不会传送 |
-| `spawn-location.x` | number | `0` | 出生点X |
-| `spawn-location.y` | number | `64` | 出生点Y；范围：-64 至 320 |
-| `spawn-location.z` | number | `0` | 出生点Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令；不区分大小写，不带 `/` |
-| `blind-effect` | boolean | `true` | 未登录时给予失明效果 |
-| `ulticloud.enabled` | boolean | `false` | 启用 UltiCloud 网页面板登录集成 |
-| `messages.register-prompt` | text | `"&e请使用 /register <密码> <确认密码> 注册账号"` | 注册提示（命令模式） |
-| `messages.register-prompt-gui` | text | `"&e请在弹出的界面中设置密码"` | 注册提示（GUI模式） |
-| `messages.login-prompt` | text | `"&e请使用 /login <密码> 登录"` | 登录提示（命令模式） |
-| `messages.login-prompt-gui` | text | `"&e请在弹出的界面中输入密码"` | 登录提示（GUI模式）。没有改过时，玩家看到的内置提示还会说明密码无法用键盘输入时怎么办；自己改写时可以用 `{LENGTH}` 表示位数 |
-| `messages.register-success` | text | `"&a注册成功！欢迎加入服务器！"` | 注册成功 |
-| `messages.login-success` | text | `"&a登录成功！欢迎回来！"` | 登录成功 |
-| `messages.already-logged` | text | `"&e你已经登录了！"` | 已经登录 |
-| `messages.not-registered` | text | `"&c你还没有注册！请先注册。"` | 未注册 |
-| `messages.already-registered` | text | `"&c你已经注册过了！请直接登录。"` | 已注册 |
-| `messages.password-mismatch` | text | `"&c两次输入的密码不一致！"` | 密码不匹配 |
-| `messages.password-too-short` | text | `"&c密码太短！至少需要 {MIN} 个字符。"` | 密码太短 |
-| `messages.password-too-long` | text | `"&c密码太长！最多 {MAX} 个字符。"` | 密码太长 |
-| `messages.timeout-kick` | text | `"&c登录超时！请重新连接。"` | 超时踢出 |
-| `messages.account-locked` | text | `"&c登录失败次数过多！请在 {TIME} 秒后重试。"` | 账户被锁定 |
-| `messages.attempts-remaining` | text | `"&c密码错误！剩余尝试次数: {COUNT}"` | 剩余尝试次数 |
-| `messages.gui-password-invalid` | text | `"&c密码必须是 {LENGTH} 位数字！"` | GUI密码无效 |
-| `messages.admin.password-reset` | text | `"&a已重置玩家 {PLAYER} 的密码为: {PASSWORD}"` | 管理员重置密码成功 |
-| `messages.admin.force-login` | text | `"&a已强制登录玩家 {PLAYER}"` | 管理员强制登录 |
-| `messages.admin.unregister` | text | `"&a已删除玩家 {PLAYER} 的账号"` | 管理员删除账号 |
-| `messages.admin.player-not-found` | text | `"&c找不到玩家 {PLAYER}"` | 玩家不存在 |
-| `messages.admin.account-not-found` | text | `"&c玩家 {PLAYER} 尚未注册"` | 账号不存在 |
-
-### 邮箱配置
-
-文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
-
-邮箱功能用的是 UltiTools 主配置 `plugins/UltiTools/config.yml` 里的邮件设置。请先在那里设 `email.enable: true`，并填好 `email.smtp` 下的 `host`、`port`、`username`、`password` 等项和 `email.from` 下的发件人，然后重启服务器。`host` 留着示例值 `smtp.example.com` 等于没有配置。
-
-```yaml
-# ==================== 验证码设置 ====================
-
-verification:
-  # 验证码长度（范围：4-8）
-  code-length: 6
-
-  # 验证码有效期（单位：秒，范围：60-1800）
-  code-expiry-seconds: 300
-
-  # 每个验证码最大尝试次数（范围：1-10）
-  max-attempts: 3
-
-  # 重新发送验证码冷却时间（单位：秒，范围：30-600）
-  cooldown-seconds: 60
-
-# ==================== 邮箱域名黑名单 ====================
-
-# 被屏蔽的临时邮箱域名
-domain-blacklist:
-  - 10minutemail.com
-  - tempmail.com
-  - guerrillamail.com
-  - mailinator.com
-  - throwaway.email
-
-# ==================== 账号限制 ====================
-
-# 每个邮箱最多绑定账号数（范围：1-10）
-max-accounts-per-email: 1
-
-# ==================== 绑定奖励 ====================
-
-reward:
-  # 启用绑定邮箱奖励
-  enabled: false
-
-  # 绑定奖励命令（%player% 会被替换为玩家名）
-  commands:
-    - "eco give %player% 500"
-```
-
-默认的奖励命令 `eco give` 需要安装 [UltiEconomy](./ultieconomy)。用别的经济插件时，请先换成那个插件的发钱命令，再把 `reward.enabled` 设为 `true`。
-
-4.0.1 及更早版本生成的文件里是 `givemoney %player% 500`，它不是任何 UltiKits 模块的命令，更新后也不会自动修改，请自己改掉这一行，再执行 `/ul reload UltiLogin`。
-
-奖励只在账号第一次绑定邮箱时发放。奖励命令不存在时，邮箱照常绑定，控制台会警告，写明是哪条命令、哪个玩家没有拿到奖励。命令能执行、只是自己回复失败的，不会有这条警告。
-
-#### 配置项速查（本语言默认值）
-
-| 键 | 类型 | 默认值 | 说明 / 范围 |
-|---|---|---|---|
-| `verification.code-length` | number | `6` | 验证码长度；范围：4-8 |
-| `verification.code-expiry-seconds` | number | `300` | 验证码有效期（秒）；范围：60-1800 |
-| `verification.max-attempts` | number | `3` | 每个验证码最大尝试次数；范围：1-10 |
-| `verification.cooldown-seconds` | number | `60` | 重新发送验证码冷却时间（秒）；范围：30-600 |
-| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | 邮箱域名黑名单（临时邮箱）；只匹配完全相同的域名，子域名要另外写 |
-| `max-accounts-per-email` | number | `1` | 每个邮箱最多绑定账号数；范围：1-10 |
-| `reward.enabled` | boolean | `false` | 启用绑定邮箱奖励 |
-| `reward.commands` | list | `["eco give %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要 UltiEconomy，见上文 |
 
 ## 使用教程
 
@@ -536,7 +181,7 @@ reward:
 
 **重置玩家密码（指定密码）：**
 ```
-/logadmin reset Steve newpassword
+/logadmin reset Steve <新密码>
 ```
 
 **重置玩家密码（随机生成）：**
@@ -545,7 +190,7 @@ reward:
 ```
 系统会生成一个随机密码并显示给管理员。请在游戏内执行重置：命令里的密码会在日志中用星号遮住，但在服务器控制台重置时，回复里仍会显示新密码，并留在日志里。
 
-数字键盘模式下，指定的密码必须是规定位数的数字，例如 `/logadmin reset Steve 1234`。
+数字键盘模式下，指定的密码必须是规定位数的数字。
 
 **强制在线玩家登录（要写完整名字）：**
 ```
@@ -583,6 +228,197 @@ spawn-location:
 ```
 
 登录成功后，玩家会被自动传送回原来的位置。
+
+## 命令
+
+### 玩家命令
+
+下面的命令只能由玩家在游戏里执行。
+
+| 命令 | 别名 | 说明 | 权限 |
+|------|------|------|------|
+| `/login <密码>` | `/l` | 登录账号 | 无需权限 |
+| `/register <密码> <确认密码>` | `/reg` | 注册账号 | 无需权限 |
+| `/changepassword <旧密码> <新密码> <确认新密码>` | `/changepw`, `/cpw` | 修改密码 | `ultilogin.changepassword` |
+| `/panel` | - | 获取网页登录链接（需启用且服务器已登录 UltiCloud） | 无需权限 |
+| `/setpassword <新密码> <确认新密码>` | `/setpw` | 已登录的无游戏密码账号设置首个密码 | 无需权限 |
+| `/regs <邮箱>` | - | 绑定邮箱 | `ultilogin.email` |
+| `/regs <验证码>` | - | 验证邮箱绑定 | `ultilogin.email` |
+| `/recover` | - | 请求密码找回验证码 | `ultilogin.recover` |
+| `/recover <验证码> <新密码> <确认密码>` | - | 用验证码重置密码 | `ultilogin.recover` |
+
+### 管理员命令
+
+| 命令 | 说明 |
+|------|------|
+| `/logadmin reset <玩家> [密码]` | 重置玩家密码（省略密码则随机生成） |
+| `/logadmin forcelogin <玩家>` | 强制让在线玩家完成登录 |
+| `/logadmin unregister <玩家>` | 删除玩家账号 |
+| `/logadmin unbindemail <玩家>` | 清除玩家绑定的邮箱，保留账号 |
+| `/logadmin info <玩家>` | 查看玩家账号详细信息 |
+
+例如 `/logadmin reset Steve abc123`、`/logadmin info Steve`。
+
+管理员命令别名：`/loginadmin`。所有管理员命令需要 `ultilogin.admin` 权限，支持玩家和控制台执行。
+
+- `forcelogin` 要填在线玩家的完整名字，只写开头不行。
+- `reset`、`info`、`unregister`、`unbindemail` 按账号里保存的名字查找，玩家不在线也可以。
+- `unregister` 会永久删除账号，绑定的邮箱也一起删除，无法撤销。
+- 开启数字键盘模式后，`reset` 指定的新密码必须是规定位数的数字。
+
+## 权限
+
+这些权限节点未声明默认授权，默认仅 OP 拥有；普通玩家需显式授权。要使用下表的基础功能，请按需授予 `ultilogin.changepassword`、`ultilogin.email`、`ultilogin.recover`。例如用 LuckPerms 给默认玩家组授权：
+
+```text
+/lp group default permission set ultilogin.changepassword true
+/lp group default permission set ultilogin.email true
+/lp group default permission set ultilogin.recover true
+```
+
+| 权限节点 | 说明 | 默认 |
+|----------|------|------|
+| `ultilogin.changepassword` | 允许修改密码 | OP（需显式授权普通玩家） |
+| `ultilogin.admin` | 管理员命令权限 | OP |
+| `ultilogin.email` | 邮箱绑定功能 | OP（需显式授权普通玩家） |
+| `ultilogin.recover` | 密码找回功能 | OP（需显式授权普通玩家） |
+
+## 配置
+
+### 登录主配置
+
+文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
+
+:::warning 填错的值不会生效
+文字留空，或数字超出范围时：
+
+- **执行 `/ul reload UltiLogin`**：填错的文件会被拒绝，服务器继续用旧的值，回复会列出填错的键。
+- **启动服务器**：模块照常加载，玩家仍然要登录。填错的键改用内置默认值，控制台会写明文件、键名、你写的值和实际用的值。
+
+文件里填错的值不会被改动，要你自己改正，再执行 `/ul reload UltiLogin`。每次改完配置都看一眼回复和控制台。
+:::
+
+先看这三项。登录倒计时按秒算，会话按分钟算。其他键和提示文字见下表。
+
+```yaml
+login-timeout: 60
+session-enabled: true
+session-timeout: 30
+```
+
+#### 配置项速查（本语言默认值）
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `login-timeout` | number | `60` | 登录超时时间（秒），超时将被踢出；范围：10-600 |
+| `session-enabled` | boolean | `true` | 启用会话功能（同一IP短期内无需重新登录） |
+| `session-timeout` | number | `30` | 会话过期时间（分钟）；范围：1-1440 |
+| `max-register-per-ip` | number | `0` | 同一IP最大注册账户数（0为不限制，默认值）。许多玩家可能共用同一个公网 IP（运营商级 NAT，在中国大陆以及移动网络、校园网中很常见），设为大于 0 的值可能导致正常玩家无法注册。设置后也适用于通过 /panel 在网页上创建的账号；范围：0-100 |
+| `dialog-enabled` | boolean | `false` | 关闭数字键盘时，弹出登录或注册对话框 |
+
+**数字键盘和密码长度**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `gui-mode.enabled` | boolean | `false` | 启用GUI登录模式（数字键盘界面） |
+| `gui-mode.password-length` | number | `4` | GUI模式密码位数（推荐4-6位，每一位是 0-9）；范围：1-9 |
+| `gui-mode.title-login` | text | `"&6请输入密码"` | GUI登录界面标题 |
+| `gui-mode.title-register` | text | `"&6请设置密码"` | GUI注册界面标题 |
+| `gui-mode.title-confirm` | text | `"&6请再次输入密码"` | GUI确认密码界面标题 |
+| `password.min-length` | number | `6` | 命令模式密码最小长度，不要大于 `max-length`，否则任何密码都不符合要求，玩家无法注册；启动和每次重载时控制台会警告；范围：4-32 |
+| `password.max-length` | number | `32` | 命令模式密码最大长度；范围：6-128 |
+
+**失败次数和锁定**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `security.max-login-attempts` | number | `5` | 最大登录失败次数（0为不限制）；范围：0-20 |
+| `security.lockout-duration` | number | `900` | 登录失败封禁时长（秒）；范围：60-86400 |
+| `security.lockout-type` | text | `BOTH` | 封禁类型：IP / UUID / BOTH（默认 BOTH）。IP 按地址计数并封禁；登录成功不会清除失败计数，计数在最近一次失败的 lockout-duration 秒后过期。UUID 按账号计数并封禁，成功清除自身账号计数。BOTH 在同一地址的同一账号失败达到 max-login-attempts 次时封禁该组合，在同一地址失败的不同账号达到 max-login-attempts 个时封禁整个地址；成功只清除自身组合计数，不清除地址集合。集合中每个账号在其最近一次失败的 lockout-duration 秒后过期。未封禁的组合和 UUID 计数不会随时间过期；每项封禁保留自身解锁时间，过期时重置对应计数 |
+
+**登录前的位置、命令与效果**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `spawn-location.enabled` | boolean | `false` | 未登录时传送到指定位置 |
+| `spawn-location.world` | text | `world` | 出生点世界；世界名写错时不会有警告，也不会传送 |
+| `spawn-location.x` | number | `0` | 出生点X |
+| `spawn-location.y` | number | `64` | 出生点Y；范围：-64 至 320 |
+| `spawn-location.z` | number | `0` | 出生点Z |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | 未登录时允许执行的命令；不区分大小写，不带 `/` |
+| `blind-effect` | boolean | `true` | 未登录时给予失明效果 |
+| `ulticloud.enabled` | boolean | `false` | 启用 UltiCloud 网页面板登录集成 |
+
+**注册与登录提示**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `messages.register-prompt` | text | `"&e请使用 /register <密码> <确认密码> 注册账号"` | 注册提示（命令模式） |
+| `messages.register-prompt-gui` | text | `"&e请在弹出的界面中设置密码"` | 注册提示（GUI模式） |
+| `messages.login-prompt` | text | `"&e请使用 /login <密码> 登录"` | 登录提示（命令模式） |
+| `messages.login-prompt-gui` | text | `"&e请在弹出的界面中输入密码"` | 登录提示（GUI模式）。没有改过时，玩家看到的内置提示还会说明密码无法用键盘输入时怎么办；自己改写时可以用 `{LENGTH}` 表示位数 |
+| `messages.register-success` | text | `"&a注册成功！欢迎加入服务器！"` | 注册成功 |
+| `messages.login-success` | text | `"&a登录成功！欢迎回来！"` | 登录成功 |
+| `messages.already-logged` | text | `"&e你已经登录了！"` | 已经登录 |
+| `messages.not-registered` | text | `"&c你还没有注册！请先注册。"` | 未注册 |
+| `messages.already-registered` | text | `"&c你已经注册过了！请直接登录。"` | 已注册 |
+
+**失败提示**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `messages.password-mismatch` | text | `"&c两次输入的密码不一致！"` | 密码不匹配 |
+| `messages.password-too-short` | text | `"&c密码太短！至少需要 {MIN} 个字符。"` | 密码太短 |
+| `messages.password-too-long` | text | `"&c密码太长！最多 {MAX} 个字符。"` | 密码太长 |
+| `messages.timeout-kick` | text | `"&c登录超时！请重新连接。"` | 超时踢出 |
+| `messages.account-locked` | text | `"&c登录失败次数过多！请在 {TIME} 秒后重试。"` | 账户被锁定 |
+| `messages.attempts-remaining` | text | `"&c密码错误！剩余尝试次数: {COUNT}"` | 剩余尝试次数 |
+| `messages.gui-password-invalid` | text | `"&c密码必须是 {LENGTH} 位数字！"` | GUI密码无效 |
+
+**管理员提示**
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `messages.admin.password-reset` | text | `"&a已重置玩家 {PLAYER} 的密码为: {PASSWORD}"` | 管理员重置密码成功 |
+| `messages.admin.force-login` | text | `"&a已强制登录玩家 {PLAYER}"` | 管理员强制登录 |
+| `messages.admin.unregister` | text | `"&a已删除玩家 {PLAYER} 的账号"` | 管理员删除账号 |
+| `messages.admin.player-not-found` | text | `"&c找不到玩家 {PLAYER}"` | 玩家不存在 |
+| `messages.admin.account-not-found` | text | `"&c玩家 {PLAYER} 尚未注册"` | 账号不存在 |
+
+### 邮箱配置
+
+文件路径：`plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
+
+邮箱功能用的是 UltiTools 主配置 `plugins/UltiTools/config.yml` 里的邮件设置。请先在那里设 `email.enable: true`，并填好 `email.smtp` 下的 `host`、`port`、`username`、`password` 等项和 `email.from` 下的发件人，然后重启服务器。`host` 留着示例值 `smtp.example.com` 等于没有配置。
+
+下例保留默认的验证码设置。
+
+```yaml
+verification:
+  code-length: 6
+  code-expiry-seconds: 300
+  max-attempts: 3
+  cooldown-seconds: 60
+```
+
+默认的奖励命令 `eco give` 需要安装 [UltiEconomy](./ultieconomy)。用别的经济插件时，请先换成那个插件的发钱命令，再把 `reward.enabled` 设为 `true`。
+
+4.0.1 及更早版本生成的文件里是 `givemoney %player% 500`，它不是任何 UltiKits 模块的命令，更新后也不会自动修改，请自己改掉这一行，再执行 `/ul reload UltiLogin`。
+
+奖励只在账号第一次绑定邮箱时发放。奖励命令不存在时，邮箱照常绑定，控制台会警告，写明是哪条命令、哪个玩家没有拿到奖励。命令能执行、只是自己回复失败的，不会有这条警告。
+
+#### 配置项速查（本语言默认值）
+
+| 键 | 类型 | 默认值 | 说明 / 范围 |
+|---|---|---|---|
+| `verification.code-length` | number | `6` | 验证码长度；范围：4-8 |
+| `verification.code-expiry-seconds` | number | `300` | 验证码有效期（秒）；范围：60-1800 |
+| `verification.max-attempts` | number | `3` | 每个验证码最大尝试次数；范围：1-10 |
+| `verification.cooldown-seconds` | number | `60` | 重新发送验证码冷却时间（秒）；范围：30-600 |
+| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | 邮箱域名黑名单（临时邮箱）；只匹配完全相同的域名，子域名要另外写 |
+| `max-accounts-per-email` | number | `1` | 每个邮箱最多绑定账号数；范围：1-10 |
+| `reward.enabled` | boolean | `false` | 启用绑定邮箱奖励 |
+| `reward.commands` | list | `["eco give %player% 500"]` | 绑定奖励命令（%player% 替换为玩家名）；默认命令需要 UltiEconomy，见上文 |
 
 ## 常见问题
 

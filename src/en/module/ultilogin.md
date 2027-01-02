@@ -14,7 +14,7 @@ Use UltiLogin to require a server password before players can play. This guide c
 
 ![Two empty password fields and a password visibility warning](/images/modules/gallery/ultilogin-1-register-en.webp "New players enter their password twice to create an account.")
 
-![A time limit above the empty login field](/images/modules/gallery/ultilogin-2-login-en.webp "Returning players can see how long they have to sign in.")
+![A time limit above the empty login field](/images/modules/gallery/ultilogin-2-login-en.webp "This server allows 180 seconds to sign in. The default is 60 seconds.")
 
 ![A red warning above the password field shows four attempts left](/images/modules/gallery/ultilogin-3-attempts-en.webp "After one incorrect password, the panel shows four attempts remaining.")
 
@@ -73,363 +73,6 @@ Stop the server. Download `UltiLogin-5.1.1.jar` from the [UltiLogin release](htt
 Give players the [permissions](#permissions) they need to [change a password](#changing-your-password) or [recover access](#password-recovery).
 
 To enable the GUI numeric keypad mode, set `gui-mode.enabled` to `true` in the config file and run `/ul reload UltiLogin`. The next credential prompt uses a keypad, except for web-created accounts without a game password. If players have already registered, read [the keypad section](#gui-numeric-keypad-mode-optional) before switching.
-
-## Commands
-
-### Player Commands
-
-These commands can only be run by players in the game.
-
-| Command | Aliases | Description | Permission |
-|---------|---------|-------------|------------|
-| `/login <password>` | `/l` | Log in to your account | None required |
-| `/register <password> <confirm>` | `/reg` | Register a new account | None required |
-| `/changepassword <old> <new> <confirm>` | `/changepw`, `/cpw` | Change password | `ultilogin.changepassword` |
-| `/panel` | - | Get a web sign-in link (enabled integration and signed-in server required) | None required |
-| `/setpassword <new> <confirm>` | `/setpw` | Set the first password while logged in with a passwordless account | None required |
-| `/regs <email>` | - | Bind an email address | `ultilogin.email` |
-| `/regs <code>` | - | Verify email binding | `ultilogin.email` |
-| `/recover` | - | Request password recovery code | `ultilogin.recover` |
-| `/recover <code> <new_pw> <confirm>` | - | Reset password with code | `ultilogin.recover` |
-
-### Admin Commands
-
-| Command | Description |
-|---------|-------------|
-| `/logadmin reset <player> [password]` | Reset player password (random if omitted) |
-| `/logadmin forcelogin <player>` | Force-login an online player |
-| `/logadmin unregister <player>` | Delete a player's account |
-| `/logadmin unbindemail <player>` | Clear a player's bound email address and keep the account |
-| `/logadmin info <player>` | View player account details |
-
-For example: `/logadmin reset Steve abc123`, `/logadmin info Steve`.
-
-Admin command alias: `/loginadmin`. All admin commands require `ultilogin.admin` permission and can be run from both in-game and the console.
-
-- `forcelogin` needs the full name of an online player; the start of a name is not enough.
-- `reset`, `info`, `unregister` and `unbindemail` look up the name saved with the account, so the player does not have to be online.
-- `unregister` deletes the account for good, together with its bound email address. It cannot be undone.
-- In keypad mode, the new password given to `reset` must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
-
-## Permissions
-
-These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultilogin.changepassword`, `ultilogin.email`, `ultilogin.recover` as needed. For example, with LuckPerms:
-
-```text
-/lp group default permission set ultilogin.changepassword true
-/lp group default permission set ultilogin.email true
-/lp group default permission set ultilogin.recover true
-```
-
-| Permission | Description | Default |
-|------------|-------------|---------|
-| `ultilogin.changepassword` | Allow changing password | OP (grant explicitly to players) |
-| `ultilogin.admin` | Admin command access | OP only |
-| `ultilogin.email` | Email binding feature | OP (grant explicitly to players) |
-| `ultilogin.recover` | Password recovery feature | OP (grant explicitly to players) |
-
-## Configuration
-
-### Main Login Configuration
-
-File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
-
-:::warning A wrong value is not used
-If a text is empty or a number is out of range:
-
-- **On `/ul reload UltiLogin`** the file is refused and the server keeps the old values. The reply lists the wrong keys.
-- **At server start** the module loads as usual and players still have to log in. Each wrong key uses its built-in default, and the console names the file, the key, the value you wrote and the value used instead.
-
-The wrong value in your file is not changed. Correct it yourself, then run `/ul reload UltiLogin`. Look at the reply and the console after every change.
-:::
-
-The generated file contains Chinese text for the 3 titles and 21 messages, whatever the server language is. The block below shows their English versions. Players still see the built-in texts in their own language, so you do not have to translate the file.
-
-```yaml
-# ==================== Basic Settings ====================
-
-# Login timeout in seconds -- player is kicked if they don't log in within this time
-# Range: 10-600
-login-timeout: 60
-
-# Enable session feature (same IP can skip login within timeout period)
-session-enabled: true
-
-# Session expiry time in minutes
-# Range: 1-1440
-session-timeout: 30
-
-# Maximum registrations per IP (0 = unlimited)
-# Range: 0-100
-max-register-per-ip: 0
-
-# Login and registration dialogs (the keypad takes priority)
-dialog-enabled: false
-
-# ==================== GUI Mode Settings ====================
-
-gui-mode:
-  # Enable GUI login mode (numeric keypad interface)
-  enabled: false
-
-  # GUI mode password length (4-6 digits recommended, each digit is 0-9)
-  # Range: 1-9
-  password-length: 4
-
-  # GUI login screen title (supports color codes)
-  title-login: "&6Enter Password"
-
-  # GUI registration screen title
-  title-register: "&6Set Password"
-
-  # GUI confirm password screen title
-  title-confirm: "&6Confirm Password"
-
-# ==================== Command Mode Password Settings ====================
-
-password:
-  # Minimum password length for command mode
-  # Range: 4-32
-  min-length: 6
-
-  # Maximum password length for command mode
-  # Range: 6-128
-  max-length: 32
-
-# ==================== Login Security ====================
-
-security:
-  # Maximum failed login attempts (0 = unlimited)
-  # Range: 0-20
-  max-login-attempts: 5
-
-  # Lockout duration in seconds after too many failures
-  # Range: 60-86400
-  lockout-duration: 900
-
-  # Lockout type: IP / UUID / BOTH
-  lockout-type: BOTH
-
-# ==================== Spawn Location ====================
-
-spawn-location:
-  # Teleport unauthenticated players to a specified location
-  enabled: false
-
-  # Spawn world name
-  world: world
-
-  # Spawn coordinates
-  x: 0
-  y: 64  # Range: -64 to 320
-  z: 0
-
-# ==================== Other Settings ====================
-
-# Commands allowed before login
-allowed-commands:
-  - login
-  - l
-  - register
-  - reg
-  - panel
-  - regs
-  - recover
-
-# Apply blindness effect to unauthenticated players
-blind-effect: true
-
-# ==================== UltiCloud Integration ====================
-
-ulticloud:
-  # Enable UltiCloud integration (allows /panel command for web panel login)
-  enabled: false
-
-# ==================== Messages ====================
-
-messages:
-  # Registration prompt (command mode)
-  register-prompt: "&ePlease use /register <password> <confirm> to register"
-
-  # Registration prompt (GUI mode)
-  register-prompt-gui: "&ePlease set your password in the popup"
-
-  # Login prompt (command mode)
-  login-prompt: "&ePlease use /login <password> to login"
-
-  # Login prompt (GUI mode)
-  login-prompt-gui: "&ePlease enter your password in the popup"
-
-  # Registration success
-  register-success: "&aRegistration successful! Welcome to the server!"
-
-  # Login success
-  login-success: "&aLogin successful! Welcome back!"
-
-  # Already logged in
-  already-logged: "&eYou are already logged in!"
-
-  # Not registered
-  not-registered: "&cYou are not registered! Please register first."
-
-  # Already registered
-  already-registered: "&cYou are already registered! Please login."
-
-  # Password mismatch
-  password-mismatch: "&cPasswords do not match!"
-
-  # Password too short ({MIN} is replaced with the minimum length)
-  password-too-short: "&cPassword too short! At least {MIN} characters required."
-
-  # Password too long ({MAX} is replaced with the maximum length)
-  password-too-long: "&cPassword too long! Maximum {MAX} characters allowed."
-
-  # Timeout kick
-  timeout-kick: "&cLogin timeout! Please reconnect."
-
-  # Account locked ({TIME} is replaced with seconds)
-  account-locked: "&cToo many failed login attempts! Please try again in {TIME} seconds."
-
-  # Remaining attempts ({COUNT} is replaced with the count)
-  attempts-remaining: "&cWrong password! Remaining attempts: {COUNT}"
-
-  # GUI password invalid ({LENGTH} is replaced with the required length)
-  gui-password-invalid: "&cPassword must be {LENGTH} digits!"
-
-  # ==================== Admin Messages ====================
-
-  admin:
-    # Admin password reset ({PLAYER}=player name, {PASSWORD}=new password)
-    password-reset: "&aReset password for player {PLAYER} to: {PASSWORD}"
-
-    # Admin force login
-    force-login: "&aForce logged in player {PLAYER}"
-
-    # Admin account deletion
-    unregister: "&aDeleted account for player {PLAYER}"
-
-    # Player not online
-    player-not-found: "&cPlayer {PLAYER} not found"
-
-    # Account not found
-    account-not-found: "&cPlayer {PLAYER} is not registered"
-```
-
-#### Configuration reference (defaults for this language)
-
-| Key | Type | Default | Description / range |
-|---|---|---|---|
-| `login-timeout` | number | `60` | Login timeout in seconds; players who have not logged in by then are kicked; Range: 10-600 |
-| `session-enabled` | boolean | `true` | Enable sessions (the same IP does not need to log in again for a short time) |
-| `session-timeout` | number | `30` | Session expiry in minutes; Range: 1-1440 |
-| `max-register-per-ip` | number | `0` | Maximum accounts that can be registered from one IP (0 = unlimited, the default). Many players can share one public IP (carrier-grade NAT, common in mainland China and on mobile and campus networks), so a limit above 0 can stop legitimate players from registering. When set, it also applies to accounts created on the web through /panel; Range: 0-100 |
-| `dialog-enabled` | boolean | `false` | Show a login or registration dialog when the keypad is off |
-| `gui-mode.enabled` | boolean | `false` | Enable the GUI login mode (number-pad interface) |
-| `gui-mode.password-length` | number | `4` | Password length in GUI mode (4-6 recommended; each digit is 0-9); Range: 1-9 |
-| `gui-mode.title-login` | text | `"&6Enter Password"` | Title of the GUI login screen |
-| `gui-mode.title-register` | text | `"&6Set Password"` | Title of the GUI register screen |
-| `gui-mode.title-confirm` | text | `"&6Confirm Password"` | Title of the GUI confirm-password screen |
-| `password.min-length` | number | `6` | Minimum password length in command mode; keep it no higher than `max-length`, or no password is accepted and nobody can register; the console warns at start and on every reload; Range: 4-32 |
-| `password.max-length` | number | `32` | Maximum password length in command mode; Range: 6-128 |
-| `security.max-login-attempts` | number | `5` | Maximum failed login attempts (0 = unlimited); Range: 0-20 |
-| `security.lockout-duration` | number | `900` | Lockout duration after too many failed logins, in seconds; Range: 60-86400 |
-| `security.lockout-type` | text | `BOTH` | Lockout type: IP / UUID / BOTH (default: BOTH). IP counts and locks per address; a success does not clear its failures, which expire lockout-duration seconds after the latest failure. UUID counts and locks per account; success clears its own account count. BOTH locks one account at one address after max-login-attempts failures, and locks the whole address after max-login-attempts different accounts fail there; success clears only its own pair, not the address collection. Each distinct-account entry expires lockout-duration seconds after its latest failure. Unlocked pair and UUID counts do not expire with time; every lock keeps its unlock time and resets its count when it expires |
-| `spawn-location.enabled` | boolean | `false` | Teleport players who are not logged in to a fixed location |
-| `spawn-location.world` | text | `world` | World of the spawn location; a wrong name gives no warning and nobody is teleported |
-| `spawn-location.x` | number | `0` | Spawn location X |
-| `spawn-location.y` | number | `64` | Spawn location Y; Range: -64 to 320 |
-| `spawn-location.z` | number | `0` | Spawn location Z |
-| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in; letter case does not matter, leave out the `/` |
-| `blind-effect` | boolean | `true` | Give players who are not logged in the blindness effect |
-| `ulticloud.enabled` | boolean | `false` | Enable UltiCloud integration for web panel login |
-| `messages.register-prompt` | text | `"&ePlease use /register <password> <confirm> to register"` | Register prompt (command mode) |
-| `messages.register-prompt-gui` | text | `"&ePlease set your password in the popup"` | Register prompt (GUI mode) |
-| `messages.login-prompt` | text | `"&ePlease use /login <password> to login"` | Login prompt (command mode) |
-| `messages.login-prompt-gui` | text | `"&ePlease enter your password in the popup"` | Login prompt (GUI mode). While you have not changed it, the built-in prompt players see also says what to do when the keypad cannot enter their password; in your own text, `{LENGTH}` stands for the number of digits |
-| `messages.register-success` | text | `"&aRegistration successful! Welcome to the server!"` | Registration succeeded |
-| `messages.login-success` | text | `"&aLogin successful! Welcome back!"` | Login succeeded |
-| `messages.already-logged` | text | `"&eYou are already logged in!"` | Already logged in |
-| `messages.not-registered` | text | `"&cYou are not registered! Please register first."` | Not registered |
-| `messages.already-registered` | text | `"&cYou are already registered! Please login."` | Already registered |
-| `messages.password-mismatch` | text | `"&cPasswords do not match!"` | Passwords do not match |
-| `messages.password-too-short` | text | `"&cPassword too short! At least {MIN} characters required."` | Password too short |
-| `messages.password-too-long` | text | `"&cPassword too long! Maximum {MAX} characters allowed."` | Password too long |
-| `messages.timeout-kick` | text | `"&cLogin timeout! Please reconnect."` | Kicked after the login timeout |
-| `messages.account-locked` | text | `"&cToo many failed login attempts! Please try again in {TIME} seconds."` | Account locked |
-| `messages.attempts-remaining` | text | `"&cWrong password! Remaining attempts: {COUNT}"` | Remaining attempts |
-| `messages.gui-password-invalid` | text | `"&cPassword must be {LENGTH} digits!"` | GUI password invalid |
-| `messages.admin.password-reset` | text | `"&aReset password for player {PLAYER} to: {PASSWORD}"` | Administrator reset a password successfully |
-| `messages.admin.force-login` | text | `"&aForce logged in player {PLAYER}"` | Administrator forced a login |
-| `messages.admin.unregister` | text | `"&aDeleted account for player {PLAYER}"` | Administrator deleted an account |
-| `messages.admin.player-not-found` | text | `"&cPlayer {PLAYER} not found"` | Player does not exist |
-| `messages.admin.account-not-found` | text | `"&cPlayer {PLAYER} is not registered"` | Account does not exist |
-
-### Email Configuration
-
-File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
-
-The email feature uses the mail settings in the UltiTools main configuration, `plugins/UltiTools/config.yml`. Set `email.enable: true` there, fill in `host`, `port`, `username`, `password` and the other keys under `email.smtp` and the sender under `email.from`, then restart the server. Leaving `host` at the example value `smtp.example.com` counts as not configured.
-
-```yaml
-# ==================== Verification Code Settings ====================
-
-verification:
-  # Verification code length (Range: 4-8)
-  code-length: 6
-
-  # Code expiry time in seconds (Range: 60-1800)
-  code-expiry-seconds: 300
-
-  # Maximum attempts per verification code (Range: 1-10)
-  max-attempts: 3
-
-  # Cooldown between code requests in seconds (Range: 30-600)
-  cooldown-seconds: 60
-
-# ==================== Email Domain Blacklist ====================
-
-# Blocked temporary email domains
-domain-blacklist:
-  - 10minutemail.com
-  - tempmail.com
-  - guerrillamail.com
-  - mailinator.com
-  - throwaway.email
-
-# ==================== Account Limits ====================
-
-# Maximum accounts per email address (Range: 1-10)
-max-accounts-per-email: 1
-
-# ==================== Binding Rewards ====================
-
-reward:
-  # Enable reward for binding an email
-  enabled: false
-
-  # Commands to execute as reward (%player% is replaced with the player name)
-  commands:
-    - "eco give %player% 500"
-```
-
-The default reward command `eco give` needs [UltiEconomy](./ultieconomy). With another economy plugin, first replace it with that plugin's command for giving money, then set `reward.enabled` to `true`.
-
-A file generated by 4.0.1 or earlier has `givemoney %player% 500`, which does not belong to any UltiKits module, and an update does not change it. Change that line yourself, then run `/ul reload UltiLogin`.
-
-The reward is paid only the first time an account binds an email. If a reward command does not exist, the email is still bound, and the console warns which command it was and which player did not get the reward. A command that runs and only replies that it failed gives no such warning.
-
-#### Configuration reference (defaults for this language)
-
-| Key | Type | Default | Description / range |
-|---|---|---|---|
-| `verification.code-length` | number | `6` | Verification code length (4-8); Range: 4-8 |
-| `verification.code-expiry-seconds` | number | `300` | Verification code validity in seconds; Range: 60-1800 |
-| `verification.max-attempts` | number | `3` | Maximum attempts per verification code; Range: 1-10 |
-| `verification.cooldown-seconds` | number | `60` | Cooldown before a verification code can be sent again, in seconds; Range: 30-600 |
-| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | Blocked email domains (disposable email services); only exact domains match, list subdomains separately |
-| `max-accounts-per-email` | number | `1` | Maximum accounts that can be bound to one email address; Range: 1-10 |
-| `reward.enabled` | boolean | `false` | Enable the reward for binding an email address |
-| `reward.commands` | list | `["eco give %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); the default command needs UltiEconomy, see above |
 
 ## Usage Tutorials
 
@@ -538,7 +181,7 @@ If you have no linked email or cannot receive messages, ask an administrator to 
 
 **Reset a player's password (specify password):**
 ```
-/logadmin reset Steve newpassword
+/logadmin reset Steve <new-password>
 ```
 
 **Reset a player's password (random):**
@@ -547,7 +190,7 @@ If you have no linked email or cannot receive messages, ask an administrator to 
 ```
 The system generates a random password and displays it to the admin. Run resets in game: passwords in the command are masked with asterisks in the log, but a reset from the server console still shows the new password in its reply, which stays in the log.
 
-In keypad mode the password you give must be a number with the configured number of digits, for example `/logadmin reset Steve 1234`.
+In keypad mode the password you give must be a number with the configured number of digits.
 
 **Force-login an online player (full name required):**
 ```
@@ -585,6 +228,199 @@ spawn-location:
 ```
 
 After successful login, the player is automatically teleported back to their original location.
+
+## Commands
+
+### Player Commands
+
+These commands can only be run by players in the game.
+
+| Command | Aliases | Description | Permission |
+|---------|---------|-------------|------------|
+| `/login <password>` | `/l` | Log in to your account | None required |
+| `/register <password> <confirm>` | `/reg` | Register a new account | None required |
+| `/changepassword <old> <new> <confirm>` | `/changepw`, `/cpw` | Change password | `ultilogin.changepassword` |
+| `/panel` | - | Get a web sign-in link (enabled integration and signed-in server required) | None required |
+| `/setpassword <new> <confirm>` | `/setpw` | Set the first password while logged in with a passwordless account | None required |
+| `/regs <email>` | - | Bind an email address | `ultilogin.email` |
+| `/regs <code>` | - | Verify email binding | `ultilogin.email` |
+| `/recover` | - | Request password recovery code | `ultilogin.recover` |
+| `/recover <code> <new_pw> <confirm>` | - | Reset password with code | `ultilogin.recover` |
+
+### Admin Commands
+
+| Command | Description |
+|---------|-------------|
+| `/logadmin reset <player> [password]` | Reset player password (random if omitted) |
+| `/logadmin forcelogin <player>` | Force-login an online player |
+| `/logadmin unregister <player>` | Delete a player's account |
+| `/logadmin unbindemail <player>` | Clear a player's bound email address and keep the account |
+| `/logadmin info <player>` | View player account details |
+
+For example: `/logadmin reset Steve abc123`, `/logadmin info Steve`.
+
+Admin command alias: `/loginadmin`. All admin commands require `ultilogin.admin` permission and can be run from both in-game and the console.
+
+- `forcelogin` needs the full name of an online player; the start of a name is not enough.
+- `reset`, `info`, `unregister` and `unbindemail` look up the name saved with the account, so the player does not have to be online.
+- `unregister` deletes the account for good, together with its bound email address. It cannot be undone.
+- In keypad mode, the new password given to `reset` must be a number with the configured number of digits.
+
+## Permissions
+
+These permission nodes have no declared default grant and are operators-only by default; grant them explicitly to players. For the basic features below, grant `ultilogin.changepassword`, `ultilogin.email`, `ultilogin.recover` as needed. For example, with LuckPerms:
+
+```text
+/lp group default permission set ultilogin.changepassword true
+/lp group default permission set ultilogin.email true
+/lp group default permission set ultilogin.recover true
+```
+
+| Permission | Description | Default |
+|------------|-------------|---------|
+| `ultilogin.changepassword` | Allow changing password | OP (grant explicitly to players) |
+| `ultilogin.admin` | Admin command access | OP only |
+| `ultilogin.email` | Email binding feature | OP (grant explicitly to players) |
+| `ultilogin.recover` | Password recovery feature | OP (grant explicitly to players) |
+
+## Configuration
+
+### Main Login Configuration
+
+File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/login.yml`
+
+:::warning A wrong value is not used
+If a text is empty or a number is out of range:
+
+- **On `/ul reload UltiLogin`** the file is refused and the server keeps the old values. The reply lists the wrong keys.
+- **At server start** the module loads as usual and players still have to log in. Each wrong key uses its built-in default, and the console names the file, the key, the value you wrote and the value used instead.
+
+The wrong value in your file is not changed. Correct it yourself, then run `/ul reload UltiLogin`. Look at the reply and the console after every change.
+:::
+
+The generated file contains Chinese text for the 3 titles and 21 messages, whatever the server language is. The tables below give their English equivalents. Players still see the built-in texts in their own language, so you do not have to translate the file.
+
+Check these three settings first. The login timer uses seconds and the session timer uses minutes. See the tables for the other keys and messages.
+
+```yaml
+login-timeout: 60
+session-enabled: true
+session-timeout: 30
+```
+
+#### Configuration reference (defaults for this language)
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `login-timeout` | number | `60` | Login timeout in seconds; players who have not logged in by then are kicked; Range: 10-600 |
+| `session-enabled` | boolean | `true` | Enable sessions (the same IP does not need to log in again for a short time) |
+| `session-timeout` | number | `30` | Session expiry in minutes; Range: 1-1440 |
+| `max-register-per-ip` | number | `0` | Maximum accounts that can be registered from one IP (0 = unlimited, the default). Many players can share one public IP (carrier-grade NAT, common in mainland China and on mobile and campus networks), so a limit above 0 can stop legitimate players from registering. When set, it also applies to accounts created on the web through /panel; Range: 0-100 |
+| `dialog-enabled` | boolean | `false` | Show a login or registration dialog when the keypad is off |
+
+**Keypad and password length**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `gui-mode.enabled` | boolean | `false` | Enable the GUI login mode (number-pad interface) |
+| `gui-mode.password-length` | number | `4` | Password length in GUI mode (4-6 recommended; each digit is 0-9); Range: 1-9 |
+| `gui-mode.title-login` | text | `"&6Enter Password"` | Title of the GUI login screen |
+| `gui-mode.title-register` | text | `"&6Set Password"` | Title of the GUI register screen |
+| `gui-mode.title-confirm` | text | `"&6Confirm Password"` | Title of the GUI confirm-password screen |
+| `password.min-length` | number | `6` | Minimum password length in command mode; keep it no higher than `max-length`, or no password is accepted and nobody can register; the console warns at start and on every reload; Range: 4-32 |
+| `password.max-length` | number | `32` | Maximum password length in command mode; Range: 6-128 |
+
+**Failures and lockouts**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `security.max-login-attempts` | number | `5` | Maximum failed login attempts (0 = unlimited); Range: 0-20 |
+| `security.lockout-duration` | number | `900` | Lockout duration after too many failed logins, in seconds; Range: 60-86400 |
+| `security.lockout-type` | text | `BOTH` | Lockout type: IP / UUID / BOTH (default: BOTH). IP counts and locks per address; a success does not clear its failures, which expire lockout-duration seconds after the latest failure. UUID counts and locks per account; success clears its own account count. BOTH locks one account at one address after max-login-attempts failures, and locks the whole address after max-login-attempts different accounts fail there; success clears only its own pair, not the address collection. Each distinct-account entry expires lockout-duration seconds after its latest failure. Unlocked pair and UUID counts do not expire with time; every lock keeps its unlock time and resets its count when it expires |
+
+**Location, commands and effects before login**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `spawn-location.enabled` | boolean | `false` | Teleport players who are not logged in to a fixed location |
+| `spawn-location.world` | text | `world` | World of the spawn location; a wrong name gives no warning and nobody is teleported |
+| `spawn-location.x` | number | `0` | Spawn location X |
+| `spawn-location.y` | number | `64` | Spawn location Y; Range: -64 to 320 |
+| `spawn-location.z` | number | `0` | Spawn location Z |
+| `allowed-commands` | list | `[login, l, register, reg, panel, regs, recover]` | Commands players may run before logging in; letter case does not matter, leave out the `/` |
+| `blind-effect` | boolean | `true` | Give players who are not logged in the blindness effect |
+| `ulticloud.enabled` | boolean | `false` | Enable UltiCloud integration for web panel login |
+
+**Registration and sign-in messages**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `messages.register-prompt` | text | `"&ePlease use /register <password> <confirm> to register"` | Register prompt (command mode) |
+| `messages.register-prompt-gui` | text | `"&ePlease set your password in the popup"` | Register prompt (GUI mode) |
+| `messages.login-prompt` | text | `"&ePlease use /login <password> to login"` | Login prompt (command mode) |
+| `messages.login-prompt-gui` | text | `"&ePlease enter your password in the popup"` | Login prompt (GUI mode). While you have not changed it, the built-in prompt players see also says what to do when the keypad cannot enter their password; in your own text, `{LENGTH}` stands for the number of digits |
+| `messages.register-success` | text | `"&aRegistration successful! Welcome to the server!"` | Registration succeeded |
+| `messages.login-success` | text | `"&aLogin successful! Welcome back!"` | Login succeeded |
+| `messages.already-logged` | text | `"&eYou are already logged in!"` | Already logged in |
+| `messages.not-registered` | text | `"&cYou are not registered! Please register first."` | Not registered |
+| `messages.already-registered` | text | `"&cYou are already registered! Please login."` | Already registered |
+
+**Error messages**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `messages.password-mismatch` | text | `"&cPasswords do not match!"` | Passwords do not match |
+| `messages.password-too-short` | text | `"&cPassword too short! At least {MIN} characters required."` | Password too short |
+| `messages.password-too-long` | text | `"&cPassword too long! Maximum {MAX} characters allowed."` | Password too long |
+| `messages.timeout-kick` | text | `"&cLogin timeout! Please reconnect."` | Kicked after the login timeout |
+| `messages.account-locked` | text | `"&cToo many failed login attempts! Please try again in {TIME} seconds."` | Account locked |
+| `messages.attempts-remaining` | text | `"&cWrong password! Remaining attempts: {COUNT}"` | Remaining attempts |
+| `messages.gui-password-invalid` | text | `"&cPassword must be {LENGTH} digits!"` | GUI password invalid |
+
+**Administrator messages**
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `messages.admin.password-reset` | text | `"&aReset password for player {PLAYER} to: {PASSWORD}"` | Administrator reset a password successfully |
+| `messages.admin.force-login` | text | `"&aForce logged in player {PLAYER}"` | Administrator forced a login |
+| `messages.admin.unregister` | text | `"&aDeleted account for player {PLAYER}"` | Administrator deleted an account |
+| `messages.admin.player-not-found` | text | `"&cPlayer {PLAYER} not found"` | Player does not exist |
+| `messages.admin.account-not-found` | text | `"&cPlayer {PLAYER} is not registered"` | Account does not exist |
+
+### Email Configuration
+
+File path: `plugins/UltiTools/pluginConfig/UltiLogin/config/email.yml`
+
+The email feature uses the mail settings in the UltiTools main configuration, `plugins/UltiTools/config.yml`. Set `email.enable: true` there, fill in `host`, `port`, `username`, `password` and the other keys under `email.smtp` and the sender under `email.from`, then restart the server. Leaving `host` at the example value `smtp.example.com` counts as not configured.
+
+These are the default verification settings.
+
+```yaml
+verification:
+  code-length: 6
+  code-expiry-seconds: 300
+  max-attempts: 3
+  cooldown-seconds: 60
+```
+
+The default reward command `eco give` needs [UltiEconomy](./ultieconomy). With another economy plugin, first replace it with that plugin's command for giving money, then set `reward.enabled` to `true`.
+
+A file generated by 4.0.1 or earlier has `givemoney %player% 500`, which does not belong to any UltiKits module, and an update does not change it. Change that line yourself, then run `/ul reload UltiLogin`.
+
+The reward is paid only the first time an account binds an email. If a reward command does not exist, the email is still bound, and the console warns which command it was and which player did not get the reward. A command that runs and only replies that it failed gives no such warning.
+
+#### Configuration reference (defaults for this language)
+
+| Key | Type | Default | Description / range |
+|---|---|---|---|
+| `verification.code-length` | number | `6` | Verification code length (4-8); Range: 4-8 |
+| `verification.code-expiry-seconds` | number | `300` | Verification code validity in seconds; Range: 60-1800 |
+| `verification.max-attempts` | number | `3` | Maximum attempts per verification code; Range: 1-10 |
+| `verification.cooldown-seconds` | number | `60` | Cooldown before a verification code can be sent again, in seconds; Range: 30-600 |
+| `domain-blacklist` | list | `[10minutemail.com, tempmail.com, guerrillamail.com, mailinator.com, throwaway.email]` | Blocked email domains (disposable email services); only exact domains match, list subdomains separately |
+| `max-accounts-per-email` | number | `1` | Maximum accounts that can be bound to one email address; Range: 1-10 |
+| `reward.enabled` | boolean | `false` | Enable the reward for binding an email address |
+| `reward.commands` | list | `["eco give %player% 500"]` | Commands run as the binding reward (%player% is replaced with the player name); the default command needs UltiEconomy, see above |
 
 ## FAQ
 
