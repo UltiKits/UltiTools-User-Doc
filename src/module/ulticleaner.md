@@ -1,12 +1,16 @@
+<script setup>
+import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # UltiCleaner - 高性能服务器清理模块
 
-自动清理地面物品和指定类型的生物实体，支持智能清理、TPS（服务器性能指标）自适应阈值和分批处理，最大程度减少清理过程中的卡顿。
+UltiCleaner 会删除掉落物和指定的实体。服主要先决定哪些东西必须保留，再用两堆测试物品检查规则。
 
-<div class="module-gallery">
+::: danger 第一次启动就会开始倒计时
+默认每 5 分钟清一次掉落物，每 10 分钟清一次实体。没有撤销命令。**先停服备份，在无人游玩的测试副本上安装和试清。** 核对完保护名单，再把配置和模块一起放到正式服。
 
-![聊天栏显示清理前 5 秒和 3 秒的提醒，随后报告清理了 5 个地面物品](/images/modules/gallery/ulticleaner-1-countdown-zh.webp "清理前提醒玩家捡起掉落物，结束后公布实际清理数量。")
-
-</div>
+别用 `/clear` 试清。那是原版清空背包的命令。
+:::
 
 ::: warning 从旧版本升级？
 先看[升级](#升级)。升级前要先停服并备份。
@@ -14,11 +18,19 @@
 
 ## 功能概述
 
-UltiCleaner 为 Minecraft 服务器提供全面的自动清理能力。它能定时清理地面掉落物和指定类型的怪物实体，并在清理前向全服玩家发送倒计时警告。清理过程采用分批处理机制，每个 tick 只移除固定数量的实体，避免一次性删除大量实体造成的卡顿。此外，它支持智能清理模式——当服务器中的物品或怪物数量超过设定阈值时自动触发额外清理。TPS 自适应功能会根据服务器当前性能动态调低触发阈值，让服务器在卡顿时更积极地清理。区块卸载功能已移除，闲置区块由服务端引擎管理。所有清理操作都提供自定义 Bukkit 事件（Event），其他插件可以监听并取消特定清理。
+默认规则如下。
+
+- **地面物品**按堆清理，不动玩家背包、箱子里的物品和已放置的方块。保留钻石、绿宝石、下界之星、信标和鞘翅，也保留有自定义显示名称或掉落还不到 30 秒的物品。白名单挡不住游戏本身的自然消失。
+- **实体**只清僵尸、骷髅、苦力怕、蜘蛛、洞穴蜘蛛、末影人、女巫、史莱姆和幻翼。跳过已命名、拴住、驯服或标记为不会自然消失的生物。
+- **世界**按名字排除。`world_creative` 默认不参与清理。其他创造世界要自己加入名单。
+
+::: danger 不要把 ITEM 写进 entity.types
+实体清理可以删除掉落物，却不检查物品白名单、物品改名和掉落时间。即使金锭已加入白名单，名单里有 `ITEM` 时，`/clean entities` 也能把它删掉。只填确实要清除的生物类型。
+:::
 
 ## 安装
 
-有两种安装方式：
+先装好 UltiTools 7.8.0 或更高版本。下面两种方式选一种。
 
 **方式一：通过 UPM 在线安装**
 
@@ -26,46 +38,49 @@ UltiCleaner 为 Minecraft 服务器提供全面的自动清理能力。它能定
 /upm install UltiCleaner
 ```
 
-安装在下次重启时完成。
+用 `/upm pending` 核对请求，完整重启。控制台执行命令时去掉开头的 `/`。
 
 **方式二：手动安装**
 
-1. 先安装最新版 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest)（本模块需要 7.8.0 或更高版本，服务端和 Java 的要求见[兼容性](/guide/compatibility)），再从 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases/latest)下载最新版 JAR
+1. 停服。核对 [UltiTools](https://github.com/UltiKits/UltiTools-Reborn/releases/latest) 和[服务端、Java 版本](/guide/compatibility)，从 [UltiCleaner 发布页](https://github.com/UltiKits/UltiCleaner/releases/tag/v4.0.1)下载 `UltiCleaner-4.0.1.jar`
 2. 将 JAR 文件放入服务器的 `plugins/UltiTools/plugins/` 目录
 3. 重启服务器
 
-安装完成后，配置文件会自动生成在 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
+在 `/ul list` 中确认 UltiCleaner 的版本。打开首次启动生成的 `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`。
 
 ## 快速开始
 
-安装后，UltiCleaner 默认启用物品清理（每 5 分钟）和实体清理（每 10 分钟）。先用下面两条命令看看情况，它们不会清理任何东西：
+<ManualDiagram kind="steps" title="用金锭和圆石试清" :items='[["关闭自动清理", "关掉两项定时和智能清理"], ["保护金锭", "在物品白名单末尾加一行"], ["手动试清", "确认只剩金锭"]]' />
 
-```
-/clean check     # 查看服务器当前实体数量
-/clean status    # 查看下次清理倒计时
-```
+1. 在原文件里把 `item.enabled`、`entity.enabled` 和 `smart.enabled` 都改为 `false`。点号表示层级，例如 `item.enabled` 指 `item:` 下面的 `enabled:`。
+2. 在 `item` 下找到 `whitelist:`。保留原来的五行，在 `- ELYTRA` 下方对齐加一行 `- GOLD_INGOT`。不要再建第二个 `item:`。
+3. 保存并执行 `/ul reload UltiCleaner`。确认控制台没有配置错误，再执行 `/clean status`。两项定时都应显示已关闭。智能清理要另看文件里的开关。
 
-需要手动清理时，再执行下面这条。**它会马上清掉地上的物品**：
+![定时物品清理和定时实体清理都已关闭](/images/modules/ulticleaner-status-zh.webp "两项定时已关，手动命令仍然有效。")
 
-```
-/clean items     # 立即清理地面物品
-```
+4. 在未排除的世界里分开丢一堆圆石和一块金锭，不要改名。留在附近，等游戏内过了 30 秒。服务器暂停或区块没加载时，多等一会儿。
+5. 执行 `/clean check`。如果只有这两堆，地面物品数应为 2。**这只是统计，没有预演功能。**
+6. **只在测试副本上**执行 `/clean items`，它会立即清理所有未排除世界的合格掉落物。应看到清理了 1 个，地上只剩金锭。再用 `/clean check` 核对，最后捡回金锭。
 
-如果你想启用智能清理（当实体数量过多时自动清理），编辑配置文件：
+![清理前有两堆地面物品，实际清理一堆](/images/modules/ulticleaner-clean-zh.webp "白名单里的金锭也算进统计。")
 
-```yaml
-smart:
-  enabled: true          # 改为 true
-  item-threshold: 2000   # 物品数量超过 2000 触发
-  mob-threshold: 1000    # 怪物数量超过 1000 触发
-  cooldown: 60           # 两次智能清理之间至少间隔 60 秒
-```
+如果金锭也消失了，先别开放服务器。检查材料名拼写、重载日志和 `entity.types`，确认没有其他清理插件或玩家捡取物品。误删后先停服保留现场，再从备份核对和恢复。
 
-保存后执行 `/ul reload UltiCleaner` 使配置生效。
+## 自动清理
+
+先只把 `item.enabled` 改回 `true`，重载后用 `/clean status` 查看倒计时。到点前会全服广播提醒。检查过 `entity.types` 和生物保护规则后，再按需打开 `entity.enabled`。
+
+<div class="module-gallery">
+
+![聊天栏显示清理前 5 秒和 3 秒的提醒，随后报告清理了 5 个地面物品](/images/modules/gallery/ulticleaner-1-countdown-zh.webp "清理前提醒玩家捡起掉落物，结束后公布实际清理数量。")
+
+</div>
+
+**智能清理默认关闭，开启后不等倒计时。** `smart.enabled` 设为 `true` 并重载后，每 100 个游戏刻（正常约 5 秒）检查一次。默认掉落物超过 2000 堆或指定生物超过 1000 个，就清理超标的类别。两类共用 60 秒冷却。服务器变慢时，触发门槛还会降低。
 
 ## 命令
 
-所有命令的别名为 `/clean`、`/cleaner`，权限节点统一为 `ulticleaner.clean`。玩家和控制台均可执行。
+玩家和控制台都可以用 `/clean` 或 `/cleaner`。权限 `ulticleaner.clean` 默认仅 OP 有。**能看统计的人也能执行删除**，只授给可信管理员。
 
 | 命令 | 说明 |
 |------|------|
@@ -88,7 +103,7 @@ smart:
 ```yaml
 # ============ 物品清理 ============
 item:
-  enabled: true                              # 是否启用物品清理
+  enabled: true              # 只控制定时物品清理
   interval: 300                              # 清理间隔（单位：秒，范围：10-3600）
   warn-times:                                # 清理前的警告时间点（单位：秒）
     - 60
@@ -256,9 +271,11 @@ smart:
 
 ## 使用教程
 
+以下都是局部改动。按键名修改原文件，保留其他设置和之前加的保护项。人数只用来举例，先按本服实际数量和卡顿情况试调。
+
 ### 场景一：小型生存服（10-20人）
 
-小型服务器不需要太激进的清理，使用默认配置就够了。建议把物品清理间隔调长一点，避免玩家的物品被过早清掉：
+想给玩家更多时间捡回物品，可以把间隔延长到 10 分钟，保护刚掉落的前 60 秒。游戏本身仍会让物品自然消失。
 
 ```yaml
 item:
@@ -270,7 +287,7 @@ smart:
 
 ### 场景二：中型服务器（50人左右）
 
-中型服务器建议启用智能清理，适当调高批量大小：
+如果物品会突然堆积，可以试用下面的阈值。批次加大能更快清完，也会增加每个游戏刻的负担。
 
 ```yaml
 item:
@@ -285,7 +302,7 @@ batch:
 
 ### 场景三：大型服务器（100人以上）
 
-大型服务器需要更激进的清理策略，建议全部功能都开启：
+以下设置会更早触发清理，冷却也更短。先确认不会频繁误删，再决定是否使用。
 
 ```yaml
 item:
@@ -315,6 +332,7 @@ item:
     - NETHER_STAR
     - BEACON
     - ELYTRA
+    - GOLD_INGOT
     - DIAMOND_BLOCK      # 添加钻石方块
     - TOTEM_OF_UNDYING   # 添加不死图腾
   ignore-named: true     # 保护有自定义显示名称的物品
@@ -334,7 +352,7 @@ worlds:
 
 ### 场景六：TPS 自适应工作原理
 
-当 TPS 低于 18（默认低阈值），智能清理的物品阈值会从 2000 降低到 1400（降低 30%），也就是说服务器卡顿时会更早触发清理。
+TPS 是服务器每秒处理的游戏刻数，正常约为 20。开启智能清理并保留默认自适应设置时，按最近 1 分钟的 TPS 判断。低于 18 时，物品阈值从 2000 降到 1400（降低 30%）。
 
 当 TPS 低于 15（默认严重阈值），阈值会从 2000 降低到 1000（降低 50%），更积极地清理。
 
