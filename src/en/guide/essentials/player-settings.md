@@ -9,7 +9,7 @@ Players can use `/settings` to change features such as a scoreboard or automatic
 3. Press `Save`. Closing the page without saving changes nothing.
 4. Open the page again and check your choice. If saving failed, reopen it to see what was stored before you try again.
 
-![Personal settings with Fell trees turned on for the example module TreeFeller](/images/modules/guide-settings-en.webp "Click the switch on the right, then Save. Choose Cancel to discard your changes.")
+![Personal settings with Fell trees turned on for the example module TreeFeller](/images/modules/guide-settings-en.webp "The panel resource pack shows a switch on the right. Without it, you’ll see a checkbox on the left. Choose Save to keep your changes or Cancel to discard them.")
 
 ## Fixing a Toggle {#fixed}
 
