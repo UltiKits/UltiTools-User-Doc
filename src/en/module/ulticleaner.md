@@ -1,7 +1,3 @@
-<script setup>
-import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
-</script>
-
 # UltiCleaner - High-Performance Server Cleanup Module
 
 UltiCleaner removes dropped items and selected entities. Decide what to protect, then test the rules with two stacks before letting it run on your server.
@@ -49,8 +45,6 @@ Check the request with `/upm pending` and restart the server fully. Omit the lea
 Check the UltiCleaner version in `/ul list`. Open `plugins/UltiTools/pluginConfig/UltiCleaner/config/cleaner.yml`, created on first start.
 
 ## Quick Start
-
-<ManualDiagram kind="steps" title="Test with gold and cobblestone" :items='[["Pause cleanup", "Disable both timers and smart cleanup"], ["Protect gold", "Add one material to the whitelist"], ["Run once", "Only gold should remain"]]' />
 
 1. Set `item.enabled`, `entity.enabled` and `smart.enabled` to `false` in the existing file. A dot separates levels. For example, `item.enabled` means `enabled:` under `item:`.
 2. Find `whitelist:` under `item:`. Keep the five entries and add `- GOLD_INGOT` directly below `- ELYTRA` with the same indentation. Keep just one `item:` section.
