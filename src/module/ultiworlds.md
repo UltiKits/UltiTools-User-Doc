@@ -157,6 +157,8 @@ load_worlds_on_start:
 
 要让玩家开门和开箱，用 `/world set myworld protectInteract false`。这也允许操作展示框和给盔甲架换装。只要破坏和放置保护还开着，玩家就不能舀水，也不能倒水或岩浆。
 
+交互保护会拦住对方块的左键和右键操作。要让玩家挖方块，需同时关闭交互保护和破坏保护。要让玩家放方块，需同时关闭交互保护和放置保护。
+
 ![启用完整保护后单独关闭交互保护](/images/modules/ultiworlds-protect-zh.webp "用普通玩家试开门，再对着石地倒水。门能打开，水应留在桶里。")
 
 ::: warning 完整保护仍有局限
@@ -440,6 +442,8 @@ Paper 会把文件夹移动到 `<主世界>/dimensions/minecraft/<名称>`，原
 | `/world set <世界> protectPlace <true/false>` | 禁止放置方块、装饰、载具和末影水晶，以及倒出桶中内容物 |
 | `/world set <世界> protectInteract <true/false>` | 禁止方块交互、向展示框放入或转动物品，以及给盔甲架换装 |
 | `/world set <世界> protectExplosion <true/false>` | 是否阻止爆炸破坏方块，包括苦力怕、TNT、床和重生锚。玩家受到的伤害不变 |
+
+允许挖方块时，把 `protectBreak` 和 `protectInteract` 都设为 `false`。允许放方块时，把 `protectPlace` 和 `protectInteract` 都设为 `false`。
 
 `monsters` 和 `animals` 管哪些生物：
 

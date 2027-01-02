@@ -427,7 +427,7 @@ Remove overrides for four retired `backup.gui.*` keys and delete `<world>` from 
 **Stop every server** that shares the database, back up settings and data, replace UltiTools and UltiBackup on each of them, and start them only **after all of them have been replaced**. Start them one at a time: let one finish loading before you start the next. Do not run old and new versions at the same time, because old versions remove the backup records of other servers.
 :::
 
-To update from 5.1.0 to 5.1.1, follow the steps below to back up, replace the JAR and restart. Existing message overrides stay in place. For the two new singular forms, see [Custom messages](#custom-messages).
+To update from 5.1.0 to 5.1.1, follow the steps below to back up, replace the JAR and restart. Existing message overrides stay in place. If you customized `backup.message.saveall_complete` or `backup.log.auto_completed`, add the matching `_one` key listed under [Custom messages](#custom-messages). Otherwise, when exactly one backup succeeds, you’ll see the default wording.
 
 1. Stop the server.
 2. Make a complete backup with [the steps in the upgrade guide](/en/guide/upgrade#backup). This module keeps its data in three places: the database, the `plugins/UltiTools/backups/` directory and the `plugins/UltiTools/backup-server-id` file (it does not exist yet if you are upgrading from 3.0.0 or earlier).

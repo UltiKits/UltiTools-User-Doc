@@ -157,6 +157,8 @@ Run `/world protect myworld` to turn on all four protections. Replace `myworld` 
 
 To allow doors and chests, run `/world set myworld protectInteract false`. This also lets players use item frames and change armor stand equipment. With break and placement protection still on, they cannot scoop up water or pour out water or lava.
 
+Interaction protection blocks both left and right clicks on blocks. To let players dig, turn off both interaction and break protection. To let them place blocks, turn off both interaction and placement protection.
+
 ![Full protection enabled, then interaction protection turned off](/images/modules/ultiworlds-protect-en.webp "Try opening a door and pouring water onto stone as an ordinary player. The door should open and the water should stay in the bucket.")
 
 ::: warning Limits of full protection
@@ -440,6 +442,8 @@ These commands can only be run by players in the game and all need `ultiworlds.a
 | `/world set <world> protectPlace <true/false>` | Prevent placing blocks, decorations, vehicles or end crystals and emptying buckets |
 | `/world set <world> protectInteract <true/false>` | Prevent using blocks, inserting or rotating items in frames and changing armor stand equipment |
 | `/world set <world> protectExplosion <true/false>` | Whether explosions are kept from breaking blocks, including creepers, TNT, beds and respawn anchors. Damage to players does not change |
+
+To allow digging, set both `protectBreak` and `protectInteract` to `false`. To allow block placement, set both `protectPlace` and `protectInteract` to `false`.
 
 Which mobs `monsters` and `animals` cover:
 
