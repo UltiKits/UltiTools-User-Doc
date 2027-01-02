@@ -28,12 +28,7 @@ Read [Upgrading](#upgrading-from-an-older-version) first. Stop the server and ma
 
 ## Feature Overview
 
-<ManualDiagram kind="choice" title="What does the server verify first?" :items="[
-  ['Online mode', 'The server verifies the Minecraft account, then UltiLogin checks the local sign-in'],
-  ['Offline mode', 'The server skips Minecraft account verification. UltiLogin checks the local sign-in']
-]" />
-
-Keep online mode enabled if you use it. A server password is separate from Minecraft account verification. If you use a proxy, check [duplicate names and address forwarding](#what-happens-when-the-same-name-connects-again).
+A server password is separate from Minecraft account verification. In online mode, the server verifies the player's Minecraft account first, then UltiLogin checks whether the player is signed in on this server. In offline mode, the server skips Minecraft account verification and only UltiLogin checks the player's local sign-in status. Keep online mode enabled if you use it. If you use a proxy, check [duplicate names and address forwarding](#what-happens-when-the-same-name-connects-again).
 
 <ManualDiagram kind="choice" title="What happens on join with the default settings?" :items="[
   ['New player', 'Register and start playing'],

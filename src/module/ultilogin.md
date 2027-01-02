@@ -28,12 +28,7 @@ import ManualDiagram from '../../.vitepress/theme/components/ManualDiagram.vue'
 
 ## 功能概述
 
-<ManualDiagram kind="choice" title="进服时，谁先验证玩家身份？" :items="[
-  ['正版服', '服务器先验证正版账号，再由 UltiLogin 检查本服登录状态'],
-  ['离线服', '服务器不验证正版账号，UltiLogin 检查本服登录状态']
-]" />
-
-正版验证与本服密码是两件事。不要为了使用这个模块关闭正版验证。使用代理服时还要检查[同名连接和地址转发](#同一个名字再次连接会怎样)。
+正版验证与本服密码是两件事。在正版服，服务器先验证正版账号，再由 UltiLogin 检查玩家在本服的登录状态。离线服不验证正版账号，只有 UltiLogin 检查本服登录状态。不要为了使用这个模块关闭正版验证。使用代理服时还要检查[同名连接和地址转发](#同一个名字再次连接会怎样)。
 
 <ManualDiagram kind="choice" title="默认设置下，进服后会看到什么？" :items="[
   ['没有本服账号', '注册，成功后直接游戏'],
