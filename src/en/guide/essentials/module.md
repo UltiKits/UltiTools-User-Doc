@@ -1,8 +1,62 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Module Management
 
-Use UPM (UltiTools Plugin Manager) to install, update and uninstall modules.
+Modules add features such as mail and homes. Use the built-in module manager (UPM) without linking a panel account. In the server console, omit the leading `/`. In game, use an operator account.
 
-Installs, updates and uninstalls do not happen at once. They are added to a queue and **take effect at the next server restart**.
+**Installing, updating or removing a module takes effect on restart.** Before changing an existing installation, read [Updating modules](#updating-modules).
+
+<ManualDiagram kind="steps" title="Install UltiMail from the console" :items="[
+  ['Request it', 'upm install UltiMail'],
+  ['Check the queue', 'upm pending'],
+  ['Restart the server', 'Wait for Done'],
+  ['Check the version', 'ul list']
+]" />
+
+Look for `UltiMail` and its version in the loaded list. If it is missing, check `upm pending` again and follow [Modules won’t load](./troubleshoot#modules-won-t-load). To cancel before restarting, run `upm revoke UltiMail`.
+
+This example shows a queued installation. Check the loaded version after restarting.
+
+```text
+Module changes waiting for the next restart:
+1. Install UltiMail 5.1.1
+```
+
+## Installing Modules
+
+### Install from the in-game market (7.18.0 and later)
+
+1. As an operator, run `/upm`. Search for UltiMail and open it. The panel resource pack is optional.
+2. Click the button with the version number, for example Install 5.1.1. To pick a specific release, click Other versions, choose one and then click Install.
+3. Once the change is queued, restart the server. Open the market again and click Pending changes. Look under Results of the last start, then run `/ul list` to check the loaded version.
+
+![Module market with UltiMail marked as installed and Pending changes at the bottom right](/images/modules/guide-market-en.webp "Use Search to find a module. Open Pending changes to check what happened on restart.")
+
+Buttons that make changes ignore clicks during the first second after a page opens. Wait a second before installing, updating, undoing a change or confirming removal.
+
+- [Back up and keep players out](/en/guide/upgrade#backup) before updating. Click Updates or Module updates to see what the startup check found. Click Update beside a module. If several are available, Update all asks for confirmation.
+- To cancel a change before restarting, click Pending changes and then Undo beside the change.
+- To remove a running module, open it, click Uninstall and confirm. If it didn’t load or isn’t in the market, use the uninstall command below.
+
+### Method 1: Install with a UPM command (console or older versions) {#method-1-using-upm-recommended}
+
+Look up the [install name](#names) in the [module overview](/en/module/). For example, to install UltiEssentials from the console, run the following command.
+
+```text
+upm install UltiEssentials
+```
+
+Once the installation is queued, **restart the server** to load the module.
+
+### Method 2: Manual Installation
+
+1. Stop the server. Download the module JAR file from the link in the [module overview](/en/module/)
+2. Place it in `plugins/UltiTools/plugins/`
+3. Start the server and check the name and version with `/ul list`.
+
+Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. A module that needs a newer UltiTools than the one you installed is refused; update UltiTools first.
 
 ## Which name a command expects {#names}
 
@@ -38,38 +92,6 @@ All UPM commands require OP permission. Command prefix: `/upm`.
 | `/upm pending` | List waiting changes and the results of the last start as text, in chat for players |
 | `/upm revoke <name>` | Cancel a waiting change |
 
-## Installing Modules
-
-### Install from the in-game market (7.18.0 and later)
-
-1. As an operator, run `/upm`. Search for UltiMail and open it. The panel resource pack is optional.
-2. Click the button with the version number, for example Install 5.1.1. To pick a specific release, click Other versions, choose one and then click Install.
-3. Once the change is queued, restart the server. Open the market again and click Pending changes. Look under Results of the last start, then run `/ul list` to check the loaded version.
-
-Buttons that make changes ignore clicks during the first second after a page opens. Wait a second before installing, updating, undoing a change or confirming removal.
-
-- [Back up and keep players out](/en/guide/upgrade#backup) before updating. Click Updates or Module updates to see what the startup check found. Click Update beside a module. If several are available, Update all asks for confirmation.
-- To cancel a change before restarting, click Pending changes and then Undo beside the change.
-- To remove a running module, open it, click Uninstall and confirm. If it didn’t load or isn’t in the market, use the uninstall command below.
-
-### Method 1: Install with a UPM command (console or older versions) {#method-1-using-upm-recommended}
-
-In the console or on older versions of UltiTools, use the install command. This example installs UltiEssentials.
-
-```
-/upm install UltiEssentials
-```
-
-Once the installation is queued, **restart the server** to load the module.
-
-### Method 2: Manual Installation
-
-1. Download the module JAR file from the link in the [module overview](/en/module/)
-2. Place it in `plugins/UltiTools/plugins/`
-3. Restart the server
-
-Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. A module that needs a newer UltiTools than the one you installed is refused; update UltiTools first.
-
 ## When players get the panel resource pack {#dialog-panel}
 
 In the default `auto` mode, UltiTools records the first time anyone on the server opens a component page or a non-form dialog. Standalone forms alone do not trigger this. Eligible players can receive the pack offer on subsequent joins. If you see a plain dialog on first use, rejoin and accept the pack. Declining keeps the same actions in a plain dialog.
@@ -91,7 +113,7 @@ If the server requires its own resource pack, UltiTools skips the separate panel
 
 ## Listing Installed Modules
 
-```
+```text
 /ul list
 ```
 
@@ -101,16 +123,20 @@ Check the names and versions of loaded modules and connected external plugins. I
 
 As an operator, run `/ul` in game. Server status, [Scheduled tasks](#schedule) and [Owed items](./troubleshoot#owed-items) all work without the [panel pack](#dialog-panel). On each new screen, wait one second before clicking a button that changes anything. An earlier click has no effect.
 
+![Server status lists UltiTools-Chat first, marked as Did not start](/images/modules/guide-ul-en.webp "Select UltiTools-Chat at the top to see why it failed to start.")
+
 - Problems come first. Select a module that did not start or an external plugin that did not connect to see the reason and what to do. For a change that did not take effect, select **Pending changes** to check the last startup and what still needs a restart. **Module market** opens the same page as `/upm`.
 - Select a running module or connected plugin and click **Reload**. This immediately reads the settings and messages for that module or plugin. If the reload failed or was partial, fix the problem and click **Reload again**. Neither button asks for confirmation.
 - **Reload all** asks first. The server pauses while UltiTools reloads its own settings and those of all loaded modules and connected plugins. Go back to cancel. Once started, a reload has no undo button. To revert, restore the previous settings and reload again. A restart reads the files on disk. New JARs need a restart.
-- **UltiCloud** shows the link and connection status. On a linked server, **Reconnect** requests a connection without asking again. Allow 10 seconds between attempts. It leaves the link in place. Click **Refresh** to check the result. To link or unlink, use `/ulticloud login` or `/ulticloud logout` in the server console.
+- **UltiCloud** shows the link and connection status. On a linked server, **Reconnect** requests a connection without asking again. Allow 10 seconds between attempts. It leaves the link in place. Click **Refresh** to check the result. To link or unlink, use `ulticloud login` or `ulticloud logout` in the server console.
 
 Use the page arrows to read longer lists and **Back** to return from details. If the page cannot load, click **Try again**. If the running modules or plugins changed, refresh and check the list again. Closing the page does not cancel a reload or a connection request. Check chat for the result.
 
 ## Scheduled tasks in game (7.18.0 and later) {#schedule}
 
 As an operator, run `/ul schedule` to see this server’s tasks and how many are enabled. Select a task for its next run, last result and any error message. Create, edit and enable tasks in the web panel. If the task file could not be read at startup, no tasks run. Check the startup log.
+
+![Scheduled tasks with Village market enabled and a Disable all button](/images/modules/guide-schedule-en.webp "Select Village market for details. Disable all affects every task on this server.")
 
 Disabling all tasks stops all scheduled commands, announcements and restarts set up for this server in the web panel. It cancels restart countdowns, even one started manually from a disabled task. It cannot undo commands or announcements already sent.
 
@@ -145,17 +171,17 @@ For text output in game, in the console, over RCON or on older versions, use the
 :::
 
 See which updates are available:
-```
+```text
 /upm check
 ```
 
 Update a single module, with the name exactly as `/upm check` shows it:
-```
+```text
 /upm update UltiTools-Chat
 ```
 
 Update all modules:
-```
+```text
 /upm update all
 ```
 
@@ -169,7 +195,7 @@ Restart the server after updating. Then do the [startup checks](/en/guide/upgrad
 
 ## Viewing and Cancelling Waiting Changes
 
-```
+```text
 /upm pending
 /upm revoke UltiEssentials
 ```
@@ -178,11 +204,13 @@ Before you restart, check the queue with `/upm pending` and cancel an entry you 
 
 ## Uninstalling Modules
 
-```
+```text
 /upm uninstall UltiEssentials
 ```
 
 Removal takes effect at the next restart. Until then the module keeps running. Its settings and data stay on the server. Since 7.18.0, clicking Uninstall in the market or a chat list such as `/upm list 1` asks for confirmation. Typing the command above does not.
+
+![Confirmation page with Uninstall and Back for UltiEssentials](/images/modules/guide-uninstall-en.webp "Check the module name and version. Select Back to cancel.")
 
 ::: warning Modules with custom enchantments or data packs
 Back up the world first. Typing the command gives a warning without asking for confirmation.
@@ -199,4 +227,4 @@ If you still need this content, cancel the uninstall with `/upm revoke` before y
 
 ## Module List
 
-View all official modules: [Module Overview](/en/module/)
+Find install names and instructions in the [Module Overview](/en/module/)

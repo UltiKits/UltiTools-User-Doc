@@ -1,24 +1,32 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Upgrade Guide
 
-Find your situation first:
+Check the **running UltiTools version** in the most recent startup log or run `version UltiTools` in the server console. Note the module versions from `ul list` and a record you can check later, such as a home location or balance.
 
-| Your situation | Read |
-|---|---|
-| You already run UltiTools 7.x | [Updating within 7.x](#update-7x) |
-| Several servers share one database | Start with [Servers that share a database](#shared-database) |
-| You still run UltiTools 6.x | [Upgrading from 6.x](#from-6x) |
+<ManualDiagram kind="choice" title="Which upgrade path fits this server?" :items="[
+  ['6.x', 'Replace Paper, Java and modules together'],
+  ['7.x, one server', 'Update within 7.x'],
+  ['Shared MySQL', 'Stop all servers together']
+]" />
+
+Start with [preparation](#prepare). Then follow [6.x to 7.x](#from-6x) or [updating within 7.x](#update-7x). **If you share a database, follow the [shared database procedure](#shared-database) in either case.** Already upgraded? Go to [startup checks](#check) or [rollback](#rollback).
 
 ::: danger Before you upgrade to 7.10.0 or later, check your log
-A server whose log contains `Data store downgraded` (`数据存储降级` in Chinese) is really using JSON storage now. **If you upgrade it as it is, UltiTools refuses to start.** Do [Check which data store is in use](#check-datastore) first.
+A server whose log contains `Data store downgraded` (`数据存储降级` in Chinese) is really using JSON storage now. **With the default fallback policy, UltiTools will refuse to start if the configured store is still unavailable.** Do [Check which data store is in use](#check-datastore) first.
 :::
 
-The order is the same in every case: **stop → back up → replace UltiTools → replace the modules → start and check → let players in**. Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. If you replace only the modules, the old UltiTools refuses to load them. Nothing a module does works while it is not loaded. If UltiLogin is not loaded, for example, players are not asked to log in. So keep players out until your checks are done.
+The order is the same in every case: **stop → back up → replace UltiTools → replace the modules → start and check → let players in**. Minimum UltiTools versions vary by module. Check each module’s page before installing. The highest minimum is currently 7.15.0. An older UltiTools will refuse modules that need a newer version. Nothing a module does works while it is not loaded. If UltiLogin is not loaded, for example, players are not asked to log in. So keep players out until your checks are done.
 
 ## Before you upgrade {#prepare}
 
 ### Check which data store is in use {#check-datastore}
 
-From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools no longer switches to JSON storage. It refuses to start. The server keeps running, but no module works, and that includes login protection. Check this before you upgrade:
+From 7.10.0, if the data store set in `config.yml` cannot be used, UltiTools refuses to start by default. The server keeps running, but all modules stop working, including login protection. UltiTools switches to JSON only if you explicitly enable `datasource.allow-json-fallback`.
+
+Check this before you upgrade:
 
 1. In the log of the latest start (`logs/latest.log`), search for `Data store downgraded` and `数据存储降级`. If `latest.log` does not contain the start (there is no `Data Storage Method` or `数据存储方式` line either), look in `logs/` for the compressed log (`.log.gz`) of the day of the latest start, or restart once and search again.
 2. If you find neither, and the type after `Data Storage Method` (`数据存储方式` in Chinese) is the same as `datasource.type`, there is nothing to do.
@@ -47,6 +55,89 @@ Some modules need an extra step:
 | [UltiKits](https://github.com/UltiKits/UltiKits/releases) | From 4.0.0, a kit whose price is `.inf` becomes free. Set a normal price, or limit the kit with a permission, before upgrading |
 
 On JSON storage, move copies you made by hand (for example `<id> - copy.json`) out of the data folders. If a file name does not match the ID inside the file, UltiTools refuses to open that table and the module may not load.
+
+### Changes since 7.7.1 that server owners notice
+
+Read every group that includes a release newer than yours, up to your target version. **From 7.14.1 to 7.18.0, start at [7.15](#v715) and read through [7.18](#v718).** Then [back up](#backup) before replacing files.
+
+- [7.7.2–7.9 · Storage and startup](#v77)
+- [7.10–7.13 · Permissions, errors and mail](#v710)
+- [7.14 · Snapshots and player data](#v714)
+- [7.15–7.16 · Packs and dialogs](#v715)
+- [7.17 · Data conversion and disk space](#v717)
+- [7.18 · Commands and configuration](#v718)
+
+
+#### 7.7.2–7.9 · Storage and startup {#v77}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.7.2 | `mysql.connectionTimeout` now defaults to 3000 ms | An existing `30000` in your file is kept. For a shorter wait, change it to `3000` and restart |
+| 7.7.2 | New MySQL tables use the `utf8mb4` encoding | Existing tables are not converted. One that does not use `utf8mb4` may be unable to store emoji, and the console warns about it at every start. Existing data is not affected, so you can leave it. To convert a table, stop the server, back up, and follow the `utf8mb4` paragraph in [COMPATIBILITY.md](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.9.0/COMPATIBILITY.md) |
+| 7.7.2 | Results of most `/upm` commands sent over RCON appear in the server console | Change scripts that rely on the RCON reply to read the console |
+| 7.7.2 | A table is refused if a JSON data file's name does not match the ID inside it | Move copies made by hand away before upgrading |
+| 7.7.4 | A mapping written on one line, such as `rules: {a: b}`, cannot get new entries | Write each entry on its own line |
+| 7.8.0 | `sqlite.synchronous` defaults to `NORMAL` | A power loss or system crash can lose the last few writes. To write every commit to disk, set it to `FULL` and restart |
+| 7.8.0 | `mysql.socketTimeout` defaults to 30 seconds | MySQL may still finish a statement that timed out. Check the data before repeating it |
+| 7.9.0 | A module with two beans of the same name no longer loads (error `ULTI-2004`) | Ask the module's author for an update. If you run 7.8.0 now, search its log for `Duplicate @Bean name` before upgrading. Older versions give no such warning; search the startup log for `ULTI-2004` after upgrading |
+| 7.9.0 | A server linked to the panel keeps recent history in `.ultikits/history`: the latest 5,000 console lines, and 7 days of player joins, leaves and performance figures | Nothing. Unlinking deletes the files. To stop recording a kind of data, turn off `logs`, `player-events` or `monitoring` under `ultipanel.capabilities` |
+
+#### 7.10–7.13 · Permissions, errors and mail {#v710}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.10.0 | If the configured data store cannot be used, UltiTools refuses to start instead of switching to JSON storage. The server keeps running, but no module works | **Before upgrading**, [check which data store is in use](#check-datastore). To restore the earlier behavior, set `datasource.allow-json-fallback: true`; the [database guide](/en/guide/essentials/database#store-unusable) explains the cost |
+| 7.10.0 | Permission defaults declared in a module's `plugin.yml` now apply, so players may have more or fewer permissions | After upgrading, check the permissions with an ordinary player account. Override what does not suit you with a permission plugin or `permissions.yml`; see [Permissions](/en/guide/essentials/permission#module-defaults) |
+| 7.10.0 | Option values in configuration files ignore upper and lower case. Before, `both` instead of `BOTH` was ignored and the default was used; now it takes effect | Before upgrading, search the log for `skipped or using the declared default`. If a value was ignored because of its letter case, make sure that it is the one you want |
+| 7.10.0 | The server log shows `***` for what follows a sensitive command | Nothing. To log these commands as typed, see [Hiding Sensitive Commands in the Log](/en/guide/essentials/config#redact-sensitive-commands) |
+| 7.10.0 | If `/ul reload <module>` finds settings it cannot use, it says that the module was reloaded partially and lists them. Before, it reported success | Correct the settings named in the reply and reload again |
+| 7.10.0 | The new `/ul owed list` and related commands deal with items whose delivery was cut off by a crash. When it is used, the data store gets one more table, `ultitools_owed_items` | Normally nothing. If the startup log mentions `/ul owed list`, see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
+| 7.10.0 | On MySQL, the console warns about an existing column that is narrower than the module needs, and gives an `ALTER TABLE` statement | UltiTools never runs it. If you want to, stop the server and back up first, compare it with the result of `SHOW CREATE TABLE`, and add the character set, default and other settings you want to keep |
+| 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
+| 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
+| 7.13.1 | If the mail server uses a certificate that Java does not trust, such as a self-signed one, UltiTools cannot send email over SSL or STARTTLS | **Before upgrading**, use the Java that runs the server: copy `<Java folder>/lib/security/cacerts` (on Windows `<Java folder>\lib\security\cacerts`) into the server folder as `mail-truststore`, and make the copy writable if it is read-only (on Linux with `chmod u+w mail-truststore`). In the server folder, run `keytool -importcert -alias mail -file mail.cer -keystore mail-truststore -storepass changeit` to import the mail server's certificate `mail.cer`; `keytool` is in the `bin` folder of Java. Then add `-Djavax.net.ssl.trustStore=<full path of the copy>` before `-jar` in the start command |
+
+#### 7.14 · Snapshots and player data {#v714}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.14.0 | Copies of the SQLite and JSON data are saved automatically and use about 5 times the size of the data | Check the free disk space before upgrading. The first start after an update saves the data before opening it, and can take longer. To turn it off, see [Data Snapshots](/en/guide/essentials/database#data-snapshots) |
+| 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
+| 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
+| 7.14.0 | Modules and plugins can keep a player's inventory and experience during a game | Nothing. Before you go back to an older version, end all games; see [Troubleshooting](/en/guide/essentials/troubleshoot#player-holds) |
+| 7.14.1 | If a text in a configuration file is not in quotes and YAML reads it as something else, the console shows a warning. For example, `12:00` is read as `720` and `yes` as `true`. Earlier versions read it the same way, but without a warning | Search the log for `not in quotes` and add the quotes as each warning shows. The log names up to 10 texts per file. If there are more, correct these and restart to see the rest |
+| 7.14.1 | Some modules keep several configuration files in one folder. After you add or delete `.yml` files there, `/ul reload` loads the new files and stops using the deleted ones. Before, this needed a restart | After you delete a file, or when a new file cannot be loaded, the reply says that the module reloaded only partially and lists these files. This is normal for deleted files. Correct a file that could not be loaded, using the reason in the console, and reload again. If the module does not pick up the change, restart the server. Files that come with a module can be created again at the next start |
+| 7.14.1 | If a module or plugin offers toggles, a player's choices are read while the player logs in. If the database is slow or cannot be reached, logging in takes up to 2 seconds longer, and the player can still join | Nothing |
+
+#### 7.15–7.16 · Packs and dialogs {#v715}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.15.0 | After the first component page or non-form dialog opens on the server, players may get an optional panel pack prompt on later joins. Declining leaves plain dialogs available | **Before upgrading**, check for plugins that kick players for declining a pack or failing to download it without checking which pack it was. If you use one, set `mode: "off"` under `dialog-panel` in `plugins/UltiTools/config.yml` while stopped. [Add the section](./essentials/module#dialog-panel) if missing |
+| 7.15.1 | By default the server offers the panel and controls packs over HTTP on the game port. A failed download can retry once from GitHub | **Before upgrading**, if your proxy blocks HTTP on the game port, use GitHub as in 7.15.0. In `config.yml`, add `dialog-panel:` at the left margin if missing. Add or edit `self-host: false` on a line under it, indented two spaces. For your own HTTPS mirrors, set both `url` and `controls-url` |
+| 7.15.2 | A dialog requested while the pack question is open waits for an answer or 200 server ticks (about 10 seconds) from the prompt | No change needed. The dialog can open while the pack downloads |
+| 7.15.2 | If a normal stop cancels an item delivery before it begins, the items go back on the waiting list | The player receives them on the next join. For a delivery that began but has no known result, [check the record](./essentials/troubleshoot#owed-items) first |
+| 7.16.0 | Panel pack v3 replaces v2. Players may be asked to download it again | Automatic downloads need no change. **Before upgrading**, if you [merge packs](./essentials/module#dialog-panel), replace all of `assets/ultitools` with the v3 copy and update the checksum. With v2 assets, all text in confirmations and notices appears as empty boxes, including button labels. Clear an old `dialog-panel.url` or point it to the exact v3 ZIP |
+
+![An optional resource pack prompt with Yes and No buttons](/images/modules/guide-pack-en.webp "For the optional panel pack, players can choose No and still use plain dialogs.")
+
+#### 7.17 · Data conversion and disk space {#v717}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.17.0 | A module or connected plugin can convert its data at startup. Replacing UltiTools alone converts no data | **Before upgrading**, check free disk space. You need at least twice the size of the SQLite or JSON data being converted. Even with scheduled snapshots off, UltiTools must save a copy in `plugins/UltiTools/step-backups/`. If that fails, conversion stops and the new version does not load |
+| 7.17.0 | MySQL gets no automatic copy. An older version may refuse to load converted data | **Before upgrading**, stop [all servers sharing the database](#shared-database), [export it](#backup), replace the JARs on all servers, then start just one for the conversion. For recovery after a failed update, see [startup checks](#check). To [go back](#rollback), restore matching data as well as the JAR |
+| 7.17.0 | Startup adds missing `dialog-panel` and `item-names` settings. When a page first needs item names in another language, the server can download the language file from Mojang | To prevent downloads, edit `config.yml` **before upgrading**. Add `item-names:` at the left margin if missing. Add or edit `enabled: false` on a line under it, indented two spaces. Names then appear in English. For changes while running, use `/ul reload` |
+
+#### 7.18 · Commands and configuration {#v718}
+
+| Version | Change | What to do |
+|---|---|---|
+| 7.18.0 | For operators in game, `/upm` and `/upm list` open the market. `/ul`, `/ul schedule` and `/ul owed` open [Server status](./essentials/module#server-status), [Scheduled tasks](./essentials/module#schedule) and [Owed items](./essentials/troubleshoot#owed-items). After an operator opens a page, players may see the pack prompt on their next join | **Before upgrading**, change scripts that read chat as a player. Use `/upm help`, `/upm list 1`, `/ul help`, `/ul schedule list` and `/ul owed list`, respectively. Console and RCON output is unchanged |
+| 7.18.0 | Startup adds missing settings to `config.yml` with defaults and comments. Existing values stay. Deleted or commented-out settings come back | To leave a section empty, keep only its name and colon, such as `email:`. The exception is `ultipanel:`, which is filled in again. If startup warns that it could not add settings, put each key on its own line and indent its contents |
+| 7.18.0 | On new servers, `email.from.address` and `email.from.name` are empty | Mail then uses `email.smtp.username` as the address and `UltiTools` as the name. Existing sender settings stay as they are |
+| 7.18.0 | A warning such as `ULTI-5012` names settings a module or plugin could not save | Correct the file or its permissions, run `/ul reload` and check the values. Reapply missing changes before restarting |
+| 7.18.0 | A JSON conversion in 7.17.0 could stop when copying a value such as a zero balance to a renamed field | If this happened, install 7.18.0, restart and [check the module version](#check) |
 
 ### Back up {#backup}
 
@@ -101,15 +192,18 @@ Check [what to do before upgrading](#prepare), including the changes for each ve
 
 1. Run `/upm pending`. If changes are still waiting for a restart, restart once first and check that they took effect.
 2. Stop the server, make a [backup](#backup) and [keep players out](#keep-players-out).
-3. Delete the old `UltiTools-API-*.jar` from `plugins/` and add `UltiTools-API-<version>.jar` from the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Keep your `config.yml`. From 7.18.0, startup fills in missing settings and keeps existing values.
-4. Download the latest JAR from each module's releases page. In `plugins/UltiTools/plugins/`, delete the old module JARs and add the new ones.
+3. Move the old `UltiTools-API-*.jar` out of `plugins/` and add `UltiTools-API-<version>.jar` from the [latest release](https://github.com/UltiKits/UltiTools-Reborn/releases/latest). Keep your `config.yml`. From 7.18.0, startup fills in missing settings and keeps existing values.
+4. Download the latest JAR from each module's releases page. In `plugins/UltiTools/plugins/`, move the old module JARs outside the server folder and add the new ones.
 5. Start the server and do the [startup checks](#check). Let players in only after they pass.
 
 ### Startup checks {#check}
 
+- The startup log shows the intended UltiTools version. Check the record you noted earlier with a test account. Verify login protection and ordinary player permissions before reopening.
 - `/ul list` shows every module with the right version.
 - `/upm pending` shows no module that failed or was put back to its previous version.
 - The “Data Storage Method” line in the console matches your setting, and there are no red errors.
+
+![An empty queue and UltiTools-Menu 5.1.0 in the list of loaded modules](/images/modules/gallery/quick-loaded-en.webp "Check /upm pending for failures, then compare each name and version in /ul list with the versions you intended to install.")
 
 If the console says “UltiTools did not start”, or there is no `/ul` command, no module is working; see [Troubleshooting](/en/guide/essentials/troubleshoot#database-connection-failed).
 
@@ -134,50 +228,6 @@ You can use `/upm` instead of downloading modules by hand. It needs one more sta
 4. Do the [startup checks](#check). Let players in only after they pass.
 
 If players were on the server in between, the backup no longer matches the moment the modules are replaced. Have them finish all trades again, stop the server, make a new backup, and then start it with the new modules.
-
-### Changes since 7.7.1 that server owners notice
-
-| Version | Change | What to do |
-|---|---|---|
-| 7.7.2 | `mysql.connectionTimeout` now defaults to 3000 ms | An existing `30000` in your file is kept. For a shorter wait, change it to `3000` and restart |
-| 7.7.2 | New MySQL tables use the `utf8mb4` encoding | Existing tables are not converted. One that does not use `utf8mb4` may be unable to store emoji, and the console warns about it at every start. Existing data is not affected, so you can leave it. To convert a table, stop the server, back up, and follow the `utf8mb4` paragraph in [COMPATIBILITY.md](https://github.com/UltiKits/UltiTools-Reborn/blob/v7.9.0/COMPATIBILITY.md) |
-| 7.7.2 | Results of most `/upm` commands sent over RCON appear in the server console | Change scripts that rely on the RCON reply to read the console |
-| 7.7.2 | A table is refused if a JSON data file's name does not match the ID inside it | Move copies made by hand away before upgrading |
-| 7.7.4 | A mapping written on one line, such as `rules: {a: b}`, cannot get new entries | Write each entry on its own line |
-| 7.8.0 | `sqlite.synchronous` defaults to `NORMAL` | A power loss or system crash can lose the last few writes. To write every commit to disk, set it to `FULL` and restart |
-| 7.8.0 | `mysql.socketTimeout` defaults to 30 seconds | MySQL may still finish a statement that timed out. Check the data before repeating it |
-| 7.9.0 | A module with two beans of the same name no longer loads (error `ULTI-2004`) | Ask the module's author for an update. If you run 7.8.0 now, search its log for `Duplicate @Bean name` before upgrading. Older versions give no such warning; search the startup log for `ULTI-2004` after upgrading |
-| 7.9.0 | A server linked to the panel keeps recent history in `.ultikits/history`: the latest 5,000 console lines, and 7 days of player joins, leaves and performance figures | Nothing. Unlinking deletes the files. To stop recording a kind of data, turn off `logs`, `player-events` or `monitoring` under `ultipanel.capabilities` |
-| 7.10.0 | If the configured data store cannot be used, UltiTools refuses to start instead of switching to JSON storage. The server keeps running, but no module works | **Before upgrading**, [check which data store is in use](#check-datastore). To restore the earlier behavior, set `datasource.allow-json-fallback: true`; the [database guide](/en/guide/essentials/database#store-unusable) explains the cost |
-| 7.10.0 | Permission defaults declared in a module's `plugin.yml` now apply, so players may have more or fewer permissions | After upgrading, check the permissions with an ordinary player account. Override what does not suit you with a permission plugin or `permissions.yml`; see [Permissions](/en/guide/essentials/permission#module-defaults) |
-| 7.10.0 | Option values in configuration files ignore upper and lower case. Before, `both` instead of `BOTH` was ignored and the default was used; now it takes effect | Before upgrading, search the log for `skipped or using the declared default`. If a value was ignored because of its letter case, make sure that it is the one you want |
-| 7.10.0 | The server log shows `***` for what follows a sensitive command | Nothing. To log these commands as typed, see [Hiding Sensitive Commands in the Log](/en/guide/essentials/config#redact-sensitive-commands) |
-| 7.10.0 | If `/ul reload <module>` finds settings it cannot use, it says that the module was reloaded partially and lists them. Before, it reported success | Correct the settings named in the reply and reload again |
-| 7.10.0 | The new `/ul owed list` and related commands deal with items whose delivery was cut off by a crash. When it is used, the data store gets one more table, `ultitools_owed_items` | Normally nothing. If the startup log mentions `/ul owed list`, see [Troubleshooting](/en/guide/essentials/troubleshoot#owed-items) |
-| 7.10.0 | On MySQL, the console warns about an existing column that is narrower than the module needs, and gives an `ALTER TABLE` statement | UltiTools never runs it. If you want to, stop the server and back up first, compare it with the result of `SHOW CREATE TABLE`, and add the character set, default and other settings you want to keep |
-| 7.10.0 | `/upm uninstall` changes nothing if the name matches both a module that is not loaded and one that is waiting to be installed | Follow the commands in the reply: cancel the waiting install first, then uninstall |
-| 7.10.0 | After a successful kick from the panel, the panel shows it as done. Before, it wrongly said that the kick was cancelled | Nothing |
-| 7.13.1 | If the mail server uses a certificate that Java does not trust, such as a self-signed one, UltiTools cannot send email over SSL or STARTTLS | **Before upgrading**, use the Java that runs the server: copy `<Java folder>/lib/security/cacerts` (on Windows `<Java folder>\lib\security\cacerts`) into the server folder as `mail-truststore`, and make the copy writable if it is read-only (on Linux with `chmod u+w mail-truststore`). In the server folder, run `keytool -importcert -alias mail -file mail.cer -keystore mail-truststore -storepass changeit` to import the mail server's certificate `mail.cer`; `keytool` is in the `bin` folder of Java. Then add `-Djavax.net.ssl.trustStore=<full path of the copy>` before `-jar` in the start command |
-| 7.14.0 | Copies of the SQLite and JSON data are saved automatically and use about 5 times the size of the data | Check the free disk space before upgrading. The first start after an update saves the data before opening it, and can take longer. To turn it off, see [Data Snapshots](/en/guide/essentials/database#data-snapshots) |
-| 7.14.0 | With MySQL, no copy is saved | Export the database yourself before each update |
-| 7.14.0 | If a module or plugin offers toggles, players can change them with `/settings` | Nothing. To fix a toggle, rename the command or turn it off, see [Player Settings Page](/en/guide/essentials/player-settings) |
-| 7.14.0 | Modules and plugins can keep a player's inventory and experience during a game | Nothing. Before you go back to an older version, end all games; see [Troubleshooting](/en/guide/essentials/troubleshoot#player-holds) |
-| 7.14.1 | If a text in a configuration file is not in quotes and YAML reads it as something else, the console shows a warning. For example, `12:00` is read as `720` and `yes` as `true`. Earlier versions read it the same way, but without a warning | Search the log for `not in quotes` and add the quotes as each warning shows. The log names up to 10 texts per file. If there are more, correct these and restart to see the rest |
-| 7.14.1 | Some modules keep several configuration files in one folder. After you add or delete `.yml` files there, `/ul reload` loads the new files and stops using the deleted ones. Before, this needed a restart | After you delete a file, or when a new file cannot be loaded, the reply says that the module reloaded only partially and lists these files. This is normal for deleted files. Correct a file that could not be loaded, using the reason in the console, and reload again. If the module does not pick up the change, restart the server. Files that come with a module can be created again at the next start |
-| 7.14.1 | If a module or plugin offers toggles, a player's choices are read while the player logs in. If the database is slow or cannot be reached, logging in takes up to 2 seconds longer, and the player can still join | Nothing |
-| 7.15.0 | After the first component page or non-form dialog opens on the server, players may get an optional panel pack prompt on later joins. Declining leaves plain dialogs available | **Before upgrading**, check for plugins that kick players for declining a pack or failing to download it without checking which pack it was. If you use one, set `mode: "off"` under `dialog-panel` in `plugins/UltiTools/config.yml` while stopped. [Add the section](./essentials/module#dialog-panel) if missing |
-| 7.15.1 | By default the server offers the panel and controls packs over HTTP on the game port. A failed download can retry once from GitHub | **Before upgrading**, if your proxy blocks HTTP on the game port, use GitHub as in 7.15.0. In `config.yml`, add `dialog-panel:` at the left margin if missing. Add or edit `self-host: false` on a line under it, indented two spaces. For your own HTTPS mirrors, set both `url` and `controls-url` |
-| 7.15.2 | A dialog requested while the pack question is open waits for an answer or 200 server ticks (about 10 seconds) from the prompt | No change needed. The dialog can open while the pack downloads |
-| 7.15.2 | If a normal stop cancels an item delivery before it begins, the items go back on the waiting list | The player receives them on the next join. For a delivery that began but has no known result, [check the record](./essentials/troubleshoot#owed-items) first |
-| 7.16.0 | Panel pack v3 replaces v2. Players may be asked to download it again | Automatic downloads need no change. **Before upgrading**, if you [merge packs](./essentials/module#dialog-panel), replace all of `assets/ultitools` with the v3 copy and update the checksum. With v2 assets, all text in confirmations and notices appears as empty boxes, including button labels. Clear an old `dialog-panel.url` or point it to the exact v3 ZIP |
-| 7.17.0 | A module or connected plugin can convert its data at startup. Replacing UltiTools alone converts no data | **Before upgrading**, check free disk space. You need at least twice the size of the SQLite or JSON data being converted. Even with scheduled snapshots off, UltiTools must save a copy in `plugins/UltiTools/step-backups/`. If that fails, conversion stops and the new version does not load |
-| 7.17.0 | MySQL gets no automatic copy. An older version may refuse to load converted data | **Before upgrading**, stop [all servers sharing the database](#shared-database), [export it](#backup), replace the JARs on all servers, then start just one for the conversion. For recovery after a failed update, see [startup checks](#check). To [go back](#rollback), restore matching data as well as the JAR |
-| 7.17.0 | Startup adds missing `dialog-panel` and `item-names` settings. When a page first needs item names in another language, the server can download the language file from Mojang | To prevent downloads, edit `config.yml` **before upgrading**. Add `item-names:` at the left margin if missing. Add or edit `enabled: false` on a line under it, indented two spaces. Names then appear in English. For changes while running, use `/ul reload` |
-| 7.18.0 | For operators in game, `/upm` and `/upm list` open the market. `/ul`, `/ul schedule` and `/ul owed` open [Server status](./essentials/module#server-status), [Scheduled tasks](./essentials/module#schedule) and [Owed items](./essentials/troubleshoot#owed-items). After an operator opens a page, players may see the pack prompt on their next join | **Before upgrading**, change scripts that read chat as a player. Use `/upm help`, `/upm list 1`, `/ul help`, `/ul schedule list` and `/ul owed list`, respectively. Console and RCON output is unchanged |
-| 7.18.0 | Startup adds missing settings to `config.yml` with defaults and comments. Existing values stay. Deleted or commented-out settings come back | To leave a section empty, keep only its name and colon, such as `email:`. The exception is `ultipanel:`, which is filled in again. If startup warns that it could not add settings, put each key on its own line and indent its contents |
-| 7.18.0 | On new servers, `email.from.address` and `email.from.name` are empty | Mail then uses `email.smtp.username` as the address and `UltiTools` as the name. Existing sender settings stay as they are |
-| 7.18.0 | A warning such as `ULTI-5012` names settings a module or plugin could not save | Correct the file or its permissions, run `/ul reload` and check the values. Reapply missing changes before restarting |
-| 7.18.0 | A JSON conversion in 7.17.0 could stop when copying a value such as a zero balance to a renamed field | If this happened, install 7.18.0, restart and [check the module version](#check) |
 
 ## Servers that share a database {#shared-database}
 
@@ -252,7 +302,7 @@ grep -naiE '^[[:space:]]*(/\*![0-9]+ *)?((CREATE|DROP) +(DATABASE|SCHEMA)|USE)[ 
 
 Without a command line, open the backup in a text editor that can handle large files, such as Notepad++, and search for `CREATE DATABASE`, `DROP DATABASE` and `USE`. Only matches at the start of a line count, including those after a marker such as `/*!40000`. Matches inside the data do not count.
 
-- **Nothing found**: you can import the file.
+- **No matches**: check that the file was readable and the search finished without errors. These patterns only cover common dump formats. If you cannot verify how the file was exported, use the isolated restore procedure below.
 - **The lines found name only one database**: remove these lines first, and do not import the file as it is. The command below saves the result as `ultitools-clean.sql` and leaves the original unchanged. You can also delete the lines in the editor and save a new file. Then check the new file again, make sure that nothing is found, and use the new file in all later steps.
 
   ```bash
@@ -261,7 +311,7 @@ Without a command line, open the backup in a text editor that can handle large f
 
 - **Several database names, or lines you do not understand**: do not delete lines, and do not import the file into the MySQL server in use. Import it into another MySQL server that is not in use, then export the one database you need from there with the command in [Back up](#backup).
 
-If an import fails with an error that mentions `GTID_PURGED`, the export was made without `--set-gtid-purged=OFF`. No table or data has been changed at that point. In a copy of the backup file, delete the statement that starts with `SET @@GLOBAL.GTID_PURGED=` (up to the semicolon) and import again.
+If an import fails with an error that mentions `GTID_PURGED`, the export was made without `--set-gtid-purged=OFF`. Check which statements have run before trying again. In a copy of the backup file, delete the statement that starts with `SET @@GLOBAL.GTID_PURGED=` (up to the semicolon) and import again.
 
 ### Restoring everything {#restore-all}
 

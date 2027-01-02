@@ -1,23 +1,56 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 配置文件
+
+全服设置在 `plugins/UltiTools/config.yml`。第一次改可以先试控制台语言。备份文件，把 `fallback-language` 改成 `zh`，在控制台输入 `ul reload`，查看日志里的「后备语言」。改回原值再重载即可恢复。
+
+```text
+[UltiTools] 后备语言：zh（配置选择；可在 config.yml 中设置 fallback-language 覆盖）
+```
+
+<ManualDiagram kind="choice" title="我想改什么？" :items="[
+  ['存储、语言或面板', 'config.yml'],
+  ['某个模块的功能', 'pluginConfig/'],
+  ['一条提示的文字', 'messages/']
+]" />
+
+- [换存储或迁移数据](./database#move-data)。**只改类型不会搬数据。** 先停掉所有写入同一份数据的服并备份。
+- [改语言或提示文字](./language)、[固定玩家开关](./player-settings#fixed)、[改模块设置](#模块配置)。
+- [限制面板能做的事](./restful-api#功能与开关)、[隐藏日志里的命令参数](#redact-sensitive-commands)。
+
+找到已有的键，保留原来的缩进，用空格对齐。像 `"yes"`、`"12:00"` 这样的文字要加引号。改好后先查[哪些设置要重启](#重载配置)。
 
 ## 核心配置（config.yml）
 
-UltiTools 的核心配置文件位于 `plugins/UltiTools/config.yml`。
+### 7.18.0 新服的完整默认配置 {#完整配置示例-7-10-0-自带默认值}
 
-### 完整配置示例（7.10.0 自带默认值）
+下面只列自带的设置，省略注释。**用来对照，不要整份覆盖自己的配置。** 数据库密码和邮件服务器地址是示例。请勿分享实际密码。
 
-标有“改后要重启”的部分，包括它下面的所有键，修改后必须重启服务器。其余的执行不带模块名的 `/ul reload` 即可生效。
+::: warning 从旧版升级后请对照一遍
+UltiTools 不会用新的默认值替换文件里已有的键。升级后，或者曾经照抄过旧版示例，请把自己的文件和下方默认值对照，重点看这两处：
+
+- `ultipanel.commands.blocklist`：现在还包含 `execute`、`return` 和 `function`，旧文件里没有就自己补上。
+- `mysql.connectionTimeout`：现在是 `3000`，旧文件里可能还是 `30000`。
+
+从 7.18.0 起，启动时会把缺少的设置连同默认值和注释补进文件，包括 `datasource.allow-json-fallback` 和 `logging.redact-sensitive-commands`。更早的版本缺少这两项时使用默认值，要改时自己加上。
+
+旧文件里的 `ultipanel.logging.batch` 已经不起作用，可以删掉。
+:::
+
+::: details 展开 config.yml 的全部默认值
 
 ```yaml
-datasource:  # 改后要重启
+datasource:
   type: "sqlite"
   allow-json-fallback: false
   flushRate: 10
 language: "auto"
 fallback-language: "auto"
-sqlite:  # 改后要重启
+sqlite:
   synchronous: NORMAL
-mysql:  # 改后要重启
+mysql:
   enable: false
   host: localhost
   port: 3306
@@ -35,9 +68,13 @@ mysql:  # 改后要重启
   cachePrepStmts: true
   prepStmtCacheSize: 250
   prepStmtCacheSqlLimit: 2048
+player-settings:
+  enabled: true
+  command: settings
+  fixed:
 email:
   enable: false
-  smtp:  # 改后要重启
+  smtp:
     host: "smtp.example.com"
     port: 587
     username: ""
@@ -47,11 +84,13 @@ email:
     connectionTimeout: 10000
     readTimeout: 10000
   from:
-    address: "noreply@example.com"
-    name: "UltiTools Server"
-  debug: false  # 改后要重启
+    address: ""
+    name: ""
+  debug: false
 logging:
   redact-sensitive-commands: true
+snapshots:
+  enabled: true
 ultipanel:
   logging:
     error-reporting:
@@ -64,7 +103,7 @@ ultipanel:
       max-size-bytes: 1048576
       max-files: 5
   commands:
-    blocklist:  # 改后要重启
+    blocklist:
       - op
       - deop
       - stop
@@ -79,7 +118,7 @@ ultipanel:
       - return
       - function
   files:
-    editable-roots:  # 改后要重启
+    editable-roots:
       - plugins
       - logs
   capabilities:
@@ -93,17 +132,24 @@ ultipanel:
     server-properties: false
     power-actions: false
     player-actions: false
+    player-bans: false
+    world-settings: false
+    schedule: false
+item-names:
+  enabled: true
+dialog-panel:
+  self-host: true
+  mode: "auto"
+  url: ""
+  controls: "auto"
+  controls-url: ""
+  animations: true
+  images:
+    disabled: []
+    merged: []
+  colors: {}
 ```
 
-::: warning 从旧版升级后请对照一遍
-UltiTools 不会用新的默认值替换文件里已有的键。升级后，或者曾经照抄过旧版示例，请把自己的文件和上面对照，重点看这两处：
-
-- `ultipanel.commands.blocklist`：现在还包含 `execute`、`return` 和 `function`，旧文件里没有就自己补上。
-- `mysql.connectionTimeout`：现在是 `3000`，旧文件里可能还是 `30000`。
-
-从 7.18.0 起，启动时会把缺少的设置连同默认值和注释补进文件，包括 `datasource.allow-json-fallback` 和 `logging.redact-sensitive-commands`。更早的版本缺少这两项时使用默认值，要改时自己加上。
-
-旧文件里的 `ultipanel.logging.batch` 已经不起作用，可以删掉。
 :::
 
 ### 配置项说明
@@ -129,6 +175,13 @@ UltiTools 不会用新的默认值替换文件里已有的键。升级后，或�
 | `ultipanel.commands.blocklist` | 面板不能执行的命令 | 见上方示例 |
 | `ultipanel.files.editable-roots` | 面板可以访问的目录，相对服务器根目录 | `plugins`、`logs` |
 | `ultipanel.capabilities` | 面板各项功能的开关，见[网页面板](/guide/essentials/restful-api#功能与开关) | 见上方示例 |
+| `item-names.enabled` | 页面首次需要某种语言的物品名时从 Mojang 下载。设为 `false` 就只显示英文，不下载 | `true` |
+| `dialog-panel.mode` / `controls` | [面板材质包](./module#dialog-panel)和控件包，分别设为 `"off"` 取消对应询问 | 都是 `auto` |
+| `dialog-panel.self-host` | 通过游戏端口用 HTTP 提供下载。代理拦截 HTTP 时可设为 `false` | `true` |
+| `dialog-panel.animations` | 淡入和加载动画 | `true` |
+| `dialog-panel.images` / `colors` | 图片包例外清单和自定义颜色 | 空 |
+
+**玩家可以看到下载地址。** 不要把密钥写进 `dialog-panel.url` 或 `controls-url`。镜像要提供原样的 ZIP。下载图片包时，玩家客户端会直接访问作者的下载站。
 
 7.14.0 到 7.17.0 缺少 `snapshots` 和 `player-settings` 时，要改默认值就自己加上。7.18.0 起，启动时会补上缺少的节。
 
@@ -190,16 +243,26 @@ logging:
 
 下面讲的是模块配置文件。核心配置 `plugins/UltiTools/config.yml` 不存在时会自动创建。7.18.0 起，启动时还会补回删掉的设置。要让一节留空，只留下节名和冒号，例如 `email:`。`ultipanel:` 例外，留空也会补回。
 
-- **恢复默认值**：删掉这个设置，然后重启服务器。要删的是：它的键所在的那一行、下面属于它的值的所有行（列表就是每一行 `- ...`），以及紧挨在它上面的说明注释。启动时框架会把缺少的设置连同默认值和说明注释补回，能安全写入时，文件里其他内容一个字节都不改。遇到手动对齐的行尾注释、行尾空格、YAML 锚点，或缺少的设置需要紧接在另一个冒号后没有值的设置后面插入（不同于下文整节删空的情况）等布局时，框架可能拒绝写入：文件保持不动，在内存中使用默认值。如果控制台显示 `Configuration file <path> was not written: <reason>. Keys this write would have changed: <keys>. The values in memory are used; the file is unchanged.`，请修改原因中指出的行；若没有行号，则检查列出的键，然后重启（锚点则按整份文件的警告处理）。如果列表只删了键那一行，留下了下面的 `- ...` 行，文件通常就无法读取了：控制台会显示 `Cannot load <文件>: ...; file will not be overwritten`，在你删掉这些行之前，这个文件里的所有设置都使用默认值；否则这些行会被上面那个设置当成它的值的一部分。
-- **让文字设置留空**：写成空字符串，例如 UltiChat `chat.yml` 里 `join-quit.title` 下的进服标题副文本 `sub: ''`。**不要删掉这一行**——删掉的设置会在下次启动时以默认值补回，那是“恢复默认值”，不是“留空”。空字符串不会被启动、重载或保存改写。数字、true/false 这类非文字设置没有“留空”：写 `''` 时控制台会给出一条警告，并使用默认值，文件不会被改动。有些文字设置不能为空，例如 UltiChat `announcements.yml` 里 `announcements.chat` 下的 `prefix`：在这类设置上写 `''`，控制台会提示模块 `refused to load` 并指出字段（例如 `field 'chatPrefix' must not be empty`，这里显示的是代码里的字段名，与文件里的键名不同），模块不会加载；如果是 `/ul reload`，这次重载会被拒绝，继续使用运行中的值。这类设置请改写成别的文字。
-- **删光了某一节下的所有设置**：例如删掉 `messages:` 下面唯一的一行，只留下 `messages:`（冒号后面什么都没有）。下次启动时，框架会把缺少的设置补回到这一行下面。这一行的键名和注释保持不变，只有多余的空格可能被整理（例如 `messages :   # 备注  ` 会变成 `messages: # 备注`）。你在下面注释掉的行会留在原处，前提是这些注释行紧跟在这一行下面、中间没有空行，并且缩进和文件其他地方一致；否则（前面有空行、两段注释之间有空行、或注释缩进得更深）框架不会补回，控制台会提示行号，删掉空行或调整缩进后再重启即可。
+- **恢复默认值**：删掉这个设置，然后重启服务器。要删的是：它的键所在的那一行、下面属于它的值的所有行（列表就是每一行 `- ...`），以及紧挨在它上面的说明注释。启动时框架会把缺少的设置连同默认值和说明注释补回，能安全写入时，文件里其他内容一个字节都不改。
+
+  遇到手动对齐的行尾注释、行尾空格、YAML 锚点，或缺少的设置需要紧接在另一个冒号后没有值的设置后面插入（不同于下文整节删空的情况）等布局时，框架可能拒绝写入：文件保持不动，在内存中使用默认值。如果控制台显示 `Configuration file <path> was not written: <reason>. Keys this write would have changed: <keys>. The values in memory are used; the file is unchanged.`，请修改原因中指出的行；若没有行号，则检查列出的键，然后重启（锚点则按整份文件的警告处理）。
+
+  如果列表只删了键那一行，留下了下面的 `- ...` 行，文件通常就无法读取了：控制台会显示 `Cannot load <文件>: ...; file will not be overwritten`，在你删掉这些行之前，这个文件里的所有设置都使用默认值；否则这些行会被上面那个设置当成它的值的一部分。
+- **让文字设置留空**：写成空字符串，例如 UltiChat `chat.yml` 里 `join-quit.title` 下的进服标题副文本 `sub: ''`。**不要删掉这一行**——删掉的设置会在下次启动时以默认值补回，那是“恢复默认值”，不是“留空”。空字符串不会被启动、重载或保存改写。
+
+  数字、true/false 这类非文字设置没有“留空”：写 `''` 时控制台会给出一条警告，并使用默认值，文件不会被改动。
+
+  有些文字设置不能为空，例如 UltiChat `announcements.yml` 里 `announcements.chat` 下的 `prefix`：在这类设置上写 `''`，控制台会提示模块 `refused to load` 并指出字段（例如 `field 'chatPrefix' must not be empty`，这里显示的是代码里的字段名，与文件里的键名不同），模块不会加载；如果是 `/ul reload`，这次重载会被拒绝，继续使用运行中的值。这类设置请改写成别的文字。
+- **删光了某一节下的所有设置**：例如删掉 `messages:` 下面唯一的一行，只留下 `messages:`（冒号后面什么都没有）。下次启动时，框架会把缺少的设置补回到这一行下面。这一行的键名和注释保持不变，只有多余的空格可能被整理（例如 `messages :   # 备注  ` 会变成 `messages: # 备注`）。你在下面注释掉的行会留在原处，前提是这些注释行紧跟在这一行下面、中间没有空行，并且缩进和文件其他地方一致；
+
+  否则（前面有空行、两段注释之间有空行、或注释缩进得更深）框架不会补回，控制台会提示行号，删掉空行或调整缩进后再重启即可。
 - **写成空值的节**：`messages: {}`、`messages: ~` 或 `messages: null` 是你自己写的值，框架不会改动它，缺少的设置也不会补进去。控制台会提示这一行的行号：删掉冒号后面的值（只留下 `messages:`），下次启动就会补回；或者手动添加这些设置。
 
 ## 重载配置
 
 修改配置文件后，可以使用以下命令重载：
 
-```
+```text
 /ul reload          # 重载核心配置和所有模块的配置
 /ul reload 模块名   # 只重载指定模块的配置
 ```
@@ -215,6 +278,7 @@ logging:
 | `ultipanel.commands.blocklist` | 重启服务器 |
 | `ultipanel.files.editable-roots` | 重启服务器 |
 | `player-settings.enabled`、`player-settings.command` | 重启服务器 |
+| `item-names`、`dialog-panel` | `/ul reload` 或重启。检查材质包询问时要重新进服 |
 | `player-settings.fixed`、`snapshots.enabled` | `/ul reload` 或重启 |
 | `language`、`fallback-language` | `/ul reload` 或重启 |
 | `email.enable`、`email.from` | `/ul reload` 或重启 |
@@ -224,5 +288,5 @@ logging:
 7.10.0 起，如果文件里有的设置用不了，被默认值代替或被跳过，`/ul reload <模块名>` 会提示 `只重载了一部分；未重载：`，后面写明文件、键名和原因；以前会提示重载成功。处理办法见[故障排除](/guide/essentials/troubleshoot#partial-reload)。
 
 ::: tip
-`/ul reload` 只重载配置文件，不会重新加载模块 JAR。如果你修改了模块的 JAR 文件，需要重启服务器。
+`/ul reload` 只重载配置和消息，不会重新加载模块 JAR。如果你修改了模块的 JAR 文件，需要重启服务器。
 :::

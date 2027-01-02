@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # 自定义语言与国际化
 
-UltiTools 7.x 内置中英文消息。你可以用 YAML 覆盖文件修改需要调整的消息。
+UltiTools 7.x 自带中英文。只想把控制台改成中文？打开 `plugins/UltiTools/config.yml`，保留 `language: auto`，把 `fallback-language` 设为 `zh`。在控制台输入 `ul reload`，查看日志里的「后备语言」。玩家仍优先使用客户端语言。
 
 ## 设置语言
 
@@ -14,6 +18,14 @@ fallback-language: zh
 使用 `language: auto` 可跟随每位玩家的客户端语言。服务器日志和缺少所请求翻译的消息使用回退语言。如果 `fallback-language` 设为自动，它会采用明确指定的 `language`；两者均为自动时，则根据服务器时区选择：中国大陆、香港和澳门的时区使用中文，其他时区一律使用英文，包括云主机和容器常用的 UTC。如果控制台显示英文而你想要中文，请设置 `fallback-language: zh`。修改这些设置后执行 `/ul reload`。
 
 ## 自定义消息文本（7.x）
+
+<ManualDiagram kind="steps" title="只改一句提示" :items="[
+  ['找键名', '查 reference/zh.yml'],
+  ['写新文案', '改 messages/zh.yml'],
+  ['看结果', '重载后试一次命令']
+]" />
+
+每条消息都有一个键名。例如，对照文件里从外到内的 `ul`、`reload`、`not_found` 三层，合起来就是 `ul.reload.not_found`。下面的 `<locale>` 换成 `zh` 或 `en`。
 
 | 消息来源 | 覆盖文件 |
 |---|---|
@@ -32,6 +44,24 @@ fallback-language: zh
 3. 修改框架消息或语言设置后，执行 `/ul reload`。修改指定模块的覆盖文件后，执行 `/ul reload <模块名>`。未修改的条目仍使用内置翻译。
 
 要验证示例，请使用消息语言为中文的 OP 账户先执行 `/ul reload`，再执行 `/ul reload MissingModule`。如果 `MissingModule` 已被占用，请换一个未使用的名称。回复应显示新的措辞及你输入的名称。
+
+如果控制台也用中文，执行 `ul reload MissingModule` 就能对照游戏里的提示。修改前的回复如下。
+
+```text
+MissingModule 不是已加载的 UltiTools 模块或已连接的外部插件，请使用 /ul list 查看已加载的模块
+```
+
+![修改前的红色提示包含 MissingModule 和 /ul list](/images/modules/guide-language-before-zh.webp "修改前，消息会提示你用 /ul list 查模块。")
+
+修改并重载后，同一条命令的回复变短了。
+
+```text
+没有名为 MissingModule 的已加载模块或已连接插件。
+```
+
+![修改后的红色提示保留了 MissingModule，去掉了查找命令](/images/modules/guide-language-after-zh.webp "重载后输入同一条命令，确认新的提示里还有你输入的名称。")
+
+这里的 `<red>` 用来设置红色，`<module>` 是占位符，显示时会换成你输入的名字。想恢复原文，删掉自己加的这条覆盖，再重载一次。文字没变时，先查当前使用的语言和文件位置。
 
 ## 从 6.x 迁移
 

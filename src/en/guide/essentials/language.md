@@ -1,6 +1,10 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Localization
 
-UltiTools 7.x includes Chinese and English messages. Use a YAML override file to change the messages you need.
+UltiTools 7.x includes English and Chinese. To change just the console language, set `fallback-language: en` in `plugins/UltiTools/config.yml`, leave `language: auto` and run `ul reload` in the console. Check the fallback language in the log. Players still see messages in their client language where available.
 
 ## Setting the Language
 
@@ -14,6 +18,14 @@ fallback-language: en
 Use `language: auto` to follow each player's client language. The fallback is used for server logs and when a requested translation is missing. If `fallback-language` is automatic, it follows an explicit `language` or uses the server's time zone when both are automatic: the time zones of mainland China, Hong Kong and Macau select Chinese, and all others select English, including UTC, which is common on cloud hosts and in containers. If the console language is not the one you want, set `fallback-language` to `en` or `zh`. Run `/ul reload` after changing these settings.
 
 ## Customizing Messages (7.x)
+
+<ManualDiagram kind="steps" title="Change one message" :items="[
+  ['Look up the key', 'Read reference/en.yml'],
+  ['Override it', 'Edit messages/en.yml'],
+  ['Check the result', 'Reload and try the command']
+]" />
+
+A key identifies one message. For example, the nested entries `ul`, `reload` and `not_found` form the key `ul.reload.not_found`. Replace `<locale>` in the paths below with `en` or `zh`.
 
 | Messages | Override file |
 |---|---|
@@ -32,6 +44,24 @@ Use `language: auto` to follow each player's client language. The fallback is us
 3. After editing framework messages or changing the language settings, run `/ul reload`. For a specific module's override, run `/ul reload <module>`. Unchanged entries still use the bundled translations.
 
 To check the example, run `/ul reload` and then `/ul reload MissingModule` as an operator whose message language is English. Choose a different name if `MissingModule` is already in use. The reply should show the new wording with the name you entered.
+
+If your console also uses English, run `ul reload MissingModule` there to compare the reply with the one in game. This is the original message.
+
+```text
+MissingModule is not a loaded UltiTools module or a connected external plugin. Use /ul list to see loaded modules
+```
+
+![The original message includes MissingModule and /ul list](/images/modules/guide-language-before-en.webp "Before the change, the message suggests using /ul list.")
+
+After editing and reloading, the same command gives a shorter reply.
+
+```text
+No loaded module or connected plugin named MissingModule.
+```
+
+![The shorter message still names MissingModule](/images/modules/guide-language-after-en.webp "After reloading, try the same command. Check that the new message still includes the name you entered.")
+
+Here `<red>` sets the color and `<module>` stands for the name you enter. To restore the original message, remove only your override and reload again. If the text stays the same, check the active language and the location of the file.
 
 ## Migrating from 6.x
 

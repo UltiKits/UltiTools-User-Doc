@@ -1,16 +1,69 @@
+<script setup>
+import ManualDiagram from '../../../../.vitepress/theme/components/ManualDiagram.vue'
+</script>
+
 # Permissions
 
-## Admin Commands
+Want players to set a home without giving them full control of the server? An **operator (OP)** can administer the server. A **permission node** is the name of a specific permission, such as `ultiessentials.sethome`. Grant just the nodes a player needs.
 
-UltiTools admin commands only check whether the sender is OP. They have no permission node, so LuckPerms and other permission plugins cannot grant them:
+<ManualDiagram kind="choice" title="Who should get the permission?" :items="[
+  ['Everyone in the default group', 'group default'],
+  ['One player', 'user Steve']
+]" />
 
-| Command | Description | Who can use it |
-|---------|-------------|----------------|
-| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, schedule, owed, help) | OPs and the console |
-| `/upm` | UPM package manager commands | OPs and the console |
-| `ulticloud` | Link the server to the web panel and manage the connection | Server console only |
+## Using LuckPerms
 
-From 7.18.0, only players with OP can open [Server status](./module#server-status), [Scheduled tasks](./module#schedule), [Owed items](./troubleshoot#owed-items) and the module market. The console and RCON still use text commands.
+This example uses [UltiEssentials](/en/module/ultiessentials) with homes enabled. Stop the server, put the Bukkit version of [LuckPerms](https://luckperms.net/) in `plugins/` and start the server. Check for LuckPerms in `plugins` and UltiEssentials in `ul list`. Use the server console for all `lp` commands below.
+
+### Set Group Permissions
+
+Players inherit the permissions of their groups. New players normally belong to the `default` group. To let them set a home and return to it, run these commands one at a time.
+
+```text
+lp group default permission set ultiessentials.sethome true
+lp group default permission set ultiessentials.home true
+```
+
+Test with a **non-OP** player who has a free home slot. Pick an unused name, such as `cabin`. Run `/sethome cabin`, check the confirmation, walk away, then run `/home cabin`. Stay still during the countdown. You should arrive back where you set the home.
+
+To undo these grants, replace `set` with `unset` and omit `true`. For example, `lp group default permission unset ultiessentials.home` removes the group’s grant. A player may still have access through another grant.
+
+![Unknown command error for /sethome cabin](/images/modules/guide-denied-en.webp "Before the grant, the command can look as if it does not exist.")
+
+![Home set confirmation for cabin](/images/modules/guide-granted-en.webp "After the grant, the same command shows the home name and the number of homes used.")
+
+Only add these if you also want players to list and delete homes and handle teleport requests.
+
+```text
+lp group default permission set ultiessentials.homes true
+lp group default permission set ultiessentials.delhome true
+lp group default permission set ultiessentials.tpa true
+lp group default permission set ultiessentials.tpaccept true
+lp group default permission set ultiessentials.tpdeny true
+```
+
+### Set Permissions for One Player
+
+To grant access just to Steve, skip the group commands above. Replace `Steve` with the player’s actual name.
+
+```text
+lp user Steve permission set ultiessentials.sethome true
+lp user Steve permission set ultiessentials.home true
+```
+
+### View Permissions
+
+Check the result for that player, including inherited permissions. Use `permission info` to see direct assignments.
+
+```text
+lp user Steve permission check ultiessentials.sethome
+lp user Steve permission check ultiessentials.home
+lp user Steve permission info
+```
+
+Look for `Result: true` on both checks. If a command is unknown, check the module, the feature switch and both nodes before trying again. You can also run `lp editor` in the console to open the [LuckPerms editor](https://luckperms.net/editor). Keep the link private.
+
+Modules use Bukkit permissions. If you already have a permissions plugin, use the same nodes there.
 
 ## Module Permissions
 
@@ -24,42 +77,17 @@ Use the permission nodes listed in each module's documentation. For example, pla
 - `ultiessentials.tpaccept` — Use `/tpaccept` to accept a request
 - `ultiessentials.tpdeny` — Use `/tpdeny` to decline a request
 
-## Using LuckPerms
+## Admin Commands
 
-Modules use normal Bukkit permissions, so any permission plugin works. The examples below use [LuckPerms](https://luckperms.net/).
+UltiTools admin commands only check whether the sender is OP. They have no permission node, so LuckPerms and other permission plugins cannot grant them:
 
-### Set Group Permissions
+| Command | Description | Who can use it |
+|---------|-------------|----------------|
+| `/ul` (also `/ultitools`, `/ulti`) | Core commands (reload, list, schedule, owed, help) | OPs and the console |
+| `/upm` | UPM package manager commands | OPs and the console |
+| `ulticloud` | Link the server to the web panel and manage the connection | Server console only |
 
-These commands let all ordinary players use homes and teleport requests:
-
-```
-/lp group default permission set ultiessentials.home true
-/lp group default permission set ultiessentials.sethome true
-/lp group default permission set ultiessentials.homes true
-/lp group default permission set ultiessentials.delhome true
-/lp group default permission set ultiessentials.tpa true
-/lp group default permission set ultiessentials.tpaccept true
-/lp group default permission set ultiessentials.tpdeny true
-```
-
-### Set Permissions for One Player
-
-Replace `group default` with `user <player>`:
-
-```
-/lp user <player> permission set ultiessentials.home true
-/lp user <player> permission set ultiessentials.sethome true
-```
-
-### View Permissions
-
-```
-/lp user <player> permission info
-```
-
-::: tip
-The LuckPerms web editor is recommended for managing permissions visually. Visit [luckperms.net/editor](https://luckperms.net/editor).
-:::
+From 7.18.0, only players with OP can open [Server status](./module#server-status), [Scheduled tasks](./module#schedule), [Owed items](./troubleshoot#owed-items) and the module market. The console and RCON still use text commands.
 
 ## Default Permissions
 
