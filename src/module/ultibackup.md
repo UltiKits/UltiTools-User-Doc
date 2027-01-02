@@ -246,9 +246,13 @@ Alex 会看到提示「管理员 XXX 已恢复你的背包备份」。那个时�
 /lp group default permission unset ultibackup.create
 /lp group default permission unset ultibackup.delete
 ```
+
+**不收回会怎样：** 在 4.0.1 及更早版本里，玩家只要有 `ultibackup.use`，就能反复恢复自己的旧背包。已经放进箱子或交给别人的物品不会被收回，所以同样的物品会多出一份，用掉的经验也会回来。从 4.0.2 起，恢复还需要 `ultibackup.restore`，只有旧权限的玩家不能再恢复。
+
+收回权限或更新模块，都不会清掉已经多出来的物品。详情见安全公告：[旧文档的授权建议](https://github.com/UltiKits/UltiTools-User-Doc/security/advisories/GHSA-3233-j3rg-cmp9)、[恢复备份的权限](https://github.com/UltiKits/UltiBackup/security/advisories/GHSA-h4mq-xgq9-5f7h)。
 :::
 
-如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。
+如果想让信得过的人恢复自己的备份，又不想让他当管理员，请给他所在的组同时授予 `ultibackup.use` 和 `ultibackup.restore`。同一份备份可以反复恢复，已经转移出去的物品也不会被收回，所以有这项权限的人能让物品变多。
 
 | 权限节点 | 说明 | 默认 | 建议授予 |
 |----------|------|------|------|

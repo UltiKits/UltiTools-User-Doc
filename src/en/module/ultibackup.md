@@ -246,9 +246,13 @@ Until 2026-12-25 this page recommended `ultibackup.use`, `ultibackup.create` and
 /lp group default permission unset ultibackup.create
 /lp group default permission unset ultibackup.delete
 ```
+
+**What happens if you leave them:** in 4.0.1 and earlier, a player who has `ultibackup.use` can restore their own old inventory again and again. Items they have put in a chest or given to someone else are not taken back, so the same items exist twice, and XP they have spent comes back. Since 4.0.2, restoring also needs `ultibackup.restore`, so players who have only the old permissions can no longer restore.
+
+Neither taking the permissions back nor updating the module removes extra items that already exist. For details, see the security advisories on [the old advice on this page](https://github.com/UltiKits/UltiTools-User-Doc/security/advisories/GHSA-3233-j3rg-cmp9) and [the permission to restore backups](https://github.com/UltiKits/UltiBackup/security/advisories/GHSA-h4mq-xgq9-5f7h).
 :::
 
-If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`.
+If someone you trust should restore their own backups without being an admin, grant that group both `ultibackup.use` and `ultibackup.restore`. The same backup can be restored again and again, and items that have left the inventory are not taken back, so anyone with this permission can multiply items.
 
 | Permission | Description | Default | Recommended for |
 |------------|-------------|---------|---------|
